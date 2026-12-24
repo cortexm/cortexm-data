@@ -161,20 +161,13 @@ Checked out next to this one (`../`):
 |---|---|
 | `svd-stm32` | archive of original ST SVD files (213 files in `svd/<SERIES>/`), `tools/update.py` downloads them from the ST pack server |
 | `svd-cortexm` | archive of ARM CMSIS_6 headers `core_cm*.h` (`cmsis/`). ARM has no usable SVD of cores |
-| `pyswd` | SWD debugger in Python, consumer. Branch `v2-port` reads SVD packages through entry point group `cortexm.svd`, to be switched to this package |
+| `pyswd` | SWD debugger in Python, consumer. Branch `v2-port` reads SVD packages through entry point group `cortexm.svd`, no such package exists any more, to be switched to this package |
 | `io` | C++ register library, consumer. `gen/stm32_regs.py` generates headers `<kind>_<version>.hpp` from embassy stm32-data, to be switched to this data |
 
 Archives (`svd-*`) hold only unchanged originals, their source, version and
 license, the download script, and `devices.json` (facts extracted from the
 pack description: device -> core, SVD, access port; `Dfpu`, `Dmpu` and `Dtz`
 are to be added). No patches, no builds, not on PyPI.
-
-They still contain patches and package builds from the previous design. These
-builds need the deleted tool `svd-patch`, so they (and CI of the archives) no
-longer work and are to be removed. Exception: `pyswd` branch `v2-port` reads
-locally built `svd-stm32/svd_stm32/<SERIES>/*.svd` (ignored by git, with
-`read_action` patches) until it is switched to this package, don't delete
-them before. Originals are in `svd-stm32/svd/`.
 
 Missing in `svd-stm32`: STM32L4+ (pack `stm32l4plusxx_dfp`), chips from newer
 packs (H543/H553, U335/U345).
