@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=77", "setuptools-scm"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cortexm-data"
+dynamic = ["version"]
+description = "Register, peripheral and MCU data for ARM Cortex-M microcontrollers"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+# minimum: Python of Debian stable (Debian 13: 3.13)
+requires-python = ">=3.13"
+authors = [
+    { name = "Pavel Revak", email = "pavel.revak@gmail.com" }
+]
+keywords = ["SVD", "CMSIS", "CORTEX-M", "ARM", "STM32", "registers"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Intended Audience :: Developers",
+    "Topic :: Software Development :: Embedded Systems",
+    "Programming Language :: Python :: 3",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/cortexm/cortexm-data"
+
+[tool.setuptools.packages.find]
+include = ["cortexm_data*"]
+
+[tool.setuptools_scm]
+fallback_version = "0.0.0"

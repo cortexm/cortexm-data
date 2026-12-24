@@ -1,0 +1,108 @@
+# Registers with read side effects
+#
+# Input for import only: former patch of svd-stm32, table names are patterns
+# of peripheral and register names in ST SVD. When a block is created, its
+# entries are taken over into the block.
+#
+# ST SVD files mark registers which reading changes (e.g. reading of USART
+# RDR takes received byte and clears RXNE) only rarely (some ETH registers),
+# debuggers which read whole peripheral then break running firmware.
+#
+# modify: reading changes register (takes data from FIFO, clears flag)
+# modifyExternal: reading changes other registers
+
+[meta]
+svd = ["*"]
+
+["USART*|UART*|LPUART*|LPUSART*"."DR|RDR"]
+read_action = "modify"
+reason = "reading takes received data, clears RXNE"
+
+["SPI*|I2S?ext"."DR|RXDR"]
+read_action = "modify"
+reason = "reading takes received data from FIFO, clears RXNE/RXP"
+
+["I2C*|FMPI2C*"."DR|RXDR"]
+read_action = "modify"
+reason = "reading takes received data, clears RXNE"
+
+["I2C*|FMPI2C*".SR2]
+read_action = "modifyExternal"
+reason = "reading of SR2 after SR1 clears ADDR (I2C v1)"
+
+["I3C*"."RDR|RDWR"]
+read_action = "modify"
+reason = "reading takes received data from FIFO"
+
+["CEC|HDMI_CEC".RXDR]
+read_action = "modify"
+reason = "reading takes received data, clears RXBR"
+
+["UCPD*".RXDR]
+read_action = "modify"
+reason = "reading takes received data, clears RXNE"
+
+["SWPMI*".RDR]
+read_action = "modify"
+reason = "reading takes received data from FIFO"
+
+["SPDIFRX*|SPDIF_RX"."DR|FMT?_DR"]
+read_action = "modify"
+reason = "reading takes received data from FIFO, clears RXNE"
+
+["ADC*|C_ADC".DR]
+read_action = "modify"
+reason = "reading clears EOC"
+
+["DFSDM*"."RDATAR|FLT*RDATAR"]
+read_action = "modify"
+reason = "reading clears REOCF"
+
+["SDADC*"."RDATA*R|JDATA*R"]
+read_action = "modify"
+reason = "reading clears REOCF/JEOCF"
+
+["RNG*".DR]
+read_action = "modify"
+reason = "reading takes random number, clears DRDY"
+
+["CORDIC*|FMAC*".RDATA]
+read_action = "modify"
+reason = "reading takes result from FIFO"
+
+["AES*|SAES*|CRYP*"."DOUT|DOUTR"]
+read_action = "modify"
+reason = "reading takes output data from FIFO"
+
+[JPEG.DOR]
+read_action = "modify"
+reason = "reading takes output data from FIFO"
+
+["DCMI|PSSI".DR]
+read_action = "modify"
+reason = "reading takes data from FIFO"
+
+["QUADSPI*|OCTOSPI*|XSPI*|HSPI*".DR]
+read_action = "modify"
+reason = "reading in indirect read mode takes data from FIFO"
+
+["SDIO|SDMMC*"."FIFO|FIFOR*"]
+read_action = "modify"
+reason = "reading takes data from FIFO"
+
+["OTG*|USB_OTG*".GRXSTSP]
+read_action = "modify"
+reason = "reading pops receive status from FIFO"
+
+["FDCAN*|TT_FDCAN".ECR]
+read_action = "modify"
+reason = "reading clears CEL"
+
+[RTC.SSR]
+read_action = "modifyExternal"
+reason = "reading locks shadow TR and DR until DR is read"
+
+# as ST marks the same Ethernet (DWC QoS) in newer SVD files
+["ETH*"."DMAC*MFCR|MACISR|MACPCSR|MACRXTXSR|MACTSSR|MACTXTSSNR|MACFPECSR|MMC_RX_INTERRUPT|MMC_TX_INTERRUPT|MMC_FPE_TX_ISR|MTLRXQ*MPOCR|MTLTXQ*UR"]
+read_action = "modify"
+reason = "reading clears status or counters"

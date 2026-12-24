@@ -1,0 +1,33 @@
+# Fields left out by converter: _Msk in CMSIS-Core does not match _Pos
+# (_Pos is right, mask is not shifted or shifted by _Pos of other field)
+#
+# Input for import only: former patch of svd-cortexm. When a core block is
+# created, its entries are taken over into the block.
+
+[meta]
+svd = ["*"]
+source = "own"
+
+[TPIU.DEVTYPE.SubType]
+add = { lsb = 4, width = 4, description = "SubType" }
+reason = "CMSIS: TPIU_DEVTYPE_SubType_Msk is not shifted (0xF)"
+
+[TPIU.ITFTTD0.ATB_IF1_data2]
+add = { lsb = 16, width = 8, description = "ATB Interface 1 data2" }
+reason = "CMSIS: TPIU_ITFTTD0_ATB_IF1_data2_Msk is shifted by _data1_Pos"
+
+[TPIU.ITFTTD1.ATB_IF2_data2]
+add = { lsb = 16, width = 8, description = "ATB Interface 2 data2" }
+reason = "CMSIS: TPIU_ITFTTD1_ATB_IF2_data2_Msk is shifted by _data1_Pos"
+
+[PMU.CTRL.FRZ_ON_OV]
+add = { lsb = 9, width = 1, description = "Freeze-on-overflow" }
+reason = "CMSIS: PMU_CTRL_FRZ_ON_OV_Msk uses undefined PMU_CTRL_FRZ_ON_OVERFLOW_Pos"
+
+[PMU.CTRL.TRACE_ON_OV]
+add = { lsb = 11, width = 1, description = "Trace-on-overflow" }
+reason = "CMSIS: PMU_CTRL_TRACE_ON_OV_Msk uses undefined PMU_CTRL_TRACE_ON_OVERFLOW_Pos"
+
+[PMU.TYPE.TRACE_ON_OV_SUPPORT]
+add = { lsb = 23, width = 1, description = "Trace-on-overflow Support" }
+reason = "CMSIS: PMU_TYPE_TRACE_ON_OV_SUPPORT_Msk is shifted by _FRZ_OV_SUPPORT_Pos"
