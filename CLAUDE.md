@@ -7,8 +7,9 @@ are just an input for import and a reference for comparison.
 Status (2026-12-26): pilot of the format is in progress on STM32F407 and
 STM32L476 (real MCUs are available for measuring). Data of GPIO and SPI are
 done and measured, on STM32H743 all peripherals of its SVD (RAMECC is only by the
-manual) and its Cortex-M7 core, too. Headers for io are missing, see
-[Next step](#next-step).
+manual), too. All cores of MCUs in the archive `svd-stm32` are done: M0, M3, M4 and
+M7 are measured, M0+, M33 and M55 are only by manuals and headers of ARM. Headers
+for io are missing, see [Next step](#next-step).
 
 ## Why
 
@@ -67,7 +68,9 @@ Already here:
   in `../.venv`), MCU is reset. Clocks are enabled by linked bits of RCC, or by
   `--set` when the chip has no RCC yet:
   `../.venv/bin/python -m tools.measure STM32H743 'SPI.*' --under-reset`
-  `../.venv/bin/python -m tools.measure STM32L476 'GPIO.*' --set 0x4002104C=0xFF`
+  `../.venv/bin/python -m tools.measure STM32L476 'GPIO.*' --set 0x4002104C=0xFF`.
+  Name of a core instead of the chip measures only the core, so any MCU with it
+  can be connected: `... -m tools.measure cm3 '.*'`
 - `io_data/svd.py`: SVD reader and writer (ElementTree, order of elements
   by schema)
 - `tools/cmsis.py`: CMSIS-Core header to SVD converter, for import of cores
@@ -91,8 +94,9 @@ Already here:
   STM32H743`,
   or only a part of it: `... --peripheral 'SPI.*' --kind bits --kind missing`.
   Only differences without a note are printed, `--all` prints all of them.
-  Header of ARM is compared with the core of the chip:
-  `python3 -m tools.header ../svd-cortexm/cmsis/core_cm7.h STM32H743`
+  Header of ARM is compared with the core of the chip, or only with a core:
+  `python3 -m tools.header ../svd-cortexm/cmsis/core_cm7.h STM32H743`,
+  `python3 -m tools.header ../svd-cortexm/cmsis/core_cm33.h cm33`
 - `docs/import/read_action.toml`: registers of ST which reading changes
   (`readAction`), needed by pyswd to not break running firmware
 - `docs/import/cmsis_masks.toml`: fields with wrong masks in CMSIS headers
@@ -411,8 +415,11 @@ Open questions:
   REV_ID 0x1007"` at the peripheral in chip table.
 - Manuals, datasheets and errata are in `../_doc/stm32/` (PDF and extracted text,
   e.g. `RM0433_H743.txt`), out of all repositories. Manuals of ARM are in
-  `../_doc/arm/`: `DDI0489F` (Cortex-M7 r1p2) and `DDI0403E` (ARMv7-M). They are
-  copyrighted by ST and ARM, never commit them.
+  `../_doc/arm/`: architectures `DDI0419E` (ARMv6-M), `DDI0403E` (ARMv7-M) and
+  `DDI0553B.z` (ARMv8-M), cores `DDI0432C` (M0), `DDI0484C` (M0+),
+  `100165_0201_02` (M3), `100166_0001_04` (M4), `DDI0489F` (M7 r1p2),
+  `100230_0100_08` (M33) and `101051_0101_03` (M55). They are copyrighted by ST and
+  ARM, never commit them.
 - Descriptions are not copied from the manuals, they are copyrighted, too.
 - New feature: the variant is the same peripheral with something added or
   missing. New block: registers are organized differently (another
@@ -767,7 +774,30 @@ verifies the format before other peripherals are imported.
    - Debug components of the system (RM0433 60.5: ROM tables of ST, TSG, system
      CTI, funnels, ETF, TPIU, SWO) are not described. TPIU at 0xE0040000 is not
      in the core table, H7 has its own one at another address.
-   - next: another MCU, or `.hpp` for io
+5. Other cores of STM32, all differences from headers `core_cm*.h` of CMSIS 6.4.0
+   have notes. M1, M23, M35P, M52 and M85 are not described, no MCU in the archive
+   `svd-stm32` has them.
+   - done and measured: `cm0` on STM32F072, `cm3` on STM32L152 (r2p0), `cm4` on
+     STM32F303, F407 and L476. What was different is in comments of core tables.
+     PPB_ROM of all these MCUs has the identification of ST with DEV_ID.
+   - done, not measured: `cm0plus`, `cm33`, `cm55`. No board with them is
+     available.
+   - `SCB.ID_ISAR0` of Cortex-M4 is 0x01101110 on all three MCUs, its manual has
+     0x01141110.
+   - ITM and ETM of measured M3 and M4 are locked also for a debugger (`LSR` is 3),
+     it must write 0xC5ACCE55 to `LAR` first. On H743 they are not.
+   - DDI0419E and DDI0553B.z have only registers of the architecture. What is
+     specific for a core (`ACTLR`, ID registers, sizes of units) is in its manual.
+   - Manual of M55 has two reset values of `MEMSYSCTL.PFCR` (0x61 and 0x165 by its
+     fields), manual of M33 has no entry of TPIU in its ROM table.
+   - `core_cm33.h` has a wrong address of `DIB.DDEVTYPE`, `core_cm55.h` has masks of
+     `ERRBNK` and `PMU` which can't be used or are wrong.
+   - ETM of M4, M33 and M55, MTB of M0+ and M33, and PMC-100 of M55 are not
+     described, they have own manuals. Non-secure copies of SCS (0xE002E000) are
+     only in comments, it will be solved together with `secure_offset`.
+   - Vendor can leave out more than our `features` say (DWT, ITM, BPU, caches of
+     M55), only what differs in STM32 is there.
+   - next: another MCU (F0, F3 and L1 can be measured), or `.hpp` for io
 
 The hardest will be TIM, ADC and RCC (RCC is different on almost every series).
 
