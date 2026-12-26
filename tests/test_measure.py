@@ -84,3 +84,12 @@ class TestCompare(unittest.TestCase):
 
     def test_alternative_and_unverified(self):
         self.assertEqual(self._errors(0x05, 7, 7, 7), [])
+
+
+class TestCheckCore(unittest.TestCase):
+    def test_core(self):
+        """Another revision is fine, another core isn't"""
+        core = _reader.Data().core('cm4')
+        self.assertIsNone(_measure.check_core(core, 0x410FC241))
+        self.assertIsNone(_measure.check_core(core, 0x410FC240))
+        self.assertIn('cm4', _measure.check_core(core, 0x411FC271))

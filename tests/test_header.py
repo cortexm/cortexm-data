@@ -133,6 +133,41 @@ class TestHeader(unittest.TestCase):
                 '0x4000102c': [('TEST1_Stream1', 'DR')],
             })
 
+    def test_invalid_mask(self):
+        """Macro which isn't a valid expression is as a missing one"""
+        self.assertEqual(
+            self._compare(self._replaced(
+                HEADER, '(0x1UL << TEST_SR_IF1_Pos)',
+                '(0x1UL << /*TEST_SR_IF1_Pos*/)')),
+            self._compare(self._replaced(self._replaced(
+                HEADER, '#define TEST_SR_IF1_Pos      (1U)', ''),
+                '#define TEST_SR_IF1_Msk      (0x1UL << TEST_SR_IF1_Pos)',
+                '')))
+
+    def test_union_with_struct(self):
+        header = _header.Header('''
+typedef struct
+{
+  __IO uint32_t CR;
+  union {
+  __IO uint32_t MAIR[2];
+  struct {
+  __IO uint32_t MAIR0;
+  __IO uint32_t MAIR1;
+  };
+  };
+  __IO uint32_t SR;
+} TEST_TypeDef;
+#define TEST1 ((TEST_TypeDef *) 0x40001000UL)
+''')
+        self.assertEqual(
+            {hex(address): [place.name for place in places]
+                for address, places in header.registers.items()},
+            {
+                '0x40001000': ['CR'], '0x40001004': ['MAIR0'],
+                '0x40001008': ['MAIR1'], '0x4000100c': ['SR'],
+            })
+
     def test_nested_type(self):
         """Type made only from other types, as HRTIM"""
         header = _header.Header(self._replaced(

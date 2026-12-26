@@ -902,6 +902,19 @@ class Data:
         core.variants()
         return core
 
+    def core(self, name):
+        """Core with all its features, without any chip
+
+        It is only for checks and comparison. Priorities have all 8 bits, and
+        the core doesn't have any interrupts, a chip selects them.
+        """
+        if name not in self.core_names():
+            raise DataError(f"{name}: unknown core")
+        table = self._table(_CORE_VENDOR, 'cores', name)
+        return self._core({
+            'block': name, 'features': table.get('features', []),
+            'priority_bits': 8, 'interrupts': 0}, name)
+
     def chip(self, name):
         """Chip with all included tables merged"""
         vendors = [

@@ -12,6 +12,10 @@ Header of a core (core_cm7.h of ARM) is compared with the core of the chip:
 
     python3 -m tools.header ../svd-cortexm/cmsis/core_cm7.h STM32H743
 
+or with a core alone, with all its optional parts:
+
+    python3 -m tools.header ../svd-cortexm/cmsis/core_cm3.h cm3
+
 Compared are base addresses, addresses and access of registers, bits of fields,
 constants and interrupts. Headers don't have reset values.
 
@@ -77,6 +81,10 @@ _MEMBER = re.compile(
 # register with different sizes of access: PORT of ITM, the last one is used
 _UNION = re.compile(
     r'(?:\b__\w+\s+)?\bunion\s*\{[^{}]*?([^{};]+)\s\w+\s*;\s*\}\s*(\w+)')
+# two views of the same registers: MAIR[2] and MAIR0, MAIR1 of MPU, only the
+# struct is used
+_UNION_STRUCT = re.compile(
+    r'\bunion\s*\{[^{}]*\bstruct\s*\{([^{}]*)\}\s*;\s*\}\s*;')
 _INSTANCE = re.compile(r'\(\(\s*(\w+)\s*\*\s*\)\s*(.+)\)$', re.S)
 _IRQ = re.compile(r'\b(\w+)_IRQn\s*=\s*(-?\d+)')
 _SIZES = {'uint8_t': 1, 'uint16_t': 2, 'uint32_t': 4}
@@ -181,6 +189,7 @@ class Header:
         self._preprocessor = _cmsis.Preprocessor(defines)
         self._preprocessor.process(text)
         code = _COMMENT.sub(' ', '\n'.join(self._preprocessor.lines))
+        code = _UNION_STRUCT.sub(r'\1', code)
         code = _UNION.sub(r'\1 \2', code)
         self._defines = self._preprocessor.defines
         self._types = {
@@ -202,9 +211,16 @@ class Header:
         for name, value in self._defines.items():
             field = name.removesuffix('_Pos')
             if field != name and f'{field}_Msk' in self._defines:
-                self.macros[field] = (
-                    self._preprocessor.value(value),
-                    self._preprocessor.value(self._defines[f'{field}_Msk']))
+                try:
+                    self.macros[field] = (
+                        self._preprocessor.value(value),
+                        self._preprocessor.value(
+                            self._defines[f'{field}_Msk']))
+                except _cmsis.CmsisError:
+                    # Macro is not a valid expression (core_cm55.h has
+                    # ERRBNK_IEBR0_VALID_Msk as "1UL << )"), so nobody can use
+                    # it. The field is then reported as missing.
+                    continue
 
     def _members(self, body):
         """List of tuples (access, type, name, count)"""
@@ -694,7 +710,7 @@ def main():
         prog='python3 -m tools.header',
         description="Compare our data with a CMSIS device header")
     parser.add_argument('header', help="file .h")
-    parser.add_argument('chip')
+    parser.add_argument('chip', help="chip, or a core for a header of ARM")
     parser.add_argument(
         '--peripheral', default='.*', help="regular expression of our names")
     parser.add_argument(
@@ -707,11 +723,15 @@ def main():
     is_core = header_name.startswith('core_')
     with open(args.header, encoding='utf-8', errors='replace') as file:
         header = Header(file.read(), _cmsis.ALL_PRESENT if is_core else None)
-    chip = _reader.Data().chip(args.chip)
-    if is_core:
-        chip = chip.core
-        if chip is None:
-            sys.exit(f"{args.chip}: core is not described yet")
+    data = _reader.Data()
+    if is_core and args.chip in data.core_names():
+        chip = data.core(args.chip)
+    else:
+        chip = data.chip(args.chip)
+        if is_core:
+            chip = chip.core
+            if chip is None:
+                sys.exit(f"{args.chip}: core is not described yet")
     differences = [
         item for item in compare(chip, header)
         if re.fullmatch(args.peripheral, item.peripheral)

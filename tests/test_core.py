@@ -1,4 +1,5 @@
 import contextlib
+import dataclasses
 import io
 import pathlib
 import tempfile
@@ -116,6 +117,15 @@ class TestCore(unittest.TestCase):
         self.assertEqual(list(chip.all_peripherals), ['TIM1', 'SCB', 'MPU'])
         self.assertEqual(chip.variants(), {'test': 'all'})
         self.assertEqual(core.variants(), {'scb': 'all', 'mpu': 'all'})
+
+    def test_core_alone(self):
+        self._chip()
+        data = _reader.Data(self.path)
+        core = data.core('cm7')
+        self.assertEqual(core.features, ('mpu', 'fpu', 'icache'))
+        self.assertEqual(list(core.peripherals), ['SCB', 'MPU', 'FPU'])
+        with self.assertRaisesRegex(_reader.DataError, "unknown core"):
+            data.core('cm9')
 
     def test_chip_without_core(self):
         chip = self._chip(CHIP[CHIP.index('[TIM1]'):])
@@ -264,6 +274,29 @@ class TestData(unittest.TestCase):
         self.assertEqual((core.name, core.revision), ('cm7', 'r1p1'))
         self.assertEqual(core.peripherals['FPU'].irq, {'FPU': 81})
         self.assertIn('cm7', _reader.Data().core_names())
+
+    def test_all_cores(self):
+        """Each core can be read and exported, CPUID says which one it is"""
+        data = _reader.Data()
+        chip = data.chip('STM32F407')
+        parts = {
+            'cm0': 0xC20, 'cm0plus': 0xC60, 'cm3': 0xC23, 'cm4': 0xC24,
+            'cm7': 0xC27, 'cm33': 0xD21, 'cm55': 0xD22}
+        self.assertEqual(set(data.core_names()), set(parts))
+        for name, part in parts.items():
+            with self.subTest(core=name):
+                core = data.core(name)
+                cpuid, = (
+                    register.reset_value
+                    for register in core.peripherals['SCB'].registers
+                    if register.name == 'CPUID')
+                self.assertEqual(cpuid >> 4 & 0xFFF, part)
+                document = _export.export(
+                    dataclasses.replace(chip, core=core))
+                names = {
+                    item.findtext('name')
+                    for item in document.root.iter('peripheral')}
+                self.assertLessEqual(set(core.peripherals), names)
 
 
 if __name__ == '__main__':

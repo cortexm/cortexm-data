@@ -47,7 +47,8 @@ ALL_PRESENT = {
     '__UCACHE_PRESENT': 1,
     '__DTCM_PRESENT': 1,
     '__PMU_PRESENT': 1,
-    '__PMU_NUM_EVENTCNT': 31,
+    # Cortex-M55 and M85, more are not possible there
+    '__PMU_NUM_EVENTCNT': 8,
     '__MTB_PRESENT': 1,
     '__ETM_PRESENT': 1,
     '__NVIC_PRIO_BITS': 8,
@@ -56,6 +57,8 @@ ALL_PRESENT = {
     '__ARM_FEATURE_CMSE': 3,
     '__ARM_FEATURE_DSP': 1,
     'CMSIS_DISABLE_DEPRECATED': 1,
+    # core_cm3.h asks also if it is defined
+    '__CM3_REV': 0x0201,
 }
 
 # revision macros (__CM3_REV, ...) which are not defined: latest revision
