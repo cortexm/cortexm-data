@@ -1,42 +1,75 @@
 name: Publish to PyPI
 
+# Version is only the tag: git tag 2026.12.26.0 && git push origin 2026.12.26.0
+#
+# Workflow is taken from the tagged commit, so checks in this file are only against
+# mistakes. Who can publish is decided by settings of the repository: ruleset of tags
+# and reviewers of the environment pypi.
 on:
-  release:
-    types: [published]
+  push:
+    tags: ["20[0-9][0-9].[0-9]+.[0-9]+.[0-9]+"]
 
+permissions: {}
+
+# actions are pinned to commits, a tag of an action can be moved to another code
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-latest
-    environment: pypi
     permissions:
-      # checkout of private repository
       contents: read
-      id-token: write
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           # setuptools-scm needs tags to compute the version
           fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check that the tag is in main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
 
       - name: Set up Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.15"
 
       - name: Install build dependencies
         run: pip install build twine
 
-      - name: Install package
-        run: pip install .
-
-      - name: Run unit tests
-        run: python -m unittest discover -v
-
       - name: Build package
         run: |
           python -m build
           python -m twine check --strict dist/*
 
+      # 2026.01.05.0 would be released as 2026.1.5.0
+      - name: Check that the version is the tag
+        run: test -f "dist/mcu_io_data-$GITHUB_REF_NAME-py3-none-any.whl"
+
+      - name: Install package
+        run: pip install dist/*.whl
+
+      - name: Run unit tests
+        run: python -m unittest discover -v
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  # the only job which can publish, it doesn't run any code of the repository
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: dist
+          path: dist/
+
       - name: Publish to PyPI
-        uses: pypa/gh-action-pypi-publish@release/v1
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # v1.14.3
