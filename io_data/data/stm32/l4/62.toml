@@ -2,7 +2,8 @@
 #
 # Derived from SVD file STM32L462, CMSIS header stm32l462xx (Apache-2.0)
 # and STM32_open_pin_data (BSD-3-Clause) of STMicroelectronics, changed:
-# blocks are the ones of other chips.
+# blocks are the ones of other chips, memories by manuals are from
+# docs/import/memories.toml.
 #
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
@@ -28,6 +29,18 @@ description = "STM32L462xE"
 imported = true
 incomplete = false
 svd = "STM32L462"
+
+[memory.FLASH]
+size = "512K"
+
+[memory.USBRAM]
+description = "Packet memory of USB"
+base = 0x40006C00
+size = "1K"
+access = "rw"
+dma = []
+peripheral = "USB"
+ref = "RM0394 2.2.2, 46.3, 46.6.2"
 
 # as STM32F072.USB, differences: 48 in header
 [USB]

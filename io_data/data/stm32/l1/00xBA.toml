@@ -2,7 +2,8 @@
 #
 # Derived from SVD file STM32L100, CMSIS header stm32l100xba (Apache-2.0)
 # and STM32_open_pin_data (BSD-3-Clause) of STMicroelectronics, changed:
-# blocks are the ones of other chips.
+# blocks are the ones of other chips, memories by manuals are from
+# docs/import/memories.toml.
 #
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
@@ -25,6 +26,56 @@ reset_value = { CALIB = 0x00000FA0 }
 
 [core.SCB]
 reset_value = { CPUID = 0x412FC230, ID_MMFR0 = 0x00000030, ID_MMFR2 = 0x00000000, ID_ISAR0 = 0x01141110, ID_ISAR4 = 0x01310102 }
+
+[memory]
+ref = "RM0038 2.1, 2.4, 2.5, 3.2, 3.4.2, 3.4.3, DocID025966 table 2"
+
+[memory.FLASH]
+description = "Main memory"
+base = 0x08000000
+size = { 6 = "32K", 8 = "64K", B = "128K" }
+access = "rx"
+dma = ["DMA1"]
+sectors = [{ count = 512, size = 256 }]
+program = [4, 128]
+erased = 0
+
+[memory.EEPROM]
+description = "Data EEPROM"
+base = 0x08080000
+size = "2K"
+access = "rx"
+dma = ["DMA1"]
+program = [1, 2, 4, 8]
+erased = 0
+
+[memory.SRAM]
+base = 0x20000000
+size = { 6 = "4K", 8 = "8K", B = "16K" }
+access = "rwx"
+dma = ["DMA1"]
+
+[memory.USBRAM]
+description = "Packet memory of USB"
+base = 0x40006000
+size = 512
+access = "rw"
+dma = []
+peripheral = "USB"
+spread = 2
+ref = "RM0038 2.3, 24.5.3"
+
+[memory.SYSTEM]
+description = "Bootloader of ST"
+base = 0x1FF00000
+size = "4K"
+access = "rx"
+dma = ["DMA1"]
+
+[factory]
+UID = { address = [0x1FF80050, 0x1FF80054, 0x1FF80064], size = 12, description = "Unique ID, in three words", ref = "RM0038 31.2" }
+FLASH_SIZE = { address = 0x1FF8004C, size = 2, description = "Size of flash in KB", ref = "RM0038 31.1.1" }
+VREFINT_CAL = { address = 0x1FF80078, size = 2, temperature = 30, vdda = 3000, ref = "DocID025966" }
 
 # as STM32L152xE.TIM2
 [TIM2]

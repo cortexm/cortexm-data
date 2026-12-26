@@ -12,7 +12,8 @@ headers, they will be measured when a board is available. All cores of MCUs in t
 `svd-stm32` are done: M0, M3, M4 and M7 are measured, M0+, M33 and M55 are only by manuals
 and headers of ARM. All these chips have also memories, DMA requests and names of triggers, by
 manuals and datasheets (not measured). Other 82 MCUs of F0, F3, F4, L1 and L4 are imported
-automatically by `tools/importer.py`, not reviewed, all of them have all peripherals.
+automatically by `tools/importer.py`, not reviewed, all of them have all peripherals, DMA
+requests, memories and vendor values.
 Headers for io are missing, see [Next step](#next-step).
 
 ## Why
@@ -142,6 +143,7 @@ Already here:
 - `docs/import/cmsis_masks.toml`: fields with wrong masks in CMSIS headers
 - `docs/import/dma_requests.toml`: DMA requests of imported MCUs by manuals, only what
   differs from a chip described by hand
+- `docs/import/memories.toml`: the same for memories and vendor values
 
 - One repository and one PyPI package `io-data` (import `io_data`,
   command `io-data svd STM32H743`).
@@ -706,7 +708,11 @@ How `tools/importer.py` does it:
      imported again: then they have what the tool says, as a difference from the base.
    - Chips described by hand are never the base, their memories, vendor values and
      `measured` would be taken over, too.
-10. Memories and vendor values are not imported yet.
+10. Memories and vendor values are by manuals and datasheets in
+   `docs/import/memories.toml`: groups of MCUs with what differs from a chip described by
+   hand. The tool leaves out codes of FLASH size, masters of DMA and packets of USB which
+   the MCU doesn't have. Each imported MCU must be there (a test), so a new series starts
+   by adding its groups.
 
 The result of `--check` (2026-12-26, 10 chips, each hidden from the others): for 323
 peripherals which block is in another chip, the block is right for 94 % and also its
@@ -735,6 +741,24 @@ the only differences, our data have what the manual says:
   have it. It has `TIM5_COM` of L47x to L4Ax, but TIM5 has no such event.
 - RM0386 has `I2S2EXT_RX` and `I2S3EXT_RX` at streams 4 and 5 of DMA1, all other manuals
   have `TX` there.
+
+Memories of all imported MCUs agree with CMSIS headers (base addresses, ends of FLASH and
+EEPROM, unique ID), nothing of it was measured. What is doubtful or not visible in data:
+
+- Calibrations of ADC are by drivers of ST (`stm32*xx_ll_adc.h`) where the datasheet isn't
+  available. The second one of the temperature sensor is at 130 °C in all L4 except of L47x
+  and L48x (110 °C). F070 has the ones of the driver, but no unique ID: RM0360 doesn't
+  have it.
+- F373: RM0313 29.3 has 2 x 16 bits in a word of the USB packet memory, its 29.6.2 and the
+  driver have 1 x 16 bits, our data too.
+- F42x, F43x, F46x and F47x with 1 MB of FLASH have one bank, as after delivery. With the
+  option bit `DB1M` they have two banks with other sectors.
+- L1 with suffix X (Cat.6) has a hole in FLASH between banks, 0x08030000 to 0x0803FFFF.
+- Sizes of RAM of L100 with suffix A and of L1 with suffix X are by datasheets,
+  `STM32_open_pin_data` has the ones of older versions. It doesn't have CCM of F303xE and
+  F398, RM0316 does.
+- SRAM2 of small L4 is only at 0x10000000. It is probably also after SRAM1, but RM0394
+  doesn't say it.
 
 Sources contradict each other about L41x to L46x (RM0394 Rev 5), none of it is measured:
 

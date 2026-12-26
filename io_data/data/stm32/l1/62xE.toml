@@ -2,18 +2,19 @@
 #
 # Derived from SVD file STM32L162, CMSIS header stm32l162xe (Apache-2.0)
 # and STM32_open_pin_data (BSD-3-Clause) of STMicroelectronics, changed:
-# blocks are the ones of other chips.
+# blocks are the ones of other chips, memories by manuals are from
+# docs/import/memories.toml.
 #
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
 #
-# Only what differs from STM32L151xDx is here, both have the same DEV_ID.
+# Only what differs from STM32L151xE is here, both have the same DEV_ID.
 #
 # Included, but with other notes:
 #     TIM10: as STM32L152xE.TIM10, differences: 13 in SVD
 #     TIM11: as STM32L152xE.TIM11, differences: 9 in SVD
 
-include = ["STM32L151xDx"]
+include = ["STM32L151xE"]
 description = "STM32L162xE"
 imported = true
 incomplete = false
@@ -24,18 +25,6 @@ svd = "STM32L162"
 block = "lcd_v1"
 base = 0x40002400
 irq = { LCD = 24 }
-
-# as STM32L152xE.GPIOF
-[GPIOF]
-block = "gpio_v2"
-base = 0x40021800
-features = ["brr", "lckr", "afr"]
-
-# as STM32L152xE.GPIOG
-[GPIOG]
-block = "gpio_v2"
-base = 0x40021C00
-features = ["brr", "lckr", "afr"]
 
 # as STM32L152xE.DMA2
 # requests by RM0038 11.3.7, table 56

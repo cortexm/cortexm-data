@@ -2,7 +2,8 @@
 #
 # Derived from SVD file STM32F479, CMSIS header stm32f479xx (Apache-2.0)
 # and STM32_open_pin_data (BSD-3-Clause) of STMicroelectronics, changed:
-# blocks are the ones of other chips.
+# blocks are the ones of other chips, memories by manuals are from
+# docs/import/memories.toml.
 #
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
@@ -17,6 +18,9 @@ description = "STM32F479xG, STM32F479xI"
 imported = true
 incomplete = false
 svd = "STM32F479"
+
+[memory.FLASH]
+size = { G = "1M", I = "2M" }
 
 # as STM32F407.DMA2
 # requests by RM0090 10.3.3, tables 43 and 44, RM0386 9.3.4, tables 29 and 30

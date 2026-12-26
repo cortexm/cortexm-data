@@ -2,7 +2,8 @@
 #
 # Derived from SVD file STM32F417, CMSIS header stm32f417xx (Apache-2.0)
 # and STM32_open_pin_data (BSD-3-Clause) of STMicroelectronics, changed:
-# blocks are the ones of other chips.
+# blocks are the ones of other chips, memories by manuals are from
+# docs/import/memories.toml.
 #
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
@@ -27,6 +28,20 @@ description = "STM32F417xE, STM32F417xG"
 imported = true
 incomplete = false
 svd = "STM32F417"
+
+[memory]
+ref = "RM0090 2.1, 2.3, 3.3, 3.6.2, 3.8, 5.1.2"
+
+[memory.SRAM1]
+dma = ["DMA1", "DMA2", "ETH", "OTG_HS"]
+
+[memory.SRAM2]
+dma = ["DMA1", "DMA2", "ETH", "OTG_HS"]
+
+[factory]
+VREFINT_CAL = { ref = "stm32f4xx_ll_adc.h" }
+TS_CAL1 = { ref = "stm32f4xx_ll_adc.h" }
+TS_CAL2 = { ref = "stm32f4xx_ll_adc.h" }
 
 # as STM32F407.DMA2
 # requests by RM0090 10.3.3, tables 43 and 44

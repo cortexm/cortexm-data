@@ -2,7 +2,8 @@
 #
 # Derived from SVD file STM32L486, CMSIS header stm32l486xx (Apache-2.0)
 # and STM32_open_pin_data (BSD-3-Clause) of STMicroelectronics, changed:
-# blocks are the ones of other chips.
+# blocks are the ones of other chips, memories by manuals are from
+# docs/import/memories.toml.
 #
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
@@ -18,6 +19,9 @@ description = "STM32L486xG"
 imported = true
 incomplete = false
 svd = "STM32L486"
+
+[memory.FLASH]
+size = "1M"
 
 # as STM32L476.LCD
 [LCD]

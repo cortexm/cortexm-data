@@ -1,0 +1,611 @@
+# Memories and values of the vendor of MCUs which are imported by tools/importer.py, by
+# manuals, datasheets and headers.
+#
+# Memories and `factory` of the chip `base` are taken and what is below is merged over them:
+# each attribute replaces the one of the base, `false` removes a memory or an attribute.
+# What the MCU doesn't have is left out: codes of FLASH size, peripherals which access a
+# memory, and packets of USB, when it doesn't have the first one in `peripheral`. So one
+# group can be for more MCUs.
+#
+#   ref           manual, for all memories
+#   calibration   source of calibrations of ADC, the ones of ST drivers (LL) are used
+#                 where the datasheet isn't available
+#
+# The format of the rest is the same as in chip tables. Each imported MCU must be here.
+
+# F0
+
+# F038 is F031 without the regulator
+[[memories]]
+chips = ["STM32F038"]
+base = "STM32F031"
+ref = "RM0091 2.1, 2.2, 2.3, 3.2.1, 3.2.2"
+calibration = "stm32f0xx_ll_adc.h"
+
+# USBRAM only by 8 and 16 bits, the last 256 bytes belong to CAN when its clock is enabled
+[[memories]]
+chips = ["STM32F042", "STM32F048"]
+base = "STM32F031"
+ref = "RM0091 2.1, 2.2, 2.3, 3.2.1, 3.2.2"
+calibration = "stm32f0xx_ll_adc.h"
+SRAM = { size = "6K" }
+SYSTEM = { base = 0x1FFFC400, size = "13K" }
+
+[memories.USBRAM]
+description = "Packet memory of USB"
+base = 0x40006000
+size = "1K"
+access = "rw"
+dma = []
+peripheral = ["USB", "CAN"]
+ref = "RM0091 2.2.2, 30.3, 30.6.2"
+
+[[memories]]
+chips = ["STM32F051", "STM32F058"]
+base = "STM32F031"
+ref = "RM0091 2.1, 2.2, 2.3, 3.2.1, 3.2.2, DocID022265 table 2"
+calibration = "DocID022265"
+FLASH = { size = { 4 = "16K", 6 = "32K", 8 = "64K" }, sectors = [{ count = 64, size = "1K" }] }
+SRAM = { size = "8K" }
+
+# RM0360 doesn't have the unique ID, the same as for F030
+[[memories]]
+chips = ["STM32F070x6"]
+base = "STM32F030x6"
+ref = "RM0360 2.1, 2.2, 2.3, 3.2.1, 3.2.2"
+calibration = "stm32f0xx_ll_adc.h"
+SRAM = { size = "6K" }
+SYSTEM = { base = 0x1FFFC400, size = "13K" }
+
+[memories.USBRAM]
+description = "Packet memory of USB"
+base = 0x40006000
+size = "1K"
+access = "rw"
+dma = []
+peripheral = "USB"
+ref = "RM0360 2.2.2, 25.3, 25.6.2"
+
+[[memories]]
+chips = ["STM32F070xB"]
+base = "STM32F030x6"
+ref = "RM0360 2.1, 2.2, 2.3, 3.2.1, 3.2.2"
+calibration = "stm32f0xx_ll_adc.h"
+FLASH = { size = "128K", sectors = [{ count = 64, size = "2K" }] }
+SRAM = { size = "16K" }
+SYSTEM = { base = 0x1FFFC800, size = "12K" }
+
+[memories.USBRAM]
+description = "Packet memory of USB"
+base = 0x40006000
+size = "1K"
+access = "rw"
+dma = []
+peripheral = "USB"
+ref = "RM0360 2.2.2, 25.3, 25.6.2"
+
+# F071 has neither USB nor CAN, F078 is F072 without the regulator
+[[memories]]
+chips = ["STM32F071", "STM32F078"]
+base = "STM32F072"
+ref = "RM0091 2.1, 2.2, 2.3, 3.2.1, 3.2.2"
+calibration = "stm32f0xx_ll_adc.h"
+
+[[memories]]
+chips = ["STM32F091", "STM32F098"]
+base = "STM32F072"
+ref = "RM0091 2.1, 2.2, 2.3, 3.2.1, 3.2.2"
+calibration = "stm32f0xx_ll_adc.h"
+SRAM = { size = "32K", dma = ["DMA1", "DMA2"] }
+SYSTEM = { base = 0x1FFFD800, size = "8K", dma = ["DMA1", "DMA2"] }
+
+[memories.FLASH]
+size = { B = "128K", C = "256K" }
+sectors = [{ count = 128, size = "2K" }]
+dma = ["DMA1", "DMA2"]
+
+# F3
+
+# SRAM of F302x6 and x8 doesn't have parity (RM0365 3.3.1), RM0366 says nothing about it
+[[memories]]
+chips = ["STM32F301", "STM32F318"]
+base = "STM32F303xC"
+ref = "RM0366 2.1, 2.2, 2.3, 3.2.1, 3.2.3, DS9895 table 2"
+calibration = "DS9895"
+FLASH = { size = { 6 = "32K", 8 = "64K" }, sectors = [{ count = 32, size = "2K" }] }
+SRAM = { size = "16K", description = false }
+CCM = false
+factory = { UID = { ref = "RM0366 29.1" }, FLASH_SIZE = { ref = "RM0366 29.2" } }
+
+[[memories]]
+chips = ["STM32F302x8"]
+base = "STM32F303xC"
+ref = "RM0365 3.1, 3.2, 3.3, 4.2.1, 4.2.3, DS9896 table 2"
+calibration = "DS9896"
+FLASH = { size = { 6 = "32K", 8 = "64K" }, sectors = [{ count = 32, size = "2K" }] }
+SRAM = { size = "16K", description = false }
+CCM = false
+factory = { UID = { ref = "RM0365 34.1" }, FLASH_SIZE = { ref = "RM0365 34.2" } }
+
+# the last 256 bytes belong to CAN when its clock is enabled
+[memories.USBRAM]
+size = "1K"
+peripheral = ["USB", "CAN"]
+spread = false
+ref = "RM0365 3.2.2, 32.3, 32.6.2"
+
+[[memories]]
+chips = ["STM32F302xC"]
+base = "STM32F303xC"
+ref = "RM0365 3.1, 3.2, 3.3, 4.2.1, 4.2.3, DS9911 table 2"
+calibration = "DS9911"
+CCM = false
+USBRAM = { ref = "RM0365 3.2.2, 32.3, 32.6.2" }
+factory = { UID = { ref = "RM0365 34.1" }, FLASH_SIZE = { ref = "RM0365 34.2" } }
+
+[[memories]]
+chips = ["STM32F302xE"]
+base = "STM32F303xC"
+ref = "RM0365 3.1, 3.2, 3.3, 4.2.1, 4.2.3, DocID026900 table 2"
+calibration = "DocID026900"
+FLASH = { size = { D = "384K", E = "512K" }, sectors = [{ count = 256, size = "2K" }] }
+SRAM = { size = "64K", description = "The first 32 KB with parity" }
+CCM = false
+factory = { UID = { ref = "RM0365 34.1" }, FLASH_SIZE = { ref = "RM0365 34.2" } }
+
+[memories.USBRAM]
+size = "1K"
+peripheral = ["USB", "CAN"]
+spread = false
+ref = "RM0365 3.2.2, 32.3, 32.6.2"
+
+[[memories]]
+chips = ["STM32F303xE", "STM32F398"]
+base = "STM32F303xC"
+ref = "RM0316 3.1, 3.2, 3.3, 4.2.1, 4.2.3"
+calibration = "stm32f3xx_ll_adc.h"
+FLASH = { size = { D = "384K", E = "512K" }, sectors = [{ count = 256, size = "2K" }] }
+SRAM = { size = "64K", description = "The first 32 KB with parity" }
+CCM = { size = "16K" }
+
+[memories.USBRAM]
+size = "1K"
+peripheral = ["USB", "CAN"]
+spread = false
+
+[[memories]]
+chips = ["STM32F303x8", "STM32F328"]
+base = "STM32F303xC"
+ref = "RM0316 3.1, 3.2, 3.3, 4.2.1, 4.2.3"
+calibration = "stm32f3xx_ll_adc.h"
+FLASH = { size = { 6 = "32K", 8 = "64K" }, sectors = [{ count = 32, size = "2K" }] }
+SRAM = { size = "12K", description = "With parity" }
+CCM = { size = "4K" }
+
+[[memories]]
+chips = ["STM32F334"]
+base = "STM32F303xC"
+ref = "RM0364 2.1, 2.2, 2.3, 3.2.1, 3.2.3"
+calibration = "stm32f3xx_ll_adc.h"
+FLASH = { size = { 4 = "16K", 6 = "32K", 8 = "64K" }, sectors = [{ count = 32, size = "2K" }] }
+SRAM = { size = "12K", description = "With parity" }
+CCM = { size = "4K" }
+factory = { UID = { ref = "RM0364 32.1" }, FLASH_SIZE = { ref = "RM0364 32.2" } }
+
+# F358 is F303xC without the regulator and USB
+[[memories]]
+chips = ["STM32F358"]
+base = "STM32F303xC"
+ref = "RM0316 3.1, 3.2, 3.3, 4.2.1, 4.2.3"
+calibration = "stm32f3xx_ll_adc.h"
+
+# The table in RM0313 29.3 has 2 x 16 bits in a word of USBRAM, but offsets in 29.6.2 and
+# PMA_ACCESS of the ST driver are for 1 x 16 bits. Sizes of SRAM of x8 and xB are only in
+# STM32_open_pin_data and in the pack description.
+[[memories]]
+chips = ["STM32F373", "STM32F378"]
+base = "STM32F303xC"
+ref = "RM0313 2.1, 2.2, 2.3, 3.2.1, 3.2.3"
+calibration = "stm32f3xx_ll_adc.h"
+FLASH = { size = { 8 = "64K", B = "128K", C = "256K" } }
+SRAM = { size = { 8 = "16K", B = "24K", C = "32K" }, description = "With parity" }
+CCM = false
+USBRAM = { ref = "RM0313 2.2.2, 29.6.2" }
+factory = { UID = { ref = "RM0313 32.1" }, FLASH_SIZE = { ref = "RM0313 32.2" } }
+
+# F4
+
+[[memories]]
+chips = ["STM32F405"]
+base = "STM32F407"
+ref = "RM0090 2.1, 2.3, 3.3, 3.6.2, 3.8, 5.1.2, DS8626 table 2"
+calibration = "DS8626"
+
+[[memories]]
+chips = ["STM32F415", "STM32F417"]
+base = "STM32F407"
+ref = "RM0090 2.1, 2.3, 3.3, 3.6.2, 3.8, 5.1.2"
+calibration = "stm32f4xx_ll_adc.h"
+
+[[memories]]
+chips = ["STM32F401x?"]
+base = "STM32F407"
+ref = "RM0368 2.1, 2.3.1, 3.3, 3.5.2, 3.7"
+calibration = "stm32f4xx_ll_adc.h"
+SRAM1 = { size = { B = "64K", C = "64K", D = "96K", E = "96K" } }
+SRAM2 = false
+CCM = false
+BKPSRAM = false
+factory = { UID = { ref = "RM0368 24.1" }, FLASH_SIZE = { ref = "RM0368 24.2" } }
+
+[memories.FLASH]
+size = { B = "128K", C = "256K", D = "384K", E = "512K" }
+sectors = [{ count = 4, size = "16K" }, { count = 1, size = "64K" }, { count = 3, size = "128K" }]
+
+[[memories]]
+chips = ["STM32F410??"]
+base = "STM32F407"
+ref = "RM0401 2.1, 2.3, 3.3, 3.5.2, 3.7"
+calibration = "stm32f4xx_ll_adc.h"
+SRAM1 = { size = "32K" }
+SRAM2 = false
+CCM = false
+BKPSRAM = false
+factory = { UID = { ref = "RM0401 27.1" }, FLASH_SIZE = { ref = "RM0401 27.2" } }
+
+[memories.FLASH]
+size = { 8 = "64K", B = "128K" }
+sectors = [{ count = 4, size = "16K" }, { count = 1, size = "64K" }]
+
+[[memories]]
+chips = ["STM32F411"]
+base = "STM32F407"
+ref = "RM0383 2.1, 2.3.1, 3.3, 3.5.2, 3.7"
+calibration = "stm32f4xx_ll_adc.h"
+SRAM1 = { size = "128K" }
+SRAM2 = false
+CCM = false
+BKPSRAM = false
+factory = { UID = { ref = "RM0383 24.1" }, FLASH_SIZE = { ref = "RM0383 24.2" } }
+
+[memories.FLASH]
+size = { C = "256K", E = "512K" }
+sectors = [{ count = 4, size = "16K" }, { count = 1, size = "64K" }, { count = 3, size = "128K" }]
+
+[[memories]]
+chips = ["STM32F412??"]
+base = "STM32F407"
+ref = "RM0402 2.1, 2.3, 3.3, 3.5.2, 3.7"
+calibration = "stm32f4xx_ll_adc.h"
+SRAM1 = { size = "256K" }
+SRAM2 = false
+CCM = false
+BKPSRAM = false
+factory = { UID = { ref = "RM0402 31.1" }, FLASH_SIZE = { ref = "RM0402 31.2" } }
+
+[[memories]]
+chips = ["STM32F413", "STM32F423"]
+base = "STM32F407"
+ref = "RM0430 2.1, 2.3, 3.3, 3.5.2, 3.7"
+calibration = "stm32f4xx_ll_adc.h"
+SRAM1 = { size = "256K" }
+CCM = false
+BKPSRAM = false
+factory = { UID = { ref = "RM0430 35.1" }, FLASH_SIZE = { ref = "RM0430 35.2" } }
+
+[memories.FLASH]
+size = { G = "1M", H = "1536K" }
+sectors = [{ count = 4, size = "16K" }, { count = 1, size = "64K" }, { count = 11, size = "128K" }]
+
+[memories.SRAM2]
+description = "At the other address it is at buses I and D of the core"
+base = 0x20040000
+size = "64K"
+aliases = [0x10000000]
+
+# Two banks of 1 MB have the same sectors. The one with 1 MB has one bank, as after delivery:
+# with the option bit DB1M it has two banks of 512 KB.
+[[memories]]
+chips = ["STM32F427", "STM32F429", "STM32F437", "STM32F439"]
+base = "STM32F407"
+ref = "RM0090 2.1, 2.3, 3.4, 3.6.2, 3.8, 5.1.2"
+calibration = "stm32f4xx_ll_adc.h"
+SRAM1 = { dma = ["DMA1", "DMA2", "ETH", "OTG_HS", "LTDC", "DMA2D"] }
+SRAM2 = { dma = ["DMA1", "DMA2", "ETH", "OTG_HS", "LTDC", "DMA2D"] }
+SYSTEM = { dma = ["DMA1", "DMA2", "ETH", "OTG_HS", "LTDC", "DMA2D"] }
+OTP = { dma = ["DMA1", "DMA2", "ETH", "OTG_HS", "LTDC", "DMA2D"] }
+
+[memories.FLASH]
+description = "Main memory, two banks when it has 2 MB"
+size = { E = "512K", G = "1M", I = "2M" }
+sectors = [
+    { count = 4, size = "16K" }, { count = 1, size = "64K" }, { count = 7, size = "128K" },
+    { count = 4, size = "16K" }, { count = 1, size = "64K" }, { count = 7, size = "128K" }]
+dma = ["DMA1", "DMA2", "ETH", "OTG_HS", "LTDC", "DMA2D"]
+
+[memories.SRAM3]
+base = 0x20020000
+size = "64K"
+access = "rwx"
+dma = ["DMA1", "DMA2", "ETH", "OTG_HS", "LTDC", "DMA2D"]
+
+[[memories]]
+chips = ["STM32F469", "STM32F479"]
+base = "STM32F407"
+ref = "RM0386 2.1, 2.3.1, 3.3.1, 3.3.4, 3.5, 5.1.4, DS11189 table 2, DS11118 table 2"
+calibration = "DS11189, DS11118"
+SRAM1 = { size = "160K", dma = ["DMA1", "DMA2", "ETH", "OTG_HS", "LTDC", "DMA2D"] }
+SYSTEM = { dma = ["DMA1", "DMA2", "ETH", "OTG_HS", "LTDC", "DMA2D"] }
+OTP = { dma = ["DMA1", "DMA2", "ETH", "OTG_HS", "LTDC", "DMA2D"] }
+factory = { UID = { ref = "RM0386 38.1" }, FLASH_SIZE = { ref = "RM0386 38.2" } }
+
+[memories.FLASH]
+description = "Main memory, two banks when it has 2 MB"
+size = { E = "512K", G = "1M", I = "2M" }
+sectors = [
+    { count = 4, size = "16K" }, { count = 1, size = "64K" }, { count = 7, size = "128K" },
+    { count = 4, size = "16K" }, { count = 1, size = "64K" }, { count = 7, size = "128K" }]
+dma = ["DMA1", "DMA2", "ETH", "OTG_HS", "LTDC", "DMA2D"]
+
+[memories.SRAM2]
+base = 0x20028000
+size = "32K"
+dma = ["DMA1", "DMA2", "ETH", "OTG_HS", "LTDC", "DMA2D"]
+
+[memories.SRAM3]
+base = 0x20030000
+size = "128K"
+access = "rwx"
+dma = ["DMA1", "DMA2", "ETH", "OTG_HS", "LTDC", "DMA2D"]
+
+[[memories]]
+chips = ["STM32F446"]
+base = "STM32F407"
+ref = "RM0390 2.1, 2.2.3, 3.3, 3.5.2, 3.7, 5.1.2"
+calibration = "stm32f4xx_ll_adc.h"
+CCM = false
+factory = { UID = { ref = "RM0390 34.1" }, FLASH_SIZE = { ref = "RM0390 34.2" } }
+
+[memories.FLASH]
+size = { C = "256K", E = "512K" }
+sectors = [{ count = 4, size = "16K" }, { count = 1, size = "64K" }, { count = 3, size = "128K" }]
+
+# L1. RM0038 has sizes only for the biggest MCU of each category, smaller ones are by
+# datasheets. L100 doesn't have the calibration of the temperature sensor.
+
+# Cat.1
+[[memories]]
+chips = ["STM32L100xB"]
+base = "STM32L152xE"
+ref = "RM0038 2.1, 2.4, 2.5, 3.2, 3.4.2, 3.4.3, DocID024295 table 1"
+calibration = "DocID024295"
+EEPROM = { size = "2K", banks = false }
+SRAM = { size = { 6 = "4K", 8 = "8K", B = "10K" } }
+SYSTEM = { size = "4K", banks = false }
+
+[memories.FLASH]
+size = { 6 = "32K", 8 = "64K", B = "128K" }
+banks = false
+sectors = [{ count = 512, size = 256 }]
+
+[memories.factory]
+UID = { address = [0x1FF80050, 0x1FF80054, 0x1FF80064] }
+FLASH_SIZE = { address = 0x1FF8004C }
+VREFINT_CAL = { address = 0x1FF80078 }
+TS_CAL1 = false
+TS_CAL2 = false
+
+# Cat.2, STM32_open_pin_data has 10 KB of SRAM for all of them
+[[memories]]
+chips = ["STM32L100xBA"]
+base = "STM32L152xE"
+ref = "RM0038 2.1, 2.4, 2.5, 3.2, 3.4.2, 3.4.3, DocID025966 table 2"
+calibration = "DocID025966"
+EEPROM = { size = "2K", banks = false }
+SRAM = { size = { 6 = "4K", 8 = "8K", B = "16K" } }
+SYSTEM = { size = "4K", banks = false }
+
+[memories.FLASH]
+size = { 6 = "32K", 8 = "64K", B = "128K" }
+banks = false
+sectors = [{ count = 512, size = 256 }]
+
+[memories.factory]
+UID = { address = [0x1FF80050, 0x1FF80054, 0x1FF80064] }
+FLASH_SIZE = { address = 0x1FF8004C }
+VREFINT_CAL = { address = 0x1FF80078 }
+TS_CAL1 = false
+TS_CAL2 = false
+
+# Cat.1
+[[memories]]
+chips = ["STM32L151xB", "STM32L152xB"]
+base = "STM32L152xE"
+ref = "RM0038 2.1, 2.4, 2.5, 3.2, 3.4.2, 3.4.3, DocID17659 table 2"
+calibration = "stm32l151xb.h, stm32l152xb.h, stm32l1xx_ll_adc.h"
+EEPROM = { size = "4K", banks = false }
+SRAM = { size = { 6 = "10K", 8 = "10K", B = "16K" } }
+SYSTEM = { size = "4K", banks = false }
+
+[memories.FLASH]
+size = { 6 = "32K", 8 = "64K", B = "128K" }
+banks = false
+sectors = [{ count = 512, size = 256 }]
+
+[memories.factory]
+UID = { address = [0x1FF80050, 0x1FF80054, 0x1FF80064] }
+FLASH_SIZE = { address = 0x1FF8004C }
+VREFINT_CAL = { address = 0x1FF80078 }
+TS_CAL1 = { address = 0x1FF8007A }
+TS_CAL2 = { address = 0x1FF8007E }
+
+# Cat.2
+[[memories]]
+chips = ["STM32L151xBA", "STM32L152xBA"]
+base = "STM32L152xE"
+ref = "RM0038 2.1, 2.4, 2.5, 3.2, 3.4.2, 3.4.3, DocID024330 table 2"
+calibration = "DocID024330"
+EEPROM = { size = "4K", banks = false }
+SRAM = { size = { 6 = "16K", 8 = "32K", B = "32K" } }
+SYSTEM = { size = "4K", banks = false }
+
+[memories.FLASH]
+size = { 6 = "32K", 8 = "64K", B = "128K" }
+banks = false
+sectors = [{ count = 512, size = 256 }]
+
+[memories.factory]
+UID = { address = [0x1FF80050, 0x1FF80054, 0x1FF80064] }
+FLASH_SIZE = { address = 0x1FF8004C }
+VREFINT_CAL = { address = 0x1FF80078 }
+TS_CAL1 = { address = 0x1FF8007A }
+TS_CAL2 = { address = 0x1FF8007E }
+
+# Cat.3, sizes of SRAM and of EEPROM of L100 are by STM32_open_pin_data and headers
+[[memories]]
+chips = ["STM32L100xC"]
+base = "STM32L152xE"
+ref = "RM0038 2.1, 2.4, 2.5, 3.2, 3.4.2, 3.4.3"
+calibration = "stm32l100xc.h, stm32l1xx_ll_adc.h"
+FLASH = { size = "256K", banks = false }
+EEPROM = { size = "4K", banks = false }
+SRAM = { size = "16K" }
+SYSTEM = { banks = false }
+factory = { TS_CAL1 = false, TS_CAL2 = false }
+
+[[memories]]
+chips = [
+    "STM32L151xC", "STM32L151xCA", "STM32L152xC", "STM32L152xCA", "STM32L162xC",
+    "STM32L162xCA"]
+base = "STM32L152xE"
+ref = "RM0038 2.1, 2.4, 2.5, 3.2, 3.4.2, 3.4.3"
+calibration = "CMSIS headers of L1, stm32l1xx_ll_adc.h"
+FLASH = { size = "256K", banks = false }
+EEPROM = { size = "8K", banks = false }
+SRAM = { size = "32K" }
+SYSTEM = { banks = false }
+
+# Cat.4
+[[memories]]
+chips = ["STM32L151xD", "STM32L152xD", "STM32L162xD"]
+base = "STM32L152xE"
+ref = "RM0038 2.1, 2.4, 2.5, 3.2, 3.4.2, 3.4.3, DS8576 table 2, DS8669 table 1"
+calibration = "DS8576, DS8669"
+FLASH = { size = "384K", sectors = [{ count = 768, size = 256 }] }
+EEPROM = { size = "12K" }
+SRAM = { size = "48K" }
+
+# Cat.6, there is a hole between banks: 0x08030000 to 0x0803FFFF
+[[memories]]
+chips = ["STM32L151xDx", "STM32L152xDx", "STM32L162xDx"]
+base = "STM32L152xE"
+ref = "RM0038 2.1, 2.4, 2.5, 3.2, 3.4.2, 3.4.3, DocID027267 table 1, DocID027268 table 1"
+calibration = "DocID027267, DocID027268"
+FLASH = { size = "384K", banks = { count = 2, step = "256K" }, sectors = [{ count = 768, size = 256 }] }
+
+# Cat.5
+[[memories]]
+chips = ["STM32L151xE", "STM32L162xE"]
+base = "STM32L152xE"
+ref = "RM0038 2.1, 2.4, 2.5, 3.2, 3.4.2, 3.4.3"
+calibration = "CMSIS headers of L1, stm32l1xx_ll_adc.h"
+
+# L4. SRAM2 of small ones is probably also right after SRAM1, but RM0394 doesn't say it.
+
+[[memories]]
+chips = ["STM32L412", "STM32L422"]
+base = "STM32L476"
+ref = "RM0394 2.1, 2.2, 2.4, 3.3.1, 3.3.7"
+calibration = "stm32l4xx_ll_adc.h"
+SRAM1 = { size = "32K" }
+SRAM2 = { size = "8K" }
+SYSTEM = { size = "28K", banks = false }
+
+[memories.FLASH]
+size = { 8 = "64K", B = "128K" }
+banks = false
+sectors = [{ count = 64, size = "2K" }]
+
+[memories.USBRAM]
+description = "Packet memory of USB"
+base = 0x40006C00
+size = "1K"
+access = "rw"
+dma = []
+peripheral = "USB"
+ref = "RM0394 2.2.2, 46.3, 46.6.2"
+
+[memories.factory]
+UID = { ref = "RM0394 48.1" }
+FLASH_SIZE = { ref = "RM0394 48.2" }
+TS_CAL2 = { temperature = 130 }
+
+[[memories]]
+chips = ["STM32L431", "STM32L432", "STM32L433", "STM32L442", "STM32L443"]
+base = "STM32L476"
+ref = "RM0394 2.1, 2.2, 2.4, 3.3.1, 3.3.7"
+calibration = "stm32l4xx_ll_adc.h"
+SRAM1 = { size = "48K" }
+SRAM2 = { size = "16K" }
+SYSTEM = { size = "28K", banks = false }
+
+[memories.FLASH]
+size = { B = "128K", C = "256K" }
+banks = false
+sectors = [{ count = 128, size = "2K" }]
+
+[memories.USBRAM]
+description = "Packet memory of USB"
+base = 0x40006C00
+size = "1K"
+access = "rw"
+dma = []
+peripheral = "USB"
+ref = "RM0394 2.2.2, 46.3, 46.6.2"
+
+[memories.factory]
+UID = { ref = "RM0394 48.1" }
+FLASH_SIZE = { ref = "RM0394 48.2" }
+TS_CAL2 = { temperature = 130 }
+
+[[memories]]
+chips = ["STM32L451", "STM32L452", "STM32L462"]
+base = "STM32L476"
+ref = "RM0394 2.1, 2.2, 2.4, 3.3.1, 3.3.7"
+calibration = "stm32l4xx_ll_adc.h"
+SRAM1 = { size = "128K" }
+SYSTEM = { size = "28K", banks = false }
+
+[memories.FLASH]
+size = { C = "256K", E = "512K" }
+banks = false
+
+[memories.USBRAM]
+description = "Packet memory of USB"
+base = 0x40006C00
+size = "1K"
+access = "rw"
+dma = []
+peripheral = "USB"
+ref = "RM0394 2.2.2, 46.3, 46.6.2"
+
+[memories.factory]
+UID = { ref = "RM0394 48.1" }
+FLASH_SIZE = { ref = "RM0394 48.2" }
+TS_CAL2 = { temperature = 130 }
+
+[[memories]]
+chips = ["STM32L471", "STM32L475", "STM32L486"]
+base = "STM32L476"
+ref = "RM0351 2.1, 2.2, 2.4, 3.3.1, 3.3.7, 3.3.8"
+calibration = "stm32l4xx_ll_adc.h"
+
+[[memories]]
+chips = ["STM32L496", "STM32L4A6"]
+base = "STM32L476"
+ref = "RM0351 2.1, 2.2, 2.4, 3.3.1, 3.3.7, 3.3.8"
+calibration = "stm32l4xx_ll_adc.h"
+SRAM1 = { size = "256K" }
+SRAM2 = { size = "64K", aliases = [0x20040000] }
+FLASH = { size = { E = "512K", G = "1M" } }
+factory = { TS_CAL2 = { temperature = 130 } }

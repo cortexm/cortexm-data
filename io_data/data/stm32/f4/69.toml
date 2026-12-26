@@ -2,7 +2,8 @@
 #
 # Derived from SVD file STM32F469, CMSIS header stm32f469xx (Apache-2.0)
 # and STM32_open_pin_data (BSD-3-Clause) of STMicroelectronics, changed:
-# blocks are the ones of other chips.
+# blocks are the ones of other chips, memories by manuals are from
+# docs/import/memories.toml.
 #
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
@@ -24,6 +25,72 @@ reset_value = { CALIB = 0x4000493E }
 
 [core.FPU]
 irq = { FPU = 81 }
+
+[memory]
+ref = "RM0386 2.1, 2.3.1, 3.3.1, 3.3.4, 3.5, 5.1.4, DS11189 table 2, DS11118 table 2"
+
+[memory.FLASH]
+description = "Main memory, two banks when it has 2 MB"
+base = 0x08000000
+size = { E = "512K", G = "1M", I = "2M" }
+access = "rx"
+dma = ["DMA1", "DMA2", "ETH", "OTG_HS", "LTDC", "DMA2D"]
+sectors = [{ count = 4, size = "16K" }, { count = 1, size = "64K" }, { count = 7, size = "128K" }, { count = 4, size = "16K" }, { count = 1, size = "64K" }, { count = 7, size = "128K" }]
+program = [1, 2, 4, 8]
+
+[memory.SRAM1]
+base = 0x20000000
+size = "160K"
+access = "rwx"
+dma = ["DMA1", "DMA2", "ETH", "OTG_HS", "LTDC", "DMA2D"]
+
+[memory.SRAM2]
+base = 0x20028000
+size = "32K"
+access = "rwx"
+dma = ["DMA1", "DMA2", "ETH", "OTG_HS", "LTDC", "DMA2D"]
+
+[memory.CCM]
+description = "Core coupled memory"
+base = 0x10000000
+size = "64K"
+access = "rw"
+dma = []
+
+[memory.BKPSRAM]
+description = "Backup SRAM, writing needs PWR.CR.DBP"
+base = 0x40024000
+size = "4K"
+access = "rw"
+dma = ["DMA2"]
+backup = true
+
+[memory.SYSTEM]
+description = "Bootloader of ST"
+base = 0x1FFF0000
+size = "30K"
+access = "rx"
+dma = ["DMA1", "DMA2", "ETH", "OTG_HS", "LTDC", "DMA2D"]
+
+[memory.OTP]
+description = "16 blocks of 32 bytes and one lock byte for each of them"
+base = 0x1FFF7800
+size = 528
+access = "r"
+dma = ["DMA1", "DMA2", "ETH", "OTG_HS", "LTDC", "DMA2D"]
+
+[memory.SRAM3]
+base = 0x20030000
+size = "128K"
+access = "rwx"
+dma = ["DMA1", "DMA2", "ETH", "OTG_HS", "LTDC", "DMA2D"]
+
+[factory]
+UID = { address = 0x1FFF7A10, size = 12, description = "Unique ID", ref = "RM0386 38.1" }
+FLASH_SIZE = { address = 0x1FFF7A22, size = 2, description = "Size of flash in KB", ref = "RM0386 38.2" }
+VREFINT_CAL = { address = 0x1FFF7A2A, size = 2, temperature = 30, vdda = 3300, ref = "DS11189, DS11118" }
+TS_CAL1 = { address = 0x1FFF7A2C, size = 2, temperature = 30, vdda = 3300, ref = "DS11189, DS11118" }
+TS_CAL2 = { address = 0x1FFF7A2E, size = 2, temperature = 110, vdda = 3300, ref = "DS11189, DS11118" }
 
 # as STM32F407.TIM2
 [TIM2]

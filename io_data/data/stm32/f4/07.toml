@@ -43,7 +43,7 @@ irq = { FPU = 81 }
 
 # F407xE and xG, who can access a memory is by the bus matrix (RM0090 figure 1)
 [memory]
-ref = "RM0090 2.1, 2.3, 3.4, 3.7.5, 5.1.2, DS8626 table 2"
+ref = "RM0090 2.1, 2.3, 3.3, 3.6.2, 3.8, 5.1.2, DS8626 table 2"
 
 # which sizes can be programmed depends on the supply voltage
 [memory.FLASH]

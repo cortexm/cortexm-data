@@ -2,7 +2,8 @@
 #
 # Derived from SVD file STM32F0x8, CMSIS header stm32f098xx (Apache-2.0)
 # and STM32_open_pin_data (BSD-3-Clause) of STMicroelectronics, changed:
-# blocks are the ones of other chips.
+# blocks are the ones of other chips, memories by manuals are from
+# docs/import/memories.toml.
 #
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
@@ -21,6 +22,9 @@ description = "STM32F098xC"
 imported = true
 incomplete = false
 svd = "STM32F0x8"
+
+[memory.FLASH]
+size = "256K"
 
 # as STM32F072.PWR, differences: 3 in header
 # not in the header: CR.PVDE CR.PLS CSR.PVDO

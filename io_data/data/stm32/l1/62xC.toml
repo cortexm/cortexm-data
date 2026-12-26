@@ -2,7 +2,8 @@
 #
 # Derived from SVD file STM32L162, CMSIS header stm32l162xc (Apache-2.0)
 # and STM32_open_pin_data (BSD-3-Clause) of STMicroelectronics, changed:
-# blocks are the ones of other chips.
+# blocks are the ones of other chips, memories by manuals are from
+# docs/import/memories.toml.
 #
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
@@ -19,6 +20,17 @@ description = "STM32L162xC"
 imported = true
 incomplete = false
 svd = "STM32L162"
+
+[memory.EEPROM]
+size = "8K"
+
+[memory.SRAM]
+size = "32K"
+
+[factory]
+VREFINT_CAL = { ref = "CMSIS headers of L1, stm32l1xx_ll_adc.h" }
+TS_CAL1 = { address = 0x1FF800FA, size = 2, temperature = 30, vdda = 3000, ref = "CMSIS headers of L1, stm32l1xx_ll_adc.h" }
+TS_CAL2 = { address = 0x1FF800FE, size = 2, temperature = 110, vdda = 3000, ref = "CMSIS headers of L1, stm32l1xx_ll_adc.h" }
 
 # as STM32L152xE.TIM5
 [TIM5]

@@ -2,22 +2,31 @@
 #
 # Derived from SVD file STM32F0x8, CMSIS header stm32f078xx (Apache-2.0)
 # and STM32_open_pin_data (BSD-3-Clause) of STMicroelectronics, changed:
-# blocks are the ones of other chips.
+# blocks are the ones of other chips, memories by manuals are from
+# docs/import/memories.toml.
 #
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
+#
+# Only what differs from STM32F070xB is here, both have the same DEV_ID.
 
+include = ["STM32F070xB"]
 description = "STM32F078xB"
 imported = true
+incomplete = false
 svd = "STM32F0x8"
 
-[core]
-block = "cm0"
-priority_bits = 2
-interrupts = 32
+[memory]
+ref = "RM0091 2.1, 2.2, 2.3, 3.2.1, 3.2.2"
 
-[core.SYSTICK]
-reset_value = { CALIB = 0x40001770 }
+[memory.USBRAM]
+peripheral = ["USB", "CAN"]
+ref = "RM0091 2.2.2, 30.3, 30.6.2"
+
+[factory]
+UID = { address = 0x1FFFF7AC, size = 12, description = "Unique ID", ref = "RM0091 33.1" }
+FLASH_SIZE = { ref = "RM0091 33.2" }
+TS_CAL2 = { address = 0x1FFFF7C2, size = 2, temperature = 110, vdda = 3300, ref = "stm32f0xx_ll_adc.h" }
 
 # as STM32F072.TIM2
 [TIM2]
@@ -26,98 +35,46 @@ base = 0x40000000
 features = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "occs"]
 irq = { TIM2 = 15 }
 
-# as STM32F072.TIM3
-[TIM3]
-block = "tim_v1"
-base = 0x40000400
-features = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "occs"]
-irq = { TIM3 = 16 }
-
 # as STM32F072.TIM6
 [TIM6]
 block = "tim_v1_basic"
-base = 0x40001000
 features = ["trgo", "dma"]
-irq = { TIM6_DAC = 17 }
+irq = { TIM6_DAC = 17, TIM6 = false }
 
 # as STM32F072.TIM7
 [TIM7]
 block = "tim_v1_basic"
-base = 0x40001400
 features = ["trgo", "dma"]
-irq = { TIM7 = 18 }
-
-# as STM32F072.TIM14
-[TIM14]
-block = "tim_v1_1ch_f0"
-base = 0x40002000
-features = ["ch1"]
-irq = { TIM14 = 19 }
 
 # as STM32F072.RTC, differences: 10 in SVD
 [RTC]
 block = "rtc_v2_f0"
-base = 0x40002800
-irq = { RTC = 2 }
-
-# as STM32F072.WWDG
-[WWDG]
-block = "wwdg_v1"
-base = 0x40002C00
-irq = { WWDG = 0 }
-
-# as STM32F072.IWDG
-[IWDG]
-block = "iwdg_v2"
-base = 0x40003000
+features = []
 
 # as STM32F072.SPI2
 [SPI2]
-block = "spi_v2"
-base = 0x40003800
 features = ["i2s"]
-irq = { SPI2 = 26 }
 
 # as STM32F072.USART2
 [USART2]
 block = "usart_v2_f0"
-base = 0x40004400
 features = ["uart", "sync", "smartcard"]
-irq = { USART2 = 28 }
 
 # as STM32F072.USART3
 [USART3]
 block = "usart_v2_f0_basic"
-base = 0x40004800
 features = ["sync"]
-irq = { USART3_4 = 29 }
+irq = { USART3_4 = 29, USART3_4_5_6 = false }
 
 # as STM32F072.USART4
 [USART4]
 block = "usart_v2_f0_basic"
-base = 0x40004C00
 features = ["sync"]
-irq = { USART3_4 = 29 }
+irq = { USART3_4 = 29, USART3_4_5_6 = false }
 
 # as STM32F072.I2C1
 [I2C1]
-block = "i2c_v2"
-base = 0x40005400
 features = ["wakeup", "smbus"]
-irq = { I2C1 = 23 }
-
-# as STM32F072.I2C2
-[I2C2]
-block = "i2c_v2"
-base = 0x40005800
-irq = { I2C2 = 24 }
-
-# as STM32F072.USB
-[USB]
-block = "usb_v1"
-base = 0x40005C00
-features = ["lpm", "bcd"]
-irq = { USB = 31 }
 
 # as STM32F072.CAN
 [CAN]
@@ -135,8 +92,8 @@ irq = { RCC_CRS = 4 }
 # not in the header: CR.PVDE CR.PLS CSR.PVDO
 [PWR]
 block = "pwr_f0"
-base = 0x40007000
 irq = { PVD = 1 }
+features = []
 
 # as STM32F072.DAC
 [DAC]
@@ -157,7 +114,7 @@ irq = { CEC_CAN = 30 }
 # not in the header: CFGR2.PVD_LOCK
 [SYSCFG]
 block = "syscfg_f0"
-base = 0x40010000
+features = []
 
 # as STM32F072.COMP
 [COMP]
@@ -168,83 +125,35 @@ irq = { ADC_COMP = 12 }
 # as STM32F072.EXTI, differences: 4 in SVD
 [EXTI]
 block = "exti_f0"
-base = 0x40010400
-irq = { EXTI0_1 = 5, EXTI2_3 = 6, EXTI4_15 = 7 }
+features = []
+reset_value = { IMR = false }
 
 # as STM32F072.ADC
 [ADC]
-block = "adc_f0"
-base = 0x40012400
 features = ["vbat"]
-irq = { ADC_COMP = 12 }
+irq = { ADC_COMP = 12, ADC = false }
 
 # as STM32F072.ADC_COMMON
 [ADC_COMMON]
-block = "adc_common_f0"
-base = 0x40012708
 features = ["vbat"]
-
-# as STM32F072.TIM1
-[TIM1]
-block = "tim_v1_advanced"
-base = 0x40012C00
-features = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "occs"]
-irq = { TIM1_BRK_UP_TRG_COM = 13, TIM1_CC = 14 }
 
 # as STM32F072.SPI1
 [SPI1]
-block = "spi_v2"
-base = 0x40013000
 features = ["i2s"]
-irq = { SPI1 = 25 }
 
 # as STM32F072.USART1
 [USART1]
 block = "usart_v2_f0"
-base = 0x40013800
 features = ["uart", "sync", "smartcard"]
-irq = { USART1 = 27 }
-
-# as STM32F072.TIM15
-[TIM15]
-block = "tim_v1_2ch_break"
-base = 0x40014000
-features = ["ch1", "ch2", "slave", "trgo", "dma", "dma_ch2", "break"]
-irq = { TIM15 = 20 }
-
-# as STM32F072.TIM16
-[TIM16]
-block = "tim_v1_1ch_break"
-base = 0x40014400
-features = ["ch1", "dma", "break"]
-irq = { TIM16 = 21 }
-
-# as STM32F072.TIM17
-[TIM17]
-block = "tim_v1_1ch_break"
-base = 0x40014800
-features = ["ch1", "dma", "break"]
-irq = { TIM17 = 22 }
-
-# as STM32F072.DBGMCU
-[DBGMCU]
-block = "dbgmcu_f0"
-base = 0x40015800
 
 # as STM32F072.DMA1
 [DMA1]
 block = "bdma_v1"
-base = 0x40020000
-irq = { DMA1_CH1 = 9, DMA1_CH2_3 = 10, DMA1_CH4_5_6_7 = 11 }
+irq = { DMA1_CH4_5_6_7 = 11, DMA1_CH4_5 = false }
 
 [DMA1.requests]
-ADC = { 1 = "ADC_DMA_RMP=CH1", 2 = "ADC_DMA_RMP=CH2" }
-SPI1_RX = { 2 = true }
-SPI1_TX = { 3 = true }
 SPI2_RX = { 4 = "SPI2_DMA_RMP=CH4_CH5", 6 = "SPI2_DMA_RMP=CH6_CH7" }
 SPI2_TX = { 5 = "SPI2_DMA_RMP=CH4_CH5", 7 = "SPI2_DMA_RMP=CH6_CH7" }
-USART1_RX = { 3 = "USART1_RX_DMA_RMP=CH3", 5 = "USART1_RX_DMA_RMP=CH5" }
-USART1_TX = { 2 = "USART1_TX_DMA_RMP=CH2", 4 = "USART1_TX_DMA_RMP=CH4" }
 USART2_RX = { 5 = "USART2_DMA_RMP=CH5_CH4", 6 = "USART2_DMA_RMP=CH6_CH7" }
 USART2_TX = { 4 = "USART2_DMA_RMP=CH5_CH4", 7 = "USART2_DMA_RMP=CH6_CH7" }
 USART3_RX = { 6 = "USART3_DMA_RMP=CH6_CH7", 3 = "USART3_DMA_RMP=CH3_CH2" }
@@ -253,33 +162,18 @@ USART4_RX = { 6 = true }
 USART4_TX = { 7 = true }
 I2C1_RX = { 3 = "I2C1_DMA_RMP=CH3_CH2", 7 = "I2C1_DMA_RMP=CH7_CH6" }
 I2C1_TX = { 2 = "I2C1_DMA_RMP=CH3_CH2", 6 = "I2C1_DMA_RMP=CH7_CH6" }
-I2C2_RX = { 5 = true }
-I2C2_TX = { 4 = true }
 DAC_CH1 = { 3 = true }
 DAC_CH2 = { 4 = true }
 TIM1_CH1 = { 2 = "TIM1_DMA_RMP=CH2_CH3_CH5", 6 = "TIM1_DMA_RMP=CH6" }
 TIM1_CH2 = { 3 = "TIM1_DMA_RMP=CH2_CH3_CH5", 6 = "TIM1_DMA_RMP=CH6" }
 TIM1_CH3 = { 5 = "TIM1_DMA_RMP=CH2_CH3_CH5", 6 = "TIM1_DMA_RMP=CH6" }
-TIM1_CH4 = { 4 = true }
-TIM1_UP = { 5 = true }
-TIM1_TRIG = { 4 = true }
-TIM1_COM = { 4 = true }
 TIM2_CH1 = { 5 = true }
 TIM2_CH2 = { 3 = "TIM2_DMA_RMP=CH3_CH4", 7 = "TIM2_DMA_RMP=CH7" }
 TIM2_CH3 = { 1 = true }
 TIM2_CH4 = { 4 = "TIM2_DMA_RMP=CH3_CH4", 7 = "TIM2_DMA_RMP=CH7" }
 TIM2_UP = { 2 = true }
 TIM3_CH1 = { 4 = "TIM3_DMA_RMP=CH4", 6 = "TIM3_DMA_RMP=CH6" }
-TIM3_CH3 = { 2 = true }
-TIM3_CH4 = { 3 = true }
-TIM3_UP = { 3 = true }
 TIM3_TRIG = { 4 = "TIM3_DMA_RMP=CH4", 6 = "TIM3_DMA_RMP=CH6" }
-TIM6_UP = { 3 = true }
-TIM7_UP = { 4 = true }
-TIM15_CH1 = { 5 = true }
-TIM15_UP = { 5 = true }
-TIM15_TRIG = { 5 = true }
-TIM15_COM = { 5 = true }
 TIM16_CH1 = { 3 = "TIM16_DMA_RMP=CH3, TIM16_DMA_RMP2=BY_RMP", 4 = "TIM16_DMA_RMP=CH4, TIM16_DMA_RMP2=BY_RMP", 6 = "TIM16_DMA_RMP2=CH6" }
 TIM16_UP = { 3 = "TIM16_DMA_RMP=CH3, TIM16_DMA_RMP2=BY_RMP", 4 = "TIM16_DMA_RMP=CH4, TIM16_DMA_RMP2=BY_RMP", 6 = "TIM16_DMA_RMP2=CH6" }
 TIM17_CH1 = { 1 = "TIM17_DMA_RMP=CH1, TIM17_DMA_RMP2=BY_RMP", 2 = "TIM17_DMA_RMP=CH2, TIM17_DMA_RMP2=BY_RMP", 7 = "TIM17_DMA_RMP2=CH7" }
@@ -288,21 +182,12 @@ TIM17_UP = { 1 = "TIM17_DMA_RMP=CH1, TIM17_DMA_RMP2=BY_RMP", 2 = "TIM17_DMA_RMP=
 # as STM32F072.RCC, differences: 3 in SVD, 1 in header
 # not in the header: CSR.V18PWRRSTF
 [RCC]
-block = "rcc_f0"
-base = 0x40021000
 features = ["hsi48", "pll_hsi", "mco_div", "usart2sw"]
-irq = { RCC_CRS = 4 }
-
-# as STM32F072.FLASH
-[FLASH]
-block = "flash_f0"
-base = 0x40022000
-irq = { FLASH = 3 }
+irq = { RCC_CRS = 4, RCC = false }
 
 # as STM32F072.CRC
 [CRC]
 block = "crc_v2"
-base = 0x40023000
 
 # as STM32F072.TSC
 [TSC]
@@ -310,29 +195,12 @@ block = "tsc_v1"
 base = 0x40024000
 irq = { TSC = 8 }
 
-# as STM32F072.GPIOA
-[GPIOA]
-block = "gpio_v2_f0"
-base = 0x48000000
-features = ["brr", "lckr", "afr"]
-reset_value = { MODER = 0x28000000, OSPEEDR = 0x0C000000, PUPDR = 0x24000000 }
-
-# as STM32F072.GPIOB
-[GPIOB]
-block = "gpio_v2_f0"
-base = 0x48000400
-features = ["brr", "lckr", "afr"]
-
 # as STM32F072.GPIOC
 [GPIOC]
-block = "gpio_v2_f0"
-base = 0x48000800
 features = ["brr", "afr"]
 
 # as STM32F072.GPIOD
 [GPIOD]
-block = "gpio_v2_f0"
-base = 0x48000C00
 features = ["brr", "afr"]
 
 # as STM32F072.GPIOE
@@ -343,6 +211,4 @@ features = ["brr", "afr"]
 
 # as STM32F072.GPIOF
 [GPIOF]
-block = "gpio_v2_f0"
-base = 0x48001400
 features = ["brr", "afr"]

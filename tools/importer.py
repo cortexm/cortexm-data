@@ -57,9 +57,10 @@ _ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 _SVD_DIR = _ROOT / 'svd-stm32' / 'svd'
 _SOURCES = _ROOT / '_sources'
 _PINS = _SOURCES / 'STM32_open_pin_data' / 'mcu'
-_REQUESTS = (
-    pathlib.Path(__file__).resolve().parent.parent
-    / 'docs' / 'import' / 'dma_requests.toml')
+_BY_MANUAL = (
+    pathlib.Path(__file__).resolve().parent.parent / 'docs' / 'import')
+_REQUESTS = _BY_MANUAL / 'dma_requests.toml'
+_MEMORIES = _BY_MANUAL / 'memories.toml'
 
 # stm32f303xc.h, stm32l152xba.h, stm32f410cx.h
 _HEADER_NAME = re.compile(r'stm32([a-z]\d[0-9a-z]\d)([0-9a-z]{2,3})')
@@ -69,6 +70,9 @@ _DEVICE = re.compile(r'STM32(\w{4})(\w)(\w)(?:-([AX]))?')
 _PIN_DEVICE = re.compile(r'STM32(\w{4})(\w)(?:\(([^)]+)\)|(\w))\w*?x([A-Z]?)')
 # codes of FLASH size, ordered by the size
 _FLASH_CODES = '3468BZCDEYFGHI'
+# attributes of chip tables which are written as hexadecimal numbers
+_ADDRESSES = ('base', 'address', 'aliases')
+_HEXADECIMAL = (*_ADDRESSES, 'reset_value')
 # a part of a peripheral with an own instance in the header
 _PART = re.compile(
     r'(\w+?)_(Channel|Stream|Bank|Block|RequestGen|Filter|Layer|Monitor|Tim[A-F]'
@@ -1277,7 +1281,7 @@ def load_references(without=None):
 
 
 def _toml(value, is_hexadecimal=False):
-    """Value in TOML"""
+    """Value in TOML, addresses are always hexadecimal"""
     if isinstance(value, bool):
         return str(value).lower()
     if isinstance(value, int):
@@ -1286,23 +1290,23 @@ def _toml(value, is_hexadecimal=False):
         return json.dumps(value)
     if isinstance(value, dict):
         items = ', '.join(
-            f'{key} = {_toml(item, is_hexadecimal)}'
+            f'{key} = {_toml(item, is_hexadecimal or key in _ADDRESSES)}'
             for key, item in value.items())
         return f'{{ {items} }}'
     return f"[{', '.join(_toml(item, is_hexadecimal) for item in value)}]"
 
 
 def _table_lines(name, table, notes=()):
-    """Lines of the core or of one peripheral, notes are its comments
+    """Lines of the core, memories or of one peripheral, notes are its comments
 
-    Tables of the core, constants and requests have own headers.
+    Tables of the core, memories, constants and requests have own headers.
     """
     inner = {
         key: value for key, value in table.items()
         if isinstance(value, dict)
-        and (name == 'core' or key in ('values', 'requests'))}
+        and (name in ('core', 'memory') or key in ('values', 'requests'))}
     lines = [
-        f"{key} = {_toml(value, key in ('base', 'reset_value'))}"
+        f"{key} = {_toml(value, key in _HEXADECIMAL)}"
         for key, value in table.items() if key not in inner]
     result = ['', *(f'# {note}' for note in notes)]
     if lines:
@@ -1313,7 +1317,7 @@ def _table_lines(name, table, notes=()):
         result.append(f'[{name}.{key}]')
         result += [
             f"{_toml(item) if '.' in item else item} ="
-            f" {_toml(value, item == 'reset_value')}"
+            f" {_toml(value, item in _HEXADECIMAL)}"
             for item, value in items.items()]
     return result
 
@@ -1339,8 +1343,9 @@ def _difference(base, table):
     result = {}
     for key, value in table.items():
         old = base.get(key)
-        if key not in base or not isinstance(value, dict) or not isinstance(
-                old, dict):
+        # sizes of a memory are replaced as a whole, too
+        if key not in base or key == 'size' or not isinstance(
+                value, dict) or not isinstance(old, dict):
             if key not in base or old != value:
                 result[key] = value
         elif key == 'requests':
@@ -1448,21 +1453,80 @@ def _requests(table, proposal, names, remaps):
 
 
 @functools.cache
-def _request_groups():
-    """Groups of MCUs with DMA requests by manuals, see the file"""
-    with open(_REQUESTS, 'rb') as toml_file:
-        return tomllib.load(toml_file)['requests']
+def _groups(path):
+    """Groups of MCUs with data by manuals, see the files in docs/import"""
+    with open(path, 'rb') as toml_file:
+        (groups,) = tomllib.load(toml_file).values()
+    return groups
+
+
+def _group(path, chip):
+    """Group of the MCU, None when it isn't in the file"""
+    groups = [
+        group for group in _groups(path)
+        if chip != group['base'] and any(
+            fnmatch.fnmatchcase(chip, item) for item in group['chips'])]
+    if len(groups) > 1:
+        raise ValueError(f"{chip} is in more groups of {path}")
+    return groups[0] if groups else None
 
 
 def _request_group(chip):
     """Group of the MCU, None when it has the same requests as its reference"""
-    groups = [
-        group for group in _request_groups()
-        if chip != group['base'] and any(
-            fnmatch.fnmatchcase(chip, item) for item in group['chips'])]
-    if len(groups) > 1:
-        raise ValueError(f"{chip} is in more groups of {_REQUESTS}")
-    return groups[0] if groups else None
+    return _group(_REQUESTS, chip)
+
+
+def _merged(base, changes):
+    """Tables {name: attributes} with changed attributes, false removes them"""
+    result = {
+        name: base.get(name, {}) | item if isinstance(item, dict) else item
+        for name, item in {**base, **changes}.items()}
+    return {
+        name: {
+            key: value for key, value in item.items() if value is not False}
+        for name, item in result.items() if item is not False}
+
+
+def _memory_table(memory, codes, names, where):
+    """One memory with codes and peripherals of the MCU, None when it has none"""
+    owners = memory.get('peripheral', [])
+    owners = [owners] if isinstance(owners, str) else owners
+    if owners and owners[0] not in names:
+        return None
+    memory = memory | {
+        'dma': [name for name in memory['dma'] if name in names]}
+    if len(owners) > 1:
+        owners = [name for name in owners if name in names]
+        memory['peripheral'] = owners if len(owners) > 1 else owners[0]
+    if isinstance(memory['size'], dict):
+        unknown = [code for code in codes if code not in memory['size']]
+        if unknown or not codes:
+            raise ValueError(f"{where}: no size for {' '.join(unknown)}")
+        sizes = {code: memory['size'][code] for code in codes}
+        is_same = len(set(sizes.values())) == 1
+        memory['size'] = sizes[codes[0]] if is_same else sizes
+    return memory
+
+
+def _memories_by_manual(group, codes, names):
+    """Tuple (memory, factory): tables of the chip
+
+    Codes of FLASH size and names of peripherals are the ones of the MCU.
+    """
+    base = _reader.Data().chip_table(group['base'])
+    memories = _merged(
+        {name: item for name, item in base['memory'].items() if name.isupper()},
+        {name: item for name, item in group.items() if name.isupper()})
+    memories = {
+        name: _memory_table(item, codes, names, f"{group['chips']}.{name}")
+        for name, item in memories.items()}
+    factory = _merged(base['factory'], group.get('factory', {}))
+    for item in factory.values():
+        if 'temperature' in item:
+            item['ref'] = group['calibration']
+    return {
+        'ref': group['ref'],
+        **{name: item for name, item in memories.items() if item}}, factory
 
 
 def _requests_by_manual(group, dma, names):
@@ -1545,6 +1609,10 @@ def chip_table(mcu, proposals, references):
     if mcu.svd_name and mcu.svd_name != mcu.name:
         result['svd'] = mcu.svd_name
     result['core'] = _core_table(mcu, nearest)
+    group = _group(_MEMORIES, mcu.name)
+    if group:
+        result['memory'], result['factory'] = _memories_by_manual(
+            group, codes, names)
     done = {}
     for item in usable:
         result[item.instance.name] = _peripheral_table(
@@ -1562,7 +1630,8 @@ def _comment(mcu, proposals, unknown):
         f"Derived from {f'SVD file {mcu.svd_name}, ' if mcu.svd_name else ''}"
         f"CMSIS header {mcu.header_name} (Apache-2.0)",
         "and STM32_open_pin_data (BSD-3-Clause) of STMicroelectronics, changed:",
-        "blocks are the ones of other chips.", "",
+        "blocks are the ones of other chips, memories by manuals are from",
+        "docs/import/memories.toml.", "",
         "Imported by tools/importer.py, nobody has reviewed or measured it. Who"
         " fixes",
         "something here must change imported to \"changed\", then it isn't"

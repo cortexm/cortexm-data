@@ -2,7 +2,8 @@
 #
 # Derived from SVD file STM32F410, CMSIS header stm32f410tx (Apache-2.0)
 # and STM32_open_pin_data (BSD-3-Clause) of STMicroelectronics, changed:
-# blocks are the ones of other chips.
+# blocks are the ones of other chips, memories by manuals are from
+# docs/import/memories.toml.
 #
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
@@ -25,6 +26,45 @@ reset_value = { CALIB = 0x4000493E }
 
 [core.FPU]
 irq = { FPU = 81 }
+
+[memory]
+ref = "RM0401 2.1, 2.3, 3.3, 3.5.2, 3.7"
+
+[memory.FLASH]
+description = "Main memory"
+base = 0x08000000
+size = { 8 = "64K", B = "128K" }
+access = "rx"
+dma = ["DMA1", "DMA2"]
+sectors = [{ count = 4, size = "16K" }, { count = 1, size = "64K" }]
+program = [1, 2, 4, 8]
+
+[memory.SRAM1]
+base = 0x20000000
+size = "32K"
+access = "rwx"
+dma = ["DMA1", "DMA2"]
+
+[memory.SYSTEM]
+description = "Bootloader of ST"
+base = 0x1FFF0000
+size = "30K"
+access = "rx"
+dma = ["DMA1", "DMA2"]
+
+[memory.OTP]
+description = "16 blocks of 32 bytes and one lock byte for each of them"
+base = 0x1FFF7800
+size = 528
+access = "r"
+dma = ["DMA1", "DMA2"]
+
+[factory]
+UID = { address = 0x1FFF7A10, size = 12, description = "Unique ID", ref = "RM0401 27.1" }
+FLASH_SIZE = { address = 0x1FFF7A22, size = 2, description = "Size of flash in KB", ref = "RM0401 27.2" }
+VREFINT_CAL = { address = 0x1FFF7A2A, size = 2, temperature = 30, vdda = 3300, ref = "stm32f4xx_ll_adc.h" }
+TS_CAL1 = { address = 0x1FFF7A2C, size = 2, temperature = 30, vdda = 3300, ref = "stm32f4xx_ll_adc.h" }
+TS_CAL2 = { address = 0x1FFF7A2E, size = 2, temperature = 110, vdda = 3300, ref = "stm32f4xx_ll_adc.h" }
 
 # as STM32F407.TIM5, differences: 1 in header
 [TIM5]

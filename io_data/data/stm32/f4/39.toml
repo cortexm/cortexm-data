@@ -2,7 +2,8 @@
 #
 # Derived from SVD file STM32F439, CMSIS header stm32f439xx (Apache-2.0)
 # and STM32_open_pin_data (BSD-3-Clause) of STMicroelectronics, changed:
-# blocks are the ones of other chips.
+# blocks are the ones of other chips, memories by manuals are from
+# docs/import/memories.toml.
 #
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
@@ -22,6 +23,24 @@ description = "STM32F439xG, STM32F439xI"
 imported = true
 incomplete = false
 svd = "STM32F439"
+
+[memory.FLASH]
+dma = ["DMA1", "DMA2", "ETH", "OTG_HS", "LTDC", "DMA2D"]
+
+[memory.SRAM1]
+dma = ["DMA1", "DMA2", "ETH", "OTG_HS", "LTDC", "DMA2D"]
+
+[memory.SRAM2]
+dma = ["DMA1", "DMA2", "ETH", "OTG_HS", "LTDC", "DMA2D"]
+
+[memory.SYSTEM]
+dma = ["DMA1", "DMA2", "ETH", "OTG_HS", "LTDC", "DMA2D"]
+
+[memory.OTP]
+dma = ["DMA1", "DMA2", "ETH", "OTG_HS", "LTDC", "DMA2D"]
+
+[memory.SRAM3]
+dma = ["DMA1", "DMA2", "ETH", "OTG_HS", "LTDC", "DMA2D"]
 
 # as STM32H743.LTDC, differences: 10 in SVD
 [LTDC]

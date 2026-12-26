@@ -2,7 +2,8 @@
 #
 # Derived from SVD file STM32L151, CMSIS header stm32l151xba (Apache-2.0)
 # and STM32_open_pin_data (BSD-3-Clause) of STMicroelectronics, changed:
-# blocks are the ones of other chips.
+# blocks are the ones of other chips, memories by manuals are from
+# docs/import/memories.toml.
 #
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
@@ -21,6 +22,20 @@ imported = true
 incomplete = false
 svd = "STM32L151"
 LCD = false
+
+[memory]
+ref = "RM0038 2.1, 2.4, 2.5, 3.2, 3.4.2, 3.4.3, DocID024330 table 2"
+
+[memory.EEPROM]
+size = "4K"
+
+[memory.SRAM]
+size = { 6 = "16K", 8 = "32K", B = "32K" }
+
+[factory]
+VREFINT_CAL = { ref = "DocID024330" }
+TS_CAL1 = { address = 0x1FF8007A, size = 2, temperature = 30, vdda = 3000, ref = "DocID024330" }
+TS_CAL2 = { address = 0x1FF8007E, size = 2, temperature = 110, vdda = 3000, ref = "DocID024330" }
 
 # as STM32L152xE.RTC, differences: 15 in header
 # not in the header: BKP5R.BKP BKP6R.BKP BKP7R.BKP BKP8R.BKP BKP9R.BKP BKP10R.BKP

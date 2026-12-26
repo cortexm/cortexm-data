@@ -58,6 +58,13 @@ class TestInclude(unittest.TestCase):
 
     BASE = {
         'core': {'block': 'cm4', 'interrupts': 80},
+        'memory': {
+            'ref': 'M 1',
+            'FLASH': {
+                'base': 0x08000000, 'size': {'E': '512K', 'G': '1M'},
+                'banks': {'count': 2}, 'sectors': [{'count': 4, 'size': '2K'}]},
+            'CCM': {'base': 0x10000000, 'size': '8K'}},
+        'factory': {'UID': {'address': [0x100, 0x200], 'size': 12}},
         'P1': {
             'block': 'a_v1', 'base': 0x1000, 'features': ['x'],
             'irq': {'P1': 1, 'P1_ERR': 2}, 'reset_value': {'CR': 1},
@@ -84,6 +91,8 @@ class TestInclude(unittest.TestCase):
         self.assertEqual(tomllib.loads(text), self.BASE)
         self.assertIn('\n# note\n[P1]\n', text)
         self.assertIn('base = 0x00001000\n', text)
+        self.assertIn('\n[memory.FLASH]\nbase = 0x08000000\n', text)
+        self.assertIn('address = [0x00000100, 0x00000200], size = 12', text)
 
     def test_difference(self):
         """Added, changed and removed items"""
@@ -96,6 +105,10 @@ class TestInclude(unittest.TestCase):
                 ('P2', {**self.BASE['P2'], 'values': {'CR.SEL': {'D': 0}}}),
                 ('DMA1', {**self.BASE['DMA1'], 'requests': {
                     'P1': {'1': 1}, 'P3': {'3': True}}}),
+                ('memory', {**self.BASE['memory'], 'FLASH': {
+                    **self.BASE['memory']['FLASH'], 'size': {'C': '256K'}}}),
+                ('memory', {'ref': 'M 2', 'CCM': self.BASE['memory']['CCM']}),
+                ('factory', {'UID': {'address': 0x300, 'size': 12}}),
                 ('core', {'block': 'cm4', 'interrupts': 82})):
             with self.subTest(name=name, item=item):
                 table = {**self.BASE, name: item}
@@ -420,7 +433,7 @@ class TestRequests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.data = _reader.Data()
-        cls.groups = importer._request_groups()
+        cls.groups = importer._groups(importer._REQUESTS)
 
     def test_group(self):
         """Group is found by a pattern, the chip which it is based on has none"""
@@ -478,6 +491,94 @@ class TestRequests(unittest.TestCase):
             {
                 'SPI2_RX': {'3': 1}, 'I2C2_RX': {'2': 7, '3': 7},
                 'I2C2_TX': {'7': 7}, 'UART7_RX': {'3': 5}})
+
+
+class TestMemories(unittest.TestCase):
+    """Memories by manuals, docs/import/memories.toml"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.data = _reader.Data()
+        cls.groups = importer._groups(importer._MEMORIES)
+
+    def _chips(self, group):
+        """Names of imported chips of the group"""
+        return [
+            name for name in self.data.chip_names()
+            if importer._group(importer._MEMORIES, name) is group]
+
+    def test_groups(self):
+        """Each imported chip is in one group, and each pattern is for some"""
+        names = [
+            name for name in self.data.chip_names()
+            if self.data.chip_table(name).get('imported')]
+        for name in names:
+            with self.subTest(name):
+                self.assertIsNotNone(
+                    importer._group(importer._MEMORIES, name))
+        for group in self.groups:
+            for pattern in group['chips']:
+                with self.subTest(pattern):
+                    self.assertTrue(fnmatch.filter(names, pattern))
+
+    def test_only_differences(self):
+        """Attributes which are the same as in the base are not repeated"""
+        for group in self.groups:
+            table = self.data.chip_table(group['base'])
+            base = {**table['memory'], **table['factory']}
+            changes = {
+                **{name: item for name, item in group.items()
+                   if name.isupper()}, **group.get('factory', {})}
+            for name, item in changes.items():
+                with self.subTest(chips=group['chips'], name=name):
+                    if item is False:
+                        self.assertIn(name, base)
+                        continue
+                    old = base.get(name, {})
+                    for key, value in item.items():
+                        self.assertNotEqual(old.get(key, False), value, key)
+
+    def test_used(self):
+        """Each memory is in some chip of its group"""
+        for group in self.groups:
+            known = set()
+            for name in self._chips(group):
+                known.update(self.data.chip_table(name)['memory'])
+            for name, item in group.items():
+                if name.isupper():
+                    with self.subTest(chips=group['chips'], name=name):
+                        self.assertEqual(name in known, item is not False)
+
+    def test_by_manual(self):
+        """Changed, removed and added memories, only what the MCU has"""
+        group = {
+            'chips': ['X'], 'base': 'STM32F407', 'ref': 'RM 1',
+            'calibration': 'DS 2', 'SRAM1': {'size': {'E': '8K', 'G': '8K'}},
+            'SRAM2': False, 'CCM': {'description': False},
+            'USBRAM': {
+                'base': 0x40006000, 'size': 512, 'dma': [],
+                'peripheral': ['USB', 'CAN']},
+            'factory': {'TS_CAL1': False, 'TS_CAL2': {'temperature': 130}}}
+        memory, factory = importer._memories_by_manual(
+            group, ['E'], {'DMA2', 'CAN'})
+        self.assertEqual(memory['ref'], 'RM 1')
+        self.assertEqual(memory['FLASH']['size'], '512K')
+        self.assertEqual(memory['SRAM1']['size'], '8K')
+        self.assertEqual(memory['SRAM1']['dma'], ['DMA2'])
+        self.assertNotIn('description', memory['CCM'])
+        # packets of USB are only with USB, CAN alone has own ones
+        self.assertFalse({'SRAM2', 'USBRAM'} & memory.keys())
+        self.assertNotIn('TS_CAL1', factory)
+        self.assertEqual(
+            (factory['TS_CAL2']['temperature'], factory['TS_CAL2']['ref']),
+            (130, 'DS 2'))
+        self.assertEqual(factory['UID']['ref'], 'RM0090 39.1')
+        memory, _ = importer._memories_by_manual(
+            group, ['E', 'G'], {'USB', 'DMA1'})
+        self.assertEqual(memory['FLASH']['size'], {'E': '512K', 'G': '1M'})
+        self.assertEqual(memory['USBRAM']['peripheral'], 'USB')
+        with self.assertRaisesRegex(ValueError, 'no size for I'):
+            importer._memories_by_manual(group, ['I'], {'DMA1'})
 
 
 if __name__ == '__main__':

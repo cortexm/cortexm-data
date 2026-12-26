@@ -447,10 +447,14 @@ class TestData(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        # imported chips don't have memories yet
         data = _reader.Data()
-        chips = [data.chip(name) for name in data.chip_names()]
-        cls.chips = [chip for chip in chips if not chip.imported]
+        cls.chips = [data.chip(name) for name in data.chip_names()]
+
+    def _codes(self, chip):
+        """Codes of FLASH size, also when there is only one of them"""
+        # description of imported chips is only a list of them: STM32F401xB
+        name = chip.description if chip.imported else chip.name
+        return chip.flash_codes or (name[-1],)
 
     def test_ram(self):
         """Sum of RAM agrees with docs/ram.toml, or with the manual
@@ -465,8 +469,7 @@ class TestData(unittest.TestCase):
             sizes = _matrix._RAM_BY_MANUAL.get(line, {})
             if isinstance(sizes, dict):
                 sizes = ram[line] | sizes
-            # without codes only the last letter of the name says it
-            for code in chip.flash_codes or (chip.name[-1],):
+            for code in self._codes(chip):
                 with self.subTest(chip.name, code=code):
                     memories = chip.memories(
                         code if chip.flash_codes else None)
@@ -475,7 +478,34 @@ class TestData(unittest.TestCase):
                         if memory.is_ram)
                     expected = (
                         sizes if isinstance(sizes, int) else sizes[code])
-                    self.assertEqual(total, expected * 1024)
+                    # two of them are the older and the newer version (L1)
+                    self.assertIn(total, [
+                        int(size) * 1024 for size in str(expected).split(',')])
+
+    def test_imported_codes(self):
+        """Imported chips have sizes for all codes in their description"""
+        for chip in self.chips:
+            if not chip.imported:
+                continue
+            with self.subTest(chip.name):
+                codes = tuple(
+                    name[-1] for name in chip.description.split(', '))
+                self.assertEqual(self._codes(chip), codes)
+
+    def test_versions(self):
+        """The older and the newer version of L1 differ, also by a hole"""
+        chips = {chip.name: chip for chip in self.chips}
+        for name, code, ram, bank in (
+                ('STM32L151xB', '8', 10, None), ('STM32L151xBA', '8', 32, None),
+                ('STM32L151xD', None, 48, 0x08030000),
+                ('STM32L151xDx', None, 80, 0x08040000)):
+            with self.subTest(name):
+                memories = chips[name].memories(code)
+                self.assertEqual(memories['SRAM'].size, ram * 1024)
+                addresses = [
+                    address for address, _ in memories['FLASH'].sectors]
+                if bank is not None:
+                    self.assertEqual(addresses[len(addresses) // 2], bank)
 
     def test_complete(self):
         """Each chip has FLASH with sectors, and requests of its DMA"""

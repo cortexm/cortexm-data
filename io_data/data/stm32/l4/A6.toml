@@ -2,7 +2,8 @@
 #
 # Derived from SVD file STM32L4A6, CMSIS header stm32l4a6xx (Apache-2.0)
 # and STM32_open_pin_data (BSD-3-Clause) of STMicroelectronics, changed:
-# blocks are the ones of other chips.
+# blocks are the ones of other chips, memories by manuals are from
+# docs/import/memories.toml.
 #
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
@@ -20,6 +21,9 @@ description = "STM32L4A6xG"
 imported = true
 incomplete = false
 svd = "STM32L4A6"
+
+[memory.FLASH]
+size = "1M"
 
 # as STM32L476.DMA2
 # requests by RM0351 11.3.2, tables 46 and 47
