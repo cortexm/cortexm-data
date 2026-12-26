@@ -4,25 +4,30 @@
 # constants and descriptions are ours.
 #
 # The first generation of I2C, with CCR and TRISE (F1, F2, F4, L1). Newer series
-# have i2c_v2. F42x and F43x have also filters (FLTR), in STM32F407 it can't be
-# written (trial write, REV_ID 0x1001).
+# have i2c_v2. F42x and F43x have also filters (FLTR), in STM32F407 and STM32L152xE it
+# can't be written (trial write, F407 REV_ID 0x1001, L152 REV_ID 0x1000).
 #
-# Names, bits and constants are verified in RM0090 Rev 23.
+# Names, bits and constants are verified in RM0090 Rev 23, names and bits also in RM0038
+# Rev 18 (L1).
 
 description = "Inter-integrated circuit"
 features = []
-ref = "RM0090 27.6"
+ref = "RM0090 27.6, RM0038 26.6"
+
+[[original]]
+svd = ["STM32L152"]
+name = { "OAR1.ADD0" = "ADD_0", "OAR1.ADD7" = "ADD_1_7", "OAR1.ADD10" = "ADD_8_9" }
 
 # each bit of the address has its own macro
 [[original]]
-header = ["stm32f407xx"]
+header = ["stm32f407xx", "stm32l152xe"]
 missing = ["OAR1.ADD10"]
 extra = ["OAR1.ADD[1-689]"]
 bits = { "OAR1.ADD7" = { lsb = 7, width = 1 } }
 name = { "CCR.F_S" = "FS" }
 
 [variants]
-f407 = []
+f407_l1 = []
 
 # STOP, START and PEC can't be written again before hardware clears them
 [CR1]

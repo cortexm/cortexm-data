@@ -3,21 +3,48 @@
 # Derived from SVD file STM32L476 of STMicroelectronics (Apache-2.0), changed:
 # constants and descriptions are ours.
 #
-# Controller of segment displays, up to 8 x 40 or 4 x 44. The one of L0 and L1 is
-# similar, it is not verified yet.
+# Controller of segment displays, up to 8 x 40 or 4 x 44. The one of L0 is similar, it
+# is not verified yet.
 #
-# Names, bits and constants are verified in RM0351 Rev 11.
+# Feature bufen: output buffer, not in L1.
+#
+# Names, bits and constants are verified in RM0351 Rev 11, names and bits also in RM0038
+# Rev 18 (L1).
 
 description = "Liquid crystal display controller"
-features = []
-ref = "RM0351 25.6"
-original = [
-    { svd = ["STM32L476"], prefix = "LCD_", access = { CLR = "read-write" } },
-    { header = ["stm32l476xx"], name = { "SR.FCRSF" = "FCRSR" } },
-]
+features = ["bufen"]
+ref = "RM0351 25.6, RM0038 16.5"
+
+[[original]]
+svd = ["STM32L476"]
+prefix = "LCD_"
+access = { CLR = "read-write" }
+
+[[original]]
+header = ["stm32l476xx", "stm32l152xe"]
+name = { "SR.FCRSF" = "FCRSR" }
+
+# only segments 0 to 31, each bit is a field
+[[original]]
+svd = ["STM32L152"]
+missing = ["RAM[13579]", "RAM1[135]"]
+extra = ["RAM*.S*"]
+width = { "RAM*.SEGMENT_DATA" = 1 }
+
+[original.name]
+RAM0 = "RAM_COM0"
+RAM2 = "RAM_COM1"
+RAM4 = "RAM_COM2"
+RAM6 = "RAM_COM3"
+RAM8 = "RAM_COM4"
+RAM10 = "RAM_COM5"
+RAM12 = "RAM_COM6"
+RAM14 = "RAM_COM7"
+"RAM*.SEGMENT_DATA" = "S00"
 
 [variants]
-l476 = []
+l1 = []
+l476 = ["bufen"]
 
 [CR]
 description = "Control, only LCDEN can be changed when enabled"
@@ -27,7 +54,7 @@ VSEL = { bits = { lsb = 1 }, description = "Voltage source", values = { INTERNAL
 DUTY = { bits = { lsb = 2, width = 3 }, description = "Duty", values = { STATIC = 0, DUTY_1_2 = 1, DUTY_1_3 = 2, DUTY_1_4 = 3, DUTY_1_8 = 4 } }
 BIAS = { bits = { lsb = 5, width = 2 }, description = "Bias", values = { BIAS_1_4 = 0, BIAS_1_2 = 1, BIAS_1_3 = 2 } }
 MUX_SEG = { bits = { lsb = 7 }, description = "Pins of segments 28 to 31 have segments 40 to 43" }
-BUFEN = { bits = { lsb = 8 }, description = "Output buffer for higher current" }
+BUFEN = { bits = { lsb = 8 }, feature = "bufen", description = "Output buffer for higher current" }
 
 [FCR]
 description = "Control of frame, used from the next frame"

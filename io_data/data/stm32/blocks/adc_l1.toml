@@ -1,0 +1,211 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L152 of STMicroelectronics (Apache-2.0), changed:
+# arrays, sampling times of channels as fields, constants and descriptions are
+# ours.
+#
+# 12 bit ADC of STM32L1, similar to the one of F4 (adc_f4), but with its own clock (HSI),
+# up to 32 channels in two banks, and regular sequence of 28. Its common registers are
+# in adc_common_l1.
+#
+# Feature bank2 (Cat.3 to Cat.6): bank B of channels, channels 30 and 31, conversion 28.
+#
+# Names, bits and constants are verified in RM0038 Rev 18.
+
+description = "Analog to digital converter"
+features = ["bank2"]
+ref = "RM0038 12.15"
+
+[[original]]
+svd = ["STM32L152"]
+missing = ["SMPR1.SMP2[1-9]", "SMPR2.SMP1[1-9]", "SMPR3.SMP[1-9]", "SMPR0.SMP31"]
+width = { "SMPR1.SMP20" = 30, "SMPR2.SMP10" = 30, "SMPR3.SMP0" = 30, "SMPR0.SMP30" = 6, "SQR1.L" = 4 }
+
+[original.name]
+"SMPR1.SMP20" = "SMP"
+"SMPR2.SMP10" = "SMP"
+"SMPR3.SMP0" = "SMP"
+"SMPR0.SMP30" = "SMP"
+"JOFR?.JOFFSET" = ["JOFFSET1", "JOFFSET2", "JOFFSET3", "JOFFSET4"]
+"DR.DATA" = "REGULARDATA"
+
+[[original]]
+header = ["stm32l152xe"]
+
+[original.name]
+"SR.EOC" = "EOCS"
+"SR.JEOC" = "JEOS"
+"CR1.EOCIE" = "EOCSIE"
+"CR1.JEOCIE" = "JEOSIE"
+"CR2.ADC_CFG" = "CFG"
+"JOFR?.JOFFSET" = ["JOFFSET1", "JOFFSET2", "JOFFSET3", "JOFFSET4"]
+
+[variants]
+l1xxe = ["bank2"]
+
+[SR]
+description = "Flags, cleared by writing 0"
+address_offset = 0x00
+write_action = "zeroToClear"
+AWD = { bits = { lsb = 0 }, description = "Analog watchdog" }
+EOC = { bits = { lsb = 1 }, description = "End of regular conversion or sequence, also cleared by reading DR" }
+JEOC = { bits = { lsb = 2 }, description = "End of injected sequence" }
+JSTRT = { bits = { lsb = 3 }, description = "Injected conversion started" }
+STRT = { bits = { lsb = 4 }, description = "Regular conversion started" }
+OVR = { bits = { lsb = 5 }, description = "Overrun, only with DMA or EOCS" }
+ADONS = { bits = { lsb = 6 }, access = "read-only", description = "Ready to convert" }
+RCNR = { bits = { lsb = 8 }, access = "read-only", description = "Regular conversion can't be started yet" }
+JCNR = { bits = { lsb = 9 }, access = "read-only", description = "Injected conversion can't be started yet" }
+
+[CR1]
+description = "Control 1"
+address_offset = 0x04
+AWDCH = { bits = { lsb = 0, width = 5 }, description = "Channel guarded by watchdog, 0 to 26" }
+EOCIE = { bits = { lsb = 5 }, description = "Interrupt by EOC" }
+AWDIE = { bits = { lsb = 6 }, description = "Interrupt by AWD" }
+JEOCIE = { bits = { lsb = 7 }, description = "Interrupt by JEOC" }
+SCAN = { bits = { lsb = 8 }, description = "Convert all channels of sequence" }
+AWDSGL = { bits = { lsb = 9 }, description = "Channels guarded by watchdog", values = { ALL = 0, SINGLE = 1 } }
+JAUTO = { bits = { lsb = 10 }, description = "Injected conversions after regular ones" }
+DISCEN = { bits = { lsb = 11 }, description = "Discontinuous mode of regular channels" }
+JDISCEN = { bits = { lsb = 12 }, description = "Discontinuous mode of injected channels" }
+DISCNUM = { bits = { lsb = 13, width = 3 }, description = "Number of channels in discontinuous mode - 1" }
+PDD = { bits = { lsb = 16 }, description = "Power down during the delay (DELS)" }
+PDI = { bits = { lsb = 17 }, description = "Power down when waiting for a start" }
+JAWDEN = { bits = { lsb = 22 }, description = "Watchdog guards injected channels" }
+AWDEN = { bits = { lsb = 23 }, description = "Watchdog guards regular channels" }
+RES = { bits = { lsb = 24, width = 2 }, description = "Resolution", values = { BITS12 = 0, BITS10 = 1, BITS8 = 2, BITS6 = 3 } }
+OVRIE = { bits = { lsb = 26 }, description = "Interrupt by OVR" }
+
+[CR2]
+description = "Control 2"
+address_offset = 0x08
+ADON = { bits = { lsb = 0 }, description = "Enable" }
+CONT = { bits = { lsb = 1 }, description = "Continuous conversions" }
+ADC_CFG = { bits = { lsb = 2 }, feature = "bank2", description = "Bank of channels", values = { BANK_A = 0, BANK_B = 1 } }
+DMA = { bits = { lsb = 8 }, description = "DMA of regular data" }
+DDS = { bits = { lsb = 9 }, description = "DMA requests also after the last transfer of DMA" }
+EOCS = { bits = { lsb = 10 }, description = "When EOC is set", values = { SEQUENCE = 0, CONVERSION = 1 } }
+ALIGN = { bits = { lsb = 11 }, description = "Alignment of data", values = { RIGHT = 0, LEFT = 1 } }
+JEXTEN = { bits = { lsb = 20, width = 2 }, description = "Edge of injected trigger", values = { NONE = 0, RISING = 1, FALLING = 2, BOTH = 3 } }
+JSWSTART = { bits = { lsb = 22 }, description = "Start injected conversions, cleared by hardware" }
+EXTEN = { bits = { lsb = 28, width = 2 }, description = "Edge of regular trigger", values = { NONE = 0, RISING = 1, FALLING = 2, BOTH = 3 } }
+SWSTART = { bits = { lsb = 30 }, description = "Start regular conversions, cleared by hardware" }
+
+[CR2.DELS]
+description = "Delay after a conversion, in clocks of APB"
+bits = { lsb = 4, width = 3 }
+values = { NONE = 0, DATA_READ = { value = 1, description = "Until data are read" }, CYCLES_7 = 2, CYCLES_15 = 3, CYCLES_31 = 4, CYCLES_63 = 5, CYCLES_127 = 6, CYCLES_255 = 7 }
+
+[CR2.JEXTSEL]
+description = "Trigger of injected conversions"
+bits = { lsb = 16, width = 4 }
+values = { TIM9_CC1 = 0, TIM9_TRGO = 1, TIM2_TRGO = 2, TIM2_CC1 = 3, TIM3_CC4 = 4, TIM4_TRGO = 5, TIM4_CC1 = 6, TIM4_CC2 = 7, TIM4_CC3 = 8, TIM10_CC1 = 9, TIM7_TRGO = 10, EXTI15 = 15 }
+
+[CR2.EXTSEL]
+description = "Trigger of regular conversions"
+bits = { lsb = 24, width = 4 }
+values = { TIM9_CC2 = 0, TIM9_TRGO = 1, TIM2_CC3 = 2, TIM2_CC2 = 3, TIM3_TRGO = 4, TIM4_CC4 = 5, TIM2_TRGO = 6, TIM3_CC1 = 7, TIM3_CC3 = 8, TIM4_TRGO = 9, TIM6_TRGO = 10, EXTI11 = 15 }
+
+[SMPR1]
+description = "Sampling time of channels 20 to 29"
+address_offset = 0x0C
+
+[SMPR1.SMP]
+description = "Sampling time in clocks"
+bits = { lsb = 0, width = 3, count = 10, first = 20 }
+values = { CYCLES_4 = 0, CYCLES_9 = 1, CYCLES_16 = 2, CYCLES_24 = 3, CYCLES_48 = 4, CYCLES_96 = 5, CYCLES_192 = 6, CYCLES_384 = 7 }
+
+[SMPR2]
+description = "Sampling time of channels 10 to 19"
+address_offset = 0x10
+
+[SMPR2.SMP]
+description = "Sampling time in clocks"
+bits = { lsb = 0, width = 3, count = 10, first = 10 }
+values = { CYCLES_4 = 0, CYCLES_9 = 1, CYCLES_16 = 2, CYCLES_24 = 3, CYCLES_48 = 4, CYCLES_96 = 5, CYCLES_192 = 6, CYCLES_384 = 7 }
+
+[SMPR3]
+description = "Sampling time of channels 0 to 9"
+address_offset = 0x14
+
+[SMPR3.SMP]
+description = "Sampling time in clocks"
+bits = { lsb = 0, width = 3, count = 10 }
+values = { CYCLES_4 = 0, CYCLES_9 = 1, CYCLES_16 = 2, CYCLES_24 = 3, CYCLES_48 = 4, CYCLES_96 = 5, CYCLES_192 = 6, CYCLES_384 = 7 }
+
+[JOFRx]
+description = "Offset of injected data"
+address_offset = 0x18
+count = 4
+first = 1
+JOFFSET = { bits = { lsb = 0, width = 12 }, description = "Subtracted from data" }
+
+[HTR]
+description = "Higher threshold of watchdog"
+address_offset = 0x28
+reset_value = 0x00000FFF
+HT = { bits = { lsb = 0, width = 12 } }
+
+[LTR]
+description = "Lower threshold of watchdog"
+address_offset = 0x2C
+LT = { bits = { lsb = 0, width = 12 } }
+
+[SQR1]
+description = "Regular sequence, length and conversions 25 to 28"
+address_offset = 0x30
+SQ = { bits = { lsb = 0, width = 5, count = 3, first = 25 }, description = "Channel" }
+SQ28 = { bits = { lsb = 15, width = 5 }, feature = "bank2", description = "Channel" }
+L = { bits = { lsb = 20, width = 5 }, description = "Number of conversions - 1" }
+
+[SQR2]
+description = "Regular sequence, conversions 19 to 24"
+address_offset = 0x34
+SQ = { bits = { lsb = 0, width = 5, count = 6, first = 19 }, description = "Channel" }
+
+[SQR3]
+description = "Regular sequence, conversions 13 to 18"
+address_offset = 0x38
+SQ = { bits = { lsb = 0, width = 5, count = 6, first = 13 }, description = "Channel" }
+
+[SQR4]
+description = "Regular sequence, conversions 7 to 12"
+address_offset = 0x3C
+SQ = { bits = { lsb = 0, width = 5, count = 6, first = 7 }, description = "Channel" }
+
+[SQR5]
+description = "Regular sequence, conversions 1 to 6"
+address_offset = 0x40
+SQ = { bits = { lsb = 0, width = 5, count = 6, first = 1 }, description = "Channel" }
+
+[JSQR]
+description = "Injected sequence. It ends always with JSQ4, a shorter one starts with a higher number"
+address_offset = 0x44
+JSQ = { bits = { lsb = 0, width = 5, count = 4, first = 1 }, description = "Channel" }
+JL = { bits = { lsb = 20, width = 2 }, description = "Number of conversions - 1" }
+
+[JDRx]
+description = "Injected data"
+address_offset = 0x48
+count = 4
+first = 1
+access = "read-only"
+JDATA = { bits = { lsb = 0, width = 16 } }
+
+[DR]
+description = "Regular data, reading clears SR.EOC"
+address_offset = 0x58
+access = "read-only"
+read_action = "modify"
+DATA = { bits = { lsb = 0, width = 16 } }
+
+[SMPR0]
+description = "Sampling time of channels 30 and 31"
+address_offset = 0x5C
+feature = "bank2"
+
+[SMPR0.SMP]
+description = "Sampling time in clocks"
+bits = { lsb = 0, width = 3, count = 2, first = 30 }
+values = { CYCLES_4 = 0, CYCLES_9 = 1, CYCLES_16 = 2, CYCLES_24 = 3, CYCLES_48 = 4, CYCLES_96 = 5, CYCLES_192 = 6, CYCLES_384 = 7 }

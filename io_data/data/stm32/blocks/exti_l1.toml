@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F407 and STM32L152 of STMicroelectronics (Apache-2.0),
+# changed: see exti_f4.
+#
+# The same as exti_f4, but with 24 lines (23 in Cat.1 and Cat.2). Lines 0 to 15 are pins
+# (SYSCFG.EXTICRx), others:
+#   16  PVD                                  20  wake up timer of RTC
+#   17  alarms of RTC                        21  COMP1
+#   18  wake up of USB                       22  COMP2
+#   19  tamper, timestamp and LSE CSS        23  channel acquisition (COMP)
+#
+# SWIER has only 23 lines in the manual, but bit 23 can be written (trial write, DEV_ID
+# 0x437, REV_ID 0x1000), so our data have it, too.
+#
+# Names and bits are verified in RM0038 Rev 18.
+
+include = ["exti_f4"]
+ref = "RM0038 10.3"
+
+# all lines are one field with 23 bits there
+[[original]]
+svd = ["STM32L152"]
+missing = ["*.*[1-9]", "*.*[12]0"]
+width = { "*.*0" = 23 }
+name = { "?MR.MR0" = "MR", "?TSR.TR0" = "TR", "SWIER.SWIER0" = "SWIER", "PR.PR0" = "PR" }
+
+[[original]]
+header = ["stm32l152xe"]
+extra = ["IMR.IM"]
+
+[variants]
+l1xxe = []
+
+[IMR]
+MR = { bits = { count = 24 } }
+
+[EMR]
+MR = { bits = { count = 24 } }
+
+[RTSR]
+TR = { bits = { count = 24 } }
+
+[FTSR]
+TR = { bits = { count = 24 } }
+
+[SWIER]
+SWIER = { bits = { count = 24 } }
+
+[PR]
+PR = { bits = { count = 24 } }

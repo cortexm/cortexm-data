@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743, STM32F407 and STM32L152 of STMicroelectronics
+# (Apache-2.0), changed: see tim_v2.
+#
+# TIM10 and TIM11 of STM32L1: more than tim_v1_1ch, they have also external trigger (so
+# SMCR, but without slave mode) and OR.
+#
+# TI1_RMP selects other clocks in each timer, so it has no constants:
+#          TIM10                TIM11
+#   0      pin                  pin
+#   1      LSI                  MSI
+#   2      LSE                  HSE divided by RCC.CR.RTCPRE
+#   3      wake up of RTC       pin
+#
+# Bits 14:4 of OR can be written (trial write, DEV_ID 0x437, REV_ID 0x1000), but the
+# manual doesn't have them.
+#
+# Names, bits and constants are verified in RM0038 Rev 18.
+
+include = ["tim_v1"]
+description = "Timer, one channel, with external trigger"
+ref = "RM0038 18.5"
+# it would be empty
+CR2 = false
+
+[variants]
+l1 = ["ch1", "etr"]
+
+[SMCR]
+description = "External trigger"
+feature = "etr"
+MSM = { feature = "slave" }
+SMS = { feature = "slave" }
+TS = { feature = "slave" }
+
+[OR]
+description = "Options, sources of inputs"
+address_offset = 0x50
+TI1_RMP = { bits = { lsb = 0, width = 2 }, description = "Source of TI1, different in each timer" }
+ETR_RMP = { bits = { lsb = 2 }, description = "Source of external trigger, not in Cat.1 and Cat.2", values = { LSE = 0, TIM9_TRGO = 1 } }
+TI1_RMP_RI = { bits = { lsb = 3 }, description = "TI1 is connected to RI, not in Cat.1 and Cat.2" }

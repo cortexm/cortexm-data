@@ -9,10 +9,13 @@
 description = "Serial peripheral interface"
 features = ["i2s"]
 unverified = true
-original = [{ header = ["stm32f407xx"], name = { "SR.TIFRFE" = "FRE" } }]
+original = [
+    { svd = ["STM32L152"], reset_value = { CR2 = 0x0700 } },
+    { header = ["stm32f407xx", "stm32l152xe"], name = { "SR.TIFRFE" = "FRE" } },
+]
 
 [variants]
-f4 = ["i2s"]
+f4_l1 = ["i2s"]
 
 [CR1]
 description = "Control register 1"

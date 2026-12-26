@@ -5,14 +5,15 @@
 #
 # The first generation (F1, F2, F4, L1), without window.
 #
-# Names, bits and constants are verified in RM0090 Rev 23.
+# Names, bits and constants are verified in RM0090 Rev 23, names and bits also in RM0038
+# Rev 18 (L1).
 
 include = ["iwdg_v2"]
-ref = "RM0090 21.4"
+ref = "RM0090 21.4, RM0038 21.4"
 WINR = false
 
 [variants]
-f4 = []
+f4_l1 = []
 
 [KR.KEY]
 values = { UNLOCK = { description = "PR and RLR can be written" } }

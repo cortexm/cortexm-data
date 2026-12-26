@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L152 of STMicroelectronics (Apache-2.0), changed:
+# constants and descriptions are ours.
+#
+# All 16 low bits of PMC can be written (trial write, DEV_ID 0x437, REV_ID 0x1000),
+# but the manual has only 6 of them.
+#
+# Names, bits and constants are verified in RM0038 Rev 18.
+
+description = "System configuration"
+features = []
+ref = "RM0038 8.5"
+
+[variants]
+l1 = []
+
+# both fields are selected by BOOT pins
+[MEMRMP]
+description = "Memory at address 0"
+address_offset = 0x00
+reset_mask = 0xFFFFFCFC
+MEM_MODE = { bits = { lsb = 0, width = 2 }, description = "What is mapped at address 0", values = { FLASH = 0, SYSTEM = 1, FSMC = 2, SRAM = 3 } }
+BOOT_MODE = { bits = { lsb = 8, width = 2 }, access = "read-only", description = "What was selected by BOOT pins", values = { FLASH = 0, SYSTEM = 1, SRAM = 3 } }
+
+[PMC]
+description = "Peripheral mode"
+address_offset = 0x04
+USB_PU = { bits = { lsb = 0 }, description = "Internal pull-up of USB D+" }
+LCD_CAPA = { bits = { lsb = 1, width = 5 }, description = "Capacitors connected to VLCD rails, bit 0 is VLCDrail2 at PB2, 1 is VLCDrail1 at PB12, 2 is VLCDrail3 at PB0, 3 is VLCDrail1 at PE11 and 4 is VLCDrail3 at PE12" }
+
+[EXTICR1]
+description = "Port of EXTI lines 0 to 3"
+address_offset = 0x08
+EXTI = { bits = { lsb = 0, width = 4, count = 4 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PH = 5, PF = 6, PG = 7 } }
+
+[EXTICR2]
+description = "Port of EXTI lines 4 to 7"
+address_offset = 0x0C
+EXTI = { bits = { lsb = 0, width = 4, count = 4, first = 4 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 6, PG = 7 } }
+
+[EXTICR3]
+description = "Port of EXTI lines 8 to 11"
+address_offset = 0x10
+EXTI = { bits = { lsb = 0, width = 4, count = 4, first = 8 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 6, PG = 7 } }
+
+[EXTICR4]
+description = "Port of EXTI lines 12 to 15"
+address_offset = 0x14
+EXTI = { bits = { lsb = 0, width = 4, count = 4, first = 12 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 6, PG = 7 } }

@@ -1,0 +1,223 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L152 of STMicroelectronics (Apache-2.0), changed:
+# names of switches by the manual, constants and descriptions are ours.
+#
+# Routing interface of STM32L1: inputs of timers, analog switches between pins, and
+# hysteresis of inputs. Its clock is the one of COMP.
+#
+# Names of switches in the manual are CHx and GRx-y (group and pin), ASCR1 has both for
+# most bits, only CHx is used here. In ASCR2 the ones without ADC have only GRx-y.
+#
+# Switches of ports F and G and channels 27 to 31 are only in Cat.3 to Cat.6. Bits 29
+# and 15 of ASCR2 can be written (trial write, DEV_ID 0x437, REV_ID 0x1000), but the
+# manual has them reserved.
+#
+# Names, bits and constants are verified in RM0038 Rev 18.
+
+description = "Routing interface"
+features = []
+ref = "RM0038 8.4"
+
+[[original]]
+svd = ["STM32L152"]
+extra = ["ASCR2.GR5_4"]
+
+[original.name]
+"ASCR1.CH0" = "CH0GR1_1"
+"ASCR1.CH1" = "CH1GR1_2"
+"ASCR1.CH2" = "CH2GR1_3"
+"ASCR1.CH3" = "CH3GR1_4"
+"ASCR1.CH4" = "CH31GR11_5"
+"ASCR1.CH5" = "COMP1_SW1"
+"ASCR1.CH6" = "CH6GR2_1"
+"ASCR1.CH7" = "CH7GR2_2"
+"ASCR1.CH8" = "CH8GR3_1"
+"ASCR1.CH9" = "CH9GR3_2"
+"ASCR1.CH10" = "CH10GR8_1"
+"ASCR1.CH11" = "CH11GR8_2"
+"ASCR1.CH12" = "CH12GR8_3"
+"ASCR1.CH13" = "CH13GR8_4"
+"ASCR1.CH14" = "CH14GR9_1"
+"ASCR1.CH15" = "CH15GR9_2"
+"ASCR1.CH31" = "CH31GR7_1"
+"ASCR1.CH18" = "CH18GR7_1"
+"ASCR1.CH19" = "CH19GR7_2"
+"ASCR1.CH20" = "CH20GR7_3"
+"ASCR1.CH21" = "CH21GR7_4"
+"ASCR1.CH27" = "CH27GR11_1"
+"ASCR1.CH28" = "CH28GR11_2"
+"ASCR1.CH29" = "CH29GR11_3"
+"ASCR1.CH30" = "CH30GR11_4"
+
+# single switches are without position there
+[[original]]
+header = ["stm32l152xe"]
+missing = ["ASCR1.CH*", "ASCR2.GR10_?", "ASCR2.GR[456]_?"]
+extra = ["ASCR1.CH*", "ASCR2.GR6*"]
+
+[original.name]
+"ICR.IC?IOS" = "IC*OS"
+"ASCR2.GR3_3" = "CH0B"
+"ASCR2.GR3_4" = "CH1B"
+"ASCR2.GR3_5" = "CH2B"
+"ASCR2.GR9_3" = "CH3B"
+"ASCR2.GR9_4" = "CH6B"
+"ASCR2.GR2_3" = "CH7B"
+"ASCR2.GR2_4" = "CH8B"
+"ASCR2.GR2_5" = "CH9B"
+"ASCR2.GR7_5" = "CH10B"
+"ASCR2.GR7_6" = "CH11B"
+"ASCR2.GR7_7" = "CH12B"
+
+[variants]
+l1 = []
+
+[ICR]
+description = "Inputs of timer channels"
+address_offset = 0x00
+TIM = { bits = { lsb = 16, width = 2 }, description = "Timer with redirected inputs", values = { NONE = 0, TIM2 = 1, TIM3 = 2, TIM4 = 3 } }
+
+[ICR.ICxIOS]
+description = "Pin of input x: bits 3:2 are the port (PA, PC, PD, PE), bits 1:0 the pin divided by 4, the rest of the pin number is x - 1"
+bits = { lsb = 0, width = 4, count = 4, first = 1 }
+
+[ICR.IC]
+description = "Source of timer input"
+bits = { lsb = 18, count = 4, first = 1 }
+values = { AF = { value = 0, description = "Alternate function of a pin" }, RI = { value = 1, description = "Pin selected by ICxIOS" } }
+
+[ASCR1]
+description = "Analog switches of ADC channels, 1 is closed"
+address_offset = 0x04
+CH = { bits = { lsb = 0, count = 31, skip = [16, 17, 26] }, description = "Channel, 5 connects COMP1" }
+CH31 = { bits = { lsb = 16 }, description = "Channel 31" }
+VCOMP = { bits = { lsb = 26 }, description = "Internal node of COMP1" }
+SCM = { bits = { lsb = 31 }, description = "Switches of pins close also switches of the ADC matrix" }
+
+[ASCR2]
+description = "Analog switches of pins without ADC, 1 is closed"
+address_offset = 0x08
+GR10_1 = { bits = { lsb = 0 } }
+GR10_2 = { bits = { lsb = 1 } }
+GR10_3 = { bits = { lsb = 2 } }
+GR10_4 = { bits = { lsb = 3 } }
+GR6_1 = { bits = { lsb = 4 } }
+GR6_2 = { bits = { lsb = 5 } }
+GR5_1 = { bits = { lsb = 6 } }
+GR5_2 = { bits = { lsb = 7 } }
+GR5_3 = { bits = { lsb = 8 } }
+GR4_1 = { bits = { lsb = 9 } }
+GR4_2 = { bits = { lsb = 10 } }
+GR4_3 = { bits = { lsb = 11 } }
+GR3_3 = { bits = { lsb = 16 } }
+GR3_4 = { bits = { lsb = 17 } }
+GR3_5 = { bits = { lsb = 18 } }
+GR9_3 = { bits = { lsb = 19 } }
+GR9_4 = { bits = { lsb = 20 } }
+GR2_3 = { bits = { lsb = 21 } }
+GR2_4 = { bits = { lsb = 22 } }
+GR2_5 = { bits = { lsb = 23 } }
+GR7_5 = { bits = { lsb = 24 } }
+GR7_6 = { bits = { lsb = 25 } }
+GR7_7 = { bits = { lsb = 26 } }
+GR6_3 = { bits = { lsb = 27 } }
+GR6_4 = { bits = { lsb = 28 } }
+
+[HYSCR1]
+description = "Disable hysteresis of ports A and B, each bit is one pin"
+address_offset = 0x0C
+PA = { bits = { lsb = 0, width = 16 } }
+PB = { bits = { lsb = 16, width = 16 } }
+
+[HYSCR2]
+description = "Disable hysteresis of ports C and D, each bit is one pin"
+address_offset = 0x10
+PC = { bits = { lsb = 0, width = 16 } }
+PD = { bits = { lsb = 16, width = 16 } }
+
+[HYSCR3]
+description = "Disable hysteresis of ports E and F, each bit is one pin"
+address_offset = 0x14
+PE = { bits = { lsb = 0, width = 16 } }
+PF = { bits = { lsb = 16, width = 16 } }
+
+[HYSCR4]
+description = "Disable hysteresis of port G, each bit is one pin"
+address_offset = 0x18
+PG = { bits = { lsb = 0, width = 16 } }
+
+[ASMR1]
+description = "Analog switches of port A controlled by a timer, each bit is one pin"
+address_offset = 0x1C
+PA = { bits = { lsb = 0, width = 16 } }
+
+[CMR1]
+description = "Pins of port A not masked as timer inputs during acquisition, each bit is one pin"
+address_offset = 0x20
+PA = { bits = { lsb = 0, width = 16 } }
+
+[CICR1]
+description = "Pins of port A with a sampling capacitor, others are channels, each bit is one pin"
+address_offset = 0x24
+PA = { bits = { lsb = 0, width = 16 } }
+
+[ASMR2]
+description = "Analog switches of port B controlled by a timer, each bit is one pin"
+address_offset = 0x28
+PB = { bits = { lsb = 0, width = 16 } }
+
+[CMR2]
+description = "Pins of port B not masked as timer inputs during acquisition, each bit is one pin"
+address_offset = 0x2C
+PB = { bits = { lsb = 0, width = 16 } }
+
+[CICR2]
+description = "Pins of port B with a sampling capacitor, others are channels, each bit is one pin"
+address_offset = 0x30
+PB = { bits = { lsb = 0, width = 16 } }
+
+[ASMR3]
+description = "Analog switches of port C controlled by a timer, each bit is one pin"
+address_offset = 0x34
+PC = { bits = { lsb = 0, width = 16 } }
+
+[CMR3]
+description = "Pins of port C not masked as timer inputs during acquisition, each bit is one pin"
+address_offset = 0x38
+PC = { bits = { lsb = 0, width = 16 } }
+
+[CICR3]
+description = "Pins of port C with a sampling capacitor, others are channels, each bit is one pin"
+address_offset = 0x3C
+PC = { bits = { lsb = 0, width = 16 } }
+
+[ASMR4]
+description = "Analog switches of port F controlled by a timer, each bit is one pin"
+address_offset = 0x40
+PF = { bits = { lsb = 0, width = 16 } }
+
+[CMR4]
+description = "Pins of port F not masked as timer inputs during acquisition, each bit is one pin"
+address_offset = 0x44
+PF = { bits = { lsb = 0, width = 16 } }
+
+[CICR4]
+description = "Pins of port F with a sampling capacitor, others are channels, each bit is one pin"
+address_offset = 0x48
+PF = { bits = { lsb = 0, width = 16 } }
+
+[ASMR5]
+description = "Analog switches of port G controlled by a timer, each bit is one pin"
+address_offset = 0x4C
+PG = { bits = { lsb = 0, width = 16 } }
+
+[CMR5]
+description = "Pins of port G not masked as timer inputs during acquisition, each bit is one pin"
+address_offset = 0x50
+PG = { bits = { lsb = 0, width = 16 } }
+
+[CICR5]
+description = "Pins of port G with a sampling capacitor, others are channels, each bit is one pin"
+address_offset = 0x54
+PG = { bits = { lsb = 0, width = 16 } }

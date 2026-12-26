@@ -3,7 +3,7 @@
 # Derived from SVD files STM32H743 and STM32F407 of STMicroelectronics
 # (Apache-2.0), changed: see rtc_v2.
 #
-# RTC of F4 (F2 and L1 have a similar one, not verified yet): rtc_v2 with coarse
+# RTC of F4 (L1 has rtc_v2_l1, F2 a similar one, not verified yet): rtc_v2 with coarse
 # calibration (CALIBR), two tampers controlled by TAFCR instead of TAMPCR and 20
 # backup registers. It has no timestamp by an internal event and no OR.
 #
@@ -46,7 +46,7 @@ DCS = { bits = { lsb = 7 }, description = "Sign of calibration", values = { POSI
 [TAFCR]
 description = "Tamper and alternate functions"
 address_offset = 0x40
-TAMPxE = { bits = { lsb = 0, count = 2, step = 3, first = 1 }, description = "Enable" }
+TAMPxE = { bits = { lsb = [0, 3], first = 1 }, description = "Enable" }
 TAMPIE = { bits = { lsb = 2 }, description = "Interrupt by all tampers" }
 TAMPTS = { bits = { lsb = 7 }, description = "Save timestamp" }
 TAMPFREQ = { bits = { lsb = 8, width = 3 }, description = "Sampling frequency", values = { DIV32768 = 0, DIV16384 = 1, DIV8192 = 2, DIV4096 = 3, DIV2048 = 4, DIV1024 = 5, DIV512 = 6, DIV256 = 7 } }
@@ -59,7 +59,7 @@ ALARMOUTTYPE = { bits = { lsb = 18 }, description = "Type of alarm output", valu
 
 [TAFCR.TAMPxTRG]
 description = "Active level or edge, LOW is a rising edge when TAMPFLT is EDGE"
-bits = { lsb = 1, count = 2, step = 3, first = 1 }
+bits = { lsb = [1, 4], first = 1 }
 values = { LOW = 0, HIGH = 1 }
 
 [BKPxR]

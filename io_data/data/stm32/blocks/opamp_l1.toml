@@ -1,0 +1,79 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L152 of STMicroelectronics (Apache-2.0), changed:
+# trimming values are divided by the manual, access fixed, constants and descriptions
+# are ours.
+#
+# All amplifiers have common registers. Their clock is the one of COMP.
+#
+# Feature opamp3 is only in Cat.4 (DS10002 3.12: STM32L15xxE has two of them). Bits of the
+# third one can be written also in Cat.5 (trial write, DEV_ID 0x437, REV_ID 0x1000) and
+# they are in the reset values.
+#
+# Names, bits and constants are verified in RM0038 Rev 18.
+
+description = "Operational amplifiers"
+features = ["opamp3"]
+ref = "RM0038 15.4"
+
+[[original]]
+svd = ["STM32L152"]
+missing = ["*OTR.OA?_OPT_OFFSET_TRIM*_HIGH"]
+extra = ["CSR.OPA3*", "CSR.S?SEL3", "CSR.ANAWSEL3", "*OTR.AO3_OPT_*"]
+width = { "*OTR.OA?_OPT_OFFSET_TRIM*_LOW" = 10 }
+access = { "CSR.OPA?CALOUT" = "read-write", "OTR.OT_USER" = "read-write" }
+name = { "CSR.OPA_RANGE" = "AOP_RANGE", "*OTR.OA?_OPT_OFFSET_TRIM*_LOW" = "AO*_OPT_OFFSET_TRIM*" }
+
+[[original]]
+header = ["stm32l152xe"]
+name = { "CSR.OPA_RANGE" = "AOP_RANGE", "OTR.OA?_OPT_OFFSET_TRIM_*" = "AO*_OPT_OFFSET_TRIM_*" }
+
+[variants]
+l1 = []
+
+[CSR]
+description = "Control and status"
+address_offset = 0x00
+reset_value = 0x00010101
+OPAxPD = { bits = { lsb = 0, count = 2, step = 8, first = 1 }, description = "Power down" }
+S3SEL = { bits = { lsb = 1, count = 2, step = 8, first = 1 }, description = "Switch 3 is closed" }
+S4SEL = { bits = { lsb = 2, count = 2, step = 8, first = 1 }, description = "Switch 4 is closed" }
+S5SEL = { bits = { lsb = 3, count = 2, step = 8, first = 1 }, description = "Switch 5 is closed" }
+S6SEL = { bits = { lsb = 4, count = 2, step = 8, first = 1 }, description = "Switch 6 is closed" }
+OPAxCAL_L = { bits = { lsb = 5, count = 2, step = 8, first = 1 }, description = "Calibration of P pair, not together with OPAxCAL_H" }
+OPAxCAL_H = { bits = { lsb = 6, count = 2, step = 8, first = 1 }, description = "Calibration of N pair, not together with OPAxCAL_L" }
+OPAxLPM = { bits = { lsb = 7, count = 2, step = 8, first = 1 }, description = "Low-power mode" }
+OPA3PD = { bits = { lsb = 16 }, feature = "opamp3", description = "Power down" }
+S3SEL3 = { bits = { lsb = 17 }, feature = "opamp3", description = "Switch 3 is closed" }
+S4SEL3 = { bits = { lsb = 18 }, feature = "opamp3", description = "Switch 4 is closed" }
+S5SEL3 = { bits = { lsb = 19 }, feature = "opamp3", description = "Switch 5 is closed" }
+S6SEL3 = { bits = { lsb = 20 }, feature = "opamp3", description = "Switch 6 is closed" }
+OPA3CAL_L = { bits = { lsb = 21 }, feature = "opamp3", description = "Calibration of P pair, not together with OPA3CAL_H" }
+OPA3CAL_H = { bits = { lsb = 22 }, feature = "opamp3", description = "Calibration of N pair, not together with OPA3CAL_L" }
+OPA3LPM = { bits = { lsb = 23 }, feature = "opamp3", description = "Low-power mode" }
+ANAWSEL = { bits = { lsb = 24, count = 2, first = 1 }, description = "Switch SanA is closed" }
+ANAWSEL3 = { bits = { lsb = 26 }, feature = "opamp3", description = "Switch SanA is closed" }
+S7SEL2 = { bits = { lsb = 27 }, description = "Switch 7 of OPAMP2 is closed" }
+OPA_RANGE = { bits = { lsb = 28 }, description = "Range of VDDA, changed only when all amplifiers are off", values = { LOW = { value = 0, description = "Below 2.4 V" }, HIGH = { value = 1, description = "Above 2.4 V" } } }
+OPAxCALOUT = { bits = { lsb = 29, count = 2, first = 1 }, access = "read-only", description = "Output of calibration, trimming is right when it changes" }
+OPA3CALOUT = { bits = { lsb = 31 }, feature = "opamp3", access = "read-only", description = "Output of calibration, trimming is right when it changes" }
+
+# values are programmed in factory
+[OTR]
+description = "Trimming in normal mode"
+address_offset = 0x04
+reset_mask = 0xC0000000
+OAx_OPT_OFFSET_TRIM_LOW = { bits = { lsb = 0, width = 5, count = 2, step = 10, first = 1 }, description = "PMOS pair" }
+OAx_OPT_OFFSET_TRIM_HIGH = { bits = { lsb = 5, width = 5, count = 2, step = 10, first = 1 }, description = "NMOS pair" }
+OA3_OPT_OFFSET_TRIM_LOW = { bits = { lsb = 20, width = 5 }, feature = "opamp3", description = "PMOS pair" }
+OA3_OPT_OFFSET_TRIM_HIGH = { bits = { lsb = 25, width = 5 }, feature = "opamp3", description = "NMOS pair" }
+OT_USER = { bits = { lsb = 31 }, access = "write-only", description = "Which trimming is used", values = { FACTORY = 0, USER = { value = 1, description = "From OTR and LPOTR" } } }
+
+[LPOTR]
+description = "Trimming in low-power mode"
+address_offset = 0x08
+reset_mask = 0xC0000000
+OAx_OPT_OFFSET_TRIM_LP_LOW = { bits = { lsb = 0, width = 5, count = 2, step = 10, first = 1 }, description = "PMOS pair" }
+OAx_OPT_OFFSET_TRIM_LP_HIGH = { bits = { lsb = 5, width = 5, count = 2, step = 10, first = 1 }, description = "NMOS pair" }
+OA3_OPT_OFFSET_TRIM_LP_LOW = { bits = { lsb = 20, width = 5 }, feature = "opamp3", description = "PMOS pair" }
+OA3_OPT_OFFSET_TRIM_LP_HIGH = { bits = { lsb = 25, width = 5 }, feature = "opamp3", description = "NMOS pair" }

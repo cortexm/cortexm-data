@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743, STM32F407 and STM32L152 of STMicroelectronics
+# (Apache-2.0), changed: see rtc_v2.
+#
+# RTC of STM32L1 from Cat.2: the same as rtc_v2_f4, but with three tampers and 32 backup
+# registers (Cat.2 has 20 of them), without selection of pins. The one of Cat.1 is older,
+# without subseconds, smooth calibration and filter of tampers.
+#
+# Names, bits and constants are verified in RM0038 Rev 18.
+
+include = ["rtc_v2_f4"]
+ref = "RM0038 20.6"
+
+[[original]]
+svd = ["STM32L152"]
+access = { "CR.ADD1H" = "read-write", "CR.SUB1H" = "read-write", "ISR.SHPF" = "read-write", "ISR.INITF" = "read-write" }
+name = { "CR.WUCKSEL" = "WCKSEL", "TAFCR.TAMP1TRG" = "TAMP1ETRG" }
+
+[variants]
+l1xxe = []
+
+[ISR]
+TAMPxF = { bits = { count = 3 } }
+
+[TAFCR]
+TAMPxE = { bits = { lsb = [0, 3, 5] } }
+TAMPxTRG = { bits = { lsb = [1, 4, 6] } }
+TAMP1INSEL = false
+TSINSEL = false
+
+[BKPxR]
+count = 32

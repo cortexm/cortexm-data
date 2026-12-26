@@ -3,21 +3,23 @@
 # Derived from SVD files STM32L476 and STM32F303 of STMicroelectronics
 # (Apache-2.0), changed: see bdma_v1.
 #
-# The same as bdma_v1, but with 5 channels (DMA2 of F3).
+# The same as bdma_v1, but with 5 channels (DMA2 of F3 and L1).
 #
-# Names, bits and constants are verified in RM0316 Rev 10.
+# Names, bits and constants are verified in RM0316 Rev 10, names and bits also in RM0038
+# Rev 18 (L1).
 
 include = ["bdma_v1"]
 description = "Direct memory access, 5 channels"
-ref = "RM0316 13.6"
+ref = "RM0316 13.6, RM0038 11.4"
 
-# channels 6 and 7 can't be written (trial write, DEV_ID 0x422, REV_ID 0x1003)
+# channels 6 and 7 can't be written (trial write, F303 DEV_ID 0x422, REV_ID 0x1003, L152
+# DEV_ID 0x437, REV_ID 0x1000)
 [[original]]
-svd = ["STM32F303"]
+svd = ["STM32F303", "STM32L152"]
 extra = ["ISR.*[67]", "IFCR.*[67]", "CCR[67]", "CNDTR[67]", "CPAR[67]", "CMAR[67]"]
 
 [variants]
-f3 = []
+f3_l1 = []
 
 [ISR]
 GIF = { bits = { count = 5 } }

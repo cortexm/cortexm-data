@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L152 of STMicroelectronics (Apache-2.0), changed:
+# constants and descriptions are ours.
+#
+# Common registers of ADC of STM32L1 (adc_l1), although it has only one ADC. Bit 31 of CCR
+# can be written (trial write, DEV_ID 0x437, REV_ID 0x1000), the manual has it reserved.
+#
+# Names, bits and constants are verified in RM0038 Rev 18.
+
+description = "Common registers of analog to digital converter"
+features = []
+ref = "RM0038 12.15"
+original = [{ header = ["stm32l152xe"], name = { "CSR.EOC1" = "EOCS1", "CSR.JEOC1" = "JEOS1" } }]
+
+[variants]
+l1 = []
+
+[CSR]
+description = "Copy of SR"
+address_offset = 0x00
+access = "read-only"
+AWD1 = { bits = { lsb = 0 }, description = "Analog watchdog" }
+EOC1 = { bits = { lsb = 1 }, description = "End of regular conversion or sequence" }
+JEOC1 = { bits = { lsb = 2 }, description = "End of injected sequence" }
+JSTRT1 = { bits = { lsb = 3 }, description = "Injected conversion started" }
+STRT1 = { bits = { lsb = 4 }, description = "Regular conversion started" }
+OVR1 = { bits = { lsb = 5 }, description = "Overrun" }
+ADONS1 = { bits = { lsb = 6 }, description = "Ready to convert" }
+
+[CCR]
+description = "Common control"
+address_offset = 0x04
+ADCPRE = { bits = { lsb = 16, width = 2 }, description = "Divider of HSI", values = { DIV1 = 0, DIV2 = 1, DIV4 = 2 } }
+TSVREFE = { bits = { lsb = 23 }, description = "Temperature sensor and internal reference channels" }

@@ -428,6 +428,7 @@ measured = "DEV_ID 0x415, REV_ID 0x1007"
 [LCD]
 block = "lcd_v1"
 base = 0x40002400
+features = ["bufen"]
 irq = { LCD = 78 }
 measured = "DEV_ID 0x415, REV_ID 0x1007"
 

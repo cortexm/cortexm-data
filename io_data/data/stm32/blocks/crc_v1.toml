@@ -6,16 +6,19 @@
 # The first generation (F1, F2, F4, L1): polynomial 0x04C11DB7 is fixed, DR can be
 # accessed only by 32 bits and IDR has 8 bits.
 #
-# Names and bits are verified in RM0090 Rev 23.
+# Names and bits are verified in RM0090 Rev 23 and RM0038 Rev 18 (L1).
 
 include = ["crc_v3"]
-ref = "RM0090 4.4"
-original = [{ svd = ["STM32F407"], name = { "CR.RESET" = "CR" } }]
+ref = "RM0090 4.4, RM0038 4.4"
+original = [
+    { svd = ["STM32F407"], name = { "CR.RESET" = "CR" } },
+    { svd = ["STM32L152"], width = { "IDR.IDR" = 7 }, name = { "DR.DR" = "DATA_REGISTER", "IDR.IDR" = "INDEPENDENT_DATA_REGISTER" } },
+]
 INIT = false
 POL = false
 
 [variants]
-f4 = []
+f4_l1 = []
 
 [DR]
 description = "Data, writing adds to CRC and reading gives the result"

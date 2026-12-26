@@ -9,4 +9,4 @@ include = ["tim_v1"]
 description = "Timer, basic"
 
 [variants]
-f4 = ["trgo", "dma"]
+f4_l1 = ["trgo", "dma"]

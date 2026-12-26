@@ -6,8 +6,8 @@ are just an input for import and a reference for comparison.
 
 Status (2026-12-26): pilot of the format is in progress on STM32F407 and
 STM32L476 (real MCUs are available for measuring). All peripherals of STM32H743
-(RAMECC is only by the manual), STM32L476, STM32F407 and STM32F303xB/xC are done and
-measured. All cores of MCUs in the archive `svd-stm32` are done: M0, M3,
+(RAMECC is only by the manual), STM32L476, STM32F407, STM32F303xB/xC and STM32L152xE are
+done and measured. All cores of MCUs in the archive `svd-stm32` are done: M0, M3,
 M4 and M7 are measured, M0+, M33 and M55 are only by manuals and headers of ARM.
 Headers for io are missing, see [Next step](#next-step).
 
@@ -566,9 +566,10 @@ CMSIS headers against our reviewed data of H743:
   149 (`WKUP`) had no peripheral.
 - Header of F407 has a wrong position of `ETH.PTPTSSR.TSSO` and `TSTTR` (bits 4
   and 5, they are at 0 and 1), and no `PTPPPSCR`.
-- All differences have notes: 1 069 of H743 (773 are only names), 195 of F407 and
-  575 of L476. Most names follow a few rules (`MR*` is `IM*`, no number of the
-  bank in FLASH), so notes at blocks and at the chip are enough for all of them.
+- All differences have notes: 1 069 of H743 (773 are only names), 195 of F407, 575 of
+  L476, 383 of F303xC and 264 of L152xE. Most names follow a few rules (`MR*` is `IM*`,
+  no number of the bank in FLASH), so notes at blocks and at the chip are enough for all
+  of them.
 
 COMP, OPAMP, CEC, CRS and JPEG are not in the table either. `tools/draft.py` and
 `tools/manual.py` don't recognize registers of OPAMP (`OPAMP1_CSR`, the number
@@ -609,7 +610,7 @@ source of data, are in `../_sources/`, new ones belong there too:
 |---|---|
 | `svd-stm32` | archive of original ST SVD files (213 files in `svd/<SERIES>/`), `tools/update.py` downloads them from the ST pack server |
 | `svd-cortexm` | archive of ARM CMSIS_6 headers `core_cm*.h` (`cmsis/`). ARM has no usable SVD of cores |
-| `_sources/cmsis-device-h7`, `-f4`, `-l4` | CMSIS device headers of ST from GitHub (Apache-2.0), only for comparison |
+| `_sources/cmsis-device-h7`, `-f0`, `-f3`, `-f4`, `-l1`, `-l4` | CMSIS device headers of ST from GitHub (Apache-2.0), only for comparison |
 | `pyswd` | SWD debugger in Python, consumer. Branch `v2-port` reads SVD packages through entry point group `cortexm.svd`, no such package exists any more, to be switched to this package |
 | `io` | C++ register library, consumer. `gen/stm32_regs.py` generates headers `<kind>_<version>.hpp` from embassy stm32-data, to be switched to this data |
 
@@ -918,6 +919,28 @@ verifies the format before other peripherals are imported.
      have them: `ADC.CFGR` bit 15, `ADC.SMPR1` bits of channel 0, `CC2DE` of TIM15,
      `COMDE` of TIM16. TIM20, I2C3 and SPI4 read 0, GPIOG, GPIOH and FMC end with bus
      error.
+9. All peripherals of STM32L152xE are done and measured (DEV_ID 0x437, REV_ID 0x1000),
+   verified in RM0038, all differences from SVD and from the CMSIS header have notes. New
+   blocks have suffix `_l1`, the rest is shared with F4, F3 and L4.
+   - The name STM32L152 is shared by more different MCUs, RM0038 calls them categories:
+     x6, x8 and xB (Cat.1, DEV_ID 0x416), the same with suffix A (Cat.2, 0x429), xC (Cat.3,
+     0x427), xD (Cat.4, 0x436) and xE (Cat.5, 0x437). There is one SVD file for all of
+     them, CMSIS has a header for each. Only xE is described, what other ones don't have
+     is in comments and features of blocks.
+   - Measured by `... -m tools.measure STM32L152xE '.*'`. Only `WWDG.CR` and `WWDG.SR`
+     differ, the counter runs.
+   - RM0038 has reset values of `RCC.*LPENR` only for smaller MCUs, our data have the
+     measured ones. It has `SMCR.OCCS` in TIM5, which can't be written (trial write),
+     `SWIER` with 23 lines and 24 work.
+   - SVD has TIM9 without `CCER` and external trigger, TIM2 and TIM3 without `OR`, TIM5 with
+     16 bits, wrong reset values of `ARR` of all timers, no `BRR` of GPIO,
+     no `WRPR4`, sampling times and lines of EXTI as one field, and FSMC, SDIO and AES,
+     which xE doesn't have.
+   - Some bits can be written, although the manual has them reserved or only in Cat.4, so
+     our data don't have them: the third amplifier in OPAMP and COMP, FSMC, SDIO and AES in
+     RCC, bits 15:6 of `SYSCFG.PMC`, bits 14:1 of `OR` of TIM2 and TIM3.
+   - Registers of FLASH were only read, writing them could change option bytes.
+   - Errata is ES0242, ES0224 is for Cat.2.
 
 The hardest will be TIM, ADC and RCC (RCC is different on almost every series).
 

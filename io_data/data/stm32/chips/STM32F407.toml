@@ -158,7 +158,7 @@ measured = "DEV_ID 0x413, REV_ID 0x1001"
 [TIM2]
 block = "tim_v1_32b"
 base = 0x40000000
-features = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "itr1_rmp"]
+features = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "or", "itr1_rmp"]
 irq = { TIM2 = 28 }
 measured = "DEV_ID 0x413, REV_ID 0x1001"
 
@@ -179,7 +179,7 @@ measured = "DEV_ID 0x413, REV_ID 0x1001"
 [TIM5]
 block = "tim_v1_32b"
 base = 0x40000C00
-features = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "ti4_rmp"]
+features = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "or", "ti4_rmp"]
 irq = { TIM5 = 50 }
 measured = "DEV_ID 0x413, REV_ID 0x1001"
 

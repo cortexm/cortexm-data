@@ -23,6 +23,25 @@ svd = ["STM32F303"]
 "AFRL.AFSEL*" = "AFRL*"
 "AFRH.AFSEL*" = "AFRH*"
 
+# BRR is only in Cat.4 to Cat.6 of L1 (RM0038 7.4.11)
+[[original]]
+svd = ["STM32L152"]
+missing = ["BRR"]
+
+[original.name]
+"MODER.MODE*" = "MODER*"
+"OSPEEDR" = "OSPEEDER"
+"OSPEEDR.OSPEED*" = "OSPEEDR*"
+"PUPDR.PUPD*" = "PUPDR*"
+"IDR.ID*" = "IDR*"
+"ODR.OD*" = "ODR*"
+"AFRL.AFSEL*" = "AFRL*"
+"AFRH.AFSEL*" = "AFRH*"
+
+[[original]]
+header = ["stm32l152xe"]
+name = { "MODER.MODE*" = "MODER*", "OSPEEDR.OSPEED*" = "OSPEEDR*", "PUPDR.PUPD*" = "PUPDR*" }
+
 # the header has also the names of the first F3, AFRH is numbered from 0
 [[original]]
 header = ["stm32f303xc"]
@@ -42,7 +61,7 @@ header = ["stm32f303xc"]
 "AFRH.AFSEL15" = "AFRH7"
 
 [variants]
-f3 = ["brr"]
+f3_l1 = ["brr"]
 f4 = []
 l47 = ["brr", "ascr"]
 

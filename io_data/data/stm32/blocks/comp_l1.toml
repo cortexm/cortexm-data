@@ -1,0 +1,88 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L152 of STMicroelectronics (Apache-2.0), changed:
+# access fixed, constants and descriptions are ours.
+#
+# Both comparators have one register. Their interrupts are in EXTI, lines 21 and 22,
+# only the one of channel acquisition is direct. RI and OPAMP have the same clock.
+#
+# Feature opamp3 is only in Cat.4, others don't have the third amplifier. Its bits can be
+# written also in Cat.5 (trial write, DEV_ID 0x437, REV_ID 0x1000). Bits 31:26 are only
+# in Cat.3 to Cat.6.
+#
+# Names, bits and constants are verified in RM0038 Rev 18.
+
+description = "Comparators"
+features = ["opamp3"]
+ref = "RM0038 14.9"
+
+[[original]]
+svd = ["STM32L152"]
+extra = ["CSR.SW1", "CSR.RCH13"]
+
+# macros of resistors start with a digit
+[[original]]
+header = ["stm32l152xe"]
+missing = ["CSR.PU*", "CSR.PD*"]
+extra = ["CSR.SW1", "CSR.RCH13"]
+
+[variants]
+l1 = []
+
+[CSR]
+description = "Control and status"
+address_offset = 0x00
+SW1 = { bits = { lsb = 5 }, feature = "opamp3", description = "Switch between OPAMP3 or PC3 and COMP1" }
+CMP1EN = { bits = { lsb = 4 }, description = "Enable COMP1" }
+CMP1OUT = { bits = { lsb = 7 }, access = "read-only", description = "Output of COMP1" }
+SPEED = { bits = { lsb = 12 }, description = "Speed of COMP2", values = { SLOW = 0, FAST = 1 } }
+CMP2OUT = { bits = { lsb = 13 }, access = "read-only", description = "Output of COMP2" }
+VREFOUTEN = { bits = { lsb = 16 }, description = "VREFINT is connected to pins of group 3" }
+WNDWE = { bits = { lsb = 17 }, description = "Window mode" }
+FCH3 = { bits = { lsb = 26 }, description = "PA3 is a fast channel 3 of ADC, OPAMP1 must be off" }
+FCH8 = { bits = { lsb = 27 }, description = "PB0 is a fast channel 8 of ADC, OPAMP2 must be off" }
+RCH13 = { bits = { lsb = 28 }, feature = "opamp3", description = "PC3 is a re-routed channel 13 of ADC, OPAMP3 must be off" }
+CAIE = { bits = { lsb = 29 }, description = "Interrupt by CAIF, writing 0 clears it" }
+CAIF = { bits = { lsb = 30 }, access = "read-only", description = "Channel acquisition is done" }
+TSUSP = { bits = { lsb = 31 }, description = "Generating of OC by TIM9 isn't suspended by its ITR" }
+
+# names in the manual start with a digit
+
+[CSR.PU10K]
+description = "Pull-up 10 kOhm"
+bits = { lsb = 0 }
+original = [{ ref = "RM0038 14.9.1", name = "10KPU" }]
+
+[CSR.PU400K]
+description = "Pull-up 400 kOhm"
+bits = { lsb = 1 }
+original = [{ ref = "RM0038 14.9.1", name = "400KPU" }]
+
+[CSR.PD10K]
+description = "Pull-down 10 kOhm"
+bits = { lsb = 2 }
+original = [{ ref = "RM0038 14.9.1", name = "10KPD" }]
+
+[CSR.PD400K]
+description = "Pull-down 400 kOhm"
+bits = { lsb = 3 }
+original = [{ ref = "RM0038 14.9.1", name = "400KPD" }]
+
+[CSR.INSEL]
+description = "Inverting input of COMP2, which is enabled by any other value than NONE"
+bits = { lsb = 18, width = 3 }
+
+[CSR.INSEL.values]
+NONE = 0
+INM = { value = 1, description = "PB3" }
+VREF = 2
+THREE_QUARTERS_VREF = 3
+HALF_VREF = 4
+QUARTER_VREF = 5
+DAC1 = { value = 6, description = "Channel 1 of DAC" }
+DAC2 = { value = 7, description = "Channel 2 of DAC" }
+
+[CSR.OUTSEL]
+description = "Where the output of COMP2 is connected"
+bits = { lsb = 21, width = 3 }
+values = { TIM2_IC4 = 0, TIM2_OCREF_CLR = 1, TIM3_IC4 = 2, TIM3_OCREF_CLR = 3, TIM4_IC4 = 4, TIM4_OCREF_CLR = 5, TIM10_IC1 = 6, NONE = 7 }

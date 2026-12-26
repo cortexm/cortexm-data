@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L152 of STMicroelectronics (Apache-2.0), changed:
+# constants and descriptions are ours.
+#
+# Names, bits and constants are verified in RM0038 Rev 18.
+
+description = "Power control"
+features = []
+ref = "RM0038 5.4"
+original = [{ svd = ["STM32L152"], access = { "CR.CWUF" = "read-write", "CR.CSBF" = "read-write" } }]
+
+[variants]
+l1 = []
+
+[CR]
+description = "Control"
+address_offset = 0x00
+reset_value = 0x00001000
+LPSDSR = { bits = { lsb = 0 }, description = "Regulator in low-power mode during Sleep, Stop and low-power run" }
+PDDS = { bits = { lsb = 1 }, description = "What deep sleep does", values = { STOP = 0, STANDBY = 1 } }
+CWUF = { bits = { lsb = 2 }, access = "write-only", description = "Clear CSR.WUF, after 2 clocks" }
+CSBF = { bits = { lsb = 3 }, access = "write-only", description = "Clear CSR.SBF" }
+PVDE = { bits = { lsb = 4 }, description = "Voltage detector" }
+DBP = { bits = { lsb = 8 }, description = "Enable writing to RTC and to RTC bits of RCC.CSR" }
+ULP = { bits = { lsb = 9 }, description = "VREFINT is off in low-power modes" }
+FWU = { bits = { lsb = 10 }, description = "Fast wake up, doesn't wait for VREFINT, only with ULP" }
+VOS = { bits = { lsb = 11, width = 2 }, description = "Core voltage", values = { RANGE1 = { value = 1, description = "1.8 V" }, RANGE2 = { value = 2, description = "1.5 V" }, RANGE3 = { value = 3, description = "1.2 V" } } }
+LPRUN = { bits = { lsb = 14 }, description = "Low-power run mode, only with LPSDSR" }
+
+[CR.PLS]
+description = "Level of voltage detector"
+bits = { lsb = 5, width = 3 }
+values = { V1_9 = 0, V2_1 = 1, V2_3 = 2, V2_5 = 3, V2_7 = 4, V2_9 = 5, V3_1 = 6, EXTERNAL = { value = 7, description = "Pin PVD_IN, compared with VREFINT" } }
+
+[CSR]
+description = "Status"
+address_offset = 0x04
+reset_value = 0x00000008
+WUF = { bits = { lsb = 0 }, access = "read-only", description = "Wake up event" }
+SBF = { bits = { lsb = 1 }, access = "read-only", description = "MCU was in Standby mode" }
+PVDO = { bits = { lsb = 2 }, access = "read-only", description = "VDD is below the level of PLS" }
+VREFINTRDYF = { bits = { lsb = 3 }, access = "read-only", description = "VREFINT is ready" }
+VOSF = { bits = { lsb = 4 }, access = "read-only", description = "Core voltage is changing" }
+REGLPF = { bits = { lsb = 5 }, access = "read-only", description = "Regulator is in low-power mode" }
+EWUP1 = { bits = { lsb = 8 }, description = "Wake up by pin WKUP1" }
+EWUP2 = { bits = { lsb = 9 }, description = "Wake up by pin WKUP2" }
+EWUP3 = { bits = { lsb = 10 }, description = "Wake up by pin WKUP3" }

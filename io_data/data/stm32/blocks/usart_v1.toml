@@ -13,11 +13,12 @@
 #   flow: hardware flow control (CTS and RTS)
 # Their bits can be written also in UART4 and UART5 (trial write, REV_ID 0x1001).
 #
-# Names, bits and constants are verified in RM0090 Rev 23.
+# Names, bits and constants are verified in RM0090 Rev 23, names and bits also in RM0038
+# Rev 18 (L1).
 
 description = "Universal synchronous and asynchronous receiver and transmitter"
 features = ["sync", "smartcard", "flow"]
-ref = "RM0090 30.6"
+ref = "RM0090 30.6, RM0038 27.6"
 
 # the manual has 0x00C000C0. UART4 and UART5 have no GTPR in SVD, but IrDA needs
 # its PSC and it can be written (trial write).
@@ -26,12 +27,18 @@ svd = ["STM32F407"]
 reset_value = { SR = 0x00C00000 }
 missing = ["GTPR"]
 
+# UART4 and UART5 have all bits
 [[original]]
-header = ["stm32f407xx"]
+svd = ["STM32L152"]
+extra = ["SR.CTS", "CR2.LBCL", "CR2.CPHA", "CR2.CPOL", "CR2.CLKEN", "CR3.NACK", "CR3.SCEN", "CR3.RTSE", "CR3.CTSE", "CR3.CTSIE", "GTPR.GT"]
+reset_value = { SR = 0x00C00000 }
+
+[[original]]
+header = ["stm32f407xx", "stm32l152xe"]
 name = { "SR.NF" = "NE" }
 
 [variants]
-f4 = ["sync", "smartcard", "flow"]
+f4_l1 = ["sync", "smartcard", "flow"]
 
 # PE, FE, NF, ORE and IDLE are cleared by reading SR and then DR
 [SR]

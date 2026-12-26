@@ -4,17 +4,18 @@
 # array of endpoints, access, constants and descriptions are ours.
 #
 # Full speed USB device with a packet memory out of this block: 512 B at 0x40006000 in
-# STM32F303xB and xC, each its 16 bits are at an address which is a multiple of 4.
+# STM32F303xB, xC and STM32L1, each its 16 bits are at an address which is a multiple of 4.
 # The table of buffers (BTABLE) is there. Newer MCUs, also STM32F303xD and xE, have LPM
 # (LPMCSR, bits L1xxx) and another access to the memory.
 #
 # Registers have 16 bits, they are read as 32 bits.
 #
-# Names, bits and constants are verified in RM0316 Rev 10.
+# Names, bits and constants are verified in RM0316 Rev 10, names and bits also in RM0038
+# Rev 18 (L1, the pull-up of D+ is in SYSCFG.PMC).
 
 description = "Full speed USB device"
 features = []
-ref = "RM0316 32.6"
+ref = "RM0316 32.6, RM0038 24.5"
 
 [[original]]
 svd = ["STM32F303"]
@@ -23,8 +24,21 @@ extra = ["DADDR.ADD[1-6]"]
 width = { "DADDR.ADD" = 1 }
 name = { "CNTR.LP_MODE" = "LPMODE" }
 
+[[original]]
+svd = ["STM32L152"]
+prefix = "USB_"
+access = { "EP?R.SETUP" = "read-write", "ISTR.EP_ID" = "read-write", "ISTR.DIR" = "read-write", "ISTR.CTR" = "read-write" }
+name = { "CNTR.LP_MODE" = "LPMODE" }
+
+# each bit of the address has its own macro
+[[original]]
+header = ["stm32l152xe"]
+missing = ["DADDR.ADD"]
+extra = ["DADDR.ADD[0-6]"]
+name = { "CNTR.LP_MODE" = "LPMODE" }
+
 [variants]
-f303xc = []
+f303xc_l1 = []
 
 # Hardware changes these registers, too. A bit which is not to be changed is
 # written as 1 (CTR_xx) or as 0 (STAT_xx, DTOG_xx).
