@@ -193,7 +193,7 @@ class TestCells(unittest.TestCase):
         self.assertEqual(marks['I2C'], '✓')
 
     def test_same_as_measured(self):
-        """The same block, features, address and reset values, by DEV_ID"""
+        """The same block, address and reset values, by DEV_ID or by headers"""
         def peripheral(
                 name='spi_v1', features=('a', 'b'), base=0x100, reset_value=0,
                 register='CR1'):
@@ -202,25 +202,37 @@ class TestCells(unittest.TestCase):
                 base=base, registers=(
                     reader.Register(register, 0, 4, 'read-write', reset_value, ''),))
 
-        def chip(dev_id=0x415, **peripherals):
-            return types.SimpleNamespace(peripherals=peripherals | {
+        def chip(dev_id=0x415, name='STM32L475', **peripherals):
+            return types.SimpleNamespace(name=name, peripherals=peripherals | {
                 'DBGMCU': peripheral(reset_value=dev_id, register='IDCODE')})
-        reference = chip(SPI1=peripheral(), SPI2=peripheral())
-        for item, expected in (
-                (chip(SPI1=peripheral()), {'SPI1'}),
-                (chip(SPI1=peripheral(features=('b', 'a'))), {'SPI1'}),
-                (chip(SPI1=peripheral(features=('a',))), set()),
-                (chip(SPI1=peripheral(name='spi_v2')), set()),
-                (chip(SPI1=peripheral(base=0x200)), set()),
-                (chip(SPI1=peripheral(reset_value=1)), set()),
-                (chip(0x461, SPI1=peripheral()), set()),
-                (chip(0, SPI1=peripheral()), set()),
+        reference = chip(
+            name='STM32L476', SPI1=peripheral(), SPI2=peripheral(),
+            TIM1=peripheral())
+        spi = {'SPI1'}
+        for item, by_dev_id, by_header in (
+                (chip(SPI1=peripheral()), spi, spi),
+                (chip(SPI1=peripheral(features=('b', 'a'))), spi, spi),
+                (chip(SPI1=peripheral(features=('a',))), set(), spi),
+                (chip(SPI1=peripheral(name='spi_v2')), set(), set()),
+                (chip(SPI1=peripheral(base=0x200)), set(), set()),
+                (chip(SPI1=peripheral(reset_value=1)), set(), set()),
+                (chip(0x461, SPI1=peripheral()), set(), spi),
+                (chip(0, SPI1=peripheral()), set(), spi),
+                # header isn't enough for timers
+                (chip(TIM1=peripheral()), {'TIM1'}, {'TIM1'}),
+                (chip(0x461, TIM1=peripheral()), set(), set()),
+                # another series
+                (chip(name='STM32F405', SPI1=peripheral()), set(), set()),
                 # it isn't measured in the reference
-                (chip(SPI2=peripheral()), set())):
-            with self.subTest(item=item):
-                self.assertEqual(
-                    matrix.same_as_measured(item, [(reference, {'SPI1'})]),
-                    expected)
+                (chip(SPI2=peripheral()), set(), set())):
+            for is_same_header, expected in (
+                    (False, by_dev_id), (True, by_header)):
+                with self.subTest(item=item, is_same_header=is_same_header):
+                    self.assertEqual(
+                        matrix.same_as_measured(
+                            item, [(reference, {'SPI1', 'TIM1'})],
+                            lambda *_, result=is_same_header: result),
+                        expected)
 
     def test_state(self):
         """Chip only for some sizes of FLASH doesn't finish the line"""

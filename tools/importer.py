@@ -731,6 +731,22 @@ class Reference:
         others = set(mcu.header.macros.items())
         return len(ours & others) / len(ours | others)
 
+    def is_same_header(self, name, mcu, peripheral):
+        """True if the header of the MCU says the same about our peripheral
+
+        Peripheral is the one of the MCU, with the same block and address. What headers
+        have different must be exactly what our data have different (features).
+        """
+        if name not in self.stems:
+            return False
+        base = self.chip.peripherals[name].base
+        header = self.sources(name).header ^ _header_facts(
+            mcu, base, self._ends[base], self.stems[name])
+        ours, theirs = (
+            _block_facts(item.block, item.features)
+            for item in (peripheral, self.chip.peripherals[name]))
+        return header == ours ^ theirs
+
 
 @dataclasses.dataclass
 class Proposal:
