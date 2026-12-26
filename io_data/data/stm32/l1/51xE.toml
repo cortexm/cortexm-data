@@ -175,6 +175,7 @@ block = "opamp_l1"
 base = 0x40007C5C
 
 # as STM32L152xE.SYSCFG, differences: 1 in header
+# not in the header: PMC.LCD_CAPA
 [SYSCFG]
 block = "syscfg_l1"
 base = 0x40010000

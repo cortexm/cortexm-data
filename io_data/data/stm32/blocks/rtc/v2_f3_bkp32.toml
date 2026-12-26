@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32F303 of STMicroelectronics
+# (Apache-2.0), changed: see rtc_v2.
+#
+# RTC of F373 and F378: rtc_v2_f3 with 32 backup registers.
+#
+# Only by CMSIS headers and the SVD file STM32F373, their manual (RM0313) wasn't
+# available. Not measured.
+
+include = ["rtc_v2_f3"]
+
+[variants]
+# only in imported chips
+f37x = []
+
+[BKPxR]
+count = 32

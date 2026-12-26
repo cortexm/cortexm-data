@@ -433,7 +433,7 @@ TIM5_TRIG = { 1 = 6, 3 = 6 }
 TIM6_UP = { 1 = 7 }
 TIM7_UP = { 2 = 1, 4 = 1 }
 
-# as STM32F407.DMA2, differences: 265 in SVD
+# as STM32F407.DMA2
 [DMA2]
 block = "dma_v1"
 base = 0x40026400

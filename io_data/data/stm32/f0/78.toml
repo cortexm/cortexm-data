@@ -132,6 +132,7 @@ base = 0x40006C00
 irq = { RCC_CRS = 4 }
 
 # as STM32F072.PWR, differences: 3 in header
+# not in the header: CR.PVDE CR.PLS CSR.PVDO
 [PWR]
 block = "pwr_f0"
 base = 0x40007000
@@ -153,6 +154,7 @@ base = 0x40007800
 irq = { CEC_CAN = 30 }
 
 # as STM32F072.SYSCFG, differences: 1 in header
+# not in the header: CFGR2.PVD_LOCK
 [SYSCFG]
 block = "syscfg_f0"
 base = 0x40010000
@@ -284,6 +286,7 @@ TIM17_CH1 = { 1 = "TIM17_DMA_RMP=CH1, TIM17_DMA_RMP2=BY_RMP", 2 = "TIM17_DMA_RMP
 TIM17_UP = { 1 = "TIM17_DMA_RMP=CH1, TIM17_DMA_RMP2=BY_RMP", 2 = "TIM17_DMA_RMP=CH2, TIM17_DMA_RMP2=BY_RMP", 7 = "TIM17_DMA_RMP2=CH7" }
 
 # as STM32F072.RCC, differences: 3 in SVD, 1 in header
+# not in the header: CSR.V18PWRRSTF
 [RCC]
 block = "rcc_f0"
 base = 0x40021000

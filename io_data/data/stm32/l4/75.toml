@@ -225,6 +225,7 @@ base = 0x40010200
 irq = { COMP = 64 }
 
 # as STM32L476.EXTI, differences: 6 in header
+# not in the header: IMR2.IM39 EMR2.EM39
 [EXTI]
 block = "exti_l4"
 base = 0x40010400

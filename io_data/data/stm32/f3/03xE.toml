@@ -9,7 +9,7 @@
 #
 # Not described, no block is similar enough:
 #     SYSCFG at 0x40010000: syscfg_f3 differs in 25 of header
-#     FMC at 0xA0000000: fmc_l4 differs in 364 of SVD and 172 of header
+#     FMC at 0xA0000000: fmc_l4 differs in 150 of SVD and 172 of header
 
 description = "STM32F303xD, STM32F303xE"
 imported = true
@@ -169,11 +169,14 @@ block = "pwr_f3"
 base = 0x40007000
 irq = { PVD = 1 }
 
-# as STM32L152xE.DAC
+# as STM32F303xC.DAC1
 [DAC1]
 block = "dac_v1"
 base = 0x40007400
 irq = { TIM6_DAC = 54 }
+
+[DAC1.values]
+"CR.TSEL" = { TIM6_TRGO = 0, TIM8_TRGO = 1, TIM7_TRGO = 2, TIM15_TRGO = 3, TIM2_TRGO = 4, TIM4_TRGO = 5, EXTI9 = 6, SOFTWARE = 7 }
 
 # as STM32F303xC.I2C1
 [I2C3]
@@ -183,6 +186,7 @@ features = ["wakeup", "smbus"]
 irq = { I2C3_EV = 72, I2C3_ER = 73 }
 
 # as STM32F303xC.COMP, differences: 4 in header
+# not in the header: COMP1_CSR.MODE COMP1_CSR.HYST
 [COMP]
 block = "comp_f3"
 base = 0x4001001C
@@ -255,11 +259,11 @@ base = 0x40014400
 features = ["ch1", "dma", "break", "occe", "or_f3"]
 irq = { TIM1_UP_TIM16 = 25 }
 
-# as STM32F303xC.TIM16, differences: 1 in SVD
+# as STM32F303xC.TIM17
 [TIM17]
 block = "tim_v2_1ch_break"
 base = 0x40014800
-features = ["ch1", "dma", "break", "occe", "or_f3"]
+features = ["ch1", "dma", "break", "occe"]
 irq = { TIM1_TRG_COM_TIM17 = 26 }
 
 # as STM32F303xC.TIM1
@@ -339,6 +343,7 @@ TIM8_TRIG = { 2 = true }
 TIM8_COM = { 2 = true }
 
 # as STM32F303xC.RCC, differences: 28 in header
+# not in the header: CFGR.PLLSRC
 [RCC]
 block = "rcc_f3"
 base = 0x40021000
@@ -393,12 +398,11 @@ block = "gpio_v2_f0"
 base = 0x48001000
 features = ["brr", "lckr", "afr"]
 
-# as STM32F303xC.GPIOA
+# as STM32F303xC.GPIOF
 [GPIOF]
 block = "gpio_v2_f0"
 base = 0x48001400
 features = ["brr", "lckr", "afr"]
-reset_value = { MODER = 0xA8000000, OSPEEDR = 0x0C000000, PUPDR = 0x64000000 }
 
 # as STM32F303xC.GPIOA
 [GPIOG]

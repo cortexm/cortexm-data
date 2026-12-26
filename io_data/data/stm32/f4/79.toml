@@ -13,7 +13,7 @@
 #     DSI at 0x40016C00
 #     RCC at 0x40023800: rcc_f4 differs in 97 of SVD and 66 of header
 #     FLASH at 0x40023C00: flash_f4 differs in 9 of SVD and 9 of header
-#     ETH at 0x40028000: eth_v1 differs in 128 of SVD and 248 of header
+#     ETH at 0x40028000: eth_v1 differs in 114 of header
 #     CRYP at 0x50060000
 #     HASH at 0x50060400
 #     HASH_DIGEST at 0x50060710
@@ -124,14 +124,14 @@ block = "spi_v1"
 base = 0x40003400
 features = ["i2s"]
 
-# as STM32F407.SPI2, differences: 1 in header
+# as STM32F407.I2S2EXT, differences: 1 in header
 [SPI2]
 block = "spi_v1"
 base = 0x40003800
 features = ["i2s"]
 irq = { SPI2 = 36 }
 
-# as STM32F407.SPI3, differences: 1 in header
+# as STM32F407.I2S2EXT, differences: 1 in header
 [SPI3]
 block = "spi_v1"
 base = 0x40003C00
@@ -276,15 +276,18 @@ block = "adc_common_f4"
 base = 0x40012300
 
 # as STM32F407.SDIO, differences: 9 in header
+# not in the header: CMD.ENCMDCOMPL CMD.NIEN CMD.CE_ATACMD STA.STBITERR STA.CEATAEND
+#     ICR.STBITERRC ICR.CEATAENDC MASK.STBITERRIE MASK.CEATAENDIE
 [SDIO]
 block = "sdio_v1"
 base = 0x40012C00
 irq = { SDIO = 49 }
 
-# as STM32F407.SPI1, differences: 1 in header
+# as STM32F407.I2S2EXT, differences: 1 in header
 [SPI1]
 block = "spi_v1"
 base = 0x40013000
+features = ["i2s"]
 irq = { SPI1 = 35 }
 
 # as STM32F407.I2S2EXT, differences: 1 in header
@@ -512,7 +515,9 @@ TIM8_UP = { 1 = 7 }
 TIM8_TRIG = { 7 = 7 }
 TIM8_COM = { 7 = 7 }
 
-# as STM32H743.DMA2D, differences: 17 in SVD, 539 in header
+# as STM32H743.DMA2D, differences: 7 in SVD, 27 in header
+# not in the header: CR.LOM FGPFCCR.CSS FGPFCCR.AI FGPFCCR.RBS BGPFCCR.AI BGPFCCR.RBS
+#     OPFCCR.SB OPFCCR.AI OPFCCR.RBS OCOLR.BLUE OCOLR.GREEN OCOLR.RED OCOLR.ALPHA
 [DMA2D]
 block = "dma2d_h7"
 base = 0x4002B000
@@ -544,6 +549,7 @@ base = 0x50060800
 irq = { HASH_RNG = 80 }
 
 # as STM32H743.QUADSPI, differences: 2 in SVD, 1 in header
+# not in the header: CCR.FRCM
 [QUADSPI]
 block = "quadspi_v1"
 base = 0xA0001000

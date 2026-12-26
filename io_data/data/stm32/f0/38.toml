@@ -174,6 +174,7 @@ TIM17_CH1 = { 1 = "TIM17_DMA_RMP=CH1", 2 = "TIM17_DMA_RMP=CH2" }
 TIM17_UP = { 1 = "TIM17_DMA_RMP=CH1", 2 = "TIM17_DMA_RMP=CH2" }
 
 # as STM32F031.RCC, differences: 3 in SVD, 1 in header
+# not in the header: CSR.V18PWRRSTF
 [RCC]
 block = "rcc_f0"
 base = 0x40021000

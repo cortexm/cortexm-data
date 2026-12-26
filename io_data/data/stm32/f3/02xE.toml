@@ -162,11 +162,14 @@ block = "pwr_f3"
 base = 0x40007000
 irq = { PVD = 1 }
 
-# as STM32L152xE.DAC, differences: 21 in header
+# as STM32F303xC.DAC1, differences: 6 in header
 [DAC1]
-block = "dac_v1"
+block = "dac_v1_1ch"
 base = 0x40007400
 irq = { TIM6_DAC = 54 }
+
+[DAC1.values]
+"CR.TSEL" = { TIM6_TRGO = 0, TIM15_TRGO = 3, TIM2_TRGO = 4, TIM4_TRGO = 5, EXTI9 = 6, SOFTWARE = 7 }
 
 # as STM32F303xC.I2C1
 [I2C3]
@@ -176,17 +179,22 @@ features = ["wakeup", "smbus"]
 irq = { I2C3_EV = 72, I2C3_ER = 73 }
 
 # as STM32F303xC.COMP, differences: 44 in SVD, 7 in header
+# not in the header: COMP1_CSR.MODE COMP1_CSR.HYST COMP3_CSR COMP5_CSR COMP7_CSR
 [COMP]
 block = "comp_f3"
 base = 0x4001001C
 irq = { COMP1_2 = 64, COMP4_6 = 65 }
 
 # as STM32F303xC.OPAMP, differences: 70 in SVD, 2 in header
+# not in the header: OPAMP3_CSR OPAMP4_CSR
 [OPAMP]
 block = "opamp_f3"
 base = 0x40010038
 
 # as STM32F303xC.EXTI, differences: 24 in header
+# not in the header: IMR1.MR29 IMR1.MR31 EMR1.MR29 EMR1.MR31 RTSR1.TR29 RTSR1.TR31
+#     FTSR1.TR29 FTSR1.TR31 SWIER1.SWIER29 SWIER1.SWIER31 PR1.PR29 PR1.PR31 IMR2.MR33
+#     EMR2.MR33 RTSR2.TR33 FTSR2.TR33 SWIER2.SWIER33 PR2.PR33
 [EXTI]
 block = "exti_f3"
 base = 0x40010400
@@ -305,6 +313,7 @@ UART4_RX = { 3 = true }
 UART4_TX = { 5 = true }
 
 # as STM32F303xC.RCC, differences: 15 in SVD, 32 in header
+# not in the header: CFGR.PLLSRC CFGR2.ADC34PRES
 [RCC]
 block = "rcc_f3"
 base = 0x40021000
@@ -359,12 +368,11 @@ block = "gpio_v2_f0"
 base = 0x48001000
 features = ["brr", "lckr", "afr"]
 
-# as STM32F303xC.GPIOA
+# as STM32F303xC.GPIOF
 [GPIOF]
 block = "gpio_v2_f0"
 base = 0x48001400
 features = ["brr", "lckr", "afr"]
-reset_value = { MODER = 0xA8000000, OSPEEDR = 0x0C000000, PUPDR = 0x64000000 }
 
 # as STM32F303xC.GPIOA
 [GPIOG]
@@ -397,12 +405,13 @@ base = 0x50000100
 irq = { ADC1_2 = 18 }
 values = "ADC1"
 
-# as STM32F303xC.ADC12_COMMON, differences: 333 in SVD
+# as STM32F303xC.ADC12_COMMON
 [ADC12_COMMON]
 block = "adc_common_f3"
 base = 0x50000300
 
 # as STM32F303xC.DBGMCU, differences: 3 in header
+# not in the header: APB1_FZ.DBG_TIM7_STOP APB2_FZ.DBG_TIM8_STOP
 [DBGMCU]
 block = "dbgmcu_f3"
 base = 0xE0042000

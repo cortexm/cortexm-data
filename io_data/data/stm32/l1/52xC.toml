@@ -163,6 +163,8 @@ base = 0x40007C00
 irq = { COMP = 22, COMP_ACQ = 56 }
 
 # as STM32L152xE.RI, differences: 10 in header
+# not in the header: ASCR2.GR3_4 ASCR2.GR3_5 ASCR2.GR9_3 ASCR2.GR9_4 ASCR2.GR2_3
+#     ASCR2.GR2_4 ASCR2.GR2_5 ASCR2.GR7_5 ASCR2.GR7_6 ASCR2.GR7_7
 [RI]
 block = "ri_l1"
 base = 0x40007C04
@@ -211,6 +213,7 @@ irq = { TIM11 = 27 }
 "OR.TI1_RMP" = { GPIO = 0, MSI = 1, HSE_RTC = 2 }
 
 # as STM32L152xE.ADC1, differences: 3 in header
+# not in the header: SMPR1.SMP27 SMPR1.SMP28 SMPR1.SMP29
 [ADC1]
 block = "adc_l1"
 base = 0x40012400
@@ -230,6 +233,7 @@ features = ["sync", "smartcard", "flow"]
 irq = { USART1 = 37 }
 
 # as STM32L152xE.GPIOA, differences: 1 in header
+# not in the header: BRR
 [GPIOA]
 block = "gpio_v2"
 base = 0x40020000
@@ -237,6 +241,7 @@ features = ["brr", "lckr", "afr"]
 reset_value = { MODER = 0xA8000000, OSPEEDR = 0x0C000000, PUPDR = 0x64000000 }
 
 # as STM32L152xE.GPIOB, differences: 1 in header
+# not in the header: BRR
 [GPIOB]
 block = "gpio_v2"
 base = 0x40020400
@@ -244,24 +249,28 @@ features = ["brr", "lckr", "afr"]
 reset_value = { MODER = 0x00000280, OSPEEDR = 0x000000C0, PUPDR = 0x00000100 }
 
 # as STM32L152xE.GPIOC, differences: 1 in header
+# not in the header: BRR
 [GPIOC]
 block = "gpio_v2"
 base = 0x40020800
 features = ["brr", "lckr", "afr"]
 
 # as STM32L152xE.GPIOD, differences: 1 in header
+# not in the header: BRR
 [GPIOD]
 block = "gpio_v2"
 base = 0x40020C00
 features = ["brr", "lckr", "afr"]
 
 # as STM32L152xE.GPIOE, differences: 1 in header
+# not in the header: BRR
 [GPIOE]
 block = "gpio_v2"
 base = 0x40021000
 features = ["brr", "lckr", "afr"]
 
 # as STM32L152xE.GPIOH, differences: 1 in header
+# not in the header: BRR
 [GPIOH]
 block = "gpio_v2"
 base = 0x40021400

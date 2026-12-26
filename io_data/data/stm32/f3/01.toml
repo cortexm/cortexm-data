@@ -44,19 +44,19 @@ base = 0x40001000
 features = ["trgo", "dma"]
 irq = { TIM6_DAC = 54 }
 
-# as STM32F303xC.RTC, differences: 2 in SVD, 11 in header
+# as STM32F303xC.RTC, differences: 30 in header
 [RTC]
-block = "rtc_v2_f3"
+block = "rtc_v2_f3_bkp5"
 base = 0x40002800
 irq = { TAMP_STAMP = 2, RTC_WKUP = 3, RTC_ALARM = 41 }
 
-# as STM32F031.WWDG
+# as STM32F303xC.WWDG
 [WWDG]
 block = "wwdg_v1"
 base = 0x40002C00
 irq = { WWDG = 0 }
 
-# as STM32F031.IWDG
+# as STM32F303xC.IWDG
 [IWDG]
 block = "iwdg_v2"
 base = 0x40003000
@@ -101,7 +101,7 @@ base = 0x40004800
 features = ["uart", "sync", "smartcard"]
 irq = { USART3 = 39 }
 
-# as STM32F031.I2C1
+# as STM32F303xC.I2C1
 [I2C1]
 block = "i2c_v2"
 base = 0x40005400
@@ -121,13 +121,16 @@ block = "pwr_f3"
 base = 0x40007000
 irq = { PVD = 1 }
 
-# as STM32L152xE.DAC, differences: 21 in header
+# as STM32F303xC.DAC1, differences: 6 in header
 [DAC1]
-block = "dac_v1"
+block = "dac_v1_1ch"
 base = 0x40007400
 irq = { TIM6_DAC = 54 }
 
-# as STM32F031.I2C1
+[DAC1.values]
+"CR.TSEL" = { TIM6_TRGO = 0, TIM15_TRGO = 3, TIM2_TRGO = 4, EXTI9 = 6, SOFTWARE = 7 }
+
+# as STM32F303xC.I2C1
 [I2C3]
 block = "i2c_v2"
 base = 0x40007800
@@ -135,21 +138,29 @@ features = ["wakeup", "smbus"]
 irq = { I2C3_EV = 72, I2C3_ER = 73 }
 
 # as STM32F303xC.COMP, differences: 52 in SVD, 8 in header
+# not in the header: COMP1_CSR.MODE COMP1_CSR.HYST COMP2_CSR COMP4_CSR COMP6_CSR
+#     COMP7_CSR
 [COMP]
 block = "comp_f3"
 base = 0x40010020
 irq = { COMP2 = 64, COMP4_6 = 65 }
 
 # as STM32F303xC.OPAMP, differences: 80 in SVD, 3 in header
+# not in the header: OPAMP2_CSR OPAMP3_CSR OPAMP4_CSR
 [OPAMP]
 block = "opamp_f3"
 base = 0x4001003C
 
-# as STM32F031.EXTI, differences: 2 in SVD, 35 in header
+# as STM32F303xC.EXTI, differences: 56 in SVD, 42 in header
+# not in the header: IMR1.MR18 IMR1.MR21 IMR1.MR26 IMR1.MR28 IMR1.MR29 IMR1.MR31
+#     EMR1.MR18 EMR1.MR21 EMR1.MR26 EMR1.MR28 EMR1.MR29 EMR1.MR31 RTSR1.TR18 RTSR1.TR21
+#     RTSR1.TR29 RTSR1.TR31 FTSR1.TR18 FTSR1.TR21 FTSR1.TR29 FTSR1.TR31 SWIER1.SWIER18
+#     SWIER1.SWIER21 SWIER1.SWIER29 SWIER1.SWIER31 PR1.PR18 PR1.PR21 PR1.PR29 PR1.PR31
+#     IMR2.MR33 IMR2.MR34 IMR2.MR35 EMR2.MR33 EMR2.MR34 EMR2.MR35 RTSR2.TR33 FTSR2.TR33
+#     SWIER2.SWIER33 PR2.PR33
 [EXTI]
-block = "exti_f03"
+block = "exti_f3"
 base = 0x40010400
-features = ["pvd"]
 irq = { EXTI0 = 6, EXTI1 = 7, EXTI2_TSC = 8, EXTI3 = 9, EXTI4 = 10, EXTI9_5 = 23, EXTI15_10 = 40 }
 
 # as STM32F303xC.TIM1, differences: 5 in SVD
@@ -294,6 +305,8 @@ block = "adc_common_f3"
 base = 0x50000300
 
 # as STM32F303xC.DBGMCU, differences: 6 in header
+# not in the header: APB1_FZ.DBG_TIM3_STOP APB1_FZ.DBG_TIM4_STOP APB1_FZ.DBG_TIM7_STOP
+#     APB1_FZ.DBG_CAN_STOP APB2_FZ.DBG_TIM8_STOP
 [DBGMCU]
 block = "dbgmcu_f3"
 base = 0xE0042000

@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32F303 of STMicroelectronics
+# (Apache-2.0), changed: see rtc_v2.
+#
+# RTC of small F3 (F301, F302x6 and x8, F303x6 and x8, F334): rtc_v2_f3 without
+# tamper 3 and with 5 backup registers.
+#
+# By RM0316 Rev 10 and RM0365 Rev 8, not measured. Headers of F301, F302x8 and F318
+# have 20 backup registers and RM0366 has 16, but datasheets (DS9895 3.16, DS9896 3.16)
+# have five 32-bit ones, the same as RM0365. F334 is only by its header.
+
+include = ["rtc_v2_f3"]
+ref = "RM0316 27.3, RM0365 27.3"
+
+[variants]
+# only in imported chips
+f303x8 = []
+
+[ISR]
+TAMPxF = { bits = { count = 2 } }
+
+[TAFCR]
+TAMPxE = { bits = { lsb = [0, 3] } }
+TAMPxTRG = { bits = { lsb = [1, 4] } }
+
+[BKPxR]
+count = 5

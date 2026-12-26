@@ -122,10 +122,11 @@ irq = { WWDG = 0 }
 block = "iwdg_v1"
 base = 0x40003000
 
-# as STM32F407.SPI1, differences: 1 in header
+# as STM32F407.I2S2EXT, differences: 1 in header
 [I2S2EXT]
 block = "spi_v1"
 base = 0x40003400
+features = ["i2s"]
 
 # as STM32F407.SPI2, differences: 1 in header
 [SPI2]
@@ -141,10 +142,11 @@ base = 0x40003C00
 features = ["i2s"]
 irq = { SPI3 = 51 }
 
-# as STM32F407.SPI1, differences: 1 in header
+# as STM32F407.I2S3EXT, differences: 1 in header
 [I2S3EXT]
 block = "spi_v1"
 base = 0x40004000
+features = ["i2s"]
 
 # as STM32F407.USART2
 [USART2]
@@ -160,16 +162,18 @@ base = 0x40004800
 features = ["sync", "smartcard", "flow"]
 irq = { USART3 = 39 }
 
-# as STM32L152xE.UART4
+# as STM32F407.USART2
 [UART4]
 block = "usart_v1"
 base = 0x40004C00
+features = ["sync", "smartcard", "flow"]
 irq = { UART4 = 52 }
 
-# as STM32L152xE.UART5
+# as STM32F407.USART2
 [UART5]
 block = "usart_v1"
 base = 0x40005000
+features = ["sync", "smartcard", "flow"]
 irq = { UART5 = 53 }
 
 # as STM32F407.I2C1, differences: 3 in SVD, 3 in header
@@ -282,6 +286,8 @@ base = 0x40012000
 irq = { ADC = 18 }
 
 # as STM32F407.SDIO, differences: 9 in header
+# not in the header: CMD.ENCMDCOMPL CMD.NIEN CMD.CE_ATACMD STA.STBITERR STA.CEATAEND
+#     ICR.STBITERRC ICR.CEATAENDC MASK.STBITERRIE MASK.CEATAENDIE
 [SDIO]
 block = "sdio_v1"
 base = 0x40012C00
@@ -341,6 +347,13 @@ base = 0x40015800
 irq = { SAI1 = 87 }
 
 # as STM32L476.DFSDM1, differences: 16 in SVD, 50 in header
+# not in the header: CH4CFGR1 CH5CFGR1 CH6CFGR1 CH7CFGR1 CH4CFGR2 CH5CFGR2 CH6CFGR2
+#     CH7CFGR2 CH4AWSCDR CH5AWSCDR CH6AWSCDR CH7AWSCDR CH4WDATR CH5WDATR CH6WDATR
+#     CH7WDATR CH4DATINR CH5DATINR CH6DATINR CH7DATINR FLT2CR1 FLT3CR1 FLT2CR2 FLT3CR2
+#     FLT2ISR FLT3ISR FLT2ICR FLT3ICR FLT2JCHGR FLT3JCHGR FLT2FCR FLT3FCR FLT2JDATAR
+#     FLT3JDATAR FLT2RDATAR FLT3RDATAR FLT2AWHTR FLT3AWHTR FLT2AWLTR FLT3AWLTR FLT2AWSR
+#     FLT3AWSR FLT2AWCFR FLT3AWCFR FLT2EXMAX FLT3EXMAX FLT2EXMIN FLT3EXMIN FLT2CNVTIMR
+#     FLT3CNVTIMR
 [DFSDM1]
 block = "dfsdm_v1_l4"
 base = 0x40016000
@@ -513,6 +526,7 @@ base = 0x50060800
 irq = { RNG = 80 }
 
 # as STM32H743.QUADSPI, differences: 2 in SVD, 1 in header
+# not in the header: CCR.FRCM
 [QUADSPI]
 block = "quadspi_v1"
 base = 0xA0001000

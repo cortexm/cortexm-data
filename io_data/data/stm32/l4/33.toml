@@ -11,7 +11,6 @@
 #     PWR at 0x40007000: pwr_l4 differs in 77 of header
 #     RCC at 0x40021000: rcc_l4 differs in 86 of SVD and 73 of header
 #     FLASH at 0x40022000: flash_l4 differs in 3 of SVD and 32 of header
-#     ADC1 at 0x50040000: adc_l4 differs in 318 of SVD and 28 of header
 #     ADC_COMMON at 0x50040300: adc_common_l4 differs in 30 of header
 #     DBGMCU at 0xE0042000: dbgmcu_l4 differs in 7 of SVD and 5 of header
 
@@ -59,7 +58,7 @@ base = 0x40001400
 features = ["trgo", "dma"]
 irq = { TIM7 = 55 }
 
-# as STM32L152xE.LCD, differences: 1 in SVD
+# as STM32L476.LCD, differences: 279 in SVD
 [LCD]
 block = "lcd_v1"
 base = 0x40002400
@@ -159,6 +158,7 @@ irq = { TIM6_DAC = 54 }
 "CR.TSEL" = { TIM6_TRGO = 0, TIM7_TRGO = 2, TIM2_TRGO = 4, EXTI9 = 6, SOFTWARE = 7 }
 
 # as STM32L476.OPAMP, differences: 17 in SVD, 3 in header
+# not in the header: OPAMP2_CSR OPAMP2_OTR OPAMP2_LPOTR
 [OPAMP]
 block = "opamp_l4"
 base = 0x40007800
@@ -194,6 +194,9 @@ irq = { LPTIM2 = 66 }
 values = "LPTIM1"
 
 # as STM32L476.SYSCFG, differences: 17 in header
+# not in the header: MEMRMP.FB_MODE SWPR.P16WP SWPR.P17WP SWPR.P18WP SWPR.P19WP
+#     SWPR.P20WP SWPR.P21WP SWPR.P22WP SWPR.P23WP SWPR.P24WP SWPR.P25WP SWPR.P26WP
+#     SWPR.P27WP SWPR.P28WP SWPR.P29WP SWPR.P30WP SWPR.P31WP
 [SYSCFG]
 block = "syscfg_l4"
 base = 0x40010000
@@ -210,6 +213,8 @@ base = 0x40010200
 irq = { COMP = 64 }
 
 # as STM32L476.EXTI, differences: 18 in header
+# not in the header: IMR1.IM29 IMR1.IM30 EMR1.EM29 EMR1.EM30 IMR2.IM36 EMR2.EM36
+#     RTSR2.RT36 FTSR2.FT36 SWIER2.SWI36 PR2.PIF36
 [EXTI]
 block = "exti_l4"
 base = 0x40010400
@@ -363,52 +368,66 @@ block = "crc_v2"
 base = 0x40023000
 
 # as STM32L476.TSC, differences: 19 in header
+# not in the header: IOHCR.G8_IO1 IOHCR.G8_IO2 IOHCR.G8_IO3 IOHCR.G8_IO4 IOASCR.G8_IO1
+#     IOASCR.G8_IO2 IOASCR.G8_IO3 IOASCR.G8_IO4 IOSCR.G8_IO1 IOSCR.G8_IO2 IOSCR.G8_IO3
+#     IOSCR.G8_IO4 IOCCR.G8_IO1 IOCCR.G8_IO2 IOCCR.G8_IO3 IOCCR.G8_IO4 IOGCSR.G8E
+#     IOGCSR.G8S IOG8CR
 [TSC]
 block = "tsc_v1"
 base = 0x40024000
 irq = { TSC = 77 }
 
-# as STM32L476.GPIOA
+# as STM32L476.GPIOA, differences: 17 in SVD
 [GPIOA]
 block = "gpio_v2"
 base = 0x48000000
-features = ["lckr", "afr"]
+features = ["brr", "lckr", "afr"]
 reset_value = { MODER = 0xABFFFFFF, OSPEEDR = 0x0C000000, PUPDR = 0x64000000 }
 
-# as STM32L476.GPIOB
+# as STM32L476.GPIOB, differences: 17 in SVD
 [GPIOB]
 block = "gpio_v2"
 base = 0x48000400
-features = ["lckr", "afr"]
+features = ["brr", "lckr", "afr"]
 reset_value = { MODER = 0xFFFFFEBF, OSPEEDR = 0x000000C0, PUPDR = 0x00000100 }
 
-# as STM32L476.GPIOC
+# as STM32L476.GPIOC, differences: 17 in SVD
 [GPIOC]
 block = "gpio_v2"
 base = 0x48000800
-features = ["lckr", "afr"]
+features = ["brr", "lckr", "afr"]
 reset_value = { MODER = 0xFFFFFFFF }
 
-# as STM32L476.GPIOD
+# as STM32L476.GPIOD, differences: 17 in SVD
 [GPIOD]
 block = "gpio_v2"
 base = 0x48000C00
-features = ["lckr", "afr"]
+features = ["brr", "lckr", "afr"]
 reset_value = { MODER = 0xFFFFFFFF }
 
-# as STM32L476.GPIOE
+# as STM32L476.GPIOE, differences: 17 in SVD
 [GPIOE]
 block = "gpio_v2"
 base = 0x48001000
-features = ["lckr", "afr"]
+features = ["brr", "lckr", "afr"]
 reset_value = { MODER = 0xFFFFFFFF }
 
-# as STM32L476.GPIOH
+# as STM32L476.GPIOH, differences: 17 in SVD
 [GPIOH]
 block = "gpio_v2"
 base = 0x48001C00
-features = ["lckr", "afr"]
+features = ["brr", "lckr", "afr"]
 reset_value = { MODER = 0x0000000F }
+
+# as STM32L476.ADC1, differences: 2 in SVD, 28 in header
+[ADC1]
+block = "adc_l4"
+base = 0x50040000
+irq = { ADC1 = 18 }
+
+[ADC1.values]
+"CFGR.EXTSEL" = { TIM1_CC1 = 0, TIM1_CC2 = 1, TIM1_CC3 = 2, TIM2_CC2 = 3, EXTI11 = 6, TIM1_TRGO = 9, TIM1_TRGO2 = 10, TIM2_TRGO = 11, TIM6_TRGO = 13, TIM15_TRGO = 14 }
+"JSQR.JEXTSEL" = { TIM1_TRGO = 0, TIM1_CC4 = 1, TIM2_TRGO = 2, TIM2_CC1 = 3, EXTI15 = 6, TIM1_TRGO2 = 8, TIM6_TRGO = 14, TIM15_TRGO = 15 }
 
 # as STM32L476.RNG
 [RNG]

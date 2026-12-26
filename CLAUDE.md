@@ -675,19 +675,29 @@ How `tools/importer.py` does it:
    isn't written. The variant is added by hand, with a comment that it is only in
    imported chips. A whole block can be added in the same way: its name must start with
    the one of the reference (`rtc_v2_l1_cat1` for `rtc_v2_l1`), and it is used only in
-   the same series, when the header has all its differences. What a header has wrong is
-   in `_BLOCKS_BY_MANUAL` of the tool.
-7. Memories and vendor values are not imported yet.
+   the same series, when the header has all its differences. What sources have wrong is
+   in `_BLOCKS_BY_MANUAL` and `_FEATURES_BY_MANUAL` of the tool, old SVD files which are
+   replaced by the one of the same silicon in `_NEWER_SVD`.
+7. Another series is used only when the own one doesn't have a similar peripheral.
+8. Registers and fields which the block has, but only the header of the reference has
+   them, are in a comment at the peripheral: `# not in the header: ...`. The MCU probably
+   doesn't have them (274 peripherals in 38 blocks, mostly lines of EXTI, groups of TSC
+   and channels of DFSDM). It is a list of what to review, not a proof.
+9. Memories and vendor values are not imported yet.
 
 The result of `--check` (2026-12-26, 10 chips, each hidden from the others): for 321
 peripherals which block is in another chip, the block is right for 94 % and also its
-features for 77 %. When two sources agree and none is against it (`is_sure`), 95 % of
-171 are right. Wrong ones are mostly what only the manual says (`AFRL` of a port, SMBus
-of I2C2, `TRGO` of TIM6). 28 peripherals have a wrong reset value and 35 wrong
+features for 76 %. When two sources agree and none is against it (`is_sure`), 94 % of
+173 are right. Wrong ones are mostly what only the manual says (`AFRL` of a port, SMBus
+of I2C2, `TRGO` of TIM6). 31 peripherals have a wrong reset value and 35 wrong
 interrupts.
 
-The first wave (F0, F3, F4, L1 and L4 with SVD, 82 MCUs): 3 755 of 4 040 peripherals have
-a block, 17 chips are complete. L4+ needs SVD first. Mostly missing are blocks of:
+MCUs with the same silicon (F318 and F301, F328 and F303x8, L443 and L433, ...) must have
+the same blocks. All 46 compared pairs do, except of what their headers and manuals
+explain: no PVD in 1.8 V versions, backup registers of L100, PCROP.
+
+The first wave (F0, F3, F4, L1 and L4 with SVD, 82 MCUs): 3 770 of 4 040 peripherals have
+a block, 20 chips are complete. L4+ needs SVD first. Mostly missing are blocks of:
 
 - RCC, PWR, DBGMCU, SYSCFG and FLASH of small F4, F42x, F446 and L41x to L46x, ADC of L43x
   to L46x

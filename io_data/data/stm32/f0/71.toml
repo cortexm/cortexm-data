@@ -150,7 +150,8 @@ block = "comp_f0"
 base = 0x4001001C
 irq = { ADC_COMP = 12 }
 
-# as STM32F072.EXTI, differences: 4 in SVD, 2 in header
+# as STM32F072.EXTI, differences: 2 in header
+# not in the header: IMR.IM18 EMR.EM18
 [EXTI]
 block = "exti_f0"
 base = 0x40010400
@@ -270,7 +271,7 @@ TIM16_UP = { 3 = "TIM16_DMA_RMP=CH3, TIM16_DMA_RMP2=BY_RMP", 4 = "TIM16_DMA_RMP=
 TIM17_CH1 = { 1 = "TIM17_DMA_RMP=CH1, TIM17_DMA_RMP2=BY_RMP", 2 = "TIM17_DMA_RMP=CH2, TIM17_DMA_RMP2=BY_RMP", 7 = "TIM17_DMA_RMP2=CH7" }
 TIM17_UP = { 1 = "TIM17_DMA_RMP=CH1, TIM17_DMA_RMP2=BY_RMP", 2 = "TIM17_DMA_RMP=CH2, TIM17_DMA_RMP2=BY_RMP", 7 = "TIM17_DMA_RMP2=CH7" }
 
-# as STM32F072.RCC, differences: 6 in SVD, 6 in header
+# as STM32F072.RCC, differences: 6 in header
 [RCC]
 block = "rcc_f0"
 base = 0x40021000

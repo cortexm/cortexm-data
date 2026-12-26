@@ -12,7 +12,7 @@
 #     SYSCFG at 0x40013800: syscfg_f4 differs in 7 of SVD and 8 of header
 #     RCC at 0x40023800: rcc_f4 differs in 37 of SVD and 48 of header
 #     FLASH at 0x40023C00: flash_f4 differs in 8 of SVD and 9 of header
-#     ETH at 0x40028000: eth_v1 differs in 128 of SVD and 248 of header
+#     ETH at 0x40028000: eth_v1 differs in 114 of header
 #     FMC at 0xA0000000: fmc_h7 differs in 98 of SVD and 245 of header
 
 description = "STM32F429xE, STM32F429xG, STM32F429xI"
@@ -508,7 +508,9 @@ TIM8_UP = { 1 = 7 }
 TIM8_TRIG = { 7 = 7 }
 TIM8_COM = { 7 = 7 }
 
-# as STM32H743.DMA2D, differences: 17 in SVD, 539 in header
+# as STM32H743.DMA2D, differences: 7 in SVD, 27 in header
+# not in the header: CR.LOM FGPFCCR.CSS FGPFCCR.AI FGPFCCR.RBS BGPFCCR.AI BGPFCCR.RBS
+#     OPFCCR.SB OPFCCR.AI OPFCCR.RBS OCOLR.BLUE OCOLR.GREEN OCOLR.RED OCOLR.ALPHA
 [DMA2D]
 block = "dma2d_h7"
 base = 0x4002B000

@@ -9,7 +9,7 @@
 #
 # Not described, no block is similar enough:
 #     SYSCFG at 0x40010000: syscfg_f3 differs in 19 of header
-#     COMP at 0x40010020: comp_f3 differs in 59 of SVD and 10 of header
+#     COMP at 0x40010020: comp_l1 differs in 19 of SVD and 20 of header
 #     EXTI at 0x40010400: exti_f3 differs in 20 of SVD and 42 of header
 #     RCC at 0x40021000: rcc_f3 differs in 19 of SVD and 40 of header
 
@@ -61,9 +61,9 @@ base = 0x40001400
 features = ["trgo", "dma"]
 irq = { TIM7_DAC2 = 55 }
 
-# as STM32F303xC.RTC, differences: 25 in header
+# as STM32F303xC.RTC
 [RTC]
-block = "rtc_v2_f3"
+block = "rtc_v2_f3_bkp5"
 base = 0x40002800
 irq = { TAMP_STAMP = 2, RTC_WKUP = 3, RTC_ALARM = 41 }
 
@@ -106,24 +106,30 @@ base = 0x40006400
 irq = { USB_HP_CAN_TX = 19, USB_LP_CAN_RX0 = 20, CAN_RX1 = 21, CAN_SCE = 22 }
 
 # as STM32F303xC.PWR, differences: 1 in header
+# not in the header: CSR.VREFINTRDYF
 [PWR]
 block = "pwr_f3"
 base = 0x40007000
 irq = { PVD = 1 }
 
-# as STM32L152xE.DAC
+# as STM32F303xC.DAC1
 [DAC1]
 block = "dac_v1"
 base = 0x40007400
 irq = { TIM6_DAC1 = 54 }
 
-# as STM32L152xE.DAC
+[DAC1.values]
+"CR.TSEL" = { TIM6_TRGO = 0, TIM7_TRGO = 2, TIM15_TRGO = 3, TIM2_TRGO = 4, EXTI9 = 6, SOFTWARE = 7 }
+
+# as STM32F303xC.DAC1, differences: 92 in SVD
 [DAC2]
 block = "dac_v1"
 base = 0x40009800
 irq = { TIM7_DAC2 = 55 }
+values = "DAC1"
 
 # as STM32F303xC.OPAMP, differences: 80 in SVD, 4 in header
+# not in the header: OPAMP2_CSR OPAMP3_CSR OPAMP4_CSR
 [OPAMP]
 block = "opamp_f3"
 base = 0x4001003C
@@ -166,11 +172,11 @@ base = 0x40014400
 features = ["ch1", "dma", "break", "occe", "or_f3"]
 irq = { TIM1_UP_TIM16 = 25 }
 
-# as STM32F303xC.TIM16, differences: 1 in SVD
+# as STM32F303xC.TIM17
 [TIM17]
 block = "tim_v2_1ch_break"
 base = 0x40014800
-features = ["ch1", "dma", "break", "occe", "or_f3"]
+features = ["ch1", "dma", "break", "occe"]
 irq = { TIM1_TRG_COM_TIM17 = 26 }
 
 # as STM32H743.HRTIM1, differences: 125 in SVD, 12 in header
@@ -292,6 +298,8 @@ block = "adc_common_f3"
 base = 0x50000300
 
 # as STM32F303xC.DBGMCU, differences: 4 in header
+# not in the header: APB1_FZ.DBG_TIM4_STOP APB1_FZ.DBG_I2C2_SMBUS_TIMEOUT
+#     APB2_FZ.DBG_TIM8_STOP
 [DBGMCU]
 block = "dbgmcu_f3"
 base = 0xE0042000

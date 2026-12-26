@@ -254,6 +254,8 @@ block = "adc_common_f4"
 base = 0x40012300
 
 # as STM32F407.SDIO, differences: 9 in header
+# not in the header: CMD.ENCMDCOMPL CMD.NIEN CMD.CE_ATACMD STA.STBITERR STA.CEATAEND
+#     ICR.STBITERRC ICR.CEATAENDC MASK.STBITERRIE MASK.CEATAENDIE
 [SDIO]
 block = "sdio_v1"
 base = 0x40012C00
@@ -472,6 +474,7 @@ base = 0x50000000
 irq = { OTG_FS_WKUP = 42, OTG_FS = 67 }
 
 # as STM32H743.DCMI, differences: 3 in header
+# not in the header: CR.BSM
 [DCMI]
 block = "dcmi_v1"
 base = 0x50050000
@@ -479,6 +482,7 @@ features = ["subsampling"]
 irq = { DCMI = 78 }
 
 # as STM32H743.QUADSPI, differences: 2 in SVD, 1 in header
+# not in the header: CCR.FRCM
 [QUADSPI]
 block = "quadspi_v1"
 base = 0xA0001000

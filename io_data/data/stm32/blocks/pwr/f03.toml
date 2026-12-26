@@ -28,6 +28,8 @@ name = { "CSR.VREFINTRDY" = "VREFINTRDYF" }
 f03x = ["pvd"]
 f030x6_x8 = []
 f030xc = ["wkup"]
+# only in imported chips, its header doesn't have EWUP5
+f042 = ["pvd", "wkup"]
 
 [CR]
 PVDE = { feature = "pvd" }

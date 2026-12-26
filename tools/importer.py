@@ -42,6 +42,7 @@ import json
 import pathlib
 import re
 import sys
+import textwrap
 import xml.etree.ElementTree as ET
 from concurrent import futures
 
@@ -88,14 +89,51 @@ _MAX_PART = 0.1
 _MAX_HEADER_PART = 0.25
 # how many changes is a missing feature which all variants of the block have
 _MISSING_PART = 4
+# how many differences is another instance of the same series (TIM16 for TIM17)
+_OTHER_NAME = 4
 # number of interrupts of NVIC which can't be selected by the vendor
 _FIXED_INTERRUPTS = {'cm0': 32, 'cm0plus': 32}
 # how our data say that the chip was imported, the second one was changed by hand
 _IMPORTED = True
-# what headers have wrong: {(chip, peripheral): block}
+# what sources have wrong: {(chip, peripheral): block}
 _BLOCKS_BY_MANUAL = {
     # 5 backup registers in the header, 20 in RM0038 20.3.13 and DocID024330 3.5
     ('STM32L152xBA', 'RTC'): 'rtc_v2_l1_bkp20',
+    # 20 of them in headers, five in DS9895 3.16, DS9896 3.16 and RM0365 27.3
+    ('STM32F301', 'RTC'): 'rtc_v2_f3_bkp5',
+    ('STM32F302x8', 'RTC'): 'rtc_v2_f3_bkp5',
+    ('STM32F318', 'RTC'): 'rtc_v2_f3_bkp5',
+    # one channel (RM0365 16.9, RM0366 13.9), headers have also DHR12RD, DHR12LD and
+    # DHR8RD with only a half of their bits
+    **{(chip, 'DAC1'): 'dac_v1_1ch' for chip in (
+        'STM32F301', 'STM32F302x8', 'STM32F302xC', 'STM32F302xE', 'STM32F318')},
+    # the same as F373, without PVD
+    ('STM32F378', 'EXTI'): 'exti_f4',
+    # two groups of lines (RM0366 11.3), the SVD file has only the first one
+    ('STM32F301', 'EXTI'): 'exti_f3',
+    ('STM32F318', 'EXTI'): 'exti_f3',
+    # CR2 is missing in old SVD files, RM0091 21.4.2 has it
+    ('STM32F051', 'TIM6'): 'tim_v1_basic',
+    ('STM32F058', 'TIM6'): 'tim_v1_basic',
+}
+# features which the SVD file doesn't have: {(chip, peripheral): features}
+_FEATURES_BY_MANUAL = {
+    # RM0038 18.5.2 has SMCR of both timers in all L1
+    **{(chip, name): {'etr'}
+       for chip in ('STM32L100xB', 'STM32L100xBA')
+       for name in ('TIM10', 'TIM11')},
+    # the same header and DEV_ID as STM32F410Rx
+    ('STM32F410Tx', 'TIM11'): {'ti1_rmp'},
+}
+# The same silicon with a newer SVD file: STM32F3x8 and STM32F0x1 are old, and the
+# first one is shared by different MCUs. All pairs have the same DEV_ID.
+_NEWER_SVD = {
+    'STM32F071': 'STM32F0x2',
+    'STM32F318': 'STM32F301',
+    'STM32F328': 'STM32F303',
+    'STM32F358': 'STM32F303',
+    'STM32F378': 'STM32F373',
+    'STM32F398': 'STM32F303',
 }
 
 
@@ -214,10 +252,11 @@ class Mcu:
         """Tuple (registers, interrupts) of SVD"""
         registers = collections.defaultdict(list)
         interrupts = collections.defaultdict(set)
-        if self.svd_name is None:
+        name = _NEWER_SVD.get(self.name, self.svd_name)
+        if name is None:
             return registers, interrupts
         document = _svd.load(
-            _SVD_DIR / f'STM32{self.series.upper()}' / f'{self.svd_name}.svd')
+            _SVD_DIR / f'STM32{self.series.upper()}' / f'{name}.svd')
         for base, irq, items in _compare.peripherals(document).values():
             for name, number in irq.items():
                 interrupts[number].add(name.upper())
@@ -384,6 +423,8 @@ class Sources:
     def __init__(self, mcu, base, end, stem, header_names):
         self.svd = _facts(_region(mcu.registers, base, end))
         self.header = _header_facts(mcu, base, end, stem)
+        # facts of SVD about all instances with the same type
+        self.siblings = []
         names = set(header_names)
         # all DMA have only one version. Version of GPIO is for alternate
         # functions of pins, not for its registers
@@ -420,6 +461,11 @@ class Reference:
         for name, (peripheral, _) in instances:
             result[peripheral] = _stem(self.mcu.header.instances[name][0])
         return result
+
+    def size(self, name):
+        """Size of the region of our peripheral"""
+        base = self.chip.peripherals[name].base
+        return self._ends[base] - base
 
     @functools.cache
     def sources(self, name):
@@ -460,6 +506,8 @@ class Proposal:
     version: bool | None = None
     changes: int = 0
     is_same_series: bool = False
+    is_by_manual: bool = False
+    extra: tuple = ()
     irq: dict = dataclasses.field(default_factory=dict)
     reset_value: dict = dataclasses.field(default_factory=dict)
 
@@ -473,7 +521,8 @@ class Proposal:
         return (
             (svd / 2 if self.is_same_series else svd)
             + min(self.header or 0, _MAX_HEADER) + 2 * self.changes
-            + (self.model != self.instance.name))
+            + (self.model != self.instance.name)
+            * (_OTHER_NAME if self.is_same_series else 1))
 
     @property
     def is_usable(self):
@@ -484,6 +533,8 @@ class Proposal:
         """
         if self.block is None:
             return False
+        if self.is_by_manual:
+            return True
         known = [item for item in (self.svd, self.header) if item is not None]
         limit = max(_MAX_DIFFERENCE, _MAX_PART * self.size)
         header_limit = max(_MAX_DIFFERENCE, _MAX_HEADER_PART * self.size)
@@ -583,6 +634,8 @@ def _vote(has, theirs, known, delta):
     0: nothing. Only registers which the source knows count. Field with another
     width is still there.
     """
+    if not theirs or not known:
+        return 0
     offsets = {item[0] for item in theirs | known}
     delta = {item for item in delta if item[0] in offsets}
     if has:
@@ -591,6 +644,19 @@ def _vote(has, theirs, known, delta):
         return -1 if 2 * len(gone) > len(delta) else 0
     new = delta & (theirs - known)
     return 1 if new and 2 * len(new) >= len(delta) else 0
+
+
+def _is_forgotten(delta, theirs):
+    """Header has registers of a feature, but SVD in none of more instances
+
+    BRR of all GPIO is missing in old SVD files. When only some instances don't
+    have it, they differ (LCKR of F0).
+    """
+    registers = {item for item in delta if len(item) == 1}
+    return (
+        bool(registers) and registers <= theirs.header
+        and len(theirs.siblings) > 1
+        and not any(registers & facts for facts in theirs.siblings))
 
 
 def _select_features(
@@ -608,7 +674,8 @@ def _select_features(
         if theirs.header and 2 * len(delta & theirs.header) < len(delta):
             # header is exact for the MCU, SVD can be shared by more of them
             votes[0] = min(votes[0], 0)
-        if is_same_series and is_same_version:
+        if is_same_series and (
+                is_same_version or _is_forgotten(delta, theirs)):
             # SVD files of one series are of different age
             votes[0] = 0
         if theirs.svd and not is_same_series and not delta & theirs.svd:
@@ -670,8 +737,16 @@ def _score(mcu, instance, theirs, reference, name, block=None):
     explained = (
         _block_facts(peripheral.block, peripheral.features)
         ^ _block_facts(block, features))
+    # region of a peripheral is up to the next described one, so there can be also
+    # another peripheral behind it (TIM20 behind TIM17 of F303xC)
+    size = min(
+        instance.end - instance.base, reference.size(name))
     svd, header = (
-        len((new ^ old) - explained) if new and old else None
+        len({
+            item for item in (new ^ old) - explained
+            # macros without a known register have a name instead of the offset
+            if isinstance(item[0], str) or item[0] < size})
+        if new and old else None
         for new, old in (
             (theirs.svd, known.svd), (theirs.header, known.header)))
     if is_other and header is not None:
@@ -684,6 +759,33 @@ def _score(mcu, instance, theirs, reference, name, block=None):
             _common_features(block) & set(peripheral.features)
             - set(features)),
         is_same_series=is_same_series)
+
+
+def _extra(proposal, theirs):
+    """Registers and fields of the block which the MCU probably doesn't have
+
+    Header of the reference has them and the one of the MCU doesn't. Bits linked
+    to a missing peripheral aren't there, the reader removes them.
+    """
+    known = proposal.reference.sources(proposal.model).header
+    if not known or not theirs.header:
+        return ()
+    gone = known - theirs.header
+    # field with another width is still there
+    kept = {item[:2] for item in theirs.header}
+    result = []
+    for register in proposal.block.select(proposal.features):
+        for name, offset in register.places():
+            if (offset,) in gone:
+                result.append(name)
+                continue
+            result += [
+                f'{name}.{field_name}' for field in register.fields
+                if not field.peripherals and not field.memories
+                for field_name, lsb in field.expand()
+                if (offset, lsb, field.width) in gone
+                and (offset, lsb) not in kept]
+    return tuple(result)
 
 
 def _reset_values(mcu, proposal):
@@ -780,10 +882,17 @@ def propose(mcu, references):
     references = sorted(
         references, key=lambda item: item.similarity(mcu), reverse=True)
     result = []
-    for instance in _instances(mcu, references):
-        theirs = Sources(
+    instances = _instances(mcu, references)
+    sources = {
+        instance.name: Sources(
             mcu, instance.base, instance.end, instance.stem,
             instance.header_names)
+        for instance in instances}
+    for instance in instances:
+        theirs = sources[instance.name]
+        theirs.siblings = [
+            sources[item.name].svd for item in instances
+            if item.stem == instance.stem and sources[item.name].svd]
         candidates = [
             _score(mcu, instance, theirs, reference, name, block)
             for reference in references
@@ -800,9 +909,22 @@ def propose(mcu, references):
         if not candidates:
             result.append(Proposal(instance))
             continue
+        # another series only when the own one doesn't have such peripheral, its
+        # header isn't trusted, so it hides differences
+        candidates = [
+            item for item in candidates
+            if item.is_same_series and item.is_usable
+            and (item.version is not False or not item.svd and not item.header)
+            ] or candidates
         # min() returns the first one, so the most similar MCU wins
         best = min(candidates, key=lambda item: (
             item.difference, item.version is False))
+        added = _FEATURES_BY_MANUAL.get((mcu.name, instance.name), ())
+        best.features = tuple(
+            item for item in best.block.features
+            if item in best.features or item in added)
+        best.is_by_manual = bool(by_manual)
+        best.extra = _extra(best, theirs)
         best.reset_value = _reset_values(mcu, best)
         result.append(best)
     return result, _assign_irq(mcu, result, references)
@@ -937,6 +1059,11 @@ def _peripheral_lines(proposal, table, names, remaps, done):
         if count]
     yield f'# as {source}' + (
         f", differences: {', '.join(differences)}" if differences else '')
+    if proposal.extra:
+        yield from textwrap.wrap(
+            f"not in the header: {' '.join(proposal.extra)}", 88,
+            initial_indent='# ', subsequent_indent='#     ',
+            break_long_words=False, break_on_hyphens=False)
     yield f'[{proposal.instance.name}]'
     yield f'block = {_toml(proposal.block.name)}'
     yield f'base = {_toml(proposal.instance.base, True)}'

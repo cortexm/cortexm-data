@@ -9,7 +9,7 @@
 #
 # Not described, no block is similar enough:
 #     COMP at 0x40007C00: comp_l1 differs in 7 of header
-#     RI at 0x40007C04: ri_l1 differs in 42 of SVD and 48 of header
+#     RI at 0x40007C04: ri_l1 differs in 48 of header
 #     ADC1_COMMON at 0x40012700: adc_common_l1 differs in 7 of header
 
 description = "STM32L151x6, STM32L151x8, STM32L151xB"
@@ -85,6 +85,7 @@ block = "iwdg_v1"
 base = 0x40003000
 
 # as STM32L152xE.SPI2, differences: 1 in header
+# not in the header: CR2.FRF
 [SPI2]
 block = "spi_v1"
 base = 0x40003800
@@ -138,11 +139,13 @@ irq = { DAC = 21 }
 "CR.TSEL" = { TIM6_TRGO = 0, TIM7_TRGO = 2, TIM9_TRGO = 3, TIM2_TRGO = 4, TIM4_TRGO = 5, EXTI9 = 6, SOFTWARE = 7 }
 
 # as STM32L152xE.SYSCFG, differences: 1 in header
+# not in the header: PMC.LCD_CAPA
 [SYSCFG]
 block = "syscfg_l1"
 base = 0x40010000
 
 # as STM32L152xE.EXTI, differences: 8 in header
+# not in the header: IMR.MR23 EMR.MR23 RTSR.TR23 FTSR.TR23 SWIER.SWIER23 PR.PR23
 [EXTI]
 block = "exti_l1"
 base = 0x40010400
@@ -176,12 +179,14 @@ irq = { TIM11 = 27 }
 "OR.TI1_RMP" = { GPIO = 0, MSI = 1, HSE_RTC = 2 }
 
 # as STM32L152xE.ADC1, differences: 3 in header
+# not in the header: SMPR1.SMP27 SMPR1.SMP28 SMPR1.SMP29
 [ADC1]
 block = "adc_l1"
 base = 0x40012400
 irq = { ADC1 = 18 }
 
 # as STM32L152xE.SPI2, differences: 1 in header
+# not in the header: CR2.FRF
 [SPI1]
 block = "spi_v1"
 base = 0x40013000
@@ -195,6 +200,7 @@ features = ["sync", "smartcard", "flow"]
 irq = { USART1 = 37 }
 
 # as STM32L152xE.GPIOA, differences: 1 in header
+# not in the header: BRR
 [GPIOA]
 block = "gpio_v2"
 base = 0x40020000
@@ -202,6 +208,7 @@ features = ["brr", "lckr", "afr"]
 reset_value = { MODER = 0xA8000000, OSPEEDR = 0x0C000000, PUPDR = 0x64000000 }
 
 # as STM32L152xE.GPIOB, differences: 1 in header
+# not in the header: BRR
 [GPIOB]
 block = "gpio_v2"
 base = 0x40020400
@@ -209,24 +216,28 @@ features = ["brr", "lckr", "afr"]
 reset_value = { MODER = 0x00000280, OSPEEDR = 0x000000C0, PUPDR = 0x00000100 }
 
 # as STM32L152xE.GPIOC, differences: 1 in header
+# not in the header: BRR
 [GPIOC]
 block = "gpio_v2"
 base = 0x40020800
 features = ["brr", "lckr", "afr"]
 
 # as STM32L152xE.GPIOD, differences: 1 in header
+# not in the header: BRR
 [GPIOD]
 block = "gpio_v2"
 base = 0x40020C00
 features = ["brr", "lckr", "afr"]
 
 # as STM32L152xE.GPIOE, differences: 1 in header
+# not in the header: BRR
 [GPIOE]
 block = "gpio_v2"
 base = 0x40021000
 features = ["brr", "lckr", "afr"]
 
 # as STM32L152xE.GPIOH, differences: 1 in header
+# not in the header: BRR
 [GPIOH]
 block = "gpio_v2"
 base = 0x40021400
@@ -244,12 +255,13 @@ base = 0x40023800
 irq = { RCC = 5 }
 
 # as STM32L152xE.FLASH, differences: 3 in header
+# not in the header: SR.OPTVERRUSR
 [FLASH]
 block = "flash_l1"
 base = 0x40023C00
 irq = { FLASH = 4 }
 
-# as STM32L152xE.DMA1, differences: 191 in SVD
+# as STM32L152xE.DMA1
 [DMA1]
 block = "bdma_v1"
 base = 0x40026000
@@ -291,6 +303,7 @@ TIM6_UP = { 2 = true }
 TIM7_UP = { 3 = true }
 
 # as STM32L152xE.DBGMCU, differences: 1 in header
+# not in the header: APB1_FZ.DBG_TIM5_STOP
 [DBGMCU]
 block = "dbgmcu_l1"
 base = 0xE0042000

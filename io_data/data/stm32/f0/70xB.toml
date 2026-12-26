@@ -231,11 +231,11 @@ TIM15_UP = { 5 = true }
 TIM15_TRIG = { 5 = true }
 TIM15_COM = { 5 = true }
 
-# as STM32F030xC.RCC, differences: 9 in header
+# as STM32F030x8.RCC, differences: 12 in header
 [RCC]
 block = "rcc_f0"
 base = 0x40021000
-features = ["pll_hsi", "mco_div"]
+features = ["mco_div"]
 irq = { RCC = 4 }
 
 # as STM32F030x8.FLASH

@@ -501,7 +501,9 @@ block = "tsc_v1"
 base = 0x40024000
 irq = { TSC = 77 }
 
-# as STM32H743.DMA2D, differences: 11 in SVD, 533 in header
+# as STM32H743.DMA2D, differences: 1 in SVD, 21 in header
+# not in the header: CR.LOM FGPFCCR.CSS OPFCCR.SB OCOLR.BLUE OCOLR.GREEN OCOLR.RED
+#     OCOLR.ALPHA
 [DMA2D]
 block = "dma2d_h7"
 base = 0x4002B000
@@ -563,12 +565,12 @@ base = 0x48001C00
 features = ["brr", "lckr", "afr"]
 reset_value = { MODER = 0x0000000F }
 
-# as STM32H743.GPIOI
+# as STM32L476.GPIOA
 [GPIOI]
 block = "gpio_v2"
 base = 0x48002000
 features = ["brr", "lckr", "afr"]
-reset_value = { MODER = 0xFFFFFFFF }
+reset_value = { MODER = 0xABFFFFFF, OSPEEDR = 0x0C000000, PUPDR = 0x64000000 }
 
 # as STM32L476.OTG_FS, differences: 322 in SVD
 [OTG_FS]

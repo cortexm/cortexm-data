@@ -98,7 +98,7 @@ block = "crs_f0"
 base = 0x40006C00
 irq = { RCC_CRS = 4 }
 
-# as STM32F030xC.PWR, differences: 6 in SVD, 2 in header
+# as STM32F031.PWR
 [PWR]
 block = "pwr_f03"
 base = 0x40007000
@@ -202,6 +202,7 @@ TIM3_CH4 = { 3 = true }
 TIM3_UP = { 3 = true }
 
 # as STM32F072.RCC, differences: 3 in SVD, 19 in header
+# not in the header: CSR.V18PWRRSTF
 [RCC]
 block = "rcc_f0"
 base = 0x40021000
@@ -214,7 +215,7 @@ block = "flash_f0"
 base = 0x40022000
 irq = { FLASH = 3 }
 
-# as STM32F030x6.CRC
+# as STM32F031.CRC
 [CRC]
 block = "crc_v2_f03"
 base = 0x40023000

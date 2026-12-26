@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743, STM32L476 and STM32F407 of STMicroelectronics
+# (Apache-2.0), changed: see dac_h7.
+#
+# dac_v1 with channel 1 only: F301, F302, F051. It includes dac_l4, there would be too
+# many levels with dac_v1. F051 and F058 don't have WAVE and MAMP (RM0091 14.7, 14.8),
+# they are in the block.
+#
+# By RM0365 Rev 8 (F302), RM0366 (F301), RM0091 Rev 10 and CMSIS headers, not measured.
+
+include = ["dac_l4"]
+ref = "RM0365 16.9, RM0366 13.9"
+original = []
+# another name
+SWTRGR = false
+CCR = false
+MCR = false
+SHSR1 = false
+SHSR2 = false
+SHHR = false
+SHRR = false
+# only with channel 2
+DHR12R2 = false
+DHR12L2 = false
+DHR8R2 = false
+DHR12RD = false
+DHR12LD = false
+DHR8RD = false
+DOR2 = false
+
+[variants]
+# only in imported chips
+f0_f3 = []
+
+[CR]
+CEN = false
+EN = { bits = { count = 1 } }
+BOFF = { bits = { lsb = 1, count = 1, step = 16, first = 1 }, description = "Output without buffer" }
+TEN = { bits = { count = 1 } }
+TSEL = { bits = { count = 1 }, description = "Source of trigger, 7 is SWTRIGR" }
+WAVE = { bits = { count = 1 } }
+MAMP = { bits = { count = 1 } }
+DMAEN = { bits = { count = 1 } }
+DMAUDRIE = { bits = { count = 1 } }
+
+[SWTRIGR]
+description = "Software trigger"
+address_offset = 0x04
+access = "write-only"
+SWTRIG = { bits = { lsb = 0, count = 1, first = 1 }, description = "Trigger, cleared by hardware" }
+
+[SR]
+CAL_FLAG = false
+BWST = false
+DMAUDR = { bits = { count = 1 } }

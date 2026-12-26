@@ -202,7 +202,7 @@ base = 0x40010800
 features = ["ch1", "ch2", "updown", "slave", "etr", "trgo"]
 irq = { TIM9 = 25 }
 
-# as STM32L152xE.TIM11, differences: 9 in SVD
+# as STM32L152xE.TIM10, differences: 13 in SVD
 [TIM10]
 block = "tim_v1_1ch_l1"
 base = 0x40010C00
@@ -210,7 +210,7 @@ features = ["ch1", "etr"]
 irq = { TIM10 = 26 }
 
 [TIM10.values]
-"OR.TI1_RMP" = { GPIO = 0, MSI = 1, HSE_RTC = 2 }
+"OR.TI1_RMP" = { GPIO = 0, LSI = 1, LSE = 2, RTC_WKUP = 3 }
 
 # as STM32L152xE.TIM11, differences: 9 in SVD
 [TIM11]
@@ -218,7 +218,9 @@ block = "tim_v1_1ch_l1"
 base = 0x40011000
 features = ["ch1", "etr"]
 irq = { TIM11 = 27 }
-values = "TIM10"
+
+[TIM11.values]
+"OR.TI1_RMP" = { GPIO = 0, MSI = 1, HSE_RTC = 2 }
 
 # as STM32L152xE.ADC1
 [ADC1]

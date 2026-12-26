@@ -533,12 +533,12 @@ base = 0x48001800
 features = ["brr", "ascr", "lckr", "afr"]
 reset_value = { MODER = 0xFFFFFFFF }
 
-# as STM32L476.GPIOH, differences: 188 in SVD
+# as STM32L476.GPIOA
 [GPIOH]
 block = "gpio_v2"
 base = 0x48001C00
 features = ["brr", "ascr", "lckr", "afr"]
-reset_value = { MODER = 0x0000000F }
+reset_value = { MODER = 0xABFFFFFF, OSPEEDR = 0x0C000000, PUPDR = 0x64000000 }
 
 # as STM32L476.OTG_FS
 [OTG_FS]

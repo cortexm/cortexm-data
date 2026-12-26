@@ -8,7 +8,7 @@
 # something here must change imported to "changed", then it isn't written again.
 #
 # Not described, no block is similar enough:
-#     SYSCFG at 0x40010000: syscfg_f3 differs in 11 of SVD and 16 of header
+#     SYSCFG at 0x40010000: syscfg_f3 differs in 16 of header
 #     COMP at 0x40010020: comp_f3 differs in 24 of SVD and 10 of header
 
 description = "STM32F303x6, STM32F303x8"
@@ -59,9 +59,9 @@ base = 0x40001400
 features = ["trgo", "dma"]
 irq = { TIM7 = 55 }
 
-# as STM32F303xC.RTC, differences: 25 in header
+# as STM32F303xC.RTC
 [RTC]
-block = "rtc_v2_f3"
+block = "rtc_v2_f3_bkp5"
 base = 0x40002800
 irq = { TAMP_STAMP = 2, RTC_WKUP = 3, RTC_ALARM = 41 }
 
@@ -104,31 +104,40 @@ base = 0x40006400
 irq = { USB_HP_CAN_TX = 19, USB_LP_CAN_RX0 = 20, CAN_RX1 = 21, CAN_SCE = 22 }
 
 # as STM32F303xC.PWR, differences: 1 in header
+# not in the header: CSR.VREFINTRDYF
 [PWR]
 block = "pwr_f3"
 base = 0x40007000
 irq = { PVD = 1 }
 
-# as STM32L152xE.DAC
+# as STM32F303xC.DAC1
 [DAC1]
 block = "dac_v1"
 base = 0x40007400
 irq = { TIM6_DAC1 = 54 }
 
+[DAC1.values]
+"CR.TSEL" = { TIM6_TRGO = 0, TIM7_TRGO = 2, TIM15_TRGO = 3, TIM2_TRGO = 4, EXTI9 = 6, SOFTWARE = 7 }
+
 # as STM32F303xC.DAC1
 [DAC2]
 block = "dac_v1"
 base = 0x40009800
-
-[DAC2.values]
-"CR.TSEL" = { TIM6_TRGO = 0, TIM7_TRGO = 2, TIM15_TRGO = 3, TIM2_TRGO = 4, EXTI9 = 6, SOFTWARE = 7 }
+values = "DAC1"
 
 # as STM32F303xC.OPAMP, differences: 47 in SVD, 4 in header
+# not in the header: OPAMP2_CSR OPAMP3_CSR OPAMP4_CSR
 [OPAMP]
 block = "opamp_f3"
 base = 0x4001003C
 
 # as STM32F303xC.EXTI, differences: 42 in header
+# not in the header: IMR1.MR18 IMR1.MR21 IMR1.MR24 IMR1.MR26 IMR1.MR28 IMR1.MR29
+#     IMR1.MR31 EMR1.MR18 EMR1.MR21 EMR1.MR24 EMR1.MR26 EMR1.MR28 EMR1.MR29 EMR1.MR31
+#     RTSR1.TR18 RTSR1.TR21 RTSR1.TR29 RTSR1.TR31 FTSR1.TR18 FTSR1.TR21 FTSR1.TR29
+#     FTSR1.TR31 SWIER1.SWIER18 SWIER1.SWIER21 SWIER1.SWIER29 SWIER1.SWIER31 PR1.PR18
+#     PR1.PR21 PR1.PR29 PR1.PR31 IMR2.MR33 IMR2.MR34 IMR2.MR35 EMR2.MR33 EMR2.MR34
+#     EMR2.MR35 RTSR2.TR33 FTSR2.TR33 SWIER2.SWIER33 PR2.PR33
 [EXTI]
 block = "exti_f3"
 base = 0x40010400
@@ -220,6 +229,7 @@ TIM15_TRIG = { 5 = true }
 TIM15_COM = { 5 = true }
 
 # as STM32F303xC.RCC, differences: 37 in header
+# not in the header: CFGR.USBPRE CFGR.I2SSRC CFGR2.ADC34PRES
 [RCC]
 block = "rcc_f3"
 base = 0x40021000
@@ -291,12 +301,14 @@ base = 0x50000100
 irq = { ADC1_2 = 18 }
 values = "ADC1"
 
-# as STM32F303xC.ADC12_COMMON, differences: 329 in SVD
+# as STM32F303xC.ADC12_COMMON
 [ADC12_COMMON]
 block = "adc_common_f3"
 base = 0x50000300
 
 # as STM32F303xC.DBGMCU, differences: 3 in header
+# not in the header: APB1_FZ.DBG_TIM4_STOP APB1_FZ.DBG_I2C2_SMBUS_TIMEOUT
+#     APB2_FZ.DBG_TIM8_STOP
 [DBGMCU]
 block = "dbgmcu_f3"
 base = 0xE0042000

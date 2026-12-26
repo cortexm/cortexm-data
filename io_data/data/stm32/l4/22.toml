@@ -116,6 +116,7 @@ base = 0x40006000
 irq = { CRS = 82 }
 
 # as STM32L476.OPAMP, differences: 3 in header
+# not in the header: OPAMP2_CSR OPAMP2_OTR OPAMP2_LPOTR
 [OPAMP]
 block = "opamp_l4"
 base = 0x40007800
@@ -127,17 +128,24 @@ base = 0x40008000
 irq = { LPUART1 = 70 }
 
 # as STM32L476.SYSCFG, differences: 2 in SVD, 17 in header
+# not in the header: MEMRMP.FB_MODE SWPR.P16WP SWPR.P17WP SWPR.P18WP SWPR.P19WP
+#     SWPR.P20WP SWPR.P21WP SWPR.P22WP SWPR.P23WP SWPR.P24WP SWPR.P25WP SWPR.P26WP
+#     SWPR.P27WP SWPR.P28WP SWPR.P29WP SWPR.P30WP SWPR.P31WP
 [SYSCFG]
 block = "syscfg_l4"
 base = 0x40010000
 
 # as STM32L476.COMP, differences: 5 in header
+# not in the header: COMP2_CSR
 [COMP]
 block = "comp_l4"
 base = 0x40010200
 irq = { COMP = 64 }
 
 # as STM32L476.EXTI, differences: 26 in header
+# not in the header: IMR1.IM22 EMR1.EM22 EMR1.EM29 EMR1.EM30 RTSR1.RT22 FTSR1.FT22
+#     SWIER1.SWI22 PR1.PIF22 IMR2.IM34 IMR2.IM36 IMR2.IM39 EMR2.EM34 EMR2.EM36 EMR2.EM39
+#     RTSR2.RT36 FTSR2.FT36 SWIER2.SWI36 PR2.PIF36
 [EXTI]
 block = "exti_l4"
 base = 0x40010400
@@ -174,12 +182,15 @@ base = 0x40013800
 features = ["uart", "sync", "smartcard"]
 irq = { USART1 = 37 }
 
-# as STM32F303xC.TIM15, differences: 11 in SVD, 3 in header
+# as STM32L476.TIM15, differences: 36 in SVD
 [TIM15]
 block = "tim_v2_2ch_break"
 base = 0x40014000
-features = ["ch1", "ch2", "slave", "trgo", "dma", "break", "occe"]
+features = ["ch1", "ch2", "slave", "trgo", "dma", "break", "or"]
 irq = { TIM1_BRK_TIM15 = 24 }
+
+[TIM15.values]
+"OR1.TI1_RMP" = { GPIO = 0, LSE = 1 }
 
 # as STM32L476.TIM16, differences: 5 in SVD
 [TIM16]
@@ -264,40 +275,40 @@ I2C1_TX = { 7 = 5 }
 block = "crc_v2"
 base = 0x40023000
 
-# as STM32H743.GPIOA
+# as STM32L476.GPIOA
 [GPIOA]
 block = "gpio_v2"
 base = 0x48000000
-features = ["brr", "lckr", "afr"]
+features = ["lckr", "afr"]
 reset_value = { MODER = 0xABFFFFFF, OSPEEDR = 0x0C000000, PUPDR = 0x64000000 }
 
-# as STM32H743.GPIOB
+# as STM32L476.GPIOB
 [GPIOB]
 block = "gpio_v2"
 base = 0x48000400
-features = ["brr", "lckr", "afr"]
+features = ["lckr", "afr"]
 reset_value = { MODER = 0xFFFFFEBF, OSPEEDR = 0x000000C0, PUPDR = 0x00000100 }
 
-# as STM32H743.GPIOC
+# as STM32L476.GPIOC
 [GPIOC]
 block = "gpio_v2"
 base = 0x48000800
-features = ["brr", "lckr", "afr"]
+features = ["lckr", "afr"]
 reset_value = { MODER = 0xFFFFFFFF }
 
-# as STM32H743.GPIOD
+# as STM32L476.GPIOD
 [GPIOD]
 block = "gpio_v2"
 base = 0x48000C00
-features = ["brr", "lckr", "afr"]
+features = ["lckr", "afr"]
 reset_value = { MODER = 0xFFFFFFFF }
 
-# as STM32H743.GPIOH
+# as STM32L476.GPIOH
 [GPIOH]
 block = "gpio_v2"
 base = 0x48001C00
-features = ["brr", "lckr", "afr"]
-reset_value = { MODER = 0xFFFFFFFF }
+features = ["lckr", "afr"]
+reset_value = { MODER = 0x0000000F }
 
 # as STM32L476.ADC1, differences: 9 in SVD, 1 in header
 [ADC1]

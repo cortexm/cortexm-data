@@ -175,6 +175,7 @@ features = ["i2s"]
 irq = { SPI4 = 84 }
 
 # as STM32F407.SYSCFG, differences: 2 in SVD, 2 in header
+# not in the header: PMC.MII_RMII_SEL
 [SYSCFG]
 block = "syscfg_f4"
 base = 0x40013800

@@ -98,10 +98,11 @@ block = "crs_f0"
 base = 0x40006C00
 irq = { RCC_CRS = 4 }
 
-# as STM32F072.PWR, differences: 3 in header
+# as STM32F031.PWR
 [PWR]
-block = "pwr_f0"
+block = "pwr_f03"
 base = 0x40007000
+features = ["pvd", "wkup"]
 irq = { PVD_VDDIO2 = 1 }
 
 # as STM32F072.CEC
@@ -213,7 +214,7 @@ block = "flash_f0"
 base = 0x40022000
 irq = { FLASH = 3 }
 
-# as STM32F030x6.CRC
+# as STM32F031.CRC
 [CRC]
 block = "crc_v2_f03"
 base = 0x40023000

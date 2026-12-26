@@ -11,8 +11,7 @@
 #     PWR at 0x40007000: pwr_f4 differs in 9 of SVD and 11 of header
 #     SYSCFG at 0x40013800: syscfg_f4 differs in 3 of SVD and 8 of header
 #     FLASH at 0x40023C00: flash_f4 differs in 8 of SVD and 9 of header
-#     ETH at 0x40028000: eth_v1 differs in 128 of SVD and 248 of header
-#     DMA2D at 0x4002B000: dma2d_h7 differs in 539 of header
+#     ETH at 0x40028000: eth_v1 differs in 114 of header
 #     CRYP at 0x50060000
 #     HASH at 0x50060400
 #     HASH_DIGEST at 0x50060710
@@ -496,6 +495,14 @@ TIM8_CH4 = { 7 = 7 }
 TIM8_UP = { 1 = 7 }
 TIM8_TRIG = { 7 = 7 }
 TIM8_COM = { 7 = 7 }
+
+# as STM32H743.DMA2D, differences: 27 in header
+# not in the header: CR.LOM FGPFCCR.CSS FGPFCCR.AI FGPFCCR.RBS BGPFCCR.AI BGPFCCR.RBS
+#     OPFCCR.SB OPFCCR.AI OPFCCR.RBS OCOLR.BLUE OCOLR.GREEN OCOLR.RED OCOLR.ALPHA
+[DMA2D]
+block = "dma2d_h7"
+base = 0x4002B000
+irq = { DMA2D = 90 }
 
 # as STM32F407.OTG_HS, differences: 235 in SVD
 [OTG_HS]

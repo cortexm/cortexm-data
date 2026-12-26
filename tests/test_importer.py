@@ -30,7 +30,7 @@ FULL = BASIC | {(0, 4, 2), (4,), (4, 0, 3)}
 
 
 def _sources(svd, header):
-    return types.SimpleNamespace(svd=svd, header=header)
+    return types.SimpleNamespace(svd=svd, header=header, siblings=[svd])
 
 
 class TestToml(unittest.TestCase):
@@ -97,6 +97,25 @@ class TestFeatures(unittest.TestCase):
         self.assertEqual(
             self._select((), (BASIC, FULL), (BASIC, BASIC)), ())
 
+    def test_missing_source(self):
+        """Source without the peripheral has no vote"""
+        self.assertEqual(
+            self._select(('extra',), (set(), FULL), (FULL, FULL)),
+            ('extra',))
+
+    def test_forgotten(self):
+        """SVD of the same series doesn't have it in any instance"""
+        theirs = _sources(BASIC, FULL)
+        for siblings, expected in (
+                ([BASIC, BASIC], ('extra',)), ([BASIC, FULL], ())):
+            with self.subTest(siblings=siblings):
+                theirs.siblings = siblings
+                self.assertEqual(
+                    importer._select_features(
+                        self._block, ('extra',), theirs, _sources(FULL, FULL),
+                        True, None),
+                    expected)
+
     def test_other_width(self):
         """Field with another width didn't disappear"""
         other = BASIC | {(0, 4, 1), (4,), (4, 0, 2)}
@@ -128,6 +147,28 @@ class TestProposal(unittest.TestCase):
                 proposal = self._proposal(
                     svd=svd, header=header, is_same_series=same)
                 self.assertEqual(proposal.is_usable, expected)
+
+    def test_by_manual(self):
+        """Block given by a manual is used although the header differs"""
+        self.assertTrue(self._proposal(
+            svd=90, header=90, is_same_series=True,
+            is_by_manual=True).is_usable)
+
+    def test_extra(self):
+        """What the header of the reference has and the one of the MCU doesn't"""
+        block = _reader.parse_block('importer_test_v2', tomllib.loads(BLOCK))
+        instance = importer.Instance('P1', 0, 0x400, 'P', ['P1'])
+        for facts, expected in (
+                (FULL, ()), (BASIC, ('CR.SOURCE', 'EXT')),
+                # another width isn't a missing field
+                (FULL - {(0, 4, 2)} | {(0, 4, 1)}, ()), (set(), ())):
+            with self.subTest(facts=facts):
+                reference = types.SimpleNamespace(
+                    sources=lambda name: _sources(FULL, FULL))
+                proposal = importer.Proposal(
+                    instance, reference, 'P1', block, ('extra',))
+                self.assertEqual(
+                    importer._extra(proposal, _sources(FULL, facts)), expected)
 
     def test_without_block(self):
         """Peripheral which no reference has"""

@@ -160,6 +160,7 @@ base = 0x40006400
 irq = { CAN1_TX = 19, CAN1_RX0 = 20, CAN1_RX1 = 21, CAN1_SCE = 22 }
 
 # as STM32L476.PWR, differences: 7 in header
+# not in the header: CR2.PVME1 CR2.USV SR2.PVMO1
 [PWR]
 block = "pwr_l4"
 base = 0x40007000
@@ -225,6 +226,8 @@ base = 0x40010200
 irq = { COMP = 64 }
 
 # as STM32L476.EXTI, differences: 10 in header
+# not in the header: IMR2.IM35 IMR2.IM39 EMR2.EM35 EMR2.EM39 RTSR2.RT35 FTSR2.FT35
+#     SWIER2.SWI35 PR2.PIF35
 [EXTI]
 block = "exti_l4"
 base = 0x40010400
