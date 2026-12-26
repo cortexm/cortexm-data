@@ -97,6 +97,10 @@ Already here:
   Header of ARM is compared with the core of the chip, or only with a core:
   `python3 -m tools.header ../svd-cortexm/cmsis/core_cm7.h STM32H743`,
   `python3 -m tools.header ../svd-cortexm/cmsis/core_cm33.h cm33`
+- `tools/matrix.py`: generates `docs/matrix.md`, the TODO list of all STM32 MCUs
+  with what is described and measured, to be run after each change of a chip
+  table: `python3 -m tools.matrix ../svd-stm32/svd`. Priority is the number of
+  GitHub repositories in `docs/usage.toml`, updated only with `--update-usage`
 - `docs/import/read_action.toml`: registers of ST which reading changes
   (`readAction`), needed by pyswd to not break running firmware
 - `docs/import/cmsis_masks.toml`: fields with wrong masks in CMSIS headers

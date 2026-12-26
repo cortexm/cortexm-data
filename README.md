@@ -8,8 +8,9 @@ Used by [pyswd](https://github.com/cortexm/pyswd) (SWD debugger) and
 tools can be exported.
 
 **Under construction**, there are data of STM32H743 and STM32L476, and a part of
-STM32F407. Design is described in
-[CLAUDE.md](https://github.com/cortexm/io-data/blob/main/CLAUDE.md).
+STM32F407. All MCUs and their state are in the
+[matrix](https://github.com/cortexm/io-data/blob/main/docs/matrix.md), design is
+described in [CLAUDE.md](https://github.com/cortexm/io-data/blob/main/CLAUDE.md).
 
 ## License
 
