@@ -644,8 +644,8 @@ def compare(chip, header):
                 and item.where.partition('.')[0] not in known))]
 
 
-def _renamed(pattern, new_name, name):
-    """Name in the header by a rule of a note, None when it isn't for the name
+def rename(pattern, new_name, name):
+    """Name in the original by a rule of a note, None when it doesn't match
 
     Each * of the new name is the text of the next wildcard in the last part of
     the pattern.
@@ -672,7 +672,7 @@ def _covers(note, difference, name):
         for pattern, names in note.get('name', {}).items():
             names = [names] if isinstance(names, str) else names
             if any(
-                    _renamed(pattern, new_name, name) in difference.header
+                    rename(pattern, new_name, name) in difference.header
                     for new_name in names):
                 return True
         return False

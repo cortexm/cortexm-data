@@ -22,6 +22,7 @@ import sys
 from io_data import export as _export
 from io_data import reader as _reader
 from io_data import svd as _svd
+from tools import header as _header
 
 # attribute: values, None: item doesn't exist
 Difference = collections.namedtuple(
@@ -143,7 +144,9 @@ def renamed(chip, svd_name):
         name: note['name']
         for name, peripheral in chip.peripherals.items()
         for note in peripheral.original
-        if 'name' in note and _is_for(note, svd_name)}
+        # table has names of registers and fields
+        if not isinstance(note.get('name', {}), dict)
+        and _is_for(note, svd_name)}
 
 
 def moved(chip, svd_name):
@@ -279,11 +282,7 @@ def _notes(chip, difference):
     peripheral = chip.peripherals.get(difference.peripheral)
     if peripheral is None:
         return
-    if (difference.register is None
-            or difference.attribute in ('reset_value', 'extra')):
-        for note in peripheral.original:
-            yield note, None
-    for note in peripheral.block.original:
+    for note in (*peripheral.original, *peripheral.block.original):
         yield note, None
     for register in peripheral.registers:
         if difference.register not in (name for name, _ in register.places()):
@@ -307,6 +306,32 @@ def _is_for(note, svd_name):
         for pattern in note.get('svd', ()))
 
 
+def _matches(name, pattern):
+    """REGISTER or REGISTER.FIELD, wildcards don't match the dot"""
+    names, patterns = name.split('.'), pattern.split('.')
+    return len(names) == len(patterns) and all(
+        map(fnmatch.fnmatchcase, names, patterns))
+
+
+def _covers_rule(rules, difference):
+    """Rules for more registers and fields: table {pattern: vendor value}"""
+    name = '.'.join(filter(None, (difference.register, difference.field)))
+    for pattern, value in rules.items():
+        if difference.attribute == 'name':
+            names = [value] if isinstance(value, str) else value
+            if difference.vendor in (
+                    _header.rename(pattern, new_name, name)
+                    for new_name in names):
+                return True
+        elif value == difference.vendor and (
+                _matches(name, pattern)
+                # access of a register is inherited by its fields
+                or difference.attribute == 'access'
+                and _matches(difference.register or '', pattern)):
+            return True
+    return False
+
+
 def _covers(note, number, svd_name, difference):
     if not _is_for(note, svd_name):
         return False
@@ -320,9 +345,9 @@ def _covers(note, number, svd_name, difference):
         return False
     if attribute == 'missing':
         if isinstance(note['missing'], list):
-            return difference.field is None and any(
-                fnmatch.fnmatchcase(difference.register or '', pattern)
-                for pattern in note['missing'])
+            name = '.'.join(filter(None, (
+                difference.register, difference.field)))
+            return any(_matches(name, pattern) for pattern in note['missing'])
         return note['missing'] is True
     if attribute == 'extra':
         # field is REGISTER.FIELD
@@ -330,9 +355,9 @@ def _covers(note, number, svd_name, difference):
             difference.register, difference.field))) or difference.peripheral
         return any(
             fnmatch.fnmatchcase(name, pattern) for pattern in note['extra'])
-    if (attribute in ('reset_value', 'address_offset')
-            and isinstance(note[attribute], dict)):
-        return note[attribute].get(difference.register) == difference.vendor
+    # table of interrupts is a value
+    if attribute != 'irq' and isinstance(note[attribute], dict):
+        return _covers_rule(note[attribute], difference)
     if attribute == 'name' and number is not None:
         # original can have only one item instead of the array
         return difference.vendor in (

@@ -635,6 +635,51 @@ P2RST = { bits = { lsb = 2 }, peripheral = "P2" }
                 chip, 'CHIP1', _compare.Difference(
                     'P1', 'CR', name, 'extra', None, 9)), intended)
 
+    def test_compare_rules(self):
+        """Tables of a note are rules for more registers and fields"""
+        chip = self._chip()
+        peripheral = chip.peripherals['P1']
+        note = {
+            'svd': ['CHIP1'], 'missing': ['EXT*', 'C?.MODE[12]'],
+            'name': {'CR': 'CONTROL', 'C?.MODE*': ['M*', 'MD*']},
+            'width': {'CR.MODE?': 1}, 'access': {'CR': 'read-only'},
+            'reset_value': {'C*': 3}, 'irq': {'P9': 9}}
+        for level in ('block', 'peripheral'):
+            chip.peripherals['P1'] = (
+                dataclasses.replace(peripheral, original=(note,))
+                if level == 'peripheral' else dataclasses.replace(
+                    peripheral, block=dataclasses.replace(
+                        peripheral.block, original=(note,))))
+            # table with names isn't another name of the peripheral
+            self.assertEqual(_compare.renamed(chip, 'CHIP1'), {})
+            for register, field, attribute, vendor, intended in (
+                    ('EXT', None, 'missing', None, True),
+                    # a wildcard doesn't match the dot
+                    ('EXT', 'EN', 'missing', None, False),
+                    ('CR', 'MODE1', 'missing', None, True),
+                    ('CR', 'MODE3', 'missing', None, False),
+                    ('CR', None, 'name', 'CONTROL', True),
+                    ('CR', None, 'name', 'SR', False),
+                    ('CR', 'MODE3', 'name', 'MD3', True),
+                    ('CR', 'MODE3', 'name', 'MD2', False),
+                    ('CR', 'MODE0', 'width', 1, True),
+                    ('CR', 'MODE0', 'width', 3, False),
+                    ('CR', None, 'access', 'read-only', True),
+                    # it is inherited from the register
+                    ('CR', 'MODE0', 'access', 'read-only', True),
+                    ('EXT', 'EN', 'access', 'read-only', False),
+                    ('CR', None, 'reset_value', 3, True),
+                    ('EXT', None, 'reset_value', 3, False),
+                    (None, None, 'irq', {'P9': 9}, True),
+                    (None, None, 'irq', {}, False)):
+                with self.subTest(
+                        level=level, register=register, field=field,
+                        attribute=attribute, vendor=vendor):
+                    self.assertEqual(_compare.is_intended(
+                        chip, 'CHIP1', _compare.Difference(
+                            'P1', register, field, attribute, None,
+                            vendor)), intended)
+
     def test_compare_prefix(self):
         chip = self._chip()
         peripheral = chip.peripherals['P1']

@@ -351,6 +351,25 @@ bigger differences (`otg_h7`):
 - `missing = ["DIEPCTL8"]` at the block: only some registers of an array are
   missing.
 
+When the original has many systematic differences, they can be rules for more
+registers and fields, at the block, or at the peripheral when only one instance
+has them. Keys are patterns of our `REGISTER` or `REGISTER.FIELD` (wildcards don't
+match the dot), values are the ones of the original:
+
+```toml
+# tim_v2, access is from lcd_v1
+[[original]]
+svd = ["STM32L476"]
+missing = ["CR1.UIFREMAP", "CR2.OIS[56]"]
+width = { "CCR?.CCR?" = 16 }
+access = { CLR = "read-write" }
+reset_value = { ARR = 0, OR2 = 0 }
+name = { "CCR?.CCR?" = "CCR*_L", "CCMR?_OUTPUT.OC?M_3" = ["OC*M_BIT3", "OC*M_2"] }
+```
+
+`access` of a register is also for its fields, `name` has the same `*` as rules for
+headers below.
+
 When only one revision of the MCU has another reset value than the manual, it is
 noted at the register with `measured` instead of `svd`, and `tools/measure.py`
 knows it is not an error:
