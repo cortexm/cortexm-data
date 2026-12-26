@@ -168,16 +168,21 @@ class TestCells(unittest.TestCase):
         def chip(name, svd, incomplete=False):
             return types.SimpleNamespace(
                 name=name, svd=svd, incomplete=incomplete)
-        for chips, expected in (
-                ([], '·'),
-                ([chip('OTHER', 'OTHER')], '·'),
-                ([chip('A', 'A')], '✓'),
-                ([chip('A', 'A', incomplete=True)], '◐'),
-                ([chip('AxC', 'A')], '◐')):
-            with self.subTest(chips):
-                self.assertEqual(matrix.state_of({'A'}, chips), expected)
-        # dual core MCU has one SVD file for each core
-        self.assertEqual(matrix.state_of({'A', 'B'}, [chip('A', 'A')]), '◐')
+        for chips, svd, expected in (
+                ([], {'A'}, '·'),
+                ([chip('OTHER', 'OTHER')], {'A'}, '·'),
+                ([chip('A', 'A')], {'A'}, '✓'),
+                ([chip('A', 'A', incomplete=True)], {'A'}, '◐'),
+                ([chip('AxC', 'A')], {'A'}, '◐'),
+                # SVD file is shared by more lines (STM32F0x2)
+                ([chip('A', 'Fx2')], {'Fx2'}, '✓'),
+                ([chip('B', 'Fx2')], {'Fx2'}, '·'),
+                # dual core MCU has one SVD file for each core
+                ([chip('A_1', 'A_1')], {'A_1', 'A_2'}, '◐'),
+                ([chip('A_1', 'A_1'), chip('A_2', 'A_2')], {'A_1', 'A_2'}, '✓')):
+            with self.subTest(chips=chips, svd=svd):
+                line = matrix.Line('A', 'A', svd=svd)
+                self.assertEqual(matrix.state_of(line, chips), expected)
 
     def test_ranks(self):
         """The same usage has the same rank"""

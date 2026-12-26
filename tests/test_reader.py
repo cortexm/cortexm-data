@@ -659,6 +659,28 @@ P2RST = { bits = { lsb = 2 }, peripheral = "P2" }
             _compare.is_intended(chip, chip.svd, item)
             for item in differences))
 
+    def test_compare_divided_same_name(self):
+        """One of ours has the name of the divided one (ADC of STM32F0)"""
+        self._write(
+            'blocks/other_v1',
+            '[variants]\nall = []\n[OTHER]\naddress_offset = 0\n')
+        self._write(
+            'blocks/joined_v1',
+            'include = ["test_v1"]\n[variants]\nall = ["extra"]\n'
+            '[OTHER]\naddress_offset = 8\n')
+        note = 'original = [{ svd = ["JOINED"], name = "P1" }]\n'
+        first = '[P1]\nblock = "%s"\nbase = 0x1000\nfeatures = ["extra"]\n'
+        self._write('chips/CHIP2', (
+            'svd = "JOINED"\n' + first % 'test_v1' + note
+            + '[P1_COMMON]\nblock = "other_v1"\nbase = 0x1008\n' + note))
+        self._write('chips/CHIP3', first % 'joined_v1')
+        chip = self._chip('CHIP2')
+        differences = _compare.compare(
+            _export.export(chip), _export.export(self._chip('CHIP3')),
+            _compare.renamed(chip, chip.svd))
+        self.assertEqual(differences, [_compare.Difference(
+            'P1_COMMON', None, None, 'name', 'P1_COMMON', 'P1')])
+
     def test_svd_name(self):
         """Name of the SVD file is the one of the chip, or is given"""
         self.assertEqual(self._chip().svd, 'CHIP1')

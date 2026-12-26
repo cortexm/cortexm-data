@@ -6,16 +6,34 @@
 # Generation 1 is the one of F1, with prescaler and other registers. Other series
 # with this one are not verified in manuals yet.
 #
-# Names, bits and constants are verified in RM0433 Rev 9. Flags are cleared only
-# by writing 1, reading of RXDR doesn't clear RXBR.
+# Names, bits and constants are verified in RM0433 Rev 9, names and bits also in RM0091
+# Rev 10 (F0). Flags are cleared only by writing 1, reading of RXDR doesn't clear RXBR.
 
 description = "HDMI-CEC controller"
 features = []
-ref = "RM0433 59.7"
-original = [{ header = ["stm32h743xx"], name = { "IER.?XACKIE" = "*XACKEIE" } }]
+ref = "RM0433 59.7, RM0091 31.7"
+
+[[original]]
+header = ["stm32h743xx", "stm32f072xb"]
+name = { "IER.?XACKIE" = "*XACKEIE" }
+
+# SVD has another order of fields in CFGR, the measured one is by the manual (trial
+# write, DEV_ID 0x448, REV_ID 0x2001)
+[[original]]
+svd = ["STM32F0x2"]
+missing = ["CFGR.RXTOL", "CFGR.LBPEGEN", "CFGR.BRDNOGEN", "CFGR.OAR", "CFGR.LSTN"]
+extra = ["CFGR.BRESTP", "CFGR.BREGEN", "CFGR.LBPEGEN"]
+width = { "CFGR.SFT" = 4, "CFGR.BREGEN" = 3 }
+
+[original.name]
+"CFGR.SFT" = "OAR"
+"CFGR.BRESTP" = "LSTN"
+"CFGR.BREGEN" = "SFT"
+"CFGR.SFTOPT" = "RXTOL"
+"RXDR.RXD" = "RXDR"
 
 [variants]
-h743 = []
+f0_h743 = []
 
 [CR]
 description = "Control"

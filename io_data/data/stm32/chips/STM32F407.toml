@@ -369,6 +369,7 @@ original = [{ svd = ["STM32F407"], name = ["OTG_HS_GLOBAL", "OTG_HS_HOST", "OTG_
 
 [GPIOA]
 block = "gpio_v2"
+features = ["lckr"]
 base = 0x40020000
 reset_value = { MODER = 0xA8000000, OSPEEDR = 0x0C000000, PUPDR = 0x64000000 }
 measured = "DEV_ID 0x413, REV_ID 0x1001"
@@ -376,42 +377,50 @@ original = [{ svd = ["STM32F407"], reset_value = { OSPEEDR = 0 } }]
 
 [GPIOB]
 block = "gpio_v2"
+features = ["lckr"]
 base = 0x40020400
 reset_value = { MODER = 0x00000280, OSPEEDR = 0x000000C0, PUPDR = 0x00000100 }
 measured = "DEV_ID 0x413, REV_ID 0x1001"
 
 [GPIOC]
 block = "gpio_v2"
+features = ["lckr"]
 base = 0x40020800
 measured = "DEV_ID 0x413, REV_ID 0x1001"
 
 [GPIOD]
 block = "gpio_v2"
+features = ["lckr"]
 base = 0x40020C00
 measured = "DEV_ID 0x413, REV_ID 0x1001"
 
 [GPIOE]
 block = "gpio_v2"
+features = ["lckr"]
 base = 0x40021000
 measured = "DEV_ID 0x413, REV_ID 0x1001"
 
 [GPIOF]
 block = "gpio_v2"
+features = ["lckr"]
 base = 0x40021400
 measured = "DEV_ID 0x413, REV_ID 0x1001"
 
 [GPIOG]
 block = "gpio_v2"
+features = ["lckr"]
 base = 0x40021800
 measured = "DEV_ID 0x413, REV_ID 0x1001"
 
 [GPIOH]
 block = "gpio_v2"
+features = ["lckr"]
 base = 0x40021C00
 measured = "DEV_ID 0x413, REV_ID 0x1001"
 
 [GPIOI]
 block = "gpio_v2"
+features = ["lckr"]
 base = 0x40022000
 measured = "DEV_ID 0x413, REV_ID 0x1001"
 

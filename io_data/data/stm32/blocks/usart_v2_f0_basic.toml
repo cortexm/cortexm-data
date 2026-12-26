@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L476, STM32H743 and STM32F0x2 of STMicroelectronics
+# (Apache-2.0), changed: see usart_v2.
+#
+# USART3 and USART4 of F07x (RM0091 table 104): the same as usart_v2_f0, but without wake
+# up from Stop mode, smartcard, IrDA, LIN, receiver timeout and auto baud rate. It has
+# the synchronous mode, OVER8 and ONEBIT, which are not in LPUART. Trial writes agree
+# (DEV_ID 0x448, REV_ID 0x2001).
+#
+# Names, bits and constants are verified in RM0091 Rev 10.
+
+include = ["usart_v2"]
+description = "Universal synchronous and asynchronous receiver and transmitter, basic"
+ref = "RM0091 27.8"
+
+[variants]
+f0 = ["sync"]
+
+[CR1]
+UESM = false
+OVER8 = { feature = [] }
+
+[CR3]
+ONEBIT = { feature = [] }
+WUS = false
+WUFIE = false
+UCESM = false
+
+[ISR]
+WUF = false
+
+[ICR]
+WUCF = false

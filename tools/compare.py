@@ -245,14 +245,14 @@ def compare(ours, vendor, names=None, offsets=None):
     for name, vendor_name in (names or {}).items():
         if isinstance(vendor_name, str) and name in ours:
             divided[vendor_name][name] = ours[name][0]
+    # more our peripherals are one in the original, one of ours can have its name
+    for vendor_name, bases in divided.items():
+        if len(bases) > 1 and vendor_name in vendor:
+            vendor.update(_split(vendor.pop(vendor_name), bases))
     for name, vendor_name in (names or {}).items():
         parts = [vendor_name] if isinstance(vendor_name, str) else vendor_name
         if len(parts) == 1 and len(divided[parts[0]]) > 1:
-            # more our peripherals are one in the original
-            if parts[0] in vendor:
-                vendor.update(
-                    _split(vendor.pop(parts[0]), divided[parts[0]]))
-            if name in vendor:
+            if name in vendor and name != vendor_name:
                 result.append(
                     Difference(name, None, None, 'name', name, vendor_name))
         elif all(part in vendor for part in parts):

@@ -6,8 +6,8 @@ are just an input for import and a reference for comparison.
 
 Status (2026-12-26): pilot of the format is in progress on STM32F407 and
 STM32L476 (real MCUs are available for measuring). All peripherals of STM32H743
-(RAMECC is only by the manual), STM32L476, STM32F407, STM32F303xB/xC and STM32L152xE are
-done and measured. All cores of MCUs in the archive `svd-stm32` are done: M0, M3,
+(RAMECC is only by the manual), STM32L476, STM32F407, STM32F303xB/xC, STM32L152xE and
+STM32F072 are done and measured. All cores of MCUs in the archive `svd-stm32` are done: M0, M3,
 M4 and M7 are measured, M0+, M33 and M55 are only by manuals and headers of ARM.
 Headers for io are missing, see [Next step](#next-step).
 
@@ -361,7 +361,8 @@ bigger differences (`otg_h7`):
   `name = ["OTG1_HS_GLOBAL", "OTG1_HS_HOST", ...]`.
 - The same `name` at more peripherals when the original has them as one:
   `name = "SYSCFG_COMP_OPAMP"` at `SYSCFG`, `COMP` and `OPAMP` of F303. Registers are
-  divided by our base addresses, all its interrupts belong to the first one.
+  divided by our base addresses, all its interrupts belong to the first one. When one of
+  ours has the same name as the original (`ADC` of F072), it has the note, too.
 - `address_offset = { HCCHAR12 = 0x678 }` at the block: wrong addresses of
   registers in the original.
 - `name = "DFSDMx_CR1", address_offset = 0xA0, step = 4` at a register: also its
@@ -567,9 +568,9 @@ CMSIS headers against our reviewed data of H743:
 - Header of F407 has a wrong position of `ETH.PTPTSSR.TSSO` and `TSTTR` (bits 4
   and 5, they are at 0 and 1), and no `PTPPPSCR`.
 - All differences have notes: 1 069 of H743 (773 are only names), 195 of F407, 575 of
-  L476, 383 of F303xC and 264 of L152xE. Most names follow a few rules (`MR*` is `IM*`,
-  no number of the bank in FLASH), so notes at blocks and at the chip are enough for all
-  of them.
+  L476, 383 of F303xC, 264 of L152xE and 365 of F072. Most names follow a few rules
+  (`MR*` is `IM*`, no number of the bank in FLASH), so notes at blocks and at the chip
+  are enough for all of them.
 
 COMP, OPAMP, CEC, CRS and JPEG are not in the table either. `tools/draft.py` and
 `tools/manual.py` don't recognize registers of OPAMP (`OPAMP1_CSR`, the number
@@ -955,6 +956,31 @@ verifies the format before other peripherals are imported.
      RCC, bits 15:6 of `SYSCFG.PMC`, bits 14:1 of `OR` of TIM2 and TIM3.
    - Registers of FLASH were only read, writing them could change option bytes.
    - Errata is ES0242, ES0224 is for Cat.2.
+10. All peripherals of STM32F072 are done and measured (DEV_ID 0x448, REV_ID 0x2001),
+   verified in RM0091, all differences from SVD and from the CMSIS header have notes. New
+   blocks have suffix `_f0`, the rest is shared with F3, F4, L1 and L4.
+   - SVD file `STM32F0x2` is shared with F042 and F048, which have less peripherals and
+     are not described. Variants with name `f07x` are not verified on other F0.
+   - Measured by `... -m tools.measure STM32F072 '.*'`. Only `WWDG.CR` and `WWDG.SR`
+     differ, the counter runs. `CAN.MSR` depends on the pin RX, bit 12 of `ADC.CFGR2` is
+     always 1, although the manual has it reserved with 0.
+   - Instances of one peripheral differ (tables 86 and 104 of RM0091, trial writes agree):
+     I2C2 has no SMBus and wake up, USART3 and USART4 have only the basic and synchronous
+     mode, `LCKR` is only in GPIOA and GPIOB.
+   - SVD has all USART and I2C the same, `LCKR` in all ports, SYSCFG with COMP and ADC with
+     its common register as one peripheral, an older layout of `CEC.CFGR` and `ADC.CFGR2`,
+     28 filters of CAN with reset values 0, `CRC.INIT` at a wrong address and no
+     `CRC.POL`, RTC without the wake up timer and tamper 3, TSC with 6 groups, TIM2 with 16
+     bits, no lines 20 to 22 and 31 of EXTI, no clock enable of GPIOE, and only the
+     interrupt of channel 1 of DMA.
+   - RM0091 has a wrong reset value of `USART.ISR` (0x020000C0, measured 0xC0), and
+     `TIM1.CCER.CC4NP` reserved, but it can be written and RM0090 describes it.
+   - Some bits can be written, although the manual has them reserved, so our data don't
+     have them: `CR3.UCESM` of USART1 and USART2, `OPM` of TIM14, `TI1S` and `COMDE` of
+     TIM15, `COMDE` of TIM16 and TIM17, `OCxCE` of TIM14 to TIM17, FMP of PA9 and PA10.
+   - GPIOF has only pins 0 to 10 and its `AFRL` and `AFRH` can't be written.
+   - Option bytes were only read. Levels of `PWR.CR.PLS` are only in the datasheet, which
+     is not in `../_doc` (errata neither).
 
 The hardest will be TIM, ADC and RCC (RCC is different on almost every series).
 

@@ -4,7 +4,7 @@
 # (Apache-2.0), changed: see tim_v2.
 #
 # The same as tim_v1, but the counter has 32 bits. Features of tim_v2 and:
-#   or: OR, not in TIM5 of L1
+#   or: OR, not in TIM5 of L1 and TIM2 of F0
 #   itr1_rmp: remap of ITR1 (TIM2 of F4)
 #   ti4_rmp: remap of TI4 (TIM5 of F4)
 #
@@ -16,6 +16,7 @@ description = "Timer, general purpose 32 bit"
 features = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "bkf", "break2", "af", "tisel", "ts5", "occs", "or", "sbif", "itr1_rmp", "ti4_rmp"]
 
 [variants]
+f0 = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "occs"]
 f4 = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "or", "itr1_rmp", "ti4_rmp"]
 l1 = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2"]
 

@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32F0x2 of STMicroelectronics
+# (Apache-2.0), changed: see crs_h7.
+#
+# The same as crs_h7, but with other sources of synchronization. F04x, F07x and F09x
+# have it.
+#
+# Names, bits and constants are verified in RM0091 Rev 10.
+
+include = ["crs_h7"]
+ref = "RM0091 7.7"
+
+[variants]
+f0 = []
+
+[CFGR.SYNCSRC]
+values = { USB2_SOF = false, USB1_SOF = false, GPIO = { value = 0, description = "Pin CRS_SYNC" }, USB_SOF = { value = 2, description = "Start of frame of USB" } }

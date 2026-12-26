@@ -1,0 +1,92 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F0x2 of STMicroelectronics (Apache-2.0), changed:
+# comparators are another peripheral, bits which only other MCUs have are left out,
+# constants and descriptions are ours.
+#
+# SYSCFG of STM32F07x. Other F0 have only a part of its remaps, F04x has also
+# PA11_PA12_RMP, F03x, F04x and F09x have FMP of PA9 and PA10, and F09x has IR_MOD and
+# status of interrupts (ITLINEx).
+#
+# Names, bits and constants are verified in RM0091 Rev 10.
+
+description = "System configuration"
+features = []
+ref = "RM0091 9.1"
+
+[[original]]
+svd = ["STM32F0x2"]
+prefix = "SYSCFG_"
+missing = ["CFGR1.TIM1[67]_DMA_RMP2"]
+
+[original.name]
+"CFGR1.I2C_PB?_FMP" = "I2C_PB*_FM"
+"CFGR1.I2C?_FMP" = "I2C*_FM_PLUS"
+"CFGR2.LOCKUP_LOCK" = "LOCUP_LOCK"
+
+[[original]]
+header = ["stm32f072xb"]
+extra = ["CFGR1.DMA_RMP", "CFGR1.DMA_RMP_13_7"]
+
+[original.name]
+"CFGR1.USART1_?X_DMA_RMP" = "USART1*X_DMA_RMP"
+"CFGR1.I2C_PB?_FMP" = "I2C_FMP_PB*"
+"CFGR1.I2C?_FMP" = "I2C_FMP_I2C*"
+
+[variants]
+f07x = []
+
+[CFGR1]
+description = "Configuration 1"
+address_offset = 0x00
+# MEM_MODE is selected by pin BOOT0 and option NBOOT1
+reset_mask = 0xFFFFFFFC
+MEM_MODE = { bits = { lsb = 0, width = 2 }, description = "What is mapped at address 0", values = { FLASH = 0, SYSTEM = 1, SRAM = 3 } }
+ADC_DMA_RMP = { bits = { lsb = 8 }, description = "DMA requests of ADC", values = { CH1 = 0, CH2 = 1 } }
+USART1_TX_DMA_RMP = { bits = { lsb = 9 }, description = "DMA requests of USART1 TX", values = { CH2 = 0, CH4 = 1 } }
+USART1_RX_DMA_RMP = { bits = { lsb = 10 }, description = "DMA requests of USART1 RX", values = { CH3 = 0, CH5 = 1 } }
+TIM16_DMA_RMP = { bits = { lsb = 11 }, description = "DMA requests of TIM16, without TIM16_DMA_RMP2", values = { CH3 = 0, CH4 = 1 } }
+TIM17_DMA_RMP = { bits = { lsb = 12 }, description = "DMA requests of TIM17, without TIM17_DMA_RMP2", values = { CH1 = 0, CH2 = 1 } }
+TIM16_DMA_RMP2 = { bits = { lsb = 13 }, description = "DMA requests of TIM16", values = { BY_RMP = { value = 0, description = "By TIM16_DMA_RMP" }, CH6 = 1 } }
+TIM17_DMA_RMP2 = { bits = { lsb = 14 }, description = "DMA requests of TIM17", values = { BY_RMP = { value = 0, description = "By TIM17_DMA_RMP" }, CH7 = 1 } }
+I2C_PB6_FMP = { bits = { lsb = 16 }, description = "Fast mode plus of pin PB6" }
+I2C_PB7_FMP = { bits = { lsb = 17 }, description = "Fast mode plus of pin PB7" }
+I2C_PB8_FMP = { bits = { lsb = 18 }, description = "Fast mode plus of pin PB8" }
+I2C_PB9_FMP = { bits = { lsb = 19 }, description = "Fast mode plus of pin PB9" }
+I2C1_FMP = { bits = { lsb = 20 }, description = "Fast mode plus of pins of I2C1" }
+I2C2_FMP = { bits = { lsb = 21 }, description = "Fast mode plus of pins of I2C2" }
+SPI2_DMA_RMP = { bits = { lsb = 24 }, description = "DMA requests of SPI2 RX and TX", values = { CH4_CH5 = 0, CH6_CH7 = 1 } }
+USART2_DMA_RMP = { bits = { lsb = 25 }, description = "DMA requests of USART2 RX and TX", values = { CH5_CH4 = 0, CH6_CH7 = 1 } }
+USART3_DMA_RMP = { bits = { lsb = 26 }, description = "DMA requests of USART3 RX and TX", values = { CH6_CH7 = 0, CH3_CH2 = 1 } }
+I2C1_DMA_RMP = { bits = { lsb = 27 }, description = "DMA requests of I2C1 RX and TX", values = { CH3_CH2 = 0, CH7_CH6 = 1 } }
+TIM1_DMA_RMP = { bits = { lsb = 28 }, description = "DMA requests of TIM1 channels 1 to 3", values = { CH2_CH3_CH4 = 0, CH6 = 1 } }
+TIM2_DMA_RMP = { bits = { lsb = 29 }, description = "DMA requests of TIM2 channels 2 and 4", values = { CH3_CH4 = 0, CH7 = 1 } }
+TIM3_DMA_RMP = { bits = { lsb = 30 }, description = "DMA requests of TIM3 channel 1 and trigger", values = { CH4 = 0, CH6 = 1 } }
+
+[EXTICR1]
+description = "Port of EXTI lines 0 to 3"
+address_offset = 0x08
+EXTI = { bits = { lsb = 0, width = 4, count = 4 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5 } }
+
+[EXTICR2]
+description = "Port of EXTI lines 4 to 7"
+address_offset = 0x0C
+EXTI = { bits = { lsb = 0, width = 4, count = 4, first = 4 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5 } }
+
+[EXTICR3]
+description = "Port of EXTI lines 8 to 11"
+address_offset = 0x10
+EXTI = { bits = { lsb = 0, width = 4, count = 4, first = 8 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5 } }
+
+[EXTICR4]
+description = "Port of EXTI lines 12 to 15"
+address_offset = 0x14
+EXTI = { bits = { lsb = 0, width = 4, count = 4, first = 12 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5 } }
+
+[CFGR2]
+description = "Errors connected to break of timers, only reset disconnects them"
+address_offset = 0x18
+LOCKUP_LOCK = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Lockup of the core" }
+SRAM_PARITY_LOCK = { bits = { lsb = 1 }, write_action = "oneToSet", description = "Parity error of SRAM" }
+PVD_LOCK = { bits = { lsb = 2 }, write_action = "oneToSet", description = "PVD, its configuration in PWR is locked" }
+SRAM_PEF = { bits = { lsb = 8 }, write_action = "oneToClear", description = "Parity error of SRAM was detected" }

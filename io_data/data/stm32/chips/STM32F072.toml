@@ -1,0 +1,324 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F0x2 of STMicroelectronics (Apache-2.0), changed:
+# peripherals and registers which don't exist are removed, SYSCFG and comparators, ADC and
+# its common register are own peripherals, missing interrupts are added, reset values are
+# measured.
+#
+# STM32F072x8 and STM32F072xB (DEV_ID 0x448). There is one SVD file for all F0x2, it
+# describes F072, smaller ones (F042) don't have all of it.
+
+description = "STM32F072x8, STM32F072xB"
+svd = "STM32F0x2"
+
+[[original]]
+header = ["stm32f072xb"]
+extra = ["OB.*"]
+unused = ["FLASH_KEY?", "FLASH_OPTKEY?", "OB_*"]
+name = { "irq.DMA1_CH*" = "DMA1_CHANNEL*", "irq.ADC_COMP" = "ADC1_COMP" }
+
+# Number of interrupts and priority bits by RM0091 11.1. The core was measured (DEV_ID
+# 0x448, REV_ID 0x2001).
+[core]
+block = "cm0"
+priority_bits = 2
+interrupts = 32
+
+# external clock is HCLK / 8, value is by RM0091 11.1.2 and measured
+[core.SYSTICK]
+reset_value = { CALIB = 0x40001770 }
+
+[RCC]
+block = "rcc_f0"
+base = 0x40021000
+irq = { RCC_CRS = 4 }
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+
+[PWR]
+block = "pwr_f0"
+base = 0x40007000
+irq = { PVD_VDDIO2 = 1 }
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+original = [{ svd = ["STM32F0x2"], irq = {} }]
+
+[FLASH]
+block = "flash_f0"
+base = 0x40022000
+irq = { FLASH = 3 }
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+
+[SYSCFG]
+block = "syscfg_f0"
+base = 0x40010000
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+original = [{ svd = ["STM32F0x2"], name = "SYSCFG_COMP" }]
+
+[COMP]
+block = "comp_f0"
+base = 0x4001001C
+irq = { ADC_COMP = 12 }
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+original = [{ svd = ["STM32F0x2"], name = "SYSCFG_COMP", irq = {} }]
+
+[EXTI]
+block = "exti_f0"
+base = 0x40010400
+irq = { EXTI0_1 = 5, EXTI2_3 = 6, EXTI4_15 = 7 }
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+original = [{ svd = ["STM32F0x2"], irq = { PVD = 1, EXTI0_1 = 5, EXTI2_3 = 6, EXTI4_15 = 7 } }]
+
+[DBGMCU]
+block = "dbgmcu_f0"
+base = 0x40015800
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+
+[CRS]
+block = "crs_f0"
+base = 0x40006C00
+irq = { RCC_CRS = 4 }
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+original = [{ svd = ["STM32F0x2"], irq = {} }]
+
+[GPIOA]
+block = "gpio_v2"
+base = 0x48000000
+features = ["brr", "lckr"]
+reset_value = { MODER = 0x28000000, OSPEEDR = 0x0C000000, PUPDR = 0x24000000 }
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+original = [{ svd = ["STM32F0x2"], reset_value = { OSPEEDR = 0 } }]
+
+[GPIOB]
+block = "gpio_v2"
+base = 0x48000400
+features = ["brr", "lckr"]
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+
+[GPIOC]
+block = "gpio_v2"
+base = 0x48000800
+features = ["brr"]
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+
+[GPIOD]
+block = "gpio_v2"
+base = 0x48000C00
+features = ["brr"]
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+
+[GPIOE]
+block = "gpio_v2"
+base = 0x48001000
+features = ["brr"]
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+
+# only pins 0 to 10, AFRL and AFRH can't be written, the only function is always
+# selected (trial write, DEV_ID 0x448, REV_ID 0x2001)
+[GPIOF]
+block = "gpio_v2"
+base = 0x48001400
+features = ["brr"]
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+
+[DMA1]
+block = "bdma_v1"
+base = 0x40020000
+irq = { DMA1_CH1 = 9, DMA1_CH2_3 = 10, DMA1_CH4_5_6_7 = 11 }
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+original = [{ svd = ["STM32F0x2"], irq = { DMA1_CH1 = 9 } }]
+
+[USART1]
+block = "usart_v2_f0"
+base = 0x40013800
+features = ["uart", "sync", "smartcard"]
+irq = { USART1 = 27 }
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+
+[USART2]
+block = "usart_v2_f0"
+base = 0x40004400
+features = ["uart", "sync", "smartcard"]
+irq = { USART2 = 28 }
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+
+[USART3]
+block = "usart_v2_f0_basic"
+base = 0x40004800
+features = ["sync"]
+irq = { USART3_4 = 29 }
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+
+[USART4]
+block = "usart_v2_f0_basic"
+base = 0x40004C00
+features = ["sync"]
+irq = { USART3_4 = 29 }
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+original = [{ svd = ["STM32F0x2"], irq = {} }]
+
+[TIM1]
+block = "tim_v1_advanced"
+base = 0x40012C00
+features = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "occs"]
+irq = { TIM1_BRK_UP_TRG_COM = 13, TIM1_CC = 14 }
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+
+[TIM2]
+block = "tim_v1_32b"
+base = 0x40000000
+features = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "occs"]
+irq = { TIM2 = 15 }
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+
+[TIM3]
+block = "tim_v1"
+base = 0x40000400
+features = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "occs"]
+irq = { TIM3 = 16 }
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+
+[TIM6]
+block = "tim_v1_basic"
+base = 0x40001000
+features = ["trgo", "dma"]
+irq = { TIM6_DAC = 17 }
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+original = [{ svd = ["STM32F0x2"], irq = {} }]
+
+[TIM7]
+block = "tim_v1_basic"
+base = 0x40001400
+features = ["trgo", "dma"]
+irq = { TIM7 = 18 }
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+
+[TIM14]
+block = "tim_v1_1ch_f0"
+base = 0x40002000
+features = ["ch1"]
+irq = { TIM14 = 19 }
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+
+[TIM15]
+block = "tim_v1_2ch_break"
+base = 0x40014000
+features = ["ch1", "ch2", "slave", "trgo", "dma", "dma_ch2", "break"]
+irq = { TIM15 = 20 }
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+
+[TIM16]
+block = "tim_v1_1ch_break"
+base = 0x40014400
+features = ["ch1", "dma", "break"]
+irq = { TIM16 = 21 }
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+
+[TIM17]
+block = "tim_v1_1ch_break"
+base = 0x40014800
+features = ["ch1", "dma", "break"]
+irq = { TIM17 = 22 }
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+
+[I2C1]
+block = "i2c_v2"
+base = 0x40005400
+features = ["wakeup", "smbus"]
+irq = { I2C1 = 23 }
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+
+[I2C2]
+block = "i2c_v2"
+base = 0x40005800
+irq = { I2C2 = 24 }
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+
+# it is the same as I2C1 in SVD
+[[I2C2.original]]
+svd = ["STM32F0x2"]
+extra = [
+    "CR1.WUPEN", "CR1.SMB[HD]EN", "CR1.ALERTEN", "CR1.PECEN", "CR2.PECBYTE", "TIMEOUTR",
+    "ISR.PECERR", "ISR.TIMEOUT", "ISR.ALERT", "ICR.PECCF", "ICR.TIMOUTCF", "ICR.ALERTCF",
+    "PECR"]
+
+[SPI1]
+block = "spi_v2"
+base = 0x40013000
+features = ["i2s"]
+irq = { SPI1 = 25 }
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+
+[SPI2]
+block = "spi_v2"
+base = 0x40003800
+features = ["i2s"]
+irq = { SPI2 = 26 }
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+
+# mailboxes and filters are random after reset, MSR depends on the pin RX
+[CAN]
+block = "can_v1"
+base = 0x40006400
+irq = { CEC_CAN = 30 }
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+original = [{ svd = ["STM32F0x2"], irq = {} }]
+
+[USB]
+block = "usb_v1"
+base = 0x40005C00
+features = ["lpm", "bcd"]
+irq = { USB = 31 }
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+
+[CEC]
+block = "cec_v2"
+base = 0x40007800
+irq = { CEC_CAN = 30 }
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+
+[RTC]
+block = "rtc_v2_f0"
+base = 0x40002800
+irq = { RTC = 2 }
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+
+# the counter runs as soon as it has a clock, so CR and SR always differ
+[WWDG]
+block = "wwdg_v1"
+base = 0x40002C00
+irq = { WWDG = 0 }
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+
+[IWDG]
+block = "iwdg_v2"
+base = 0x40003000
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+
+[CRC]
+block = "crc_v2"
+base = 0x40023000
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+
+[TSC]
+block = "tsc_v1"
+base = 0x40024000
+irq = { TSC = 8 }
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+
+[DAC]
+block = "dac_v1"
+base = 0x40007400
+irq = { TIM6_DAC = 17 }
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+
+[ADC]
+block = "adc_f0"
+base = 0x40012400
+irq = { ADC_COMP = 12 }
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+original = [{ svd = ["STM32F0x2"], name = "ADC" }]
+
+[ADC_COMMON]
+block = "adc_common_f0"
+base = 0x40012708
+measured = "DEV_ID 0x448, REV_ID 0x2001"
+original = [{ svd = ["STM32F0x2"], name = "ADC" }]

@@ -7,11 +7,11 @@
 # F2, F4, L1) has no WINR, the third one (H5, U5) has EWCR and 4 bits of PR.
 #
 # Names, bits and constants are verified in RM0433 Rev 9, names and bits also in
-# RM0351 Rev 11 and RM0316 Rev 10.
+# RM0351 Rev 11, RM0316 Rev 10 and RM0091 Rev 10.
 
 description = "Independent watchdog"
 features = []
-ref = "RM0433 45.4, RM0351 36.4, RM0316 25.4"
+ref = "RM0433 45.4, RM0351 36.4, RM0316 25.4, RM0091 23.4"
 
 [variants]
 h7 = []

@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F0x2 of STMicroelectronics (Apache-2.0), changed:
+# own peripheral, descriptions are ours.
+#
+# Internal channels of ADC of F0, it is at offset 0x308 from ADC.
+#
+# Names and bits are verified in RM0091 Rev 10.
+
+description = "Common registers of ADC"
+features = []
+ref = "RM0091 13.11.10"
+
+[variants]
+f0 = []
+
+[CCR]
+description = "Internal channels, written only when ADSTART is 0"
+address_offset = 0x00
+VREFEN = { bits = { lsb = 22 }, description = "Internal reference voltage" }
+TSEN = { bits = { lsb = 23 }, description = "Temperature sensor" }
+VBATEN = { bits = { lsb = 24 }, description = "Half of VBAT" }

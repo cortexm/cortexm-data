@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32F0x2 of STMicroelectronics
+# (Apache-2.0), changed: see tim_v2.
+#
+# TIM15 of F0: the same as tim_v1, but with two channels, the first one has
+# complementary output and break.
+#
+# OC1CE, OC2CE, CR2.TI1S and DIER.COMDE can be written (trial writes, DEV_ID 0x448,
+# REV_ID 0x2001), but the manual has them reserved.
+#
+# Names, bits and constants are verified in RM0091 Rev 10.
+
+include = ["tim_v1"]
+description = "Timer, two channels and one complementary output"
+ref = "RM0091 20.5"
+
+[variants]
+f0 = ["ch1", "ch2", "slave", "trgo", "dma", "dma_ch2", "break"]
+
+[CR2]
+TI1S = false
+
+[DIER]
+COMDE = false

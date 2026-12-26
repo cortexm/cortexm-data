@@ -1,0 +1,61 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F303 and STM32F0x2 of STMicroelectronics
+# (Apache-2.0), changed: see flash_f3.
+#
+# The same as flash_f3, but for at most 48 MHz, without half cycle access and with prefetch
+# off after reset. Pages have 2 KB in F07x and F09x, 1 KB in smaller ones. F04x and F09x
+# have also options BOOT_SEL and NBOOT0.
+#
+# Names, bits and constants are verified in RM0091 Rev 10.
+
+include = ["flash_f3"]
+ref = "RM0091 3.5"
+
+# NBOOT0 and BOOT_SEL are only in F04x and F09x
+[[original]]
+svd = ["STM32F0x2"]
+extra = ["OBR.NBOOT0", "OBR.BOOT_SEL"]
+reset_value = { ACR = 0x30, OBR = 0x03FFFFF2 }
+
+[original.name]
+"KEYR.FKEY" = "FKEYR"
+"OPTKEYR.OPTKEY" = "OPTKEYR"
+"SR.WRPRTERR" = "WRPRT"
+"CR.OBL_LAUNCH" = "FORCE_OPTLOAD"
+
+# all 32 bits of WRP are used by 128 KB
+[[original]]
+header = ["stm32f072xb"]
+missing = ["OBR.RDPRT"]
+extra = ["OBR.RDPRT[12]", "OBR.USER", "OBR.USER_5_3"]
+bits = { "ACR.LATENCY" = { width = 1 }, "WRPR.WRP" = { width = 16 } }
+
+[original.name]
+"KEYR.FKEY" = "FKEYR"
+"OPTKEYR.OPTKEY" = "OPTKEYR"
+"SR.WRPRTERR" = "WRPERR"
+"OBR.WDG_SW" = "IWDG_SW"
+
+[variants]
+f07x = []
+
+[ACR]
+reset_value = 0
+HLFCYA = false
+
+[ACR.LATENCY]
+description = "Number of wait states, WS1 is for SYSCLK above 24 MHz"
+values = { WS2 = false }
+
+[KEYR]
+FKEYR = false
+FKEY = { bits = { lsb = 0, width = 32 } }
+
+[OPTKEYR]
+OPTKEYR = false
+OPTKEY = { bits = { lsb = 0, width = 32 } }
+
+[OBR]
+SRAM_PE = false
+RAM_PARITY_CHECK = { bits = { lsb = 14 }, description = "Parity check of SRAM", values = { ENABLED = 0, DISABLED = 1 } }

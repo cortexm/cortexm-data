@@ -7,10 +7,11 @@
 # without calibration and sample and hold mode. Some MCUs have only channel 1.
 #
 # Names, bits and constants are verified in RM0090 Rev 23, names and bits also in
-# RM0316 Rev 10 (F303, it has BOFF2 only in the table of CR) and RM0038 Rev 18 (L1).
+# RM0316 Rev 10 (F303, it has BOFF2 only in the table of CR), RM0038 Rev 18 (L1) and
+# RM0091 Rev 10 (F0, F05x have only channel 1).
 
 include = ["dac_l4"]
-ref = "RM0090 14.5, RM0316 16.10, RM0038 13.5"
+ref = "RM0090 14.5, RM0316 16.10, RM0038 13.5, RM0091 14.10"
 original = []
 # another name
 SWTRGR = false
@@ -22,7 +23,7 @@ SHHR = false
 SHRR = false
 
 [variants]
-f3_f4_l1 = []
+f0_f3_f4_l1 = []
 
 [CR]
 CEN = false

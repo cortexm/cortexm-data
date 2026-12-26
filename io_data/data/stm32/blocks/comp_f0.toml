@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F0x2 of STMicroelectronics (Apache-2.0), changed:
+# own peripheral, names by the manual, constants and descriptions are ours.
+#
+# Both comparators are in one register, in the address space of SYSCFG and with its
+# clock. Interrupts are by EXTI, lines 21 and 22. F05x, F07x and F09x have them.
+#
+# Names, bits and constants are verified in RM0091 Rev 10.
+
+description = "Comparators"
+features = []
+ref = "RM0091 15.5"
+
+[[original]]
+svd = ["STM32F0x2"]
+prefix = "COMP_"
+name = { "CSR.COMP1SW1" = "COMP1_INP_DAC" }
+
+[variants]
+f0 = []
+
+[CSR]
+description = "Control and status"
+address_offset = 0x00
+COMP1EN = { bits = { lsb = 0 }, description = "Enable" }
+COMP1SW1 = { bits = { lsb = 1 }, description = "Non-inverting input is connected to PA4, output of DAC channel 1" }
+COMP1MODE = { bits = { lsb = 2, width = 2 }, description = "Speed and consumption", values = { HIGH = 0, MEDIUM = 1, LOW = 2, VERY_LOW = 3 } }
+COMP1INSEL = { bits = { lsb = 4, width = 3 }, description = "Inverting input", values = { QUARTER_VREFINT = 0, HALF_VREFINT = 1, THREE_QUARTERS_VREFINT = 2, VREFINT = 3, INM4 = { value = 4, description = "PA4, also DAC channel 1" }, INM5 = { value = 5, description = "PA5, also DAC channel 2" }, INM6 = { value = 6, description = "PA0" } } }
+COMP1OUTSEL = { bits = { lsb = 8, width = 3 }, description = "Input of a timer connected to the output", values = { NONE = 0, TIM1_BRK = 1, TIM1_IC1 = 2, TIM1_OCREF_CLR = 3, TIM2_IC4 = 4, TIM2_OCREF_CLR = 5, TIM3_IC1 = 6, TIM3_OCREF_CLR = 7 } }
+COMP1POL = { bits = { lsb = 11 }, description = "Polarity of output", values = { NORMAL = 0, INVERTED = 1 } }
+COMP1HYST = { bits = { lsb = 12, width = 2 }, description = "Hysteresis", values = { NONE = 0, LOW = 1, MEDIUM = 2, HIGH = 3 } }
+COMP1OUT = { bits = { lsb = 14 }, access = "read-only", description = "Output" }
+COMP1LOCK = { bits = { lsb = 15 }, write_action = "oneToSet", description = "Bits 15:0 are read-only until reset" }
+COMP2EN = { bits = { lsb = 16 }, description = "Enable" }
+COMP2MODE = { bits = { lsb = 18, width = 2 }, description = "Speed and consumption", values = { HIGH = 0, MEDIUM = 1, LOW = 2, VERY_LOW = 3 } }
+COMP2INSEL = { bits = { lsb = 20, width = 3 }, description = "Inverting input", values = { QUARTER_VREFINT = 0, HALF_VREFINT = 1, THREE_QUARTERS_VREFINT = 2, VREFINT = 3, INM4 = { value = 4, description = "PA4, also DAC channel 1" }, INM5 = { value = 5, description = "PA5, also DAC channel 2" }, INM6 = { value = 6, description = "PA2" } } }
+WNDWEN = { bits = { lsb = 23 }, description = "Window mode, non-inverting input of COMP2 is the one of COMP1" }
+COMP2OUTSEL = { bits = { lsb = 24, width = 3 }, description = "Input of a timer connected to the output", values = { NONE = 0, TIM1_BRK = 1, TIM1_IC1 = 2, TIM1_OCREF_CLR = 3, TIM2_IC4 = 4, TIM2_OCREF_CLR = 5, TIM3_IC1 = 6, TIM3_OCREF_CLR = 7 } }
+COMP2POL = { bits = { lsb = 27 }, description = "Polarity of output", values = { NORMAL = 0, INVERTED = 1 } }
+COMP2HYST = { bits = { lsb = 28, width = 2 }, description = "Hysteresis", values = { NONE = 0, LOW = 1, MEDIUM = 2, HIGH = 3 } }
+COMP2OUT = { bits = { lsb = 30 }, access = "read-only", description = "Output" }
+COMP2LOCK = { bits = { lsb = 31 }, write_action = "oneToSet", description = "Bits 31:16 are read-only until reset" }

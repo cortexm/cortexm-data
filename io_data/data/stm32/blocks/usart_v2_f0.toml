@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L476, STM32H743 and STM32F0x2 of STMicroelectronics
+# (Apache-2.0), changed: see usart_v2.
+#
+# The same as usart_v2, but without UCESM: it can be written (trial write, DEV_ID 0x448,
+# REV_ID 0x2001), but the manual has it reserved. It is the full USART: USART1 and USART2
+# of F07x (RM0091 table 104), other ones are usart_v2_f0_basic.
+#
+# Names, bits and constants are verified in RM0091 Rev 10.
+
+include = ["usart_v2"]
+ref = "RM0091 27.8"
+
+[variants]
+f0 = ["uart", "sync", "smartcard"]
+
+[CR3]
+UCESM = false

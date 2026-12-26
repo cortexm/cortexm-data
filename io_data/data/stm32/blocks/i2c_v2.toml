@@ -6,22 +6,27 @@
 # I2C with TIMINGR (all newer series). The first generation (F1, F2, F4, L1)
 # has CCR and TRISE, it is another block.
 #
-# Only what STM32H743, STM32L476 and STM32F303 have.
+# Only what STM32H743, STM32L476, STM32F303 and STM32F072 have. Features by table 86 of
+# RM0091, I2C2 of F0 doesn't have them (also trial writes, DEV_ID 0x448, REV_ID 0x2001):
+#   wakeup: wake up from Stop mode
+#   smbus: SMBus and PMBus
 #
-# Names and bits are verified in RM0433 Rev 9, RM0351 Rev 11 and RM0316 Rev 10.
+# Names and bits are verified in RM0433 Rev 9, RM0351 Rev 11, RM0316 Rev 10 and RM0091
+# Rev 10.
 
 description = "Inter-integrated circuit"
-features = []
-ref = "RM0433 47.9, RM0351 39.9, RM0316 28.9"
-# OA2MASK are values of OA2MSK, SWRST can't be written (trial writes on L476 and F303)
+features = ["wakeup", "smbus"]
+ref = "RM0433 47.9, RM0351 39.9, RM0316 28.9, RM0091 26.7"
+# OA2MASK are values of OA2MSK, SWRST can't be written (trial writes on L476, F303 and
+# F072)
 original = [
-    { header = ["stm32h743xx", "stm32l476xx", "stm32f303xc"], extra = ["OAR2.OA2MASK0*"] },
-    { header = ["stm32l476xx", "stm32f303xc"], extra = ["CR1.SWRST"] },
-    { svd = ["STM32F303"], extra = ["CR1.SWRST", "CR2.SADD[18]", "OAR1.OA1_[18]"], width = { "CR2.SADD" = 1, "OAR1.OA1" = 1 }, name = { "CR2.SADD" = "SADD0", "OAR1.OA1" = "OA1_0" } },
+    { header = ["stm32h743xx", "stm32l476xx", "stm32f303xc", "stm32f072xb"], extra = ["OAR2.OA2MASK0*"] },
+    { header = ["stm32l476xx", "stm32f303xc", "stm32f072xb"], extra = ["CR1.SWRST"] },
+    { svd = ["STM32F303", "STM32F0x2"], extra = ["CR1.SWRST", "CR2.SADD[18]", "OAR1.OA1_[18]"], width = { "CR2.SADD" = 1, "OAR1.OA1" = 1 }, name = { "CR2.SADD" = "SADD0", "OAR1.OA1" = "OA1_0" } },
 ]
 
 [variants]
-h7 = []
+h7 = ["wakeup", "smbus"]
 
 [CR1]
 description = "Control 1"
@@ -40,12 +45,12 @@ TXDMAEN = { bits = { lsb = 14 }, description = "DMA requests of transmitter" }
 RXDMAEN = { bits = { lsb = 15 }, description = "DMA requests of receiver" }
 SBC = { bits = { lsb = 16 }, description = "Control of ACK for each byte in target mode" }
 NOSTRETCH = { bits = { lsb = 17 }, description = "Disable clock stretching in target mode" }
-WUPEN = { bits = { lsb = 18 }, description = "Wake up from Stop mode" }
+WUPEN = { bits = { lsb = 18 }, feature = "wakeup", description = "Wake up from Stop mode" }
 GCEN = { bits = { lsb = 19 }, description = "Respond to general call" }
-SMBHEN = { bits = { lsb = 20 }, description = "Respond to SMBus host address" }
-SMBDEN = { bits = { lsb = 21 }, description = "Respond to SMBus device default address" }
-ALERTEN = { bits = { lsb = 22 }, description = "SMBus alert" }
-PECEN = { bits = { lsb = 23 }, description = "Packet error checking" }
+SMBHEN = { bits = { lsb = 20 }, feature = "smbus", description = "Respond to SMBus host address" }
+SMBDEN = { bits = { lsb = 21 }, feature = "smbus", description = "Respond to SMBus device default address" }
+ALERTEN = { bits = { lsb = 22 }, feature = "smbus", description = "SMBus alert" }
+PECEN = { bits = { lsb = 23 }, feature = "smbus", description = "Packet error checking" }
 
 [CR2]
 description = "Control 2, transfer"
@@ -59,7 +64,7 @@ NACK = { bits = { lsb = 15 }, write_action = "oneToSet", description = "Answer N
 NBYTES = { bits = { lsb = 16, width = 8 }, description = "Number of bytes" }
 RELOAD = { bits = { lsb = 24 }, description = "Transfer continues after NBYTES, with TCR" }
 AUTOEND = { bits = { lsb = 25 }, description = "STOP is sent after NBYTES" }
-PECBYTE = { bits = { lsb = 26 }, write_action = "oneToSet", description = "Transfer PEC" }
+PECBYTE = { bits = { lsb = 26 }, feature = "smbus", write_action = "oneToSet", description = "Transfer PEC" }
 
 [CR2.SADD]
 description = "Address of target, 7 bit address is in bits 7:1"
@@ -96,6 +101,7 @@ PRESC = { bits = { lsb = 28, width = 4 }, description = "Divider of clock - 1" }
 [TIMEOUTR]
 description = "SMBus timeouts"
 address_offset = 0x14
+feature = "smbus"
 TIMEOUTA = { bits = { lsb = 0, width = 12 }, description = "Timeout A" }
 TIDLE = { bits = { lsb = 12 }, description = "What timeout A detects", values = { SCL_LOW = 0, BUS_IDLE = 1 } }
 TIMOUTEN = { bits = { lsb = 15 }, description = "Enable timeout A" }
@@ -117,9 +123,9 @@ TCR = { bits = { lsb = 7 }, access = "read-only", description = "Transfer comple
 BERR = { bits = { lsb = 8 }, access = "read-only", description = "Bus error" }
 ARLO = { bits = { lsb = 9 }, access = "read-only", description = "Arbitration lost" }
 OVR = { bits = { lsb = 10 }, access = "read-only", description = "Overrun or underrun" }
-PECERR = { bits = { lsb = 11 }, access = "read-only", description = "Wrong PEC" }
-TIMEOUT = { bits = { lsb = 12 }, access = "read-only", description = "Timeout" }
-ALERT = { bits = { lsb = 13 }, access = "read-only", description = "SMBus alert" }
+PECERR = { bits = { lsb = 11 }, feature = "smbus", access = "read-only", description = "Wrong PEC" }
+TIMEOUT = { bits = { lsb = 12 }, feature = "smbus", access = "read-only", description = "Timeout" }
+ALERT = { bits = { lsb = 13 }, feature = "smbus", access = "read-only", description = "SMBus alert" }
 BUSY = { bits = { lsb = 15 }, access = "read-only", description = "Bus is busy" }
 DIR = { bits = { lsb = 16 }, access = "read-only", description = "Direction in target mode, from the point of controller", values = { WRITE = 0, READ = 1 } }
 ADDCODE = { bits = { lsb = 17, width = 7 }, access = "read-only", description = "Received own address" }
@@ -134,13 +140,14 @@ STOPCF = { bits = { lsb = 5 } }
 BERRCF = { bits = { lsb = 8 } }
 ARLOCF = { bits = { lsb = 9 } }
 OVRCF = { bits = { lsb = 10 } }
-PECCF = { bits = { lsb = 11 } }
-TIMOUTCF = { bits = { lsb = 12 } }
-ALERTCF = { bits = { lsb = 13 } }
+PECCF = { bits = { lsb = 11 }, feature = "smbus" }
+TIMOUTCF = { bits = { lsb = 12 }, feature = "smbus" }
+ALERTCF = { bits = { lsb = 13 }, feature = "smbus" }
 
 [PECR]
 description = "Packet error checking"
 address_offset = 0x20
+feature = "smbus"
 access = "read-only"
 PEC = { bits = { lsb = 0, width = 8 } }
 

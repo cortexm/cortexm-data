@@ -357,19 +357,25 @@ def cells(original, chip=None, measured=()):
     return result
 
 
-def state_of(svd_names, chips):
+def state_of(line, chips):
     """Mark of one line, by its SVD files and our chips
 
-    Chip with another name than its SVD file is only for some sizes of FLASH
-    (STM32F303xC, STM32L152xE), so the line isn't done.
+    One SVD file can be for more lines (STM32F0x2), so a chip belongs to the
+    line which starts its name. The rest of the name is either the one of the
+    SVD file (cores of a dual core MCU), or it is only for some sizes of FLASH
+    (STM32F303xC, STM32L152xE) and then the line isn't done.
     """
-    chips = [chip for chip in chips if chip.svd in svd_names]
+    chips = [chip for chip in chips if _is_of_line(chip, line)]
     if not chips:
         return _TODO
     done = {
         chip.svd for chip in chips
-        if not chip.incomplete and chip.name == chip.svd}
-    return _DONE if done == set(svd_names) else _PARTIAL
+        if not chip.incomplete and chip.name in (chip.svd, line.name)}
+    return _DONE if done == line.svd else _PARTIAL
+
+
+def _is_of_line(chip, line):
+    return chip.svd in line.svd and chip.name.startswith(line.name)
 
 
 def ram_cell(line, ram):
@@ -394,8 +400,8 @@ def ram_cell(line, ram):
 
 def _row(line, peripherals, data, chips, usage, rank, ram):
     described = {
-        name: chip for name, chip in chips.items() if chip.svd in line.svd}
-    state = state_of(line.svd, described.values())
+        name: chip for name, chip in chips.items() if _is_of_line(chip, line)}
+    state = state_of(line, described.values())
     if not line.svd:
         # the ones without SVD are in `peripherals` by the name of the line
         marks = (

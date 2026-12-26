@@ -1,0 +1,114 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F0x2 of STMicroelectronics (Apache-2.0), changed:
+# access fixed, constants and descriptions are ours.
+#
+# 12 bit ADC of F0. It has no list of a sequence, selected channels are converted by their
+# numbers, and one sampling time for all of them. CCR is in adc_common_f0.
+#
+# Names, bits and constants are verified in RM0091 Rev 10.
+
+description = "Analog to digital converter"
+features = []
+ref = "RM0091 13.11"
+
+# SVD describes an older version of CFGR2
+[[original]]
+svd = ["STM32F0x2"]
+extra = ["CFGR2.JITOFF_D4"]
+width = { "CFGR2.CKMODE" = 1 }
+reset_value = { CFGR2 = 0x8000, TR = 0x0FFF }
+name = { "CFGR1.WAIT" = "AUTDLY", "CFGR2.CKMODE" = "JITOFF_D2", "SMPR.SMP" = "SMPR" }
+
+[[original]]
+header = ["stm32f072xb"]
+
+[original.name]
+"ISR.AWD" = "AWD1"
+"IER.AWDIE" = "AWD1IE"
+"CFGR1.AWD*" = "AWD1*"
+"TR.?T" = "*T1"
+
+[variants]
+f0 = []
+
+[ISR]
+description = "Flags, cleared by writing 1"
+address_offset = 0x00
+write_action = "oneToClear"
+ADRDY = { bits = { lsb = 0 }, description = "Ready" }
+EOSMP = { bits = { lsb = 1 }, description = "End of sampling" }
+EOC = { bits = { lsb = 2 }, description = "End of conversion, also cleared by reading DR" }
+EOS = { bits = { lsb = 3 }, description = "End of sequence" }
+OVR = { bits = { lsb = 4 }, description = "Overrun" }
+AWD = { bits = { lsb = 7 }, description = "Analog watchdog" }
+
+[IER]
+description = "Interrupts"
+address_offset = 0x04
+ADRDYIE = { bits = { lsb = 0 }, description = "Interrupt by ADRDY" }
+EOSMPIE = { bits = { lsb = 1 }, description = "Interrupt by EOSMP" }
+EOCIE = { bits = { lsb = 2 }, description = "Interrupt by EOC" }
+EOSIE = { bits = { lsb = 3 }, description = "Interrupt by EOS" }
+OVRIE = { bits = { lsb = 4 }, description = "Interrupt by OVR" }
+AWDIE = { bits = { lsb = 7 }, description = "Interrupt by AWD" }
+
+[CR]
+description = "Control. Bits are set by software and cleared by hardware"
+address_offset = 0x08
+write_action = "oneToSet"
+ADEN = { bits = { lsb = 0 }, description = "Enable" }
+ADDIS = { bits = { lsb = 1 }, description = "Disable" }
+ADSTART = { bits = { lsb = 2 }, description = "Start conversions" }
+ADSTP = { bits = { lsb = 4 }, description = "Stop conversions" }
+ADCAL = { bits = { lsb = 31 }, description = "Start calibration, only when ADC is disabled" }
+
+[CFGR1]
+description = "Configuration 1, written only when ADSTART is 0"
+address_offset = 0x0C
+DMAEN = { bits = { lsb = 0 }, description = "DMA requests" }
+DMACFG = { bits = { lsb = 1 }, description = "DMA mode", values = { ONE_SHOT = 0, CIRCULAR = 1 } }
+SCANDIR = { bits = { lsb = 2 }, description = "Order of channels", values = { UPWARD = 0, BACKWARD = 1 } }
+RES = { bits = { lsb = 3, width = 2 }, description = "Resolution, written only when ADEN is 0", values = { BITS12 = 0, BITS10 = 1, BITS8 = 2, BITS6 = 3 } }
+ALIGN = { bits = { lsb = 5 }, description = "Alignment of data", values = { RIGHT = 0, LEFT = 1 } }
+EXTSEL = { bits = { lsb = 6, width = 3 }, description = "External trigger", values = { TIM1_TRGO = 0, TIM1_CC4 = 1, TIM2_TRGO = 2, TIM3_TRGO = 3, TIM15_TRGO = 4 } }
+EXTEN = { bits = { lsb = 10, width = 2 }, description = "Edge of external trigger", values = { DISABLED = 0, RISING = 1, FALLING = 2, BOTH = 3 } }
+OVRMOD = { bits = { lsb = 12 }, description = "Data at overrun", values = { PRESERVED = 0, OVERWRITTEN = 1 } }
+CONT = { bits = { lsb = 13 }, description = "Continuous mode" }
+WAIT = { bits = { lsb = 14 }, description = "Next conversion waits for reading of data" }
+AUTOFF = { bits = { lsb = 15 }, description = "ADC is powered off between conversions" }
+DISCEN = { bits = { lsb = 16 }, description = "Discontinuous mode, each trigger is only for one channel" }
+AWDSGL = { bits = { lsb = 22 }, description = "Channels guarded by watchdog", values = { ALL = 0, SINGLE = { value = 1, description = "Only AWDCH" } } }
+AWDEN = { bits = { lsb = 23 }, description = "Analog watchdog" }
+AWDCH = { bits = { lsb = 26, width = 5 }, description = "Channel guarded by watchdog" }
+
+[CFGR2]
+description = "Configuration 2, written only when ADC is disabled"
+address_offset = 0x10
+# bit 12 is reserved in the manual, it is always 1
+original = [{ measured = "DEV_ID 0x448, REV_ID 0x2001", reset_value = 0x00001000 }]
+CKMODE = { bits = { lsb = 30, width = 2 }, description = "Clock of ADC", values = { ADCCLK = { value = 0, description = "Asynchronous, HSI14" }, PCLK_DIV2 = 1, PCLK_DIV4 = 2 } }
+
+[SMPR]
+description = "Sampling time of all channels"
+address_offset = 0x14
+SMP = { bits = { lsb = 0, width = 3 }, description = "Sampling time", values = { CYCLES_1_5 = 0, CYCLES_7_5 = 1, CYCLES_13_5 = 2, CYCLES_28_5 = 3, CYCLES_41_5 = 4, CYCLES_55_5 = 5, CYCLES_71_5 = 6, CYCLES_239_5 = 7 } }
+
+[TR]
+description = "Thresholds of watchdog"
+address_offset = 0x20
+reset_value = 0x0FFF0000
+LT = { bits = { lsb = 0, width = 12 }, description = "Lower threshold" }
+HT = { bits = { lsb = 16, width = 12 }, description = "Higher threshold" }
+
+[CHSELR]
+description = "Converted channels, 16 is temperature sensor, 17 VREFINT and 18 VBAT"
+address_offset = 0x28
+CHSEL = { bits = { lsb = 0, count = 19 } }
+
+[DR]
+description = "Converted data"
+address_offset = 0x40
+access = "read-only"
+read_action = "modify"
+DATA = { bits = { lsb = 0, width = 16 }, description = "Converted data, bits 6:0 are the calibration factor after calibration" }

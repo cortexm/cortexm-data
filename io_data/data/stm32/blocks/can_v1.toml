@@ -9,11 +9,11 @@
 # them, it will be another block.
 #
 # Names, bits and constants are verified in RM0351 Rev 11, names and bits also in
-# RM0316 Rev 10 (F303).
+# RM0316 Rev 10 (F303) and RM0091 Rev 10 (F0).
 
 description = "Controller area network"
 features = []
-ref = "RM0351 46.9, RM0316 31.9"
+ref = "RM0351 46.9, RM0316 31.9, RM0091 29.9"
 
 # SVD describes two CAN with 28 banks, the manual has bits 27:14 and CANSB
 # reserved in MCU with one CAN
@@ -25,11 +25,26 @@ extra = [
     "F1[4-9]R?", "F2?R?"]
 
 [[original]]
-header = ["stm32l476xx", "stm32f303xc"]
+svd = ["STM32F0x2"]
+prefix = "CAN_"
+extra = [
+    "FMR.CAN2SB", "FM1R.FBM1[4-9]", "FM1R.FBM2?", "FS1R.FSC1[4-9]", "FS1R.FSC2?",
+    "FFA1R.FFA1[4-9]", "FFA1R.FFA2?", "FA1R.FACT1[4-9]", "FA1R.FACT2?",
+    "F1[4-9]R?", "F2?R?"]
+reset_value = { MCR = 0, MSR = 0, TSR = 0, BTR = 0, FMR = 0 }
+
+[[original]]
+header = ["stm32l476xx", "stm32f303xc", "stm32f072xb"]
 missing = ["MCR.DBF"]
 
+[[original]]
+header = ["stm32f072xb"]
+extra = [
+    "FMR.CAN2SB", "FM1R.FBM1[4-9]", "FM1R.FBM2?", "FS1R.FSC1[4-9]", "FS1R.FSC2?",
+    "FFA1R.FFA1[4-9]", "FFA1R.FFA2?", "FA1R.FACT1[4-9]", "FA1R.FACT2?"]
+
 [variants]
-f3_l476 = []
+f0_f3_l476 = []
 
 [MCR]
 description = "Master control"
@@ -51,7 +66,10 @@ description = "Master status"
 address_offset = 0x04
 reset_value = 0x00000C02
 # RX is 0 when no pin is connected to CAN, so it is also a start of frame (WKUI)
-original = [{ measured = "DEV_ID 0x415, REV_ID 0x1007", reset_value = 0x0000040A }]
+original = [
+    { measured = "DEV_ID 0x415, REV_ID 0x1007", reset_value = 0x0000040A },
+    { measured = "DEV_ID 0x448, REV_ID 0x2001", reset_value = 0x0000040A },
+]
 INAK = { bits = { lsb = 0 }, access = "read-only", description = "Initialization mode" }
 SLAK = { bits = { lsb = 1 }, access = "read-only", description = "Sleep mode" }
 ERRI = { bits = { lsb = 2 }, write_action = "oneToClear", description = "Error, enabled in IER" }

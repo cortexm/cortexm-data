@@ -1,0 +1,59 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F0x2 of STMicroelectronics (Apache-2.0), changed:
+# names by the manual, constants and descriptions are ours.
+#
+# In F0 it is a peripheral of APB2 with its own clock, not at 0xE0042000. Registers are
+# reset only by power on, not by a system reset. The manual has one list of peripherals
+# for all F0, STM32F07x has all of them.
+#
+# Names, bits and constants are verified in RM0091 Rev 10.
+
+description = "Debug support"
+features = []
+ref = "RM0091 32.9"
+original = [
+    { svd = ["STM32F0x2"], extra = ["IDCODE.DIV_ID"], reset_value = { IDCODE = 0 } },
+    { header = ["stm32f072xb"], name = { "APB?_FZ" = "APB*FZ" } },
+]
+
+[variants]
+f07x = []
+
+[IDCODE]
+description = "Identification of MCU"
+address_offset = 0x00
+access = "read-only"
+reset_value = 0x00000448
+reset_mask = 0x00000FFF
+ref = "RM0091 32.4.1"
+DEV_ID = { bits = { lsb = 0, width = 12 }, description = "Device" }
+REV_ID = { bits = { lsb = 16, width = 16 }, description = "Revision" }
+
+[CR]
+description = "Configuration"
+address_offset = 0x04
+DBG_STOP = { bits = { lsb = 1 }, description = "Clocks run in Stop mode" }
+DBG_STANDBY = { bits = { lsb = 2 }, description = "Clocks run and power is kept in Standby mode" }
+
+[APB1_FZ]
+description = "Peripherals of APB1 stopped when the core is halted"
+address_offset = 0x08
+DBG_TIM2_STOP = { bits = { lsb = 0 } }
+DBG_TIM3_STOP = { bits = { lsb = 1 } }
+DBG_TIM6_STOP = { bits = { lsb = 4 } }
+DBG_TIM7_STOP = { bits = { lsb = 5 } }
+DBG_TIM14_STOP = { bits = { lsb = 8 } }
+DBG_RTC_STOP = { bits = { lsb = 10 } }
+DBG_WWDG_STOP = { bits = { lsb = 11 } }
+DBG_IWDG_STOP = { bits = { lsb = 12 } }
+DBG_I2C1_SMBUS_TIMEOUT = { bits = { lsb = 21 } }
+DBG_CAN_STOP = { bits = { lsb = 25 }, description = "Only receive registers" }
+
+[APB2_FZ]
+description = "Peripherals of APB2 stopped when the core is halted"
+address_offset = 0x0C
+DBG_TIM1_STOP = { bits = { lsb = 11 } }
+DBG_TIM15_STOP = { bits = { lsb = 16 } }
+DBG_TIM16_STOP = { bits = { lsb = 17 } }
+DBG_TIM17_STOP = { bits = { lsb = 18 } }

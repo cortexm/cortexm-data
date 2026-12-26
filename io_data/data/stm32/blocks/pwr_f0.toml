@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F0x2 of STMicroelectronics (Apache-2.0), changed:
+# names and access fixed, constants and descriptions are ours.
+#
+# PWR of STM32F07x and F09x, similar to pwr_f3. Smaller F0 have only some pins WKUP. In
+# F0x8 with external supply of the core PVD doesn't exist and VREFINTRDY is useful.
+#
+# Names, bits and constants are verified in RM0091 Rev 10. Levels of PVD are only in
+# the datasheet, so PLS has no constants.
+
+description = "Power control"
+features = []
+ref = "RM0091 5.4"
+original = [
+    { svd = ["STM32F0x2"], access = { "CR.CWUF" = "read-write", "CR.CSBF" = "read-write" } },
+    { header = ["stm32f072xb"], name = { "CSR.VREFINTRDY" = "VREFINTRDYF" } },
+]
+
+[variants]
+f07x = []
+
+[CR]
+description = "Control"
+address_offset = 0x00
+LPDS = { bits = { lsb = 0 }, description = "Low-power regulator in Stop mode" }
+PDDS = { bits = { lsb = 1 }, description = "Mode after WFI or WFE with SLEEPDEEP", values = { STOP = 0, STANDBY = 1 } }
+CWUF = { bits = { lsb = 2 }, access = "write-only", write_action = "oneToClear", description = "Clear CSR.WUF" }
+CSBF = { bits = { lsb = 3 }, access = "write-only", write_action = "oneToClear", description = "Clear CSR.SBF" }
+PVDE = { bits = { lsb = 4 }, description = "Monitoring of VDD (PVD)" }
+PLS = { bits = { lsb = 5, width = 3 }, description = "Level of PVD, higher value is higher voltage" }
+DBP = { bits = { lsb = 8 }, description = "Registers of RTC domain can be written" }
+
+[CSR]
+description = "Status and wake up"
+address_offset = 0x04
+# state of VREFINT, SBF and WUF aren't changed by leaving Standby mode
+reset_mask = 0xFFFFFFF4
+WUF = { bits = { lsb = 0 }, access = "read-only", description = "Wake up by pin WKUP or RTC" }
+SBF = { bits = { lsb = 1 }, access = "read-only", description = "MCU was in Standby mode" }
+PVDO = { bits = { lsb = 2 }, access = "read-only", description = "VDD is below the level of PVD" }
+VREFINTRDY = { bits = { lsb = 3 }, access = "read-only", description = "Internal reference voltage is ready" }
+EWUP = { bits = { lsb = 8, count = 8, first = 1 }, description = "Pin WKUP wakes up from Standby mode" }

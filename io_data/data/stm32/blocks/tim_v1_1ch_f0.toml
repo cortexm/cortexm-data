@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32F0x2 of STMicroelectronics
+# (Apache-2.0), changed: see tim_v2.
+#
+# TIM14 of F0: the same as tim_v1_1ch, but with other sources of TI1.
+#
+# OPM and OC1CE can be written (trial writes, DEV_ID 0x448, REV_ID 0x2001), but the
+# manual has them reserved.
+#
+# Names, bits and constants are verified in RM0091 Rev 10.
+
+include = ["tim_v1"]
+description = "Timer, one channel"
+ref = "RM0091 19.4"
+# it would be empty
+CR2 = false
+
+[variants]
+f0 = ["ch1"]
+
+[CR1]
+OPM = false
+
+[OR]
+description = "Options, sources of inputs"
+address_offset = 0x50
+TI1_RMP = { bits = { lsb = 0, width = 2 }, description = "Source of TI1", values = { GPIO = 0, RTC = 1, HSE_DIV32 = 2, MCO = 3 } }

@@ -3,19 +3,25 @@
 # Derived from SVD file STM32F303 of STMicroelectronics (Apache-2.0), changed:
 # array of endpoints, access, constants and descriptions are ours.
 #
-# Full speed USB device with a packet memory out of this block: 512 B at 0x40006000 in
-# STM32F303xB, xC and STM32L1, each its 16 bits are at an address which is a multiple of 4.
-# The table of buffers (BTABLE) is there. Newer MCUs, also STM32F303xD and xE, have LPM
-# (LPMCSR, bits L1xxx) and another access to the memory.
+# Full speed USB device with a packet memory out of this block, always at 0x40006000. The
+# table of buffers (BTABLE) is there.
+#   STM32F303xB, xC and STM32L1: 512 B, each its 16 bits are at an address which is a
+#     multiple of 4
+#   STM32F04x, F072 and F078: 1024 B, accessed by 8 or 16 bits without gaps. The last
+#     256 B are used by CAN when its clock is enabled
+#
+# Features (STM32F303xD and xE have probably also lpm, not verified yet):
+#   lpm: link power management, LPMCSR and bits L1xxx
+#   bcd: detection of a charger and the pull-up of D+, BCDR
 #
 # Registers have 16 bits, they are read as 32 bits.
 #
-# Names, bits and constants are verified in RM0316 Rev 10, names and bits also in RM0038
-# Rev 18 (L1, the pull-up of D+ is in SYSCFG.PMC).
+# Names, bits and constants are verified in RM0316 Rev 10 and RM0091 Rev 10, names and
+# bits also in RM0038 Rev 18 (L1, the pull-up of D+ is in SYSCFG.PMC).
 
 description = "Full speed USB device"
-features = []
-ref = "RM0316 32.6, RM0038 24.5"
+features = ["lpm", "bcd"]
+ref = "RM0316 32.6, RM0038 24.5, RM0091 30.6"
 
 [[original]]
 svd = ["STM32F303"]
@@ -30,6 +36,11 @@ prefix = "USB_"
 access = { "EP?R.SETUP" = "read-write", "ISTR.EP_ID" = "read-write", "ISTR.DIR" = "read-write", "ISTR.CTR" = "read-write" }
 name = { "CNTR.LP_MODE" = "LPMODE" }
 
+[[original]]
+svd = ["STM32F0x2"]
+access = { "EP?R.SETUP" = "read-write" }
+name = { "CNTR.LP_MODE" = "LPMODE" }
+
 # each bit of the address has its own macro
 [[original]]
 header = ["stm32l152xe"]
@@ -38,6 +49,7 @@ extra = ["DADDR.ADD[0-6]"]
 name = { "CNTR.LP_MODE" = "LPMODE" }
 
 [variants]
+f0 = ["lpm", "bcd"]
 f303xc_l1 = []
 
 # Hardware changes these registers, too. A bit which is not to be changed is
@@ -66,6 +78,8 @@ PDWN = { bits = { lsb = 1 }, description = "Transceiver is off" }
 LP_MODE = { bits = { lsb = 2 }, description = "Low-power mode in suspend, cleared by wake up" }
 FSUSP = { bits = { lsb = 3 }, description = "Suspend, set after ISTR.SUSP" }
 RESUME = { bits = { lsb = 4 }, description = "Signal resume to the host, for 1 to 15 ms" }
+L1RESUME = { bits = { lsb = 5 }, feature = "lpm", description = "Signal resume from L1 to the host, cleared by hardware" }
+L1REQM = { bits = { lsb = 7 }, feature = "lpm", description = "Interrupt by ISTR.L1REQ" }
 ESOFM = { bits = { lsb = 8 }, description = "Interrupt by ISTR.ESOF" }
 SOFM = { bits = { lsb = 9 }, description = "Interrupt by ISTR.SOF" }
 RESETM = { bits = { lsb = 10 }, description = "Interrupt by ISTR.RESET" }
@@ -80,6 +94,7 @@ description = "Interrupt status, cleared by writing 0"
 address_offset = 0x44
 EP_ID = { bits = { lsb = 0, width = 4 }, access = "read-only", description = "Number of the register of endpoint which has CTR" }
 DIR = { bits = { lsb = 4 }, access = "read-only", description = "Direction of CTR", values = { IN = 0, OUT = { value = 1, description = "Or both" } } }
+L1REQ = { bits = { lsb = 7 }, feature = "lpm", write_action = "zeroToClear", description = "Host requested L1 and it was acknowledged" }
 ESOF = { bits = { lsb = 8 }, write_action = "zeroToClear", description = "Expected SOF was not received" }
 SOF = { bits = { lsb = 9 }, write_action = "zeroToClear", description = "Start of frame" }
 RESET = { bits = { lsb = 10 }, write_action = "zeroToClear", description = "Reset by the host" }
@@ -111,3 +126,29 @@ EF = { bits = { lsb = 7 }, description = "Enable" }
 description = "Table of buffers"
 address_offset = 0x50
 BTABLE = { bits = { lsb = 3, width = 13 }, description = "Offset in packet memory in multiples of 8 B, as USB sees it" }
+
+[LPMCSR]
+description = "Link power management"
+address_offset = 0x54
+feature = "lpm"
+LPMEN = { bits = { lsb = 0 }, description = "Enable" }
+LPMACK = { bits = { lsb = 1 }, description = "Answer to a valid LPM token", values = { NYET = 0, ACK = 1 } }
+REMWAKE = { bits = { lsb = 3 }, access = "read-only", description = "Remote wake up from the last acknowledged token" }
+BESL = { bits = { lsb = 4, width = 4 }, access = "read-only", description = "BESL from the last acknowledged token" }
+
+# only one of modes DCD, PD and SD can be enabled
+[BCDR]
+description = "Detection of a charger"
+address_offset = 0x58
+# results of detection depend on pins
+reset_mask = 0xFFFFFF0F
+feature = "bcd"
+BCDEN = { bits = { lsb = 0 }, description = "Enable" }
+DCDEN = { bits = { lsb = 1 }, description = "Detection of contact of data lines (DCD)" }
+PDEN = { bits = { lsb = 2 }, description = "Primary detection (PD)" }
+SDEN = { bits = { lsb = 3 }, description = "Secondary detection (SD)" }
+DCDET = { bits = { lsb = 4 }, access = "read-only", description = "Contact of data lines was detected" }
+PDET = { bits = { lsb = 5 }, access = "read-only", description = "Port supports BCD (ACA, CDP or DCP)" }
+SDET = { bits = { lsb = 6 }, access = "read-only", description = "Kind of port", values = { CDP = 0, DCP = 1 } }
+PS2DET = { bits = { lsb = 7 }, access = "read-only", description = "D- is pulled high, PS2 port or a proprietary charger" }
+DPPU = { bits = { lsb = 15 }, description = "Pull-up of D+" }

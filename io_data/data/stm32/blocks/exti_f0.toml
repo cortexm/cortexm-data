@@ -1,0 +1,85 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F0x2 of STMicroelectronics (Apache-2.0), changed:
+# names by the manual, missing lines added, a wrong reset value fixed, constants and
+# descriptions are ours.
+#
+# Lines of STM32F07x (RM0091 11.2.5). Configurable ones have an edge, a software
+# trigger and a pending bit:
+#   0 to 15 pins, 16 PVD, 17 RTC alarm, 19 RTC tamper and timestamp, 20 RTC wake up
+#   timer, 21 COMP1, 22 COMP2, 31 monitoring of VDDIO2
+# Internal ones have only masks, their interrupt is enabled after reset:
+#   18 USB, 23 I2C1, 25 USART1, 26 USART2, 27 CEC, and 24, 28 to 30 which are not used
+# F09x has also line 28, USART3. Smaller F0 don't have some of them, and IMR has another
+# reset value there.
+#
+# Names, bits and constants are verified in RM0091 Rev 10.
+
+description = "Extended interrupts and events"
+features = []
+ref = "RM0091 11.3"
+
+[[original]]
+svd = ["STM32F0x2"]
+missing = [
+    "IMR.IM2[89]", "IMR.IM3[01]", "EMR.EM2[89]", "EMR.EM3[01]", "RTSR.RT2[0-2]",
+    "RTSR.RT31", "FTSR.FT2[0-2]", "FTSR.FT31", "SWIER.SWI2[0-2]", "SWIER.SWI31",
+    "PR.PIF2[0-2]", "PR.PIF31"]
+reset_value = { IMR = 0x0F940000 }
+
+[original.name]
+"IMR.IM*" = "MR*"
+"EMR.EM*" = "MR*"
+"RTSR.RT*" = "TR*"
+"FTSR.FT*" = "TR*"
+"SWIER.SWI*" = "SWIER*"
+"PR.PIF*" = "PR*"
+
+# IM_26_24 is only bits 27:25, the header doesn't have the lines which aren't used
+[[original]]
+header = ["stm32f072xb"]
+missing = ["IMR.IM24", "IMR.IM2[89]", "IMR.IM30", "EMR.EM24", "EMR.EM2[89]", "EMR.EM30"]
+extra = ["IMR.IM", "IMR.IM_26_24"]
+
+[original.name]
+"IMR.IM*" = "MR*"
+"EMR.EM*" = "MR*"
+"RTSR.RT*" = "TR*"
+"FTSR.FT*" = "TR*"
+"SWIER.SWI*" = "SWIER*"
+"PR.PIF*" = "PR*"
+
+[variants]
+f07x = []
+
+[IMR]
+description = "Interrupts of lines"
+address_offset = 0x00
+reset_value = 0x7F840000
+IM = { bits = { lsb = 0, count = 32 } }
+
+[EMR]
+description = "Events of lines"
+address_offset = 0x04
+EM = { bits = { lsb = 0, count = 32 } }
+
+[RTSR]
+description = "Rising edge of lines"
+address_offset = 0x08
+RT = { bits = { lsb = 0, count = 32, skip = [18, 23, 24, 25, 26, 27, 28, 29, 30] } }
+
+[FTSR]
+description = "Falling edge of lines"
+address_offset = 0x0C
+FT = { bits = { lsb = 0, count = 32, skip = [18, 23, 24, 25, 26, 27, 28, 29, 30] } }
+
+[SWIER]
+description = "Software trigger of lines, by writing 1, cleared together with PR"
+address_offset = 0x10
+SWI = { bits = { lsb = 0, count = 32, skip = [18, 23, 24, 25, 26, 27, 28, 29, 30] } }
+
+[PR]
+description = "Pending lines, cleared by writing 1"
+address_offset = 0x14
+write_action = "oneToClear"
+PIF = { bits = { lsb = 0, count = 32, skip = [18, 23, 24, 25, 26, 27, 28, 29, 30] } }

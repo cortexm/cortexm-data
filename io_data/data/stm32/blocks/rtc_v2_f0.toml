@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743, STM32F303 and STM32F0x2 of STMicroelectronics
+# (Apache-2.0), changed: see rtc_v2.
+#
+# RTC of STM32F07x and F09x: rtc_v2_f3 without alarm B and with only 5 backup registers.
+# Smaller F0 don't have the wake up timer and tamper 3 either.
+#
+# Names, bits and constants are verified in RM0091 Rev 10.
+
+include = ["rtc_v2_f3"]
+ref = "RM0091 25.7"
+ALRMBR = false
+ALRMBSSR = false
+
+# SVD describes smaller F0
+[[original]]
+svd = ["STM32F0x2"]
+missing = ["CR.WUCKSEL", "CR.WUTE", "CR.WUTIE", "ISR.WUTWF", "ISR.WUTF", "ISR.TAMP3F", "WUTR", "TAFCR.TAMP3*"]
+access = { "ISR.SHPF" = "read-write" }
+name = { "TAFCR.TAMP2TRG" = "TAMP2_TRG", "TAFCR.TAMPP*" = "TAMP_P*" }
+
+[variants]
+f07x = []
+
+[CR.OSEL]
+values = { ALARM_B = false }
+
+[CR]
+ALRBE = false
+ALRBIE = false
+
+[ISR]
+ALRBWF = false
+ALRBF = false
+
+[BKPxR]
+count = 5

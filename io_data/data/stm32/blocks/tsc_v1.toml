@@ -6,18 +6,19 @@
 # Eight groups with four pins, one register has a bit for each pin.
 #
 # Names, bits and constants are verified in RM0351 Rev 11, names and bits also in
-# RM0316 Rev 10 (F303).
+# RM0316 Rev 10 (F303) and RM0091 Rev 10 (F0).
 
 description = "Touch sensing controller"
 features = []
-ref = "RM0351 26.6, RM0316 19.6"
+ref = "RM0351 26.6, RM0316 19.6, RM0091 16.6"
 original = [
-    { header = ["stm32l476xx", "stm32f303xc"], name = { "IOG?CR" = "IOGXCR" } },
-    { svd = ["STM32F303"], access = { ISR = "read-write", "IOGCSR.G[78]S" = "read-write" } },
+    { header = ["stm32l476xx", "stm32f303xc", "stm32f072xb"], name = { "IOG?CR" = "IOGXCR" } },
+    { svd = ["STM32F303", "STM32F0x2"], access = { ISR = "read-write", "IOGCSR.G[78]S" = "read-write" } },
+    { svd = ["STM32F0x2"], missing = ["IO*CR.G[78]_IO?", "IOG[78]CR"] },
 ]
 
 [variants]
-f3_l476 = []
+f0_f3_l476 = []
 
 [CR]
 description = "Control, not to be changed when acquisition is running"

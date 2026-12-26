@@ -6,13 +6,33 @@
 # Names of fields: ST SVD files use two sets, MODER0/OSPEEDR0/PUPDR0/IDR0/ODR0
 # (older ones, 739 ports) and MODE0/OSPEED0/PUPD0/ID0/OD0 (newer ones, 885
 # ports). The more frequent one is used. Not verified in manuals yet.
+#
+# Features:
+#   brr: BRR, not in F407 and H743
+#   ascr: ASCR, only in L476
+#   lckr: LCKR, in F0 only ports A and B have it (RM0091 8.1, also by trial of the lock
+#     sequence, DEV_ID 0x448, REV_ID 0x2001)
 
 description = "General purpose I/O port"
-features = ["brr", "ascr"]
+features = ["brr", "ascr", "lckr"]
 unverified = true
 
 [[original]]
 svd = ["STM32F303"]
+
+[original.name]
+"MODER.MODE*" = "MODER*"
+"OSPEEDR.OSPEED*" = "OSPEEDR*"
+"PUPDR.PUPD*" = "PUPDR*"
+"IDR.ID*" = "IDR*"
+"ODR.OD*" = "ODR*"
+"AFRL.AFSEL*" = "AFRL*"
+"AFRH.AFSEL*" = "AFRH*"
+
+# LCKR is about ports C to F
+[[original]]
+svd = ["STM32F0x2"]
+extra = ["LCKR"]
 
 [original.name]
 "MODER.MODE*" = "MODER*"
@@ -39,7 +59,7 @@ missing = ["BRR"]
 "AFRH.AFSEL*" = "AFRH*"
 
 [[original]]
-header = ["stm32l152xe"]
+header = ["stm32l152xe", "stm32f072xb"]
 name = { "MODER.MODE*" = "MODER*", "OSPEEDR.OSPEED*" = "OSPEEDR*", "PUPDR.PUPD*" = "PUPDR*" }
 
 # the header has also the names of the first F3, AFRH is numbered from 0
@@ -61,9 +81,9 @@ header = ["stm32f303xc"]
 "AFRH.AFSEL15" = "AFRH7"
 
 [variants]
-f3_l1 = ["brr"]
-f4 = []
-l47 = ["brr", "ascr"]
+f0_f3_l1 = ["brr", "lckr"]
+f4_h7 = ["lckr"]
+l47 = ["brr", "ascr", "lckr"]
 
 [MODER]
 description = "Port mode register"
@@ -156,6 +176,7 @@ bits = { lsb = 16, width = 1, count = 16 }
 [LCKR]
 description = "Configuration lock register"
 address_offset = 0x1C
+feature = "lckr"
 
 [LCKR.LCK]
 description = "Lock configuration of pin"

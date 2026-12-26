@@ -6,7 +6,7 @@
 # The second generation: with FIFO, frame has 4 to 16 bits (DS). Names of
 # fields are the ones used in most SVD files, not verified in manuals yet.
 # Features:
-#   i2s: I2S mode, not in L4
+#   i2s: I2S mode, not in L4 and SPI1 of F303
 
 description = "Serial peripheral interface"
 features = ["i2s"]
@@ -28,8 +28,20 @@ svd = ["STM32F303"]
 extra = ["SR.CHSIDE", "SR.UDR", "I2SCFGR", "I2SPR"]
 reset_value = { I2SPR = 0x10 }
 
+# both SPI of F072 have I2S (RM0091 table 113)
+[[original]]
+svd = ["STM32F0x2"]
+reset_value = { CR2 = 0, I2SPR = 0x10 }
+name = { "CR1.CRCL" = "DFF" }
+
+# masks of 16 bit registers have 32 bits
+[[original]]
+header = ["stm32f072xb"]
+bits = { "DR.DR" = { width = 32 }, "CRCPR.CRCPOLY" = { width = 32 }, "?XCRCR.?XCRC" = { width = 32 } }
+name = { "SR.TIFRFE" = "FRE", "CR2.LDMA_?X" = "LDMA*X" }
+
 [variants]
-f3 = ["i2s"]
+f0_f3 = ["i2s"]
 l4 = []
 
 [CR1]
