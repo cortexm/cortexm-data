@@ -584,6 +584,11 @@ table of addresses alone isn't evidence that an MCU has it:
 - The note in chapter 3 has them only in U385 and U3C5, U366 is missing there.
 - PKA of U356, U375 and U3B5 is limited to ECDSA verification (36.3). Their
   headers have it, `STM32_open_pin_data` of U356 and U375 doesn't.
+- U335 and U345 are not in RM0487 at all, and no other manual or datasheet of them
+  was found (2026-12-26). By CMSIS headers and `STM32_open_pin_data`, which agree,
+  both have HASH and RNG, only U345 has AES, and none of them has SAES, CCB or
+  PKA. Their sizes of RAM and FLASH are also only from these two sources, so all
+  of it is to be verified when the manual is available.
 
 ## Update from vendor
 
