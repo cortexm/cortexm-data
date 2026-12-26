@@ -8,8 +8,8 @@
 # with double buffer mode. DMA with streams and FIFO is dma_v1.
 #
 # F3 and L1 have it without CSELR and with only 5 channels in DMA2 (bdma_v1_5ch). F07x has
-# it without CSELR, too, only F09x has CSELR, and smaller F0 have only 5 channels. F1 and
-# L0 have this one, too, it is not verified in manuals yet.
+# it without CSELR, too, smaller F0 have only 5 channels. Only F09x and F030xC have CSELR.
+# F1 and L0 have this one, too, it is not verified in manuals yet.
 #
 # Requests of channels (CSELR.CxS) belong to the chip, they are not described
 # yet.
@@ -90,4 +90,4 @@ MA = { bits = { lsb = 0, width = 32 } }
 description = "Requests of channels"
 address_offset = 0xA8
 feature = "cselr"
-CxS = { bits = { lsb = 0, width = 4, count = 7, first = 1 }, description = "Number of request, 0 to 7" }
+CxS = { bits = { lsb = 0, width = 4, count = 7, first = 1 }, description = "Number of request" }

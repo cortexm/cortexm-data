@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743, STM32F0x0 and STM32F0x1 of STMicroelectronics
+# (Apache-2.0), changed: see crc_v3.
+#
+# CRC of smaller F0 (F03x, F05x, F04x) and of F030: crc_v2 with a fixed polynomial, without
+# POL and CR.POLYSIZE (RM0091 table 38, RM0360 5.4).
+#
+# Names, bits and constants are verified in RM0091 Rev 10 and RM0360 Rev 5, nothing was
+# measured.
+
+include = ["crc_v2"]
+ref = "RM0091 12.5, RM0360 5.4"
+original = [
+    { svd = ["STM32F0x[01]"], extra = ["CR.POLYSIZE"], address_offset = { INIT = 0x0C }, name = { "INIT.CRC_INIT" = "INIT" } },
+    { header = ["stm32f03*"], name = { "INIT.CRC_INIT" = "INIT" } },
+]
+POL = false
+
+[variants]
+f03x = []
+
+[CR]
+POLYSIZE = false

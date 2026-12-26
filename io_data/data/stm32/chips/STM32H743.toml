@@ -224,77 +224,77 @@ measured = "DEV_ID 0x450, REV_ID 0x1003"
 
 [GPIOA]
 block = "gpio_v2"
-features = ["lckr"]
+features = ["lckr", "afr"]
 base = 0x58020000
 reset_value = { MODER = 0xABFFFFFF, OSPEEDR = 0x0C000000, PUPDR = 0x64000000 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 
 [GPIOB]
 block = "gpio_v2"
-features = ["lckr"]
+features = ["lckr", "afr"]
 base = 0x58020400
 reset_value = { MODER = 0xFFFFFEBF, OSPEEDR = 0x000000C0, PUPDR = 0x00000100 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 
 [GPIOC]
 block = "gpio_v2"
-features = ["lckr"]
+features = ["lckr", "afr"]
 base = 0x58020800
 reset_value = { MODER = 0xFFFFFFFF }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 
 [GPIOD]
 block = "gpio_v2"
-features = ["lckr"]
+features = ["lckr", "afr"]
 base = 0x58020C00
 reset_value = { MODER = 0xFFFFFFFF }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 
 [GPIOE]
 block = "gpio_v2"
-features = ["lckr"]
+features = ["lckr", "afr"]
 base = 0x58021000
 reset_value = { MODER = 0xFFFFFFFF }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 
 [GPIOF]
 block = "gpio_v2"
-features = ["lckr"]
+features = ["lckr", "afr"]
 base = 0x58021400
 reset_value = { MODER = 0xFFFFFFFF }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 
 [GPIOG]
 block = "gpio_v2"
-features = ["lckr"]
+features = ["lckr", "afr"]
 base = 0x58021800
 reset_value = { MODER = 0xFFFFFFFF }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 
 [GPIOH]
 block = "gpio_v2"
-features = ["lckr"]
+features = ["lckr", "afr"]
 base = 0x58021C00
 reset_value = { MODER = 0xFFFFFFFF }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 
 [GPIOI]
 block = "gpio_v2"
-features = ["lckr"]
+features = ["lckr", "afr"]
 base = 0x58022000
 reset_value = { MODER = 0xFFFFFFFF }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 
 [GPIOJ]
 block = "gpio_v2"
-features = ["lckr"]
+features = ["lckr", "afr"]
 base = 0x58022400
 reset_value = { MODER = 0xFFFFFFFF }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 
 [GPIOK]
 block = "gpio_v2"
-features = ["lckr"]
+features = ["lckr", "afr"]
 base = 0x58022800
 reset_value = { MODER = 0xFFFFFFFF }
 measured = "DEV_ID 0x450, REV_ID 0x1003"

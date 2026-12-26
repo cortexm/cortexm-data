@@ -8,25 +8,28 @@
 #
 # Only what STM32H743, STM32L476, STM32F303 and STM32F072 have. Features by table 86 of
 # RM0091, I2C2 of F0 doesn't have them (also trial writes, DEV_ID 0x448, REV_ID 0x2001):
-#   wakeup: wake up from Stop mode
+#   wakeup: wake up from Stop mode, not in F030 (RM0360 table 68)
 #   smbus: SMBus and PMBus
 #
-# Names and bits are verified in RM0433 Rev 9, RM0351 Rev 11, RM0316 Rev 10 and RM0091
-# Rev 10.
+# Names and bits are verified in RM0433 Rev 9, RM0351 Rev 11, RM0316 Rev 10, RM0091 Rev 10
+# and RM0360 Rev 5.
 
 description = "Inter-integrated circuit"
 features = ["wakeup", "smbus"]
-ref = "RM0433 47.9, RM0351 39.9, RM0316 28.9, RM0091 26.7"
+ref = "RM0433 47.9, RM0351 39.9, RM0316 28.9, RM0091 26.7, RM0360 22.7"
 # OA2MASK are values of OA2MSK, SWRST can't be written (trial writes on L476, F303 and
 # F072)
 original = [
-    { header = ["stm32h743xx", "stm32l476xx", "stm32f303xc", "stm32f072xb"], extra = ["OAR2.OA2MASK0*"] },
-    { header = ["stm32l476xx", "stm32f303xc", "stm32f072xb"], extra = ["CR1.SWRST"] },
-    { svd = ["STM32F303", "STM32F0x2"], extra = ["CR1.SWRST", "CR2.SADD[18]", "OAR1.OA1_[18]"], width = { "CR2.SADD" = 1, "OAR1.OA1" = 1 }, name = { "CR2.SADD" = "SADD0", "OAR1.OA1" = "OA1_0" } },
+    { header = ["stm32h743xx", "stm32l476xx", "stm32f303xc", "stm32f0*"], extra = ["OAR2.OA2MASK0*"] },
+    { header = ["stm32l476xx", "stm32f303xc", "stm32f0*"], extra = ["CR1.SWRST"] },
+    # both I2C are the same in SVD
+    { svd = ["STM32F0x0"], extra = ["CR1.WUPEN", "CR1.SMB[HD]EN", "CR1.ALERTEN", "CR1.PECEN", "CR2.PECBYTE", "TIMEOUTR", "ISR.PECERR", "ISR.TIMEOUT", "ISR.ALERT", "ICR.PECCF", "ICR.TIMOUTCF", "ICR.ALERTCF", "PECR"] },
+    { svd = ["STM32F303", "STM32F0x[012]"], extra = ["CR1.SWRST", "CR2.SADD[18]", "OAR1.OA1_[18]"], width = { "CR2.SADD" = 1, "OAR1.OA1" = 1 }, name = { "CR2.SADD" = "SADD0", "OAR1.OA1" = "OA1_0" } },
 ]
 
 [variants]
 h7 = ["wakeup", "smbus"]
+f030 = ["smbus"]
 
 [CR1]
 description = "Control 1"

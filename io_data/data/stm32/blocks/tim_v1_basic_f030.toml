@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32F0x0 of STMicroelectronics
+# (Apache-2.0), changed: see tim_v2.
+#
+# TIM6 and TIM7 of STM32F030: the same as tim_v1_basic, but without CR2 and TRGO, there is no
+# DAC which they could trigger (RM0360 15.4). It wasn't measured, F072 with CR2 has the same
+# timers.
+
+include = ["tim_v1"]
+description = "Timer, basic"
+ref = "RM0360 15.4"
+CR2 = false
+
+[variants]
+f030 = ["dma"]

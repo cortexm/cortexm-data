@@ -1,0 +1,80 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F0x0, STM32F0x1 and STM32F0x2 of STMicroelectronics
+# (Apache-2.0), changed: see exti_f0.
+#
+# EXTI of STM32F03x and STM32F030: exti_f0 with less configurable lines. Lines 21, 22 and 31
+# are reserved. Features:
+#   pvd: line 16, PVD, not in F030 (RM0360 11.2.5)
+#   wut: line 20, RTC wake up timer, only in F030xC
+#
+# Internal lines: 23 I2C1 and 25 USART1 in F03x. F030 doesn't have wake up from Stop mode by
+# them, its manual has them reserved. IMR and EMR have all 32 bits in both manuals.
+#
+# Names, bits and reset values are verified in RM0091 Rev 10 and RM0360 Rev 5, nothing was
+# measured.
+
+include = ["exti_f0"]
+features = ["pvd", "wut"]
+ref = "RM0091 11.3, RM0360 11.3"
+
+[[original]]
+svd = ["STM32F0x[01]"]
+missing = [
+    "IMR.IM2[89]", "IMR.IM3[01]", "EMR.EM2[89]", "EMR.EM3[01]", "RTSR.RT20", "FTSR.FT20",
+    "SWIER.SWI20", "PR.PIF20"]
+extra = ["RTSR.TR16", "FTSR.TR16", "SWIER.SWIER16", "PR.PR16", "PR.PIF16"]
+reset_value = { IMR = 0x0F940000 }
+
+[original.name]
+"IMR.IM*" = "MR*"
+"EMR.EM*" = "MR*"
+"RTSR.RT*" = "TR*"
+"FTSR.FT*" = "TR*"
+"SWIER.SWI*" = "SWIER*"
+"PR.PIF*" = "PR*"
+
+# headers have only the lines which the MCU uses, the one of F031 also lines of comparators,
+# which it doesn't have. IM_* are groups of lines
+[[original]]
+header = ["stm32f03*"]
+missing = ["IMR.IM[23]?", "EMR.EM[23]?", "IMR.IM1[68]", "EMR.EM1[68]"]
+extra = [
+    "IMR.IM", "IMR.IM_*", "RTSR.TR16", "FTSR.TR16", "SWIER.SWIER16", "PR.PR16",
+    "RTSR.TR2[12]", "FTSR.TR2[12]", "SWIER.SWIER2[12]", "PR.PR2[12]"]
+
+[original.name]
+"IMR.IM*" = ["MR*", "IM_19", "IM_20"]
+"EMR.EM*" = "MR*"
+"RTSR.RT*" = "TR*"
+"FTSR.FT*" = "TR*"
+"SWIER.SWI*" = "SWIER*"
+"PR.PIF*" = "PR*"
+
+[variants]
+f03x = ["pvd"]
+f030x6_x8 = []
+f030xc = ["wut"]
+
+[IMR]
+reset_value = 0x0FF40000
+
+[RTSR]
+RT = { bits = { count = 20, skip = [16, 18] } }
+RT16 = { bits = { lsb = 16 }, feature = "pvd" }
+RT20 = { bits = { lsb = 20 }, feature = "wut" }
+
+[FTSR]
+FT = { bits = { count = 20, skip = [16, 18] } }
+FT16 = { bits = { lsb = 16 }, feature = "pvd" }
+FT20 = { bits = { lsb = 20 }, feature = "wut" }
+
+[SWIER]
+SWI = { bits = { count = 20, skip = [16, 18] } }
+SWI16 = { bits = { lsb = 16 }, feature = "pvd" }
+SWI20 = { bits = { lsb = 20 }, feature = "wut" }
+
+[PR]
+PIF = { bits = { count = 20, skip = [16, 18] } }
+PIF16 = { bits = { lsb = 16 }, feature = "pvd" }
+PIF20 = { bits = { lsb = 20 }, feature = "wut" }

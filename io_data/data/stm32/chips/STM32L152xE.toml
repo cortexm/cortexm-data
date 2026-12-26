@@ -86,7 +86,7 @@ measured = "DEV_ID 0x437, REV_ID 0x1000"
 [GPIOA]
 block = "gpio_v2"
 base = 0x40020000
-features = ["brr", "lckr"]
+features = ["brr", "lckr", "afr"]
 reset_value = { MODER = 0xA8000000, OSPEEDR = 0x0C000000, PUPDR = 0x64000000 }
 measured = "DEV_ID 0x437, REV_ID 0x1000"
 original = [{ svd = ["STM32L152"], reset_value = { OSPEEDR = 0 } }]
@@ -94,45 +94,45 @@ original = [{ svd = ["STM32L152"], reset_value = { OSPEEDR = 0 } }]
 [GPIOB]
 block = "gpio_v2"
 base = 0x40020400
-features = ["brr", "lckr"]
+features = ["brr", "lckr", "afr"]
 reset_value = { MODER = 0x00000280, OSPEEDR = 0x000000C0, PUPDR = 0x00000100 }
 measured = "DEV_ID 0x437, REV_ID 0x1000"
 
 [GPIOC]
 block = "gpio_v2"
 base = 0x40020800
-features = ["brr", "lckr"]
+features = ["brr", "lckr", "afr"]
 measured = "DEV_ID 0x437, REV_ID 0x1000"
 
 [GPIOD]
 block = "gpio_v2"
 base = 0x40020C00
-features = ["brr", "lckr"]
+features = ["brr", "lckr", "afr"]
 measured = "DEV_ID 0x437, REV_ID 0x1000"
 
 [GPIOE]
 block = "gpio_v2"
 base = 0x40021000
-features = ["brr", "lckr"]
+features = ["brr", "lckr", "afr"]
 measured = "DEV_ID 0x437, REV_ID 0x1000"
 
 # it has only pins 0 to 2
 [GPIOH]
 block = "gpio_v2"
 base = 0x40021400
-features = ["brr", "lckr"]
+features = ["brr", "lckr", "afr"]
 measured = "DEV_ID 0x437, REV_ID 0x1000"
 
 [GPIOF]
 block = "gpio_v2"
 base = 0x40021800
-features = ["brr", "lckr"]
+features = ["brr", "lckr", "afr"]
 measured = "DEV_ID 0x437, REV_ID 0x1000"
 
 [GPIOG]
 block = "gpio_v2"
 base = 0x40021C00
-features = ["brr", "lckr"]
+features = ["brr", "lckr", "afr"]
 measured = "DEV_ID 0x437, REV_ID 0x1000"
 
 [DMA1]

@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L476, STM32H743 and STM32F0x1 of STMicroelectronics
+# (Apache-2.0), changed: see usart_v2.
+#
+# USART1 of STM32F03x: usart_v2_f0 without data of 7 bits (M1) and with only two modes of auto
+# baud rate (RM0091 27.4 and 27.8).
+#
+# Names, bits and constants are verified in RM0091 Rev 10, nothing was measured.
+
+include = ["usart_v2"]
+ref = "RM0091 27.8"
+
+[variants]
+f03x = ["uart", "sync", "smartcard"]
+
+[CR1]
+M1 = false
+
+[CR1.M0]
+description = "Length of data with parity, 9 bits. 8 bits without it"
+
+[CR2.ABRMOD]
+values = { FRAME_7F = false, FRAME_55 = false }
+
+[CR3]
+UCESM = false

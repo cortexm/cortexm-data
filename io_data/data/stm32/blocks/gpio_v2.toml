@@ -12,9 +12,10 @@
 #   ascr: ASCR, only in L476
 #   lckr: LCKR, in F0 only ports A and B have it (RM0091 8.1, also by trial of the lock
 #     sequence, DEV_ID 0x448, REV_ID 0x2001)
+#   afr: AFRL and AFRH, in smaller F0 only ports A and B have it (RM0091 8.1, RM0360 8.1)
 
 description = "General purpose I/O port"
-features = ["brr", "ascr", "lckr"]
+features = ["brr", "ascr", "lckr", "afr"]
 unverified = true
 
 [[original]]
@@ -29,10 +30,10 @@ svd = ["STM32F303"]
 "AFRL.AFSEL*" = "AFRL*"
 "AFRH.AFSEL*" = "AFRH*"
 
-# LCKR is about ports C to F
+# LCKR is about ports C to F, AFRL and AFRH about the same ports of smaller F0
 [[original]]
-svd = ["STM32F0x2"]
-extra = ["LCKR"]
+svd = ["STM32F0x[012]"]
+extra = ["LCKR", "AFR[LH]"]
 
 [original.name]
 "MODER.MODE*" = "MODER*"
@@ -59,7 +60,7 @@ missing = ["BRR"]
 "AFRH.AFSEL*" = "AFRH*"
 
 [[original]]
-header = ["stm32l152xe", "stm32f072xb"]
+header = ["stm32l152xe", "stm32f0*"]
 name = { "MODER.MODE*" = "MODER*", "OSPEEDR.OSPEED*" = "OSPEEDR*", "PUPDR.PUPD*" = "PUPDR*" }
 
 # the header has also the names of the first F3, AFRH is numbered from 0
@@ -81,9 +82,9 @@ header = ["stm32f303xc"]
 "AFRH.AFSEL15" = "AFRH7"
 
 [variants]
-f0_f3_l1 = ["brr", "lckr"]
-f4_h7 = ["lckr"]
-l47 = ["brr", "ascr", "lckr"]
+f0_f3_l1 = ["brr", "lckr", "afr"]
+f4_h7 = ["lckr", "afr"]
+l47 = ["brr", "ascr", "lckr", "afr"]
 
 [MODER]
 description = "Port mode register"
@@ -189,6 +190,7 @@ bits = { lsb = 16, width = 1 }
 [AFRL]
 description = "Alternate function register, pins 0 to 7"
 address_offset = 0x20
+feature = "afr"
 
 [AFRL.AFSEL]
 description = "Alternate function of pin"
@@ -198,6 +200,7 @@ original = [{ svd = ["STM32F407", "STM32L476"], name = "AFRL" }]
 [AFRH]
 description = "Alternate function register, pins 8 to 15"
 address_offset = 0x24
+feature = "afr"
 
 [AFRH.AFSEL]
 description = "Alternate function of pin"

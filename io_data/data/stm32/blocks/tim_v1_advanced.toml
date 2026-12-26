@@ -16,7 +16,7 @@ f4 = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", 
 # reserved in the manual of F0, but it can be written also there (trial write, DEV_ID
 # 0x448, REV_ID 0x2001)
 [CCER.CC4NP]
-original = [{ ref = "RM0091 17.4.9", missing = true }]
+original = [{ ref = "RM0091 17.4.9, RM0360 13.4.9", missing = true }]
 
 # the manual of F0 has 16 bits, but it has them also in the 32 bit TIM2
 [DMAR.DMAB]

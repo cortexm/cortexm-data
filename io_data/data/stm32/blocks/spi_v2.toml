@@ -6,7 +6,7 @@
 # The second generation: with FIFO, frame has 4 to 16 bits (DS). Names of
 # fields are the ones used in most SVD files, not verified in manuals yet.
 # Features:
-#   i2s: I2S mode, not in L4 and SPI1 of F303
+#   i2s: I2S mode, not in L4, F030 and SPI1 of F303
 
 description = "Serial peripheral interface"
 features = ["i2s"]
@@ -28,21 +28,28 @@ svd = ["STM32F303"]
 extra = ["SR.CHSIDE", "SR.UDR", "I2SCFGR", "I2SPR"]
 reset_value = { I2SPR = 0x10 }
 
-# both SPI of F072 have I2S (RM0091 table 113)
+# both SPI of F072 and the one of F031 have I2S (RM0091 table 113), F030 doesn't have it
+# (RM0360 table 95)
 [[original]]
-svd = ["STM32F0x2"]
+svd = ["STM32F0x[012]"]
+extra = ["SR.CHSIDE", "SR.UDR", "I2SCFGR", "I2SPR"]
 reset_value = { CR2 = 0, I2SPR = 0x10 }
 name = { "CR1.CRCL" = "DFF" }
 
 # masks of 16 bit registers have 32 bits
 [[original]]
-header = ["stm32f072xb"]
+header = ["stm32f0*"]
 bits = { "DR.DR" = { width = 32 }, "CRCPR.CRCPOLY" = { width = 32 }, "?XCRCR.?XCRC" = { width = 32 } }
 name = { "SR.TIFRFE" = "FRE", "CR2.LDMA_?X" = "LDMA*X" }
 
+# F030 doesn't have I2S, the header has a register for clearing its mode
+[[original]]
+header = ["stm32f030x*"]
+extra = ["I2SCFGR"]
+
 [variants]
 f0_f3 = ["i2s"]
-l4 = []
+f030_l4 = []
 
 [CR1]
 description = "Control register 1"

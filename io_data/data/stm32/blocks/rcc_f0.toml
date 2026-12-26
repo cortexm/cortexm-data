@@ -4,21 +4,23 @@
 # access fixed, constants and descriptions are ours.
 #
 # RCC of STM32F0. Fields which control a peripheral are linked to it by `peripheral`,
-# so each chip has only the ones of its own peripherals. What the manual has only in some
-# MCUs and it isn't linked:
-#   HSI48 and its bits, PLLSRC[0]: F04x, F07x and F09x
-#   PLLNODIV, MCOPRE: not in F05x
-#   USART2SW: F07x and F09x, USART3SW: F09x
-# Only F072 was measured, so the other ones are not described yet.
+# so each chip has only the ones of its own peripherals. What only some MCUs have and it
+# can't be found by the link are features:
+#   hsi48: HSI48 and its bits, F04x, F07x and F09x
+#   pll_hsi: PLLSRC[0], HSI is divided by PREDIV, F04x, F07x, F09x, F070 and F030xC. Without
+#     it bit 15 is reserved and it is 0
+#   mco_div: PLLNODIV and MCOPRE, not in F05x and F030x8
+#   usart2sw: F07x and F09x, not in F030, although it has USART2
+# F09x has also USART3SW, it is not described yet. Only F072 was measured.
 #
-# Names, bits and constants are verified in RM0091 Rev 10.
+# Names, bits and constants are verified in RM0091 Rev 10 and RM0360 Rev 5.
 
 description = "Reset and clock control"
-features = []
-ref = "RM0091 6.4"
+features = ["hsi48", "pll_hsi", "mco_div", "usart2sw"]
+ref = "RM0091 6.4, RM0360 7.4"
 
 [[original]]
-svd = ["STM32F0x2"]
+svd = ["STM32F0x[012]"]
 missing = ["AHBENR.IOPEEN", "AHBRSTR.IOPERST", "CSR.V18PWRRSTF"]
 width = { "CFGR.MCO" = 3, "CR2.HSI48CAL" = 1 }
 access = { "CSR.*RSTF" = "read-write" }
@@ -30,15 +32,46 @@ reset_value = { BDCR = 0, CSR = 0x0C000000 }
 "APB2ENR.SYSCFGCOMPEN" = "SYSCFGEN"
 "APB1ENR.USBEN" = "USBRST"
 
+# the manual of F030 has other names than RM0091
+[[original]]
+ref = "RM0360 7.4"
+name = { "AHBENR.IOP?EN" = "GPIO*EN", "AHBRSTR.IOP?RST" = "GPIO*RST", "APB2ENR.SYSCFGCOMPEN" = "SYSCFGEN" }
+
+# bits of features, and of USB and CEC, which F030 doesn't have
+[[original]]
+svd = ["STM32F0x[01]"]
+missing = ["AHBENR.IOPDEN", "APB2ENR.USART6EN", "APB2RSTR.USART6RST"]
+extra = [
+    "CFGR.MCOPRE", "CFGR.PLLNODIV", "CIR.HSI48RDY*", "CR2.HSI48*", "APB1ENR.USBRST",
+    "APB1RSTR.USBRST", "CFGR3.CECSW", "CFGR3.USBSW", "CFGR3.USART2SW"]
+
+# without PLLSRC[0] the header has only bit 16
+[[original]]
+header = ["stm32f031x6", "stm32f030x6", "stm32f030x8"]
+bits = { "CFGR.PLLSRC" = { lsb = 16, width = 1 } }
+
+[[original]]
+header = ["stm32f030xc"]
+missing = ["CFGR.ADCPRE"]
+
+# the header has GPIOD, but STM32F030x6 has only 39 pins of ports A, B, C and F (DS9773), and
+# the header of STM32F031, which has the same DEV_ID, doesn't have it either (unverified)
+[[original]]
+header = ["stm32f030x6"]
+extra = ["AHBENR.GPIODEN", "AHBRSTR.GPIODRST"]
+
 # USBPRE is only in other series, F07x has CFGR3.USBSW
 [[original]]
-header = ["stm32f072xb"]
+header = ["stm32f0*"]
 missing = ["CFGR3.ADCSW"]
 extra = ["CFGR.USBPRE"]
 name = { "AHBENR.IOP?EN" = "GPIO*EN", "AHBRSTR.IOP?RST" = "GPIO*RST" }
 
 [variants]
-f07x = []
+f07x = ["hsi48", "pll_hsi", "mco_div", "usart2sw"]
+f03x = ["mco_div"]
+f030x8 = []
+f030xc = ["pll_hsi", "mco_div"]
 
 [CR]
 description = "Control register of clock sources"
@@ -60,17 +93,17 @@ PLLRDY = { bits = { lsb = 25 }, access = "read-only" }
 [CFGR]
 description = "Clock configuration"
 address_offset = 0x04
-SW = { bits = { lsb = 0, width = 2 }, description = "Selected system clock", values = { HSI = 0, HSE = 1, PLL = 2, HSI48 = 3 } }
-SWS = { bits = { lsb = 2, width = 2 }, access = "read-only", description = "Used system clock", values = { HSI = 0, HSE = 1, PLL = 2, HSI48 = 3 } }
+SW = { bits = { lsb = 0, width = 2 }, description = "Selected system clock", values = { HSI = 0, HSE = 1, PLL = 2, HSI48 = { value = 3, feature = "hsi48" } } }
+SWS = { bits = { lsb = 2, width = 2 }, access = "read-only", description = "Used system clock", values = { HSI = 0, HSE = 1, PLL = 2, HSI48 = { value = 3, feature = "hsi48" } } }
 HPRE = { bits = { lsb = 4, width = 4 }, description = "Divider of AHB clock", values = { DIV1 = 0, DIV2 = 8, DIV4 = 9, DIV8 = 10, DIV16 = 11, DIV64 = 12, DIV128 = 13, DIV256 = 14, DIV512 = 15 } }
 PPRE = { bits = { lsb = 8, width = 3 }, description = "Divider of APB clock", values = { DIV1 = 0, DIV2 = 4, DIV4 = 5, DIV8 = 6, DIV16 = 7 } }
 ADCPRE = { bits = { lsb = 14 }, description = "Obsolete, clock of ADC is selected by ADC.CFGR2.CKMODE" }
-PLLSRC = { bits = { lsb = 15, width = 2 }, description = "Input of PLL, changed only when PLL is off", values = { HSI_DIV2 = 0, HSI_PREDIV = { value = 1, description = "HSI divided by CFGR2.PREDIV" }, HSE_PREDIV = { value = 2, description = "HSE divided by CFGR2.PREDIV" }, HSI48_PREDIV = { value = 3, description = "HSI48 divided by CFGR2.PREDIV" } } }
+PLLSRC = { bits = { lsb = 15, width = 2 }, description = "Input of PLL, changed only when PLL is off", values = { HSI_DIV2 = 0, HSI_PREDIV = { value = 1, feature = "pll_hsi", description = "HSI divided by CFGR2.PREDIV" }, HSE_PREDIV = { value = 2, description = "HSE divided by CFGR2.PREDIV" }, HSI48_PREDIV = { value = 3, feature = "hsi48", description = "HSI48 divided by CFGR2.PREDIV" } } }
 PLLXTPRE = { bits = { lsb = 17 }, description = "The same bit as bit 0 of CFGR2.PREDIV", values = { DIV1 = 0, DIV2 = 1 } }
 PLLMUL = { bits = { lsb = 18, width = 4 }, description = "Multiplier of PLL, for 16 to 48 MHz, changed only when PLL is off", values = { MUL2 = 0, MUL3 = 1, MUL4 = 2, MUL5 = 3, MUL6 = 4, MUL7 = 5, MUL8 = 6, MUL9 = 7, MUL10 = 8, MUL11 = 9, MUL12 = 10, MUL13 = 11, MUL14 = 12, MUL15 = 13, MUL16 = 14 } }
-MCO = { bits = { lsb = 24, width = 4 }, description = "Clock on pin MCO", values = { NONE = 0, HSI14 = 1, LSI = 2, LSE = 3, SYSCLK = 4, HSI = 5, HSE = 6, PLL = { value = 7, description = "Divided by PLLNODIV" }, HSI48 = 8 } }
-MCOPRE = { bits = { lsb = 28, width = 3 }, description = "Divider of MCO", values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV8 = 3, DIV16 = 4, DIV32 = 5, DIV64 = 6, DIV128 = 7 } }
-PLLNODIV = { bits = { lsb = 31 }, description = "Divider of PLL for MCO", values = { DIV2 = 0, DIV1 = 1 } }
+MCO = { bits = { lsb = 24, width = 4 }, description = "Clock on pin MCO", values = { NONE = 0, HSI14 = 1, LSI = 2, LSE = 3, SYSCLK = 4, HSI = 5, HSE = 6, PLL = { value = 7, description = "Divided by PLLNODIV, or by 2 without it" }, HSI48 = { value = 8, feature = "hsi48" } } }
+MCOPRE = { bits = { lsb = 28, width = 3 }, feature = "mco_div", description = "Divider of MCO", values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV8 = 3, DIV16 = 4, DIV32 = 5, DIV64 = 6, DIV128 = 7 } }
+PLLNODIV = { bits = { lsb = 31 }, feature = "mco_div", description = "Divider of PLL for MCO", values = { DIV2 = 0, DIV1 = 1 } }
 
 [CIR]
 description = "Interrupts: flags, enable and clear"
@@ -81,7 +114,7 @@ HSIRDYF = { bits = { lsb = 2 }, access = "read-only" }
 HSERDYF = { bits = { lsb = 3 }, access = "read-only" }
 PLLRDYF = { bits = { lsb = 4 }, access = "read-only" }
 HSI14RDYF = { bits = { lsb = 5 }, access = "read-only" }
-HSI48RDYF = { bits = { lsb = 6 }, access = "read-only" }
+HSI48RDYF = { bits = { lsb = 6 }, feature = "hsi48", access = "read-only" }
 CSSF = { bits = { lsb = 7 }, access = "read-only", description = "Failure of HSE, it is NMI" }
 LSIRDYIE = { bits = { lsb = 8 } }
 LSERDYIE = { bits = { lsb = 9 } }
@@ -89,14 +122,14 @@ HSIRDYIE = { bits = { lsb = 10 } }
 HSERDYIE = { bits = { lsb = 11 } }
 PLLRDYIE = { bits = { lsb = 12 } }
 HSI14RDYIE = { bits = { lsb = 13 } }
-HSI48RDYIE = { bits = { lsb = 14 } }
+HSI48RDYIE = { bits = { lsb = 14 }, feature = "hsi48" }
 LSIRDYC = { bits = { lsb = 16 }, access = "write-only" }
 LSERDYC = { bits = { lsb = 17 }, access = "write-only" }
 HSIRDYC = { bits = { lsb = 18 }, access = "write-only" }
 HSERDYC = { bits = { lsb = 19 }, access = "write-only" }
 PLLRDYC = { bits = { lsb = 20 }, access = "write-only" }
 HSI14RDYC = { bits = { lsb = 21 }, access = "write-only" }
-HSI48RDYC = { bits = { lsb = 22 }, access = "write-only" }
+HSI48RDYC = { bits = { lsb = 22 }, feature = "hsi48", access = "write-only" }
 CSSC = { bits = { lsb = 23 }, access = "write-only" }
 
 [APB2RSTR]
@@ -253,7 +286,7 @@ I2C1SW = { bits = { lsb = 4 }, peripheral = "I2C1", values = { HSI = 0, SYSCLK =
 CECSW = { bits = { lsb = 6 }, peripheral = "CEC", values = { HSI_DIV244 = 0, LSE = 1 } }
 USBSW = { bits = { lsb = 7 }, peripheral = "USB", values = { HSI48 = 0, PLL = 1 } }
 ADCSW = { bits = { lsb = 8 }, description = "Obsolete, clock of ADC is selected by ADC.CFGR2.CKMODE" }
-USART2SW = { bits = { lsb = 16, width = 2 }, peripheral = "USART2", values = { PCLK = 0, SYSCLK = 1, LSE = 2, HSI = 3 } }
+USART2SW = { bits = { lsb = 16, width = 2 }, feature = "usart2sw", peripheral = "USART2", values = { PCLK = 0, SYSCLK = 1, LSE = 2, HSI = 3 } }
 
 [CR2]
 description = "Control of HSI14 and HSI48"
@@ -266,6 +299,6 @@ HSI14RDY = { bits = { lsb = 1 }, access = "read-only" }
 HSI14DIS = { bits = { lsb = 2 }, description = "ADC can't turn on HSI14" }
 HSI14TRIM = { bits = { lsb = 3, width = 5 }, description = "Added to HSI14CAL" }
 HSI14CAL = { bits = { lsb = 8, width = 8 }, access = "read-only", description = "Calibration of HSI14" }
-HSI48ON = { bits = { lsb = 16 }, description = "Also turned on by USB which uses it" }
-HSI48RDY = { bits = { lsb = 17 }, access = "read-only" }
-HSI48CAL = { bits = { lsb = 24, width = 8 }, access = "read-only", description = "Calibration of HSI48" }
+HSI48ON = { bits = { lsb = 16 }, feature = "hsi48", description = "Also turned on by USB which uses it" }
+HSI48RDY = { bits = { lsb = 17 }, feature = "hsi48", access = "read-only" }
+HSI48CAL = { bits = { lsb = 24, width = 8 }, feature = "hsi48", access = "read-only", description = "Calibration of HSI48" }

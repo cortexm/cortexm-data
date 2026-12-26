@@ -99,7 +99,7 @@ measured = "DEV_ID 0x422, REV_ID 0x1003"
 [GPIOA]
 block = "gpio_v2"
 base = 0x48000000
-features = ["brr", "lckr"]
+features = ["brr", "lckr", "afr"]
 reset_value = { MODER = 0xA8000000, OSPEEDR = 0x0C000000, PUPDR = 0x64000000 }
 measured = "DEV_ID 0x422, REV_ID 0x1003"
 original = [{ svd = ["STM32F303"], reset_value = { MODER = 0x28000000, OSPEEDR = 0, PUPDR = 0x24000000 } }]
@@ -107,7 +107,7 @@ original = [{ svd = ["STM32F303"], reset_value = { MODER = 0x28000000, OSPEEDR =
 [GPIOB]
 block = "gpio_v2"
 base = 0x48000400
-features = ["brr", "lckr"]
+features = ["brr", "lckr", "afr"]
 reset_value = { MODER = 0x00000280, OSPEEDR = 0x000000C0, PUPDR = 0x00000100 }
 measured = "DEV_ID 0x422, REV_ID 0x1003"
 original = [{ svd = ["STM32F303"], reset_value = { MODER = 0, OSPEEDR = 0, PUPDR = 0 } }]
@@ -115,25 +115,25 @@ original = [{ svd = ["STM32F303"], reset_value = { MODER = 0, OSPEEDR = 0, PUPDR
 [GPIOC]
 block = "gpio_v2"
 base = 0x48000800
-features = ["brr", "lckr"]
+features = ["brr", "lckr", "afr"]
 measured = "DEV_ID 0x422, REV_ID 0x1003"
 
 [GPIOD]
 block = "gpio_v2"
 base = 0x48000C00
-features = ["brr", "lckr"]
+features = ["brr", "lckr", "afr"]
 measured = "DEV_ID 0x422, REV_ID 0x1003"
 
 [GPIOE]
 block = "gpio_v2"
 base = 0x48001000
-features = ["brr", "lckr"]
+features = ["brr", "lckr", "afr"]
 measured = "DEV_ID 0x422, REV_ID 0x1003"
 
 [GPIOF]
 block = "gpio_v2"
 base = 0x48001400
-features = ["brr", "lckr"]
+features = ["brr", "lckr", "afr"]
 measured = "DEV_ID 0x422, REV_ID 0x1003"
 
 [DMA1]

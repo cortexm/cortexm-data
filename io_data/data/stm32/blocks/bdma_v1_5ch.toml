@@ -3,14 +3,14 @@
 # Derived from SVD files STM32L476 and STM32F303 of STMicroelectronics
 # (Apache-2.0), changed: see bdma_v1.
 #
-# The same as bdma_v1, but with 5 channels (DMA2 of F3 and L1).
+# The same as bdma_v1, but with 5 channels (DMA2 of F3 and L1, DMA1 of smaller F0).
 #
 # Names, bits and constants are verified in RM0316 Rev 10, names and bits also in RM0038
-# Rev 18 (L1).
+# Rev 18 (L1), RM0091 Rev 10 (F0) and RM0360 Rev 5 (F030).
 
 include = ["bdma_v1"]
 description = "Direct memory access, 5 channels"
-ref = "RM0316 13.6, RM0038 11.4"
+ref = "RM0316 13.6, RM0038 11.4, RM0091 10.6, RM0360 10.6"
 
 # channels 6 and 7 can't be written (trial write, F303 DEV_ID 0x422, REV_ID 0x1003, L152
 # DEV_ID 0x437, REV_ID 0x1000)
@@ -18,8 +18,21 @@ ref = "RM0316 13.6, RM0038 11.4"
 svd = ["STM32F303", "STM32L152"]
 extra = ["ISR.*[67]", "IFCR.*[67]", "CCR[67]", "CNDTR[67]", "CPAR[67]", "CMAR[67]"]
 
+# the same, but only by the manuals
+[[original]]
+svd = ["STM32F0x[01]"]
+missing = ["CSELR"]
+extra = ["ISR.*[67]", "IFCR.*[67]", "CCR[67]", "CNDTR[67]", "CPAR[67]", "CMAR[67]"]
+
+# channels 6 and 7 are in the header of F091, too, CHx_* are requests of channels, they are not
+# described yet
+[[original]]
+header = ["stm32f030xc"]
+extra = ["CSELR.C[67]S", "CSELR.CH?_*"]
+
 [variants]
-f3_l1 = []
+f0_f3_l1 = []
+f030xc = ["cselr"]
 
 [ISR]
 GIF = { bits = { count = 5 } }

@@ -4,21 +4,34 @@
 # names by the manual, constants and descriptions are ours.
 #
 # In F0 it is a peripheral of APB2 with its own clock, not at 0xE0042000. Registers are
-# reset only by power on, not by a system reset. The manual has one list of peripherals
-# for all F0, STM32F07x has all of them.
+# reset only by power on, not by a system reset. Manuals have one list of peripherals for
+# all MCUs, headers of ST have only the ones which the MCU has, as here by `peripheral`.
 #
-# Names, bits and constants are verified in RM0091 Rev 10.
+# Names, bits and constants are verified in RM0091 Rev 10 and RM0360 Rev 5.
 
 description = "Debug support"
 features = []
-ref = "RM0091 32.9"
-original = [
-    { svd = ["STM32F0x2"], extra = ["IDCODE.DIV_ID"], reset_value = { IDCODE = 0 } },
-    { header = ["stm32f072xb"], name = { "APB?_FZ" = "APB*FZ" } },
-]
+ref = "RM0091 32.9, RM0360 26.9"
+
+[[original]]
+svd = ["STM32F0x[012]"]
+extra = [
+    "IDCODE.DIV_ID", "APB1_FZ.DBG_TIM[2367]_STOP", "APB1_FZ.DBG_CAN_STOP",
+    "APB2_FZ.DBG_TIM15_STOP"]
+reset_value = { IDCODE = 0 }
+
+# F0x1 has bit 4 (TIM6) with a wrong name
+[[original]]
+svd = ["STM32F0x[01]"]
+missing = ["APB1_FZ.DBG_RTC_STOP"]
+extra = ["APB1_FZ.TIM3_COUNTER_STOPPED_WHEN_CORE_IS_HALTED"]
+
+[[original]]
+header = ["stm32f0*"]
+name = { "APB?_FZ" = "APB*FZ" }
 
 [variants]
-f07x = []
+f0 = []
 
 [IDCODE]
 description = "Identification of MCU"
@@ -39,21 +52,21 @@ DBG_STANDBY = { bits = { lsb = 2 }, description = "Clocks run and power is kept 
 [APB1_FZ]
 description = "Peripherals of APB1 stopped when the core is halted"
 address_offset = 0x08
-DBG_TIM2_STOP = { bits = { lsb = 0 } }
+DBG_TIM2_STOP = { bits = { lsb = 0 }, peripheral = "TIM2" }
 DBG_TIM3_STOP = { bits = { lsb = 1 } }
-DBG_TIM6_STOP = { bits = { lsb = 4 } }
-DBG_TIM7_STOP = { bits = { lsb = 5 } }
+DBG_TIM6_STOP = { bits = { lsb = 4 }, peripheral = "TIM6" }
+DBG_TIM7_STOP = { bits = { lsb = 5 }, peripheral = "TIM7" }
 DBG_TIM14_STOP = { bits = { lsb = 8 } }
 DBG_RTC_STOP = { bits = { lsb = 10 } }
 DBG_WWDG_STOP = { bits = { lsb = 11 } }
 DBG_IWDG_STOP = { bits = { lsb = 12 } }
 DBG_I2C1_SMBUS_TIMEOUT = { bits = { lsb = 21 } }
-DBG_CAN_STOP = { bits = { lsb = 25 }, description = "Only receive registers" }
+DBG_CAN_STOP = { bits = { lsb = 25 }, peripheral = "CAN", description = "Only receive registers" }
 
 [APB2_FZ]
 description = "Peripherals of APB2 stopped when the core is halted"
 address_offset = 0x0C
 DBG_TIM1_STOP = { bits = { lsb = 11 } }
-DBG_TIM15_STOP = { bits = { lsb = 16 } }
+DBG_TIM15_STOP = { bits = { lsb = 16 }, peripheral = "TIM15" }
 DBG_TIM16_STOP = { bits = { lsb = 17 } }
 DBG_TIM17_STOP = { bits = { lsb = 18 } }

@@ -1,0 +1,93 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L476, STM32H743 and STM32F0x0 of STMicroelectronics
+# (Apache-2.0), changed: see usart_v2.
+#
+# USART of STM32F030 (F070 has the same one): usart_v2 without smartcard, IrDA, LIN, wake up
+# from Stop mode and TXFRQ. Features by table 86 of RM0360:
+#   sync: synchronous mode, not in USART6
+#   auto: auto baud rate and receiver timeout, only in USART1, in F030xC also in USART2 and
+#     USART3
+#   m1: data of 7 bits and two more modes of auto baud rate, only in F030xC and F070xB
+#   flow: RTS and CTS, not in USART5 and USART6
+#   de: driver enable, not in USART6
+#
+# TEACK and REACK are reserved in the manual, but the CMSIS header has them (unverified, F072
+# has them in all USART).
+#
+# Names, bits and constants are verified in RM0360 Rev 5, nothing was measured.
+
+include = ["usart_v2"]
+features = ["sync", "auto", "m1", "flow", "de"]
+ref = "RM0360 23.7"
+GTPR = false
+
+[variants]
+f030x6_x8 = ["sync", "auto", "flow", "de"]
+f030xc = ["sync", "auto", "m1", "flow", "de"]
+
+[CR1]
+UESM = false
+OVER8 = { feature = [] }
+DEDT = { feature = "de" }
+DEAT = { feature = "de" }
+RTOIE = { feature = "auto" }
+EOBIE = false
+M1 = { feature = "m1" }
+
+[CR2]
+LBDL = false
+LBDIE = false
+LINEN = false
+ABREN = { feature = "auto" }
+RTOEN = { feature = "auto" }
+
+[CR2.STOP]
+values = { HALF = false, ONE_AND_HALF = false }
+
+[CR2.ABRMOD]
+feature = "auto"
+values = { FRAME_7F = { value = 2, feature = "m1" }, FRAME_55 = { value = 3, feature = "m1" } }
+
+[CR3]
+IREN = false
+IRLP = false
+NACK = false
+SCEN = false
+RTSE = { feature = "flow" }
+CTSE = { feature = "flow" }
+CTSIE = { feature = "flow" }
+ONEBIT = { feature = [] }
+DEM = { feature = "de" }
+DEP = { feature = "de" }
+SCARCNT = false
+WUS = false
+WUFIE = false
+UCESM = false
+
+[RTOR]
+feature = "auto"
+BLEN = false
+
+[RQR]
+ABRRQ = { feature = "auto" }
+TXFRQ = false
+
+[ISR]
+LBDF = false
+CTSIF = { feature = "flow" }
+CTS = { feature = "flow" }
+RTOF = { feature = "auto" }
+EOBF = false
+ABRE = { feature = "auto" }
+ABRF = { feature = "auto" }
+WUF = false
+TEACK = false
+REACK = false
+
+[ICR]
+LBDCF = false
+CTSCF = { feature = "flow" }
+RTOCF = { feature = "auto" }
+EOBCF = false
+WUCF = false

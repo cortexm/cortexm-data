@@ -7,8 +7,10 @@ are just an input for import and a reference for comparison.
 Status (2026-12-26): pilot of the format is in progress on STM32F407 and
 STM32L476 (real MCUs are available for measuring). All peripherals of STM32H743
 (RAMECC is only by the manual), STM32L476, STM32F407, STM32F303xB/xC, STM32L152xE and
-STM32F072 are done and measured. All cores of MCUs in the archive `svd-stm32` are done: M0, M3,
-M4 and M7 are measured, M0+, M33 and M55 are only by manuals and headers of ARM.
+STM32F072 are done and measured. STM32F030 and STM32F031 are done only by manuals, SVD and
+headers, they will be measured when a board is available. All cores of MCUs in the archive
+`svd-stm32` are done: M0, M3, M4 and M7 are measured, M0+, M33 and M55 are only by manuals
+and headers of ARM.
 Headers for io are missing, see [Next step](#next-step).
 
 ## Why
@@ -420,6 +422,7 @@ name = { "CPUIMR?.MR*" = "IM*", "CPUEMR?.MR*" = "EM*" }
 - `access` is a list of registers with another access in the header.
 - Notes about a header of ARM are at the core table and at core blocks. A
   peripheral which only the header has is there with its name: `TPIU.*`.
+- Constant which only the header has is in `extra`, too: `"EXTICR?.EXTI*.PE"`.
 - Interrupts are at the chip as `irq.NAME`, also `unused`: macros without any
   register. All names are in upper case there (`irq.DMA?_STR?`).
 - Blocks which include another one take over its notes, but own `original`
@@ -568,9 +571,9 @@ CMSIS headers against our reviewed data of H743:
 - Header of F407 has a wrong position of `ETH.PTPTSSR.TSSO` and `TSTTR` (bits 4
   and 5, they are at 0 and 1), and no `PTPPPSCR`.
 - All differences have notes: 1 069 of H743 (773 are only names), 195 of F407, 575 of
-  L476, 383 of F303xC, 264 of L152xE and 365 of F072. Most names follow a few rules
-  (`MR*` is `IM*`, no number of the bank in FLASH), so notes at blocks and at the chip
-  are enough for all of them.
+  L476, 383 of F303xC, 264 of L152xE, 365 of F072, 277 of F031 and 282, 284 and 350 of
+  F030x6, x8 and xC. Most names follow a few rules (`MR*` is `IM*`, no number of the bank
+  in FLASH), so notes at blocks and at the chip are enough for all of them.
 
 COMP, OPAMP, CEC, CRS and JPEG are not in the table either. `tools/draft.py` and
 `tools/manual.py` don't recognize registers of OPAMP (`OPAMP1_CSR`, the number
@@ -992,6 +995,34 @@ verifies the format before other peripherals are imported.
    - Option bytes were only read. Levels of `PWR.CR.PLS` are only in the datasheet (DS9826).
    - Errata is ES0223. `CAN.MCR.TTCM` must stay 0, the time triggered mode isn't supported
      (2.14.1), and `LCKR` bits 7:0 lock also bits 15:8 of `OTYPER` (2.2.2).
+11. All peripherals of STM32F031 and STM32F030 are done, **not measured**, no board is
+   available. By RM0091 (F031), RM0360 (F030), datasheets DocID025743 and DS9773, SVD files
+   `STM32F0x1` and `STM32F0x0` and CMSIS headers, all differences have notes. New blocks have
+   suffix `_f03` (both of them) or `_f030`.
+   - The name STM32F030 is shared by three different MCUs: x4 and x6 (DEV_ID 0x444), x8
+     (0x440) and xC (0x442). There is one SVD file for all of them and for F070, CMSIS has a
+     header for each. STM32F031 has DEV_ID 0x444, too, so probably it is the same silicon as
+     STM32F030x6.
+   - F031 doesn't have wake up timer and tamper 3 of RTC, `CRC.POL`, 7 bits of data in USART
+     and pins WKUP3 to WKUP8. F030 also doesn't have PVD, VBAT, backup registers of RTC,
+     I2S, wake up from Stop mode by I2C and USART, smartcard, IrDA and LIN. F030xC has the
+     wake up timer and `DMA1.CSELR` instead of remaps in SYSCFG.
+   - Errata is ES0236 (F031) and ES0219 (F030), both have the same problem of `LCKR` and
+     `OTYPER` as F072.
+   - To be tested on a board, sources contradict each other or are doubtful:
+     - all reset values by `... -m tools.measure STM32F030x6 '.*'`, mainly `USART.ISR` (the
+       manual has 0x020000C0, our data 0xC0 as measured on F072), `EXTI.IMR` and
+       `ADC.CFGR2` (bit 12 is always 1 on F072)
+     - TIM7 of F030xC: RM0360 has its bits in RCC and its interrupt only for F070xB
+     - `SYSCFG.CFGR1.I2C2_FMP` of F030xC: it is in RM0360 9.1.1, not in its table 68 and in
+       the header, our data don't have it
+     - `ISR.TEACK` and `ISR.REACK` of USART in F030: only in the header
+     - `CR2` of TIM6 and TIM7 in F030: only in the header and SVD
+     - GPIOD of F030x6: only in the header
+     - `AFRL` and `AFRH` of GPIOC and GPIOD in F030xC: in RM0360 8.1, not in its register
+       map
+     - pins WKUP of F031, wake up lines 23 and 25 of EXTI in F030
+     - whether F030x6 has what only F031 should have (TIM2, PVD, backup registers, I2S)
 
 The hardest will be TIM, ADC and RCC (RCC is different on almost every series).
 

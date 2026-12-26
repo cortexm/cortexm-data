@@ -56,7 +56,8 @@ for IMR1.MR5). It can be also a list, when the header has more names. Names are
 in upper case, item of an array in the header has its index at the end
 (DIEPTXF8). At a chip or a core the peripheral is before the register, for
 `extra` also the one from the header, when we don't have it (TPIU.*). Interrupts
-are `irq.NAME`. There are no notes for `value`, nobody needed them.
+are `irq.NAME`. Constant which only the header has is `extra`, too, as
+REGISTER.FIELD.CONSTANT. There is no note for a constant with another value.
 """
 
 import argparse
@@ -417,7 +418,11 @@ def _header_fields(header, prefixes, owners):
 
 
 def _compare_values(header, prefixes, names, key, ours):
-    """Texts of constants with another value, and values which we don't have"""
+    """Constants with another value, and values which we don't have
+
+    List of (text, names), names are FIELD.CONSTANT for a note, only for values
+    which we don't have.
+    """
     result = []
     lsb, width = key
     for prefix in prefixes:
@@ -428,11 +433,13 @@ def _compare_values(header, prefixes, names, key, ours):
                 value >>= lsb
                 if name.upper() in ours:
                     if ours[name.upper()] != value:
-                        result.append(
+                        result.append((
                             f"{field}.{name} {value},"
-                            f" ours {ours[name.upper()]}")
+                            f" ours {ours[name.upper()]}", ()))
                 elif ours and value not in ours.values():
-                    result.append(f"{field}.{name} {value}, not in ours")
+                    result.append((
+                        f"{field}.{name} {value}, not in ours",
+                        (f"{field}.{name.upper()}",)))
     return result
 
 
@@ -480,9 +487,10 @@ def _compare_fields(chip, header):
                     f"{key}: {' '.join(sorted(names))},"
                     f" ours {' '.join(sorted(ours[key]))}",
                     group.items(ours[key]), frozenset(names))
-            for text in _compare_values(
+            for text, constants in _compare_values(
                     header, group_prefixes, names, key, group.values[key]):
-                yield Difference('value', peripheral, where, text)
+                yield Difference(
+                    'value', peripheral, where, text, group.items(constants))
         extra = {
             key: names for key, names in fields.items() if key not in ours}
         # some of our instances can have another width: DSIZE of SPI4, CNT of TIM3
@@ -682,6 +690,9 @@ def _covers(note, difference, name):
             fnmatch.fnmatchcase(name, pattern) and difference.header == (
                 bits.get('lsb', lsb), bits.get('width', width))
             for pattern, bits in note.get('bits', {}).items())
+    if kind == 'value':
+        # constant which only the header has
+        kind = 'extra'
     return any(
         fnmatch.fnmatchcase(name, pattern) for pattern in note.get(kind, ()))
 

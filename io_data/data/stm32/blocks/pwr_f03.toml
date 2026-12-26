@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F0x0, STM32F0x1 and STM32F0x2 of STMicroelectronics
+# (Apache-2.0), changed: see pwr_f0.
+#
+# PWR of STM32F03x and STM32F030: pwr_f0 with less pins WKUP. Features:
+#   pvd: PVD and VREFINTRDY, not in F030 (RM0360 6.4)
+#   wkup: pins WKUP4 to WKUP7, only in F030xC and F070xB, other ones have only WKUP1 and
+#     WKUP2
+#
+# Names and bits are verified in RM0091 Rev 10 and RM0360 Rev 5, nothing was measured. RM0091
+# doesn't say which pins WKUP F03x has, they are by DocID025743 (F031) and the CMSIS header.
+
+include = ["pwr_f0"]
+features = ["pvd", "wkup"]
+ref = "RM0091 5.4, RM0360 6.4"
+
+[[original]]
+svd = ["STM32F0x[01]"]
+extra = ["CSR.EWUP[3-8]"]
+access = { "CR.CWUF" = "read-write", "CR.CSBF" = "read-write" }
+
+[[original]]
+header = ["stm32f03*"]
+name = { "CSR.VREFINTRDY" = "VREFINTRDYF" }
+
+[variants]
+f03x = ["pvd"]
+f030x6_x8 = []
+f030xc = ["wkup"]
+
+[CR]
+PVDE = { feature = "pvd" }
+PLS = { feature = "pvd" }
+
+[CSR]
+PVDO = { feature = "pvd" }
+VREFINTRDY = { feature = "pvd" }
+EWUP = { bits = { count = 2 } }
+EWUP4 = { bits = { lsb = 11 }, feature = "wkup", description = "Pin WKUP4 wakes up from Standby mode" }
+EWUP5 = { bits = { lsb = 12 }, feature = "wkup", description = "Pin WKUP5 wakes up from Standby mode" }
+EWUP6 = { bits = { lsb = 13 }, feature = "wkup", description = "Pin WKUP6 wakes up from Standby mode" }
+EWUP7 = { bits = { lsb = 14 }, feature = "wkup", description = "Pin WKUP7 wakes up from Standby mode" }

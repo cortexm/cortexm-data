@@ -169,7 +169,7 @@ class TestCells(unittest.TestCase):
         """Chip only for some sizes of FLASH doesn't finish the line"""
         def chip(name, svd, incomplete=False):
             return types.SimpleNamespace(
-                name=name, svd=svd, incomplete=incomplete)
+                name=name, svd=svd, incomplete=incomplete, description=name)
         for chips, svd, expected in (
                 ([], {'A'}, '·'),
                 ([chip('OTHER', 'OTHER')], {'A'}, '·'),
@@ -184,6 +184,22 @@ class TestCells(unittest.TestCase):
                 ([chip('A_1', 'A_1'), chip('A_2', 'A_2')], {'A_1', 'A_2'}, '✓')):
             with self.subTest(chips=chips, svd=svd):
                 line = matrix.Line('A', 'A', svd=svd)
+                self.assertEqual(matrix.state_of(line, chips), expected)
+
+    def test_state_by_flash(self):
+        """The line is done when chips have all its sizes of FLASH"""
+        def chip(name, description, incomplete=False):
+            return types.SimpleNamespace(
+                name=name, svd='Fx0', incomplete=incomplete,
+                description=description)
+        small = chip('Ax6', 'Ax4, Ax6')
+        for chips, expected in (
+                ([small], '◐'),
+                ([small, chip('AxC', 'AxC')], '✓'),
+                ([small, chip('AxC', 'AxC', incomplete=True)], '◐'),
+                ([small, chip('BxC', 'BxC')], '◐')):
+            with self.subTest(chips=chips):
+                line = matrix.Line('A', 'A', flash={'4', '6', 'C'}, svd={'Fx0'})
                 self.assertEqual(matrix.state_of(line, chips), expected)
 
     def test_ranks(self):

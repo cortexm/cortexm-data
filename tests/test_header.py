@@ -338,6 +338,18 @@ class TestNotes(unittest.TestCase):
         self.assertEqual(
             self._unknown('extra = ["CR.OCM_*"]', block=block), ['missing'])
 
+    def test_constant(self):
+        """Only a constant which we don't have can have a note"""
+        for new, note, unknown in (
+                ('BY8 = 3', 'CR.DIV.BY4', []),
+                ('BY8 = 3', 'C?.D*.BY?', []),
+                ('BY8 = 3', 'CR.DIV', ['value']),
+                ('BY4 = 3', 'CR.DIV.BY4', ['value'])):
+            self.assertEqual(
+                self._unknown(
+                    f'extra = ["{note}"]',
+                    block=BLOCK.replace('BY4 = 2', new)), unknown, note)
+
     def test_missing_register(self):
         """All registers of an array must be described"""
         block = BLOCK.replace(

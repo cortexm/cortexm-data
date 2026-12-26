@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743, STM32F303, STM32F0x0 and STM32F0x1 of
+# STMicroelectronics (Apache-2.0), changed: see rtc_v2.
+#
+# RTC of STM32F03x and STM32F030: the same as rtc_v2_f0, but without tamper 3. Features:
+#   wut: wake up timer, only in F030xC (RM0360 21.7, RM0091 25.7)
+#   bkp: 5 backup registers, not in F030
+#
+# Names, bits and constants are verified in RM0091 Rev 10 and RM0360 Rev 5, nothing was
+# measured.
+
+include = ["rtc_v2_f3"]
+features = ["wut", "bkp"]
+ref = "RM0091 25.7, RM0360 21.7"
+ALRMBR = false
+ALRMBSSR = false
+
+[[original]]
+svd = ["STM32F0x[01]"]
+missing = ["CR.WUCKSEL", "CR.WUTE", "CR.WUTIE", "ISR.WUTWF", "ISR.WUTF", "WUTR"]
+extra = ["BKP?R"]
+access = { "ISR.SHPF" = "read-write" }
+name = { "TAFCR.TAMP2TRG" = "TAMP2_TRG", "TAFCR.TAMPP*" = "TAMP_P*" }
+
+[variants]
+f03x = ["bkp"]
+f030x6_x8 = []
+f030xc = ["wut"]
+
+[CR]
+WUCKSEL = { feature = "wut" }
+ALRBE = false
+WUTE = { feature = "wut" }
+ALRBIE = false
+WUTIE = { feature = "wut" }
+
+[CR.OSEL]
+values = { ALARM_B = false, WAKE_UP = { value = 3, feature = "wut" } }
+
+[ISR]
+ALRBWF = false
+WUTWF = { feature = "wut" }
+ALRBF = false
+WUTF = { feature = "wut" }
+TAMPxF = { bits = { count = 2 } }
+
+[WUTR]
+feature = "wut"
+
+[TAFCR]
+TAMPxE = { bits = { lsb = [0, 3] } }
+TAMPxTRG = { bits = { lsb = [1, 4] } }
+
+[BKPxR]
+count = 5
+feature = "bkp"

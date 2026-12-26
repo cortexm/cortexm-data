@@ -1,0 +1,87 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F0x0 of STMicroelectronics (Apache-2.0), changed:
+# see STM32F030x6.
+#
+# STM32F030xC (DEV_ID 0x442, the same as STM32F091): STM32F030x8 with TIM7, USART3 to
+# USART6, wake up timer of RTC and free mapping of DMA requests (DMA1.CSELR). RM0360 has it
+# also as STM32F030xB in 8.1.
+#
+# RM0360 has TIM7EN and TIM7RST of RCC and interrupt 18 only for F070xB, but its chapter 15,
+# DS9773 and the CMSIS header have TIM7 here, too (unverified).
+#
+# Nothing was measured, everything is only by RM0360 Rev 5, DS9773 Rev 5 and the CMSIS
+# header.
+
+include = ["STM32F030x8"]
+description = "STM32F030xC"
+
+[RCC]
+features = ["pll_hsi", "mco_div"]
+
+[PWR]
+features = ["wkup"]
+
+[SYSCFG]
+features = ["fmp"]
+
+[EXTI]
+features = ["wut"]
+reset_value = { IMR = 0x7F840000 }
+
+[DBGMCU]
+reset_value = { IDCODE = 0x00000442 }
+
+# AFRL and AFRH of ports C and D are only here (RM0360 8.1), but its register map has them
+# only in ports A and B
+[GPIOC]
+features = ["brr", "afr"]
+
+[GPIOD]
+features = ["brr", "afr"]
+
+[DMA1]
+features = ["cselr"]
+
+[USART1]
+features = ["sync", "auto", "m1", "flow", "de"]
+
+[USART2]
+features = ["sync", "auto", "m1", "flow", "de"]
+
+[USART3]
+block = "usart_v2_f030"
+base = 0x40004800
+features = ["sync", "auto", "m1", "flow", "de"]
+irq = { USART3_4_5_6 = 29 }
+
+[USART4]
+block = "usart_v2_f030"
+base = 0x40004C00
+features = ["sync", "m1", "flow", "de"]
+irq = { USART3_4_5_6 = 29 }
+original = [{ svd = ["STM32F0x0"], irq = {} }]
+
+[USART5]
+block = "usart_v2_f030"
+base = 0x40005000
+features = ["sync", "m1", "de"]
+irq = { USART3_4_5_6 = 29 }
+original = [{ svd = ["STM32F0x0"], irq = {} }]
+
+[USART6]
+block = "usart_v2_f030"
+base = 0x40011400
+features = ["m1"]
+irq = { USART3_4_5_6 = 29 }
+original = [{ svd = ["STM32F0x0"], irq = {} }]
+
+[TIM7]
+block = "tim_v1_basic_f030"
+base = 0x40001400
+features = ["dma"]
+irq = { TIM7 = 18 }
+original = [{ svd = ["STM32F0x0"], irq = {} }]
+
+[RTC]
+features = ["wut"]

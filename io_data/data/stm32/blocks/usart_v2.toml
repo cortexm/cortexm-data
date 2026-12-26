@@ -6,7 +6,8 @@
 #
 # The second generation: the same as usart_v3, only without FIFO, prescaler and
 # synchronous slave. F7 and L0 have it, too, it is not verified in their manuals yet. The
-# one of F303xB and xC is usart_v2_f3, F0 has usart_v2_f0 and usart_v2_f0_basic.
+# one of F303xB and xC is usart_v2_f3, F0 has usart_v2_f0, usart_v2_f0_basic, usart_v2_f03
+# and usart_v2_f030.
 #
 # L49x and L4Ax have also TCBGT and its bits (smartcard).
 #
@@ -52,16 +53,17 @@ missing = ["BRR.BRR"]
 extra = ["BRR.DIV_FRACTION", "BRR.DIV_MANTISSA"]
 name = { "CR2.ABRMOD" = "ABRMODE" }
 
-# F0 has usart_v2_f0 and usart_v2_f0_basic, both take over these notes. USART3 and USART4
-# are the same as USART1 in SVD, so they have also what doesn't exist there.
+# Blocks of F0 take over these notes. All USART are the same in SVD, so they have also what
+# doesn't exist there.
 [[original]]
-svd = ["STM32F0x2"]
+svd = ["STM32F0x[012]"]
 extra = [
-    "CR1.UESM", "CR1.RTOIE", "CR1.EOBIE", "CR2.LBDL", "CR2.LBDIE", "CR2.LINEN",
-    "CR2.ABREN", "CR2.ABRMOD", "CR2.RTOEN", "CR2.ADD4", "CR3.IREN", "CR3.IRLP",
+    "CR1.M1", "CR2.LBCL", "CR2.CP*", "CR2.CLKEN", "CR3.RTSE", "CR3.CTS*", "ISR.CTS*",
+    "ISR.[TR]EACK", "RQR.TXFRQ", "ICR.CTSCF", "CR1.UESM", "CR1.RTOIE", "CR1.EOBIE",
+    "CR2.LBDL", "CR2.LBDIE", "CR2.LINEN", "CR2.ABREN", "CR2.ABRMOD", "CR2.RTOEN", "CR2.ADD4", "CR3.IREN", "CR3.IRLP",
     "CR3.NACK", "CR3.SCEN", "CR3.SCARCNT", "CR3.WUS", "CR3.WUFIE", "BRR.DIV_MANTISSA",
-    "GTPR", "RTOR", "RQR.ABRRQ", "ISR.LBDF", "ISR.RTOF", "ISR.EOBF", "ISR.ABR[EF]",
-    "ISR.WUF", "ICR.LBDCF", "ICR.RTOCF", "ICR.EOBCF", "ICR.WUCF"]
+    "CR1.DE?T", "CR3.DE[MP]", "GTPR", "RTOR", "RTOR.BLEN", "RQR.ABRRQ", "ISR.LBDF",
+    "ISR.RTOF", "ISR.EOBF", "ISR.ABR[EF]", "ISR.WUF", "ICR.LBDCF", "ICR.RTOCF", "ICR.EOBCF", "ICR.WUCF"]
 width = { "CR2.ADD" = 4, "BRR.BRR" = 4 }
 access = { RQR = "read-write", ICR = "read-write" }
 
@@ -74,15 +76,17 @@ access = { RQR = "read-write", ICR = "read-write" }
 
 # bit 25 of ISR isn't described and it isn't 1 (measured, DEV_ID 0x448, REV_ID 0x2001)
 [[original]]
-ref = "RM0091 27.8.8, 27.8.9"
+ref = "RM0091 27.8.8, 27.8.9, RM0360 23.7.7, 23.7.8"
 name = { "ISR.NE" = "NF", "ICR.NECF" = "NCF" }
 reset_value = { ISR = 0x020000C0 }
 
+# the header of F030 has flags and bits of smartcard which the manual has reserved
 [[original]]
-header = ["stm32f072xb"]
+header = ["stm32f0*"]
 missing = ["BRR.BRR"]
-extra = ["BRR.DIV_FRACTION", "BRR.DIV_MANTISSA"]
-name = { "CR2.ABRMOD" = "ABRMODE", "ICR.NECF" = "NCF" }
+extra = [
+    "BRR.DIV_FRACTION", "BRR.DIV_MANTISSA", "ISR.[TR]EACK", "CR1.EOBIE", "RTOR.BLEN", "GTPR"]
+name = { "CR1.M0" = ["M0", "M"], "CR2.ABRMOD" = "ABRMODE", "ICR.NECF" = "NCF" }
 
 [variants]
 l4 = ["uart", "sync", "smartcard"]

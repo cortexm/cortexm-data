@@ -1,0 +1,59 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F0x0 of STMicroelectronics (Apache-2.0), changed:
+# see STM32F030x6.
+#
+# STM32F030x8 (DEV_ID 0x440): STM32F030x6 with more peripherals, but without fast mode plus
+# of I2C pins and without the divider of MCO.
+#
+# Nothing was measured, everything is only by RM0360 Rev 5, DS9773 Rev 5 and the CMSIS
+# header.
+
+include = ["STM32F030x6"]
+description = "STM32F030x8"
+
+[RCC]
+features = []
+
+[SYSCFG]
+features = ["dma_rmp"]
+
+[EXTI]
+reset_value = { IMR = 0x0F940000 }
+
+[DBGMCU]
+reset_value = { IDCODE = 0x00000440 }
+
+# only pin 2
+[GPIOD]
+block = "gpio_v2"
+base = 0x48000C00
+features = ["brr"]
+
+[USART2]
+block = "usart_v2_f030"
+base = 0x40004400
+features = ["sync", "flow", "de"]
+irq = { USART2 = 28 }
+
+[TIM6]
+block = "tim_v1_basic_f030"
+base = 0x40001000
+features = ["dma"]
+irq = { TIM6 = 17 }
+
+[TIM15]
+block = "tim_v1_2ch_break"
+base = 0x40014000
+features = ["ch1", "ch2", "slave", "trgo", "dma", "dma_ch2", "break"]
+irq = { TIM15 = 20 }
+
+[I2C2]
+block = "i2c_v2"
+base = 0x40005800
+irq = { I2C2 = 24 }
+
+[SPI2]
+block = "spi_v2"
+base = 0x40003800
+irq = { SPI2 = 26 }

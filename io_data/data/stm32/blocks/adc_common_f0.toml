@@ -5,18 +5,23 @@
 #
 # Internal channels of ADC of F0, it is at offset 0x308 from ADC.
 #
-# Names and bits are verified in RM0091 Rev 10.
+# Names and bits are verified in RM0091 Rev 10 and RM0360 Rev 5.
+#
+# Features:
+#   vbat: channel 18, not in F030 and F070
 
 description = "Common registers of ADC"
-features = []
-ref = "RM0091 13.11.10"
+features = ["vbat"]
+ref = "RM0091 13.11.10, RM0360 12.10.10"
+original = [{ svd = ["STM32F0x0"], extra = ["CCR.VBATEN"] }]
 
 [variants]
-f0 = []
+f0 = ["vbat"]
+f030 = []
 
 [CCR]
 description = "Internal channels, written only when ADSTART is 0"
 address_offset = 0x00
 VREFEN = { bits = { lsb = 22 }, description = "Internal reference voltage" }
 TSEN = { bits = { lsb = 23 }, description = "Temperature sensor" }
-VBATEN = { bits = { lsb = 24 }, description = "Half of VBAT" }
+VBATEN = { bits = { lsb = 24 }, feature = "vbat", description = "Half of VBAT" }

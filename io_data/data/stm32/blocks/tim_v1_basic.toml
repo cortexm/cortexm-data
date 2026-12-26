@@ -3,7 +3,8 @@
 # Derived from SVD files STM32H743 and STM32F407 of STMicroelectronics
 # (Apache-2.0), changed: see tim_v2.
 #
-# The same as tim_v1, but without channels, mostly as a trigger of DAC.
+# The same as tim_v1, but without channels, mostly as a trigger of DAC. F030 has
+# tim_v1_basic_f030.
 
 include = ["tim_v1"]
 description = "Timer, basic"

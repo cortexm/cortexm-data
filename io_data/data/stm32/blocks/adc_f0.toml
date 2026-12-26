@@ -6,22 +6,27 @@
 # 12 bit ADC of F0. It has no list of a sequence, selected channels are converted by their
 # numbers, and one sampling time for all of them. CCR is in adc_common_f0.
 #
-# Names, bits and constants are verified in RM0091 Rev 10.
+# Names, bits and constants are verified in RM0091 Rev 10 and RM0360 Rev 5. Both of them
+# have triggers by TIM2 and TIM15 for all F0, also for the ones without these timers.
+#
+# Features:
+#   vbat: channel 18, not in F030 and F070
 
 description = "Analog to digital converter"
-features = []
-ref = "RM0091 13.11"
+features = ["vbat"]
+ref = "RM0091 13.11, RM0360 12.10"
 
 # SVD describes an older version of CFGR2
 [[original]]
-svd = ["STM32F0x2"]
-extra = ["CFGR2.JITOFF_D4"]
+svd = ["STM32F0x[012]"]
+extra = ["CFGR2.JITOFF_D4", "CHSELR.CHSEL18"]
 width = { "CFGR2.CKMODE" = 1 }
 reset_value = { CFGR2 = 0x8000, TR = 0x0FFF }
 name = { "CFGR1.WAIT" = "AUTDLY", "CFGR2.CKMODE" = "JITOFF_D2", "SMPR.SMP" = "SMPR" }
 
 [[original]]
-header = ["stm32f072xb"]
+header = ["stm32f0*"]
+extra = ["CHSELR.CHSEL18"]
 
 [original.name]
 "ISR.AWD" = "AWD1"
@@ -30,7 +35,8 @@ header = ["stm32f072xb"]
 "TR.?T" = "*T1"
 
 [variants]
-f0 = []
+f0 = ["vbat"]
+f030 = []
 
 [ISR]
 description = "Flags, cleared by writing 1"
@@ -104,7 +110,8 @@ HT = { bits = { lsb = 16, width = 12 }, description = "Higher threshold" }
 [CHSELR]
 description = "Converted channels, 16 is temperature sensor, 17 VREFINT and 18 VBAT"
 address_offset = 0x28
-CHSEL = { bits = { lsb = 0, count = 19 } }
+CHSEL = { bits = { lsb = 0, count = 18 } }
+CHSEL18 = { bits = { lsb = 18 }, feature = "vbat" }
 
 [DR]
 description = "Converted data"

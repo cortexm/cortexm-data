@@ -7,14 +7,14 @@
 # off after reset. Pages have 2 KB in F07x and F09x, 1 KB in smaller ones. F04x and F09x
 # have also options BOOT_SEL and NBOOT0.
 #
-# Names, bits and constants are verified in RM0091 Rev 10.
+# Names, bits and constants are verified in RM0091 Rev 10 and RM0360 Rev 5.
 
 include = ["flash_f3"]
-ref = "RM0091 3.5"
+ref = "RM0091 3.5, RM0360 3.5"
 
 # NBOOT0 and BOOT_SEL are only in F04x and F09x
 [[original]]
-svd = ["STM32F0x2"]
+svd = ["STM32F0x[012]"]
 extra = ["OBR.NBOOT0", "OBR.BOOT_SEL"]
 reset_value = { ACR = 0x30, OBR = 0x03FFFFF2 }
 
@@ -23,10 +23,11 @@ reset_value = { ACR = 0x30, OBR = 0x03FFFFF2 }
 "OPTKEYR.OPTKEY" = "OPTKEYR"
 "SR.WRPRTERR" = "WRPRT"
 "CR.OBL_LAUNCH" = "FORCE_OPTLOAD"
+"OBR.RAM_PARITY_CHECK" = ["RAM_PARITY_CHECK", "RAM_PARITY_CHECK_"]
 
 # all 32 bits of WRP are used by 128 KB
 [[original]]
-header = ["stm32f072xb"]
+header = ["stm32f0*"]
 missing = ["OBR.RDPRT"]
 extra = ["OBR.RDPRT[12]", "OBR.USER", "OBR.USER_5_3"]
 bits = { "ACR.LATENCY" = { width = 1 }, "WRPR.WRP" = { width = 16 } }
@@ -38,7 +39,7 @@ bits = { "ACR.LATENCY" = { width = 1 }, "WRPR.WRP" = { width = 16 } }
 "OBR.WDG_SW" = "IWDG_SW"
 
 [variants]
-f07x = []
+f0 = []
 
 [ACR]
 reset_value = 0

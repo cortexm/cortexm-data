@@ -13,6 +13,7 @@
 #   tim_v1_itr2                                    TIM3
 #   tim_v1_advanced   TIM1, TIM8                                  TIM1
 #   tim_v1_basic      TIM6, TIM7                   TIM6, TIM7     TIM6, TIM7
+#   tim_v1_basic_f030                                             TIM6, TIM7 of F030
 #   tim_v1_1ch        TIM10, TIM11, TIM13, TIM14
 #   tim_v1_1ch_f0                                                 TIM14
 #   tim_v1_1ch_l1                                  TIM10, TIM11
@@ -25,11 +26,12 @@
 # only in TIM2 to TIM4 of L1 and in TIM1 to TIM3 of F0.
 #
 # Names, bits and constants are verified in RM0090 Rev 23, names and bits also in RM0038
-# Rev 18 (L1) and RM0091 Rev 10 (F0). Which timer has what also by trial writes (F407
-# REV_ID 0x1001, L152 DEV_ID 0x437, REV_ID 0x1000, F072 DEV_ID 0x448, REV_ID 0x2001).
+# Rev 18 (L1), RM0091 Rev 10 (F0) and RM0360 Rev 5 (F030). Which timer has what also by
+# trial writes (F407 REV_ID 0x1001, L152 DEV_ID 0x437, REV_ID 0x1000, F072 DEV_ID 0x448,
+# REV_ID 0x2001).
 
 include = ["tim_v2"]
-ref = "RM0090 17.4, 18.4, 19.4, 19.5, 20.4, RM0038 17.4, 18.4, 18.5, 19.4, RM0091 17.4, 18.4, 21.4"
+ref = "RM0090 17.4, 18.4, 19.4, 19.5, 20.4, RM0038 17.4, 18.4, 18.5, 19.4, RM0091 17.4, 18.4, 21.4, RM0360 13.4, 14.4"
 OR1 = false
 OR2 = false
 OR3 = false
@@ -63,13 +65,14 @@ access = { EGR = "read-write" }
 reset_value = { ARR = 0 }
 name = { "CCMR1_INPUT.IC1PSC" = "ICPCS", "CCMR1_INPUT.IC2PSC" = "IC2PCS", "CCR3.CCR3" = "CCR1", "CCR4.CCR4" = "CCR1" }
 
-# COMDE is about TIM2 and TIM3, triggers about TIM16 and TIM17
+# COMDE is about TIM2 and TIM3, triggers about TIM16 and TIM17, CR2 about TIM6 and TIM7 of
+# F030
 [[original]]
-svd = ["STM32F0x2"]
+svd = ["STM32F0x[012]"]
 missing = ["SMCR.OCCS", "CCER.CC4NP"]
 extra = [
     "DIER.COMDE", "DIER.TIE", "DIER.TDE", "SR.TIF", "EGR.TG", "CNT.CNT_H", "ARR.ARR_H",
-    "CCR?.CCR?_H"]
+    "CCR?.CCR?_H", "CR2"]
 reset_value = { ARR = 0 }
 width = { "CNT.CNT" = 16, "ARR.ARR" = 16, "CCR?.CCR?" = 16, "DMAR.DMAB" = 16 }
 
@@ -80,6 +83,11 @@ width = { "CNT.CNT" = 16, "ARR.ARR" = 16, "CCR?.CCR?" = 16, "DMAR.DMAB" = 16 }
 "CCR?.CCR?" = "CCR*_L"
 "DMAR.DMAB" = "DMAR"
 "OR.TI1_RMP" = "RMP"
+
+# F030 doesn't have TIM2 with 32 bits, but its header has the same macros
+[[original]]
+header = ["stm32f030x*"]
+bits = { "CNT.CNT" = { width = 32 }, "ARR.ARR" = { width = 32 } }
 
 # OR is one for all timers
 [[original]]
