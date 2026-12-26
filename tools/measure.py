@@ -27,7 +27,7 @@ import argparse
 import re
 import sys
 
-from cortexm_data import reader as _reader
+from io_data import reader as _reader
 
 # peripherals of the core which are enabled by TRCENA, not by RCC
 _TRACE = ('DWT', 'ITM')

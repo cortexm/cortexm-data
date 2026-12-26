@@ -2,7 +2,7 @@
 
 import xml.etree.ElementTree as ET
 
-from cortexm_data import svd as _svd
+from io_data import svd as _svd
 
 _SCHEMA = 'CMSIS-SVD.xsd'
 

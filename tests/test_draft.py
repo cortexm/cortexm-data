@@ -1,8 +1,8 @@
 import tomllib
 import unittest
 
-from cortexm_data import reader as _reader
-from cortexm_data import svd as _svd
+from io_data import reader as _reader
+from io_data import svd as _svd
 from tools import draft as _draft
 from tools import manual as _manual
 

@@ -1,4 +1,4 @@
-# cortexm-data
+# io-data
 
 Register, peripheral and MCU data for ARM Cortex-M microcontrollers: each
 peripheral is described once, MCUs refer to it.
@@ -7,8 +7,9 @@ Used by [pyswd](https://github.com/cortexm/pyswd) (SWD debugger) and
 [io](https://github.com/cortexm/io) (C++ register library), SVD files for other
 tools can be exported.
 
-**Under construction**, there is no data yet. Design is described in
-[CLAUDE.md](https://github.com/cortexm/cortexm-data/blob/main/CLAUDE.md).
+**Under construction**, there are data of STM32H743 and a part of STM32F407 and
+STM32L476. Design is described in
+[CLAUDE.md](https://github.com/cortexm/io-data/blob/main/CLAUDE.md).
 
 ## License
 

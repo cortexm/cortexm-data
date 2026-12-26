@@ -3,7 +3,7 @@ requires = ["setuptools>=77", "setuptools-scm"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "cortexm-data"
+name = "io-data"
 dynamic = ["version"]
 description = "Register, peripheral and MCU data for ARM Cortex-M microcontrollers"
 readme = "README.md"
@@ -24,16 +24,16 @@ classifiers = [
 dependencies = []
 
 [project.scripts]
-cortexm-data = "cortexm_data.cli:main"
+io-data = "io_data.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/cortexm/cortexm-data"
+Homepage = "https://github.com/cortexm/io-data"
 
 [tool.setuptools.packages.find]
-include = ["cortexm_data*"]
+include = ["io_data*"]
 
 [tool.setuptools.package-data]
-cortexm_data = ["data/**/*.toml"]
+io_data = ["data/**/*.toml"]
 
 [tool.setuptools_scm]
 fallback_version = "0.0.0"

@@ -5,10 +5,10 @@ import tempfile
 import unittest
 from unittest import mock
 
-from cortexm_data import cli as _cli
-from cortexm_data import export as _export
-from cortexm_data import reader as _reader
-from cortexm_data import svd as _svd
+from io_data import cli as _cli
+from io_data import export as _export
+from io_data import reader as _reader
+from io_data import svd as _svd
 from tools import cmsis as _cmsis
 from tools import header as _header
 

@@ -2,7 +2,7 @@ import tomllib
 import types
 import unittest
 
-from cortexm_data import reader as _reader
+from io_data import reader as _reader
 from tools import measure as _measure
 
 BLOCK = '''

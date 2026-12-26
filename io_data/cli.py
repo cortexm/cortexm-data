@@ -1,11 +1,11 @@
-"""Command line: cortexm-data"""
+"""Command line: io-data"""
 
 import argparse
 import sys
 
-from cortexm_data import export as _export
-from cortexm_data import reader as _reader
-from cortexm_data import svd as _svd
+from io_data import export as _export
+from io_data import reader as _reader
+from io_data import svd as _svd
 
 
 def _print_chip(chip):
@@ -39,7 +39,7 @@ def _print_chip(chip):
 def main(arguments=None):
     """Entry point of the command"""
     parser = argparse.ArgumentParser(
-        prog='cortexm-data', description="Data for ARM Cortex-M MCUs")
+        prog='io-data', description="Data for ARM Cortex-M MCUs")
     commands = parser.add_subparsers(dest='command', required=True)
     commands.add_parser('list', help="list of chips")
     command = commands.add_parser(

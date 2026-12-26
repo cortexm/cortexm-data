@@ -1,4 +1,4 @@
-# cortexm-data
+# io-data
 
 Register, peripheral and MCU data for ARM Cortex-M microcontrollers, in our
 own format. This repository is the **only source of truth**: vendor SVD files
@@ -21,10 +21,10 @@ correctly, and MCUs should only refer to it.
 ## Data flow
 
 ```
-vendor SVD, CMSIS headers --(import, compare)--> cortexm-data
-                                                   |-> pyswd (reads the data directly)
-                                                   |-> io (C++ .hpp, one per variant of block)
-                                                   `-> SVD (export for other tools, on demand)
+vendor SVD, CMSIS headers --(import, compare)--> io-data
+                                                 |-> pyswd (reads the data directly)
+                                                 |-> io (C++ .hpp, one per variant of block)
+                                                 `-> SVD (export for other tools, on demand)
 ```
 
 - Import only proposes data. After that the data is edited by hand (or by
@@ -38,8 +38,8 @@ vendor SVD, CMSIS headers --(import, compare)--> cortexm-data
 ## Planned layout
 
 ```
-cortexm_data/                    Python package: reader, validation, SVD export
-cortexm_data/data/               data, inside of the package to get into wheel
+io_data/                         Python package: reader, validation, SVD export
+io_data/data/                    data, inside of the package to get into wheel
     arm/blocks/                  core peripherals: NVIC, SCB, SysTick, MPU, ...
     arm/cores/                   cm0plus, cm7, ...: blocks of core, addresses
     stm32/blocks/                spi_v3, usart_v3, ...
@@ -50,16 +50,16 @@ docs/import/                     inputs for import, taken over into blocks one
                                  by one
 ```
 
-`data/` in the rest of this document means `cortexm_data/data/`.
+`data/` in the rest of this document means `io_data/data/`.
 
 Already here:
 
-- `cortexm_data/reader.py`: reads blocks and chips, all checks of the format
-- `cortexm_data/export.py`: chip to SVD, with `<cpu>` and core peripherals when
+- `io_data/reader.py`: reads blocks and chips, all checks of the format
+- `io_data/export.py`: chip to SVD, with `<cpu>` and core peripherals when
   the core of the chip is described. `export(chip, core=False)` is only the vendor
   part, for comparison with SVD files of ST, which don't have any core
   peripherals
-- `cortexm_data/cli.py`: `cortexm-data list`, `chip STM32F407` (expanded
+- `io_data/cli.py`: `io-data list`, `chip STM32F407` (expanded
   table), `svd STM32F407`
 - `tools/compare.py`: comparison with vendor originals:
   `python3 -m tools.compare ../svd-stm32/svd [CHIP ...]`
@@ -68,7 +68,7 @@ Already here:
   `--set` when the chip has no RCC yet:
   `../.venv/bin/python -m tools.measure STM32H743 'SPI.*' --under-reset`
   `../.venv/bin/python -m tools.measure STM32L476 'GPIO.*' --set 0x4002104C=0xFF`
-- `cortexm_data/svd.py`: SVD reader and writer (ElementTree, order of elements
+- `io_data/svd.py`: SVD reader and writer (ElementTree, order of elements
   by schema)
 - `tools/cmsis.py`: CMSIS-Core header to SVD converter, for import of cores
 - `tools/variants.py`: unique layouts of one peripheral in all SVD files and
@@ -97,8 +97,8 @@ Already here:
   (`readAction`), needed by pyswd to not break running firmware
 - `docs/import/cmsis_masks.toml`: fields with wrong masks in CMSIS headers
 
-- One repository and one PyPI package `cortexm-data` (import `cortexm_data`,
-  command `cortexm-data svd STM32H743`).
+- One repository and one PyPI package `io-data` (import `io_data`,
+  command `io-data svd STM32H743`).
 - ARM and vendor data are never mixed: core peripherals only in `data/arm`,
   vendor peripherals only in `data/<vendor>`. DBGMCU belongs to ST, although
   it lies in the 0xE00xxxxx region.
@@ -274,7 +274,7 @@ ADC12EN = { bits = { lsb = 5 }, peripheral = ["ADC1", "ADC2", "ADC12_COMMON"] }
 - `role` of a register (`enable` or `reset`) says what its linked bits do.
   `Chip.linked('SPI2')` finds them, so consumers don't need their own tables.
 - `incomplete = true` in a chip: not all its peripherals are described yet, all
-  linked bits are kept. `cortexm-data chip` prints what is missing.
+  linked bits are kept. `io-data chip` prints what is missing.
 - Reason: in the same series the same bit controls the same peripheral. In H7
   (22 SVD files) 233 bits, only 12 with more names. Exceptions in other series
   are different peripherals (F3 `APB1ENR` bit 30: `CEC` or `I2C3`), there will be

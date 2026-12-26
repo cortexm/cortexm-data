@@ -1,7 +1,7 @@
 import tomllib
 import unittest
 
-from cortexm_data import reader as _reader
+from io_data import reader as _reader
 from tools import manual as _manual
 
 TEXT = '''

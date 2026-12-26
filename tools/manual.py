@@ -21,7 +21,7 @@ action which isn't in the table is not reported.
 import argparse
 import re
 
-from cortexm_data import reader as _reader
+from io_data import reader as _reader
 
 # number with two digits at the end can be followed by only one space
 _SECTION = re.compile(r'^\s*(\d+\.\d+\.\d+)(?:\s{2,}\S|(?<=\.\d\d) [A-Z])')

@@ -19,9 +19,9 @@ import glob
 import os
 import sys
 
-from cortexm_data import export as _export
-from cortexm_data import reader as _reader
-from cortexm_data import svd as _svd
+from io_data import export as _export
+from io_data import reader as _reader
+from io_data import svd as _svd
 
 # attribute: values, None: item doesn't exist
 Difference = collections.namedtuple(
