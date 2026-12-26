@@ -10,10 +10,11 @@ STM32L476 (real MCUs are available for measuring). All peripherals of STM32H743
 STM32F072 are done and measured. STM32F030 and STM32F031 are done only by manuals, SVD and
 headers, they will be measured when a board is available. All cores of MCUs in the archive
 `svd-stm32` are done: M0, M3, M4 and M7 are measured, M0+, M33 and M55 are only by manuals
-and headers of ARM. All these chips have also memories, DMA requests and names of triggers, by
-manuals and datasheets (not measured). Other 82 MCUs of F0, F3, F4, L1 and L4 are imported
-automatically by `tools/importer.py`, not reviewed, all of them have all peripherals, DMA
-requests, memories and vendor values.
+and headers of ARM. All these chips have also memories, DMA requests, names of triggers and
+limits of clocks, by manuals and datasheets (not measured). Other 82 MCUs of F0, F3, F4, L1
+and L4 are imported automatically by `tools/importer.py`, not reviewed, all of them have all
+peripherals, DMA requests, memories and vendor values, and of clocks only the limit of the
+core.
 Headers for io are missing, see [Next step](#next-step).
 
 ## Why
@@ -74,11 +75,13 @@ Path of a file is its name, nothing is there twice:
 Already here:
 
 - `io_data/reader.py`: reads blocks and chips, all checks of the format
-- `io_data/memory.py`, `io_data/dma.py`: parts of the reader for memories and values
-  programmed by the vendor, and for DMA requests. `io_data/common.py`: helpers shared
-  by all of them. Consumers use only the reader: `Chip.memories(code)`,
-  `Chip.flash_codes`, `Chip.factory`, `Chip.dma_routes('USART1_TX')`,
-  `Chip.dma_requests('DMA1', 4)`
+- `io_data/memory.py`, `io_data/dma.py`, `io_data/clock.py`: parts of the reader for
+  memories and values programmed by the vendor, for DMA requests, and for limits of
+  clocks. `io_data/common.py`: helpers shared by all of them. Consumers use only the
+  reader: `Chip.memories(code)`, `Chip.flash_codes`, `Chip.factory`,
+  `Chip.dma_routes('USART1_TX')`, `Chip.dma_requests('DMA1', 4)`,
+  `Chip.clocks.limit('HCLK', 'SCALE1')`,
+  `Chip.clocks.flash_settings(168000000, 'SCALE1', 3300)`
 - `io_data/export.py`: chip to SVD, with `<cpu>` and core peripherals when
   the core of the chip is described. `export(chip, core=False)` is only the vendor
   part, for comparison with SVD files of ST, which don't have any core
@@ -152,9 +155,10 @@ Already here:
   it lies in the 0xE00xxxxx region.
 - Another vendor is another directory in `data/`.
 - Scope: start with the minimum (registers, chips, cores, interrupts, memories, DMA
-  requests and triggers), extend only when a consumer needs it. DEV_ID, pins and
-  their alternate functions are out for now. Sections of a linker script and
-  anything else specific for C++ don't belong here at all, they are in io.
+  requests, triggers and limits of clocks), extend only when a consumer needs it.
+  DEV_ID, pins and their alternate functions are out for now. Sections of a linker
+  script, computing of PLL and anything else specific for C++ don't belong here at
+  all, they are in io.
 
 ## Format (draft, to be verified by the pilot)
 
@@ -402,6 +406,49 @@ TS_CAL1 = { address = 0x1FFFF7B8, size = 2, temperature = 30, vdda = 3300, ref =
 
 - `temperature` (°C) and `vdda` (mV) are conditions of a calibration. `address` can be a
   list, when the value isn't continuous (UID of L152).
+
+Limits of clocks, all frequencies are the highest ones in MHz (the reader has Hz):
+
+```toml
+# F407
+[clocks]
+ref = "RM0090 3.5.1, 5.1.3, 7.2, DS8626 tables 14 and 15"
+
+[clocks.max]
+SYSCLK = { SCALE1 = 168, SCALE2 = 144 }
+HCLK = { SCALE1 = 168, SCALE2 = 144 }
+PCLK1 = 42
+PCLK2 = 84
+
+[clocks.scales]
+SCALE1 = { settings = "PWR.CR.VOS=SCALE1" }
+SCALE2 = { settings = "PWR.CR.VOS=SCALE2" }
+
+[[clocks.flash]]
+vdd = 2700
+"ACR.LATENCY" = [30, 60, 90, 120, 150, 168]
+
+# H743, only one of the scales
+[[clocks.flash]]
+scale = "SCALE0"
+"ACR.LATENCY" = [70, 140, 210, 225, 240]
+"ACR.WRHIGHFREQ" = [70, 185, 240]
+```
+
+- Clocks are only `SYSCLK`, `HCLK`, `PCLK` (one APB) or `PCLK1` to `PCLK4`. `SYSCLK` is also
+  the limit of the core. Clocks of timers can be faster than their bus, they aren't here.
+  The bus of a peripheral isn't here either, it is known from RCC (`SPI2EN` is in
+  `APB1ENR`).
+- A limit is a number, or a table by the voltage of the core with all `scales`. Names of
+  scales are constants of `VOS`, only `SCALE0` of H743 isn't one of them.
+- `settings` of a scale: list of `PERIPHERAL.REGISTER.FIELD=CONSTANT`, separated by a comma,
+  all of them are needed. A number instead of the constant is only for a field without
+  constants. `vdd` is the lowest supply voltage in mV.
+- `flash`: how fields of FLASH depend on the frequency. The first item of a list is for value
+  0, the next one for 1, ... There is one table for each `scale` and `vdd` on which they
+  depend. `clock` is the one they depend on, default is `HCLK` (`SYSCLK` in F0).
+- Chip table doesn't know the revision: `SCALE0` of H743 (480 MHz) isn't in revisions Y and
+  W, it is only in the description of the scale.
 
 DMA requests are at the peripheral which selects them, DMA or DMAMUX:
 
@@ -713,6 +760,9 @@ How `tools/importer.py` does it:
    hand. The tool leaves out codes of FLASH size, masters of DMA and packets of USB which
    the MCU doesn't have. Each imported MCU must be there (a test), so a new series starts
    by adding its groups.
+11. Of clocks only the limit of the core is imported, from `STM32_open_pin_data`. It agrees
+   with `RCC_MAX_FREQUENCY` in headers of F4, other series don't have it there. Limits of
+   buses, voltage scales and wait states are only in manuals, they are not imported yet.
 
 The result of `--check` (2026-12-26, 10 chips, each hidden from the others): for 323
 peripherals which block is in another chip, the block is right for 94 % and also its
@@ -1279,8 +1329,8 @@ verifies the format before other peripherals are imported.
      - pins WKUP of F031, wake up lines 23 and 25 of EXTI in F030
      - whether F030x6 has what only F031 should have (TIM2, PVD, backup registers, I2S)
      - unique ID and `TS_CAL2` of F030: neither RM0360 nor DS9773 has them, F031 does
-12. Memories, vendor values, DMA requests and names of triggers of all 10 chips are done by
-   manuals and datasheets, nothing of it was measured. Base addresses, unique IDs and sizes
+12. Memories, vendor values, DMA requests, names of triggers and limits of clocks of all 10
+   chips are done by manuals and datasheets, nothing of it was measured. Base addresses, unique IDs and sizes
    of FLASH agree with CMSIS headers. What isn't known or is missing:
    - H743: SRAM1 to SRAM3 are probably also at 0x10000000, but only the CMSIS header says it.
      RM0399 has it for the Cortex-M4 of H745. Reading is enough to test it.
@@ -1293,7 +1343,11 @@ verifies the format before other peripherals are imported.
    - What is connected to `ITRx` of timers and to channels of ADC, and events of HRTIM
      (tables 310, 314 and 315 of RM0433) have no names yet.
    - `FLASH.ACR.WRHIGHFREQ` of H743 is only a number, its meaning depends on the voltage
-     scale, too.
+     scale, too. It is in `clocks.flash`.
+   - H743: limits of buses are of revision V. DS12110 doesn't have them for revision Y, only
+     the ones of PLL, which agree with the core.
+   - L152: RM0038 table 13 has 4.2 and 8 MHz for wait states of range 3, DS10002 table 4 and
+     the figure in RM0038 5.1.5 have 2.1 and 4.2 MHz. Our data have the lower ones.
    - `ETH.DMACSR.RWT` of H743 has `rw` in all manuals, other flags of the register have
      `rc_w1`. Its `write_action` is only a guess, it is the only `unverified = true`.
    - `RCC.AHB3RSTR.CPURST` of H743 is only in the text of RM0433 (8.4.3), its position is by
