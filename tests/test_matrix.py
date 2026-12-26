@@ -2,6 +2,7 @@
 
 import types
 import unittest
+import xml.etree.ElementTree as ET
 
 from tools import matrix
 
@@ -39,6 +40,63 @@ class TestNames(unittest.TestCase):
                 'OTG_FS_HOST': 'USB', 'USART1_NS': 'USART'}.items():
             with self.subTest(name):
                 self.assertEqual(matrix.kind_of(name), expected)
+
+
+class TestRam(unittest.TestCase):
+    """Sizes of RAM"""
+
+    def test_total_size(self):
+        """Overlapping regions are counted once"""
+        self.assertEqual(matrix.total_size([]), 0)
+        self.assertEqual(
+            matrix.total_size([
+                (0x20000000, 0x10000), (0x20008000, 0x4000),
+                (0x2000C000, 0x8000), (0x10000000, 0x2000)]), 88)
+
+    def test_pack_ram(self):
+        """Inherited memories, without FLASH and secure aliases"""
+        pdsc = ET.fromstring(
+            '<package><family>'
+            '<memory name="SRAM2" access="rwx" start="0x10000000"'
+            ' size="0x8000"/>'
+            '<device Dname="STM32L476RG">'
+            '<memory name="RAM" access="rwx" start="0x20000000"'
+            ' size="0x18000"/>'
+            '<memory name="RAM_S" access="rwxs" start="0x30000000"'
+            ' size="0x18000"/>'
+            '<memory name="FLASH" access="rx" start="0x8000000"'
+            ' size="0x100000"/>'
+            '</device><device Dname="STM32L496RG">'
+            '<memory name="RAM" access="rwx" start="0x20000000"'
+            ' size="0x50000"/>'
+            '</device></family></package>')
+        self.assertEqual(
+            matrix.pack_ram(pdsc), {'STM32L476RG': 128, 'STM32L496RG': 320})
+
+    def test_compare_ram(self):
+        """Different size in the other source is doubtful"""
+        ram = matrix.compare_ram(
+            {'STM32F103C8': 20, 'STM32F103RC': 48, 'STM32F103RE': 64},
+            {'STM32F103C8': 20, 'STM32F103RC': 40}, {'STM32F103'})
+        self.assertEqual(ram, {
+            'ram': {'STM32F103': {'8': 20, 'C': 48, 'E': 64}},
+            'doubtful': {'STM32F103': ['C']}})
+
+    def test_ram_cell(self):
+        """One size, more sizes, unknown and from the manual"""
+        ram = {
+            'ram': {
+                'STM32F103': {'8': 20, 'B': 20, 'C': 48},
+                'STM32L476': {'E': 128, 'G': 128}},
+            'doubtful': {'STM32F103': ['C']}}
+        for name, flash, expected in (
+                ('STM32F103', '8BCE', '8/B=20 C=48* E=?'),
+                ('STM32L476', 'EG', '128'),
+                ('STM32H743', 'GI', '1056'),
+                ('STM32F768', '', '?')):
+            with self.subTest(name):
+                line = matrix.Line(name, name[:7], flash=set(flash))
+                self.assertEqual(matrix.ram_cell(line, ram), expected)
 
 
 class TestCells(unittest.TestCase):

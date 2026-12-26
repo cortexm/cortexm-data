@@ -97,10 +97,14 @@ Already here:
   Header of ARM is compared with the core of the chip, or only with a core:
   `python3 -m tools.header ../svd-cortexm/cmsis/core_cm7.h STM32H743`,
   `python3 -m tools.header ../svd-cortexm/cmsis/core_cm33.h cm33`
-- `tools/matrix.py`: generates `docs/matrix.md`, the TODO list of all STM32 MCUs
-  with what is described and measured, to be run after each change of a chip
+- `tools/matrix.py`: generates `docs/STM32-matrix.md`, the TODO list of all STM32
+  MCUs with what is described and measured, to be run after each change of a chip
   table: `python3 -m tools.matrix ../svd-stm32/svd`. Priority is the number of
-  GitHub repositories in `docs/usage.toml`, updated only with `--update-usage`
+  GitHub repositories in `docs/usage.toml`, updated only with `--update-usage`.
+  Sizes of RAM in `docs/ram.toml` are from `.pdsc` files, updated only with
+  `--update-ram ../_sources/stm32-data-generated/data/chips`. These files don't
+  have all memories (only the AXI SRAM of H7), so sizes which differ from
+  stm32-data are marked as doubtful and the ones of H7 are from manuals
 - `docs/import/read_action.toml`: registers of ST which reading changes
   (`readAction`), needed by pyswd to not break running firmware
 - `docs/import/cmsis_masks.toml`: fields with wrong masks in CMSIS headers
