@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# constants and descriptions are ours.
+#
+# Other series have other voltages of VRS.
+#
+# Names, bits and constants are verified in RM0433 Rev 9.
+
+description = "Voltage reference buffer"
+features = []
+ref = "RM0433 27.3"
+
+[variants]
+h743 = []
+
+[CSR]
+description = "Control and status"
+address_offset = 0x00
+reset_value = 0x00000002
+ENVR = { bits = { lsb = 0 }, description = "Enable of the internal reference" }
+HIZ = { bits = { lsb = 1 }, description = "VREF+ is disconnected, without it and ENVR it is pulled down" }
+VRR = { bits = { lsb = 3 }, access = "read-only", description = "Output reached its voltage" }
+VRS = { bits = { lsb = 4, width = 3 }, description = "Voltage, changed only when ENVR is 0", values = { MV2500 = 0, MV2048 = 1, MV1800 = 2, MV1500 = { value = 3, description = "Not for ADC and DAC" } } }
+
+# in revision Y it is 0 after reset (ES0392 2.11.3), software has to copy it from
+# bits 5:0 at 0x58000574
+[CCR]
+description = "Calibration, value after reset is from factory"
+address_offset = 0x04
+reset_mask = 0xFFFFFFC0
+TRIM = { bits = { lsb = 0, width = 6 }, description = "Trimming, searched from 0 up" }

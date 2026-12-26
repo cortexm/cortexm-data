@@ -1,0 +1,101 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# reset value of IDC and descriptions are ours.
+#
+# Registers are reset only by power on, not by a system reset.
+#
+# SVD has bits for domains D2 and D3 in CR, the manual doesn't. Trial writes: all
+# bits of all registers can be written, also the reserved ones, so it says nothing
+# about them. But bits of D2 don't keep the domain powered in DStandby, bits of D1
+# do it for both domains. Bits of D3 were not tried.
+#
+# Names and bits are verified in RM0433 Rev 9.
+
+description = "Debug support"
+ref = "RM0433 60.5.8"
+
+[[original]]
+svd = ["STM32H743"]
+extra = ["CR.DBGSLEEP_D2", "CR.DBGSTOP_D2", "CR.DBGSTBY_D2", "CR.DBGSTOP_D3", "CR.DBGSTBY_D3"]
+
+[[original]]
+header = ["stm32h743xx"]
+extra = ["APB1HFZ1"]
+
+[original.name]
+"CR.DBG*_D1" = "DBG_*D1"
+"CR.DBGSTBY_D1" = "DBG_STANDBYD1"
+"CR.TRACECLKEN" = "DBG_TRACECKEN"
+"CR.D?DBGCKEN" = "DBG_CKD*EN"
+"CR.TRGOEN" = "DBG_TRGOEN"
+"APB3FZ1.WWDG1" = "DBG_WWDG1"
+
+[variants]
+h743 = []
+
+# REV_ID of DEV_ID 0x450: 0x1001 is Z, 0x1003 Y and W, 0x2001 X, 0x2003 V, and
+# 0x2007 has only codes (ES0392 table 2)
+[IDC]
+description = "Identification of MCU"
+address_offset = 0x00
+access = "read-only"
+reset_value = 0x00006450
+reset_mask = 0x0000FFFF
+original = [{ svd = ["STM32H743"], reset_value = 0x10006450 }]
+DEV_ID = { bits = { lsb = 0, width = 12 }, description = "Device" }
+REV_ID = { bits = { lsb = 16, width = 16 }, description = "Revision" }
+
+[CR]
+description = "Configuration"
+address_offset = 0x04
+DBGSLEEP_D1 = { bits = { lsb = 0 }, description = "Clocks run in Sleep mode" }
+DBGSTOP_D1 = { bits = { lsb = 1 }, description = "Clocks run in Stop mode" }
+DBGSTBY_D1 = { bits = { lsb = 2 }, description = "Clocks run and power is kept in Standby mode" }
+TRACECLKEN = { bits = { lsb = 20 }, description = "Clock of trace port" }
+D1DBGCKEN = { bits = { lsb = 21 }, description = "Clock of debug components in domain 1" }
+D3DBGCKEN = { bits = { lsb = 22 }, description = "Clock of debug components in domain 3" }
+TRGOEN = { bits = { lsb = 28 }, description = "Direction of pin TRGIO", values = { INPUT = 0, OUTPUT = 1 } }
+
+[APB3FZ1]
+description = "Peripherals of APB3 stopped when the core is halted"
+address_offset = 0x34
+WWDG1 = { bits = { lsb = 6 } }
+
+[APB1LFZ1]
+description = "Peripherals of APB1L stopped when the core is halted"
+address_offset = 0x3C
+DBG_TIM2 = { bits = { lsb = 0 } }
+DBG_TIM3 = { bits = { lsb = 1 } }
+DBG_TIM4 = { bits = { lsb = 2 } }
+DBG_TIM5 = { bits = { lsb = 3 } }
+DBG_TIM6 = { bits = { lsb = 4 } }
+DBG_TIM7 = { bits = { lsb = 5 } }
+DBG_TIM12 = { bits = { lsb = 6 } }
+DBG_TIM13 = { bits = { lsb = 7 } }
+DBG_TIM14 = { bits = { lsb = 8 } }
+DBG_LPTIM1 = { bits = { lsb = 9 } }
+DBG_I2C1 = { bits = { lsb = 21 }, description = "Only SMBus timeout" }
+DBG_I2C2 = { bits = { lsb = 22 }, description = "Only SMBus timeout" }
+DBG_I2C3 = { bits = { lsb = 23 }, description = "Only SMBus timeout" }
+
+[APB2FZ1]
+description = "Peripherals of APB2 stopped when the core is halted, also outputs of TIM are off"
+address_offset = 0x4C
+DBG_TIM1 = { bits = { lsb = 0 } }
+DBG_TIM8 = { bits = { lsb = 1 } }
+DBG_TIM15 = { bits = { lsb = 16 } }
+DBG_TIM16 = { bits = { lsb = 17 } }
+DBG_TIM17 = { bits = { lsb = 18 } }
+DBG_HRTIM = { bits = { lsb = 29 } }
+
+[APB4FZ1]
+description = "Peripherals of APB4 stopped when the core is halted"
+address_offset = 0x54
+DBG_I2C4 = { bits = { lsb = 7 }, description = "Only SMBus timeout" }
+DBG_LPTIM2 = { bits = { lsb = 9 } }
+DBG_LPTIM3 = { bits = { lsb = 10 } }
+DBG_LPTIM4 = { bits = { lsb = 11 } }
+DBG_LPTIM5 = { bits = { lsb = 12 } }
+DBG_RTC = { bits = { lsb = 16 } }
+DBG_IWDG1 = { bits = { lsb = 18 } }

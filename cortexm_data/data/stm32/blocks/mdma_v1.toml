@@ -1,0 +1,171 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# channels as arrays, prefix of registers and number of channel in names of
+# fields removed, constants and descriptions are ours.
+#
+# By SVD files it is the same in the whole H7 (without H7R and H7S), no other
+# series has it. The other ones are not verified in manuals yet.
+#
+# Names, bits and constants are verified in RM0433 Rev 9. Triggers (TSEL) belong
+# to the chip, they are not described yet.
+
+description = "Master direct memory access"
+features = []
+ref = "RM0433 14.5"
+
+[[original]]
+svd = ["STM32H743"]
+prefix = "MDMA_"
+
+# all 8 bits can be written (trial write, REV_ID 0x1003), the manual has 6
+[[original]]
+header = ["stm32h743xx"]
+bits = { "C*TBR.TSEL" = { width = 8 } }
+
+[variants]
+h743 = []
+
+[GISR0]
+description = "Interrupts of channels"
+address_offset = 0x00
+access = "read-only"
+GIF = { bits = { lsb = 0, count = 16 }, description = "Channel has any flag with enabled interrupt" }
+
+[CxISR]
+description = "Flags of channel"
+address_offset = 0x40
+count = 16
+step = 0x40
+access = "read-only"
+TEIF = { bits = { lsb = 0 }, description = "Error, details are in CxESR", original = [{ svd = ["STM32H743"], name = "TEIFx" }] }
+CTCIF = { bits = { lsb = 1 }, description = "Channel transfer complete", original = [{ svd = ["STM32H743"], name = "CTCIFx" }] }
+BRTIF = { bits = { lsb = 2 }, description = "Repeated block complete", original = [{ svd = ["STM32H743"], name = "BRTIFx" }] }
+BTIF = { bits = { lsb = 3 }, description = "Block complete", original = [{ svd = ["STM32H743"], name = "BTIFx" }] }
+TCIF = { bits = { lsb = 4 }, description = "Buffer complete", original = [{ svd = ["STM32H743"], name = "TCIFx" }] }
+CRQA = { bits = { lsb = 16 }, description = "Request is active", original = [{ svd = ["STM32H743"], name = "CRQAx" }] }
+
+[CxIFCR]
+description = "Clear flags of channel, by writing 1"
+address_offset = 0x44
+count = 16
+step = 0x40
+access = "write-only"
+CTEIF = { bits = { lsb = 0 }, description = "Clears also CxESR", original = [{ svd = ["STM32H743"], name = "CTEIFx" }] }
+CCTCIF = { bits = { lsb = 1 }, original = [{ svd = ["STM32H743"], name = "CCTCIFx" }] }
+CBRTIF = { bits = { lsb = 2 }, original = [{ svd = ["STM32H743"], name = "CBRTIFx" }] }
+CBTIF = { bits = { lsb = 3 }, original = [{ svd = ["STM32H743"], name = "CBTIFx" }] }
+CLTCIF = { bits = { lsb = 4 }, description = "Clears TCIF", original = [{ svd = ["STM32H743"], name = "CLTCIFx" }] }
+
+[CxESR]
+description = "Error status of channel"
+address_offset = 0x48
+count = 16
+step = 0x40
+access = "read-only"
+TEA = { bits = { lsb = 0, width = 7 }, description = "The lowest bits of address with the error" }
+TED = { bits = { lsb = 7 }, description = "Direction of access with the error", values = { READ = 0, WRITE = 1 } }
+TELD = { bits = { lsb = 8 }, description = "Error of reading the linked list" }
+TEMD = { bits = { lsb = 9 }, description = "Error of writing the mask data" }
+ASE = { bits = { lsb = 10 }, description = "Address is not aligned to size of data" }
+BSE = { bits = { lsb = 11 }, description = "Size of block is not a multiple of size of data" }
+
+[CxCR]
+description = "Control of channel"
+address_offset = 0x4C
+count = 16
+step = 0x40
+EN = { bits = { lsb = 0 }, description = "Enable, other registers can be written only without it" }
+TEIE = { bits = { lsb = 1 }, description = "Interrupt by TEIF" }
+CTCIE = { bits = { lsb = 2 }, description = "Interrupt by CTCIF" }
+BRTIE = { bits = { lsb = 3 }, description = "Interrupt by BRTIF" }
+BTIE = { bits = { lsb = 4 }, description = "Interrupt by BTIF" }
+TCIE = { bits = { lsb = 5 }, description = "Interrupt by TCIF" }
+PL = { bits = { lsb = 6, width = 2 }, description = "Priority", values = { LOW = 0, MEDIUM = 1, HIGH = 2, VERY_HIGH = 3 } }
+BEX = { bits = { lsb = 12 }, description = "Swap bytes in each half-word" }
+HEX = { bits = { lsb = 13 }, description = "Swap half-words in each word" }
+WEX = { bits = { lsb = 14 }, description = "Swap words in each double word" }
+SWRQ = { bits = { lsb = 16 }, access = "write-only", write_action = "oneToSet", description = "Software request" }
+
+[CxTCR]
+description = "Configuration of transfer"
+address_offset = 0x50
+count = 16
+step = 0x40
+SINC = { bits = { lsb = 0, width = 2 }, description = "Source address", values = { FIXED = 0, INCREMENT = 2, DECREMENT = 3 } }
+DINC = { bits = { lsb = 2, width = 2 }, description = "Destination address", values = { FIXED = 0, INCREMENT = 2, DECREMENT = 3 } }
+SSIZE = { bits = { lsb = 4, width = 2 }, description = "Size of source data", values = { BITS8 = 0, BITS16 = 1, BITS32 = 2, BITS64 = 3 } }
+DSIZE = { bits = { lsb = 6, width = 2 }, description = "Size of destination data", values = { BITS8 = 0, BITS16 = 1, BITS32 = 2, BITS64 = 3 } }
+SINCOS = { bits = { lsb = 8, width = 2 }, description = "Step of source address", values = { BITS8 = 0, BITS16 = 1, BITS32 = 2, BITS64 = 3 } }
+DINCOS = { bits = { lsb = 10, width = 2 }, description = "Step of destination address", values = { BITS8 = 0, BITS16 = 1, BITS32 = 2, BITS64 = 3 } }
+SBURST = { bits = { lsb = 12, width = 3 }, description = "Burst of source, 2^SBURST beats" }
+DBURST = { bits = { lsb = 15, width = 3 }, description = "Burst of destination, 2^DBURST beats" }
+TLEN = { bits = { lsb = 18, width = 7 }, description = "Number of bytes in buffer - 1" }
+PKE = { bits = { lsb = 25 }, description = "Pack or unpack data to the size of destination" }
+PAM = { bits = { lsb = 26, width = 2 }, description = "Alignment of data with different sizes, without PKE", values = { RIGHT = 0, RIGHT_SIGNED = 1, LEFT = 2 } }
+TRGM = { bits = { lsb = 28, width = 2 }, description = "What is transferred by one request", values = { BUFFER = 0, BLOCK = 1, REPEATED_BLOCK = 2, LINKED_LIST = 3 } }
+SWRM = { bits = { lsb = 30 }, description = "Only software requests" }
+BWM = { bits = { lsb = 31 }, description = "Bufferable writes" }
+
+[CxBNDTR]
+description = "Size of block"
+address_offset = 0x54
+count = 16
+step = 0x40
+BNDT = { bits = { lsb = 0, width = 17 }, description = "Number of bytes, up to 65536, remaining when channel is enabled" }
+BRSUM = { bits = { lsb = 18 }, description = "Update of source address after block, by SUV", values = { ADD = 0, SUBTRACT = 1 } }
+BRDUM = { bits = { lsb = 19 }, description = "Update of destination address after block, by DUV", values = { ADD = 0, SUBTRACT = 1 } }
+BRC = { bits = { lsb = 20, width = 12 }, description = "Number of repetitions of block" }
+
+[CxSAR]
+description = "Source address"
+address_offset = 0x58
+count = 16
+step = 0x40
+SAR = { bits = { lsb = 0, width = 32 } }
+
+[CxDAR]
+description = "Destination address"
+address_offset = 0x5C
+count = 16
+step = 0x40
+DAR = { bits = { lsb = 0, width = 32 } }
+
+[CxBRUR]
+description = "Update of addresses after block"
+address_offset = 0x60
+count = 16
+step = 0x40
+SUV = { bits = { lsb = 0, width = 16 }, description = "Change of source address" }
+DUV = { bits = { lsb = 16, width = 16 }, description = "Change of destination address" }
+
+[CxLAR]
+description = "Address of the next item of linked list, 0 is the end"
+address_offset = 0x64
+count = 16
+step = 0x40
+# the lowest 3 bits must be 0, manual has them as read-only, but H743 stores them
+LAR = { bits = { lsb = 0, width = 32 }, description = "Aligned to 8 bytes, in memory on AXI" }
+
+[CxTBR]
+description = "Trigger and buses"
+address_offset = 0x68
+count = 16
+step = 0x40
+TSEL = { bits = { lsb = 0, width = 6 }, description = "Number of hardware trigger" }
+SBUS = { bits = { lsb = 16 }, description = "Bus of source", values = { AXI = 0, AHB_TCM = 1 } }
+DBUS = { bits = { lsb = 17 }, description = "Bus of destination", values = { AXI = 0, AHB_TCM = 1 } }
+
+[CxMAR]
+description = "Address where MDR is written to acknowledge the request, 0 is none"
+address_offset = 0x70
+count = 16
+step = 0x40
+MAR = { bits = { lsb = 0, width = 32 } }
+
+[CxMDR]
+description = "Data written to MAR"
+address_offset = 0x74
+count = 16
+step = 0x40
+MDR = { bits = { lsb = 0, width = 32 } }

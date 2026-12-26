@@ -1,0 +1,97 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F407 of STMicroelectronics (Apache-2.0), changed:
+# ports and registers which don't exist are removed, reset values are measured.
+
+description = "STM32F407"
+# not all peripherals are here yet
+incomplete = true
+# reading of their addresses ends with bus error and their clock can't be
+# enabled in RCC_AHB1ENR (measured on DEV_ID 0x413, REV_ID 0x1001)
+original = [{ svd = ["STM32F407"], extra = ["GPIOJ", "GPIOK"] }]
+
+[GPIOA]
+block = "gpio_v2"
+base = 0x40020000
+reset_value = { MODER = 0xA8000000, OSPEEDR = 0x0C000000, PUPDR = 0x64000000 }
+measured = "DEV_ID 0x413, REV_ID 0x1001"
+original = [{ svd = ["STM32F407"], reset_value = { OSPEEDR = 0 } }]
+
+[GPIOB]
+block = "gpio_v2"
+base = 0x40020400
+reset_value = { MODER = 0x00000280, OSPEEDR = 0x000000C0, PUPDR = 0x00000100 }
+measured = "DEV_ID 0x413, REV_ID 0x1001"
+
+[GPIOC]
+block = "gpio_v2"
+base = 0x40020800
+measured = "DEV_ID 0x413, REV_ID 0x1001"
+
+[GPIOD]
+block = "gpio_v2"
+base = 0x40020C00
+measured = "DEV_ID 0x413, REV_ID 0x1001"
+
+[GPIOE]
+block = "gpio_v2"
+base = 0x40021000
+measured = "DEV_ID 0x413, REV_ID 0x1001"
+
+[GPIOF]
+block = "gpio_v2"
+base = 0x40021400
+measured = "DEV_ID 0x413, REV_ID 0x1001"
+
+[GPIOG]
+block = "gpio_v2"
+base = 0x40021800
+measured = "DEV_ID 0x413, REV_ID 0x1001"
+
+[GPIOH]
+block = "gpio_v2"
+base = 0x40021C00
+measured = "DEV_ID 0x413, REV_ID 0x1001"
+
+[GPIOI]
+block = "gpio_v2"
+base = 0x40022000
+measured = "DEV_ID 0x413, REV_ID 0x1001"
+
+# without I2S: I2SPR is 0, but 2 in all others
+[SPI1]
+block = "spi_v1"
+base = 0x40013000
+irq = { SPI1 = 35 }
+measured = "DEV_ID 0x413, REV_ID 0x1001"
+
+[[SPI1.original]]
+svd = ["STM32F407"]
+extra = ["I2SCFGR", "I2SPR", "SR.CHSIDE", "SR.UDR"]
+
+[SPI2]
+block = "spi_v1"
+base = 0x40003800
+features = ["i2s"]
+irq = { SPI2 = 36 }
+measured = "DEV_ID 0x413, REV_ID 0x1001"
+
+[SPI3]
+block = "spi_v1"
+base = 0x40003C00
+features = ["i2s"]
+irq = { SPI3 = 51 }
+measured = "DEV_ID 0x413, REV_ID 0x1001"
+
+# second data line of SPI2 and SPI3 for full duplex I2S
+[I2S2EXT]
+block = "spi_v1"
+base = 0x40003400
+features = ["i2s"]
+measured = "DEV_ID 0x413, REV_ID 0x1001"
+
+[I2S3EXT]
+block = "spi_v1"
+base = 0x40004000
+features = ["i2s"]
+measured = "DEV_ID 0x413, REV_ID 0x1001"

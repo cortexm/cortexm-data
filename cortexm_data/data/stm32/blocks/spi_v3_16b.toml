@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# see spi_v3.
+#
+# The same as spi_v3, but data and CRC have only up to 16 bits (SPI4 to SPI6 of
+# STM32H743), RM0433 50.3. The highest bit of DSIZE can't be set (measured on
+# DEV_ID 0x450, REV_ID 0x1003), CRCSIZE is only by the manual.
+
+include = ["spi_v3"]
+ref = "RM0433 50.3"
+description = "Serial peripheral interface, frames up to 16 bits"
+
+[variants]
+h7 = []
+
+[CFG1.DSIZE]
+bits = { width = 4 }
+original = [{ svd = ["STM32H743"], width = 5 }]
+
+[CFG1.CRCSIZE]
+bits = { width = 4 }
+original = [{ svd = ["STM32H743"], width = 5 }]

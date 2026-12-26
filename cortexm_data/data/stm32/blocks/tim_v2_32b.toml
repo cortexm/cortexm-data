@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# see tim_v2.
+#
+# The same as tim_v2, but the counter has 32 bits. Its bit 31 is replaced by
+# UIFCPY when UIFREMAP is set, CNT_ALTERNATE is this second form of CNT.
+
+include = ["tim_v2"]
+description = "Timer, general purpose 32 bit"
+
+[variants]
+h743 = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "af", "tisel"]
+
+[CNT]
+UIFCPY = false
+
+[CNT.CNT]
+bits = { width = 32 }
+original = [{ svd = ["STM32H743"], name = "CNT_L", width = 16 }]
+
+[CNT_ALTERNATE]
+description = "Counter when UIFREMAP is set"
+address_offset = 0x24
+alternative = "CNT"
+original = [{ svd = ["STM32H743"], missing = true }]
+CNT = { bits = { lsb = 0, width = 31 } }
+UIFCPY = { bits = { lsb = 31 }, access = "read-only", description = "Copy of UIF" }
+
+[ARR]
+reset_value = 0xFFFFFFFF
+
+[ARR.ARR]
+bits = { width = 32 }
+original = [{ svd = ["STM32H743"], name = "ARR_L", width = 16 }]
+
+[CCR1.CCR1]
+bits = { width = 32 }
+original = [{ svd = ["STM32H743"], name = "CCR1_L", width = 16 }]
+
+[CCR2.CCR2]
+bits = { width = 32 }
+original = [{ svd = ["STM32H743"], name = "CCR2_L", width = 16 }]
+
+[CCR3.CCR3]
+bits = { width = 32 }
+original = [{ svd = ["STM32H743"], name = "CCR3_L", width = 16 }]
+
+[CCR4.CCR4]
+bits = { width = 32 }
+original = [{ svd = ["STM32H743"], name = "CCR4_L", width = 16 }]

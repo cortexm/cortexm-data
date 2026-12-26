@@ -1,0 +1,262 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# arrays, prefix of names removed, constants and descriptions are ours.
+#
+# RTC with calendar in BCD and with ISR (F0, F2 to F4, F7, H7, L0, L1, L4). The
+# first generation (F1) is only a counter, the third one (G0, G4, L5, U5) has
+# ICSR and SR, and tamper is another peripheral.
+#
+# Only what STM32H743 has.
+#
+# All registers are in the backup domain, system reset doesn't change them, only
+# shadow registers TR, DR and SSR, and INIT, INITF and RSF. Most of them are
+# protected by WPR and by PWR.CR1.DBP.
+#
+# Names, bits and constants are verified in RM0433 Rev 9.
+
+description = "Real-time clock"
+features = []
+ref = "RM0433 46.6"
+
+[[original]]
+header = ["stm32h743xx"]
+
+[original.name]
+"OR.RTC_ALARM_TYPE" = "ALARMOUTTYPE"
+"OR.RTC_OUT_RMP" = "OUT_RMP"
+
+[variants]
+h7 = []
+
+[TR]
+description = "Time in BCD, reading locks DR until it is read"
+address_offset = 0x00
+read_action = "modifyExternal"
+original = [{ svd = ["STM32H743"], name = "RTC_TR" }]
+SU = { bits = { lsb = 0, width = 4 }, description = "Units of seconds" }
+ST = { bits = { lsb = 4, width = 3 }, description = "Tens of seconds" }
+MNU = { bits = { lsb = 8, width = 4 }, description = "Units of minutes" }
+MNT = { bits = { lsb = 12, width = 3 }, description = "Tens of minutes" }
+HU = { bits = { lsb = 16, width = 4 }, description = "Units of hours" }
+HT = { bits = { lsb = 20, width = 2 }, description = "Tens of hours" }
+PM = { bits = { lsb = 22 }, description = "Afternoon in 12 hour format" }
+
+[DR]
+description = "Date in BCD"
+address_offset = 0x04
+reset_value = 0x00002101
+original = [{ svd = ["STM32H743"], name = "RTC_DR" }]
+DU = { bits = { lsb = 0, width = 4 }, description = "Units of day" }
+DT = { bits = { lsb = 4, width = 2 }, description = "Tens of day" }
+MU = { bits = { lsb = 8, width = 4 }, description = "Units of month" }
+MT = { bits = { lsb = 12 }, description = "Tens of month" }
+WDU = { bits = { lsb = 13, width = 3 }, description = "Day of week, 1 is Monday" }
+YU = { bits = { lsb = 16, width = 4 }, description = "Units of year" }
+YT = { bits = { lsb = 20, width = 4 }, description = "Tens of year" }
+
+[CR]
+description = "Control"
+address_offset = 0x08
+original = [{ svd = ["STM32H743"], name = "RTC_CR" }]
+WUCKSEL = { bits = { lsb = 0, width = 3 }, description = "Clock of wake-up timer", values = { DIV16 = 0, DIV8 = 1, DIV4 = 2, DIV2 = 3, SPRE = 4, SPRE_LONG = { value = 6, description = "0x10000 is added to WUT" } } }
+TSEDGE = { bits = { lsb = 3 }, description = "Edge of timestamp input", values = { RISING = 0, FALLING = 1 } }
+REFCKON = { bits = { lsb = 4 }, description = "Reference clock 50 or 60 Hz" }
+BYPSHAD = { bits = { lsb = 5 }, description = "Read calendar without shadow registers" }
+FMT = { bits = { lsb = 6 }, description = "Format of hours", values = { HOURS24 = 0, HOURS12 = 1 } }
+ALRAE = { bits = { lsb = 8 }, description = "Alarm A" }
+ALRBE = { bits = { lsb = 9 }, description = "Alarm B" }
+WUTE = { bits = { lsb = 10 }, description = "Wake-up timer" }
+TSE = { bits = { lsb = 11 }, description = "Timestamp" }
+ALRAIE = { bits = { lsb = 12 }, description = "Interrupt by ALRAF" }
+ALRBIE = { bits = { lsb = 13 }, description = "Interrupt by ALRBF" }
+WUTIE = { bits = { lsb = 14 }, description = "Interrupt by WUTF" }
+TSIE = { bits = { lsb = 15 }, description = "Interrupt by TSF" }
+ADD1H = { bits = { lsb = 16 }, access = "write-only", description = "Add 1 hour" }
+SUB1H = { bits = { lsb = 17 }, access = "write-only", description = "Subtract 1 hour" }
+BKP = { bits = { lsb = 18 }, description = "Free bit, to remember change of summer time" }
+COSEL = { bits = { lsb = 19 }, description = "Frequency of calibration output", values = { HZ512 = 0, HZ1 = 1 } }
+POL = { bits = { lsb = 20 }, description = "Active level of alarm output", values = { HIGH = 0, LOW = 1 } }
+OSEL = { bits = { lsb = 21, width = 2 }, description = "Flag on alarm output", values = { NONE = 0, ALARM_A = 1, ALARM_B = 2, WAKE_UP = 3 } }
+COE = { bits = { lsb = 23 }, description = "Calibration output" }
+ITSE = { bits = { lsb = 24 }, description = "Timestamp by internal event" }
+
+[ISR]
+description = "Initialization and flags, flags are cleared by writing 0"
+address_offset = 0x0C
+reset_value = 0x00000007
+original = [{ svd = ["STM32H743"], name = "RTC_ISR" }]
+ALRAWF = { bits = { lsb = 0 }, access = "read-only", description = "Alarm A can be written" }
+ALRBWF = { bits = { lsb = 1 }, access = "read-only", description = "Alarm B can be written" }
+WUTWF = { bits = { lsb = 2 }, access = "read-only", description = "Wake-up timer can be written" }
+SHPF = { bits = { lsb = 3 }, access = "read-only", description = "Shift is pending" }
+INITS = { bits = { lsb = 4 }, access = "read-only", description = "Calendar was set, year is not 0" }
+RSF = { bits = { lsb = 5 }, write_action = "zeroToClear", description = "Shadow registers are synchronized" }
+INITF = { bits = { lsb = 6 }, access = "read-only", description = "Calendar can be written" }
+INIT = { bits = { lsb = 7 }, description = "Initialization mode, calendar is stopped" }
+ALRAF = { bits = { lsb = 8 }, write_action = "zeroToClear", description = "Alarm A" }
+ALRBF = { bits = { lsb = 9 }, write_action = "zeroToClear", description = "Alarm B" }
+WUTF = { bits = { lsb = 10 }, write_action = "zeroToClear", description = "Wake-up timer" }
+TSF = { bits = { lsb = 11 }, write_action = "zeroToClear", description = "Timestamp" }
+TSOVF = { bits = { lsb = 12 }, write_action = "zeroToClear", description = "Overflow of timestamp" }
+TAMPxF = { bits = { lsb = 13, count = 3, first = 1 }, write_action = "zeroToClear", description = "Tamper" }
+RECALPF = { bits = { lsb = 16 }, access = "read-only", description = "Recalibration is pending" }
+ITSF = { bits = { lsb = 17 }, write_action = "zeroToClear", description = "Timestamp by internal event" }
+
+[PRER]
+description = "Prescalers"
+address_offset = 0x10
+reset_value = 0x007F00FF
+original = [{ svd = ["STM32H743"], name = "RTC_PRER" }]
+PREDIV_S = { bits = { lsb = 0, width = 15 }, description = "Synchronous divider - 1" }
+PREDIV_A = { bits = { lsb = 16, width = 7 }, description = "Asynchronous divider - 1" }
+
+[WUTR]
+description = "Wake-up timer"
+address_offset = 0x14
+reset_value = 0x0000FFFF
+original = [{ svd = ["STM32H743"], name = "RTC_WUTR" }]
+WUT = { bits = { lsb = 0, width = 16 }, description = "Period - 1" }
+
+[ALRMAR]
+description = "Alarm A in BCD"
+address_offset = 0x1C
+original = [{ svd = ["STM32H743"], name = "RTC_ALRMAR" }]
+SU = { bits = { lsb = 0, width = 4 }, description = "Units of seconds" }
+ST = { bits = { lsb = 4, width = 3 }, description = "Tens of seconds" }
+MNU = { bits = { lsb = 8, width = 4 }, description = "Units of minutes" }
+MNT = { bits = { lsb = 12, width = 3 }, description = "Tens of minutes" }
+HU = { bits = { lsb = 16, width = 4 }, description = "Units of hours" }
+HT = { bits = { lsb = 20, width = 2 }, description = "Tens of hours" }
+PM = { bits = { lsb = 22 }, description = "Afternoon in 12 hour format" }
+DU = { bits = { lsb = 24, width = 4 }, description = "Units of day, or day of week" }
+DT = { bits = { lsb = 28, width = 2 }, description = "Tens of day" }
+WDSEL = { bits = { lsb = 30 }, description = "Meaning of DU", values = { DATE = 0, WEEK_DAY = 1 } }
+MSK = { bits = { lsb = 7, count = 4, step = 8, first = 1 }, description = "Ignore seconds, minutes, hours, day" }
+
+[ALRMBR]
+description = "Alarm B in BCD"
+address_offset = 0x20
+original = [{ svd = ["STM32H743"], name = "RTC_ALRMBR" }]
+SU = { bits = { lsb = 0, width = 4 }, description = "Units of seconds" }
+ST = { bits = { lsb = 4, width = 3 }, description = "Tens of seconds" }
+MNU = { bits = { lsb = 8, width = 4 }, description = "Units of minutes" }
+MNT = { bits = { lsb = 12, width = 3 }, description = "Tens of minutes" }
+HU = { bits = { lsb = 16, width = 4 }, description = "Units of hours" }
+HT = { bits = { lsb = 20, width = 2 }, description = "Tens of hours" }
+PM = { bits = { lsb = 22 }, description = "Afternoon in 12 hour format" }
+DU = { bits = { lsb = 24, width = 4 }, description = "Units of day, or day of week" }
+DT = { bits = { lsb = 28, width = 2 }, description = "Tens of day" }
+WDSEL = { bits = { lsb = 30 }, description = "Meaning of DU", values = { DATE = 0, WEEK_DAY = 1 } }
+MSK = { bits = { lsb = 7, count = 4, step = 8, first = 1 }, description = "Ignore seconds, minutes, hours, day" }
+
+[WPR]
+description = "Write protection"
+address_offset = 0x24
+access = "write-only"
+original = [{ svd = ["STM32H743"], name = "RTC_WPR" }]
+KEY = { bits = { lsb = 0, width = 8 }, description = "Unlocked by KEY1 and KEY2, any other value locks", values = { KEY1 = 0xCA, KEY2 = 0x53 } }
+
+[SSR]
+description = "Sub second, reading locks TR and DR until DR is read"
+address_offset = 0x28
+access = "read-only"
+read_action = "modifyExternal"
+original = [{ svd = ["STM32H743"], name = "RTC_SSR" }]
+SS = { bits = { lsb = 0, width = 16 }, description = "Counter of synchronous prescaler, counts down" }
+
+[SHIFTR]
+description = "Shift of time"
+address_offset = 0x2C
+access = "write-only"
+original = [{ svd = ["STM32H743"], name = "RTC_SHIFTR" }]
+SUBFS = { bits = { lsb = 0, width = 15 }, description = "Delay by a fraction of second" }
+ADD1S = { bits = { lsb = 31 }, description = "Add 1 second" }
+
+[TSTR]
+description = "Time of timestamp in BCD"
+address_offset = 0x30
+access = "read-only"
+original = [{ svd = ["STM32H743"], name = "RTC_TSTR" }]
+SU = { bits = { lsb = 0, width = 4 }, description = "Units of seconds" }
+ST = { bits = { lsb = 4, width = 3 }, description = "Tens of seconds" }
+MNU = { bits = { lsb = 8, width = 4 }, description = "Units of minutes" }
+MNT = { bits = { lsb = 12, width = 3 }, description = "Tens of minutes" }
+HU = { bits = { lsb = 16, width = 4 }, description = "Units of hours" }
+HT = { bits = { lsb = 20, width = 2 }, description = "Tens of hours" }
+PM = { bits = { lsb = 22 }, description = "Afternoon in 12 hour format" }
+
+[TSDR]
+description = "Date of timestamp in BCD"
+address_offset = 0x34
+access = "read-only"
+original = [{ svd = ["STM32H743"], name = "RTC_TSDR" }]
+DU = { bits = { lsb = 0, width = 4 }, description = "Units of day" }
+DT = { bits = { lsb = 4, width = 2 }, description = "Tens of day" }
+MU = { bits = { lsb = 8, width = 4 }, description = "Units of month" }
+MT = { bits = { lsb = 12 }, description = "Tens of month" }
+WDU = { bits = { lsb = 13, width = 3 }, description = "Day of week, 1 is Monday" }
+
+[TSSSR]
+description = "Sub second of timestamp"
+address_offset = 0x38
+access = "read-only"
+original = [{ svd = ["STM32H743"], name = "RTC_TSSSR" }]
+SS = { bits = { lsb = 0, width = 16 }, description = "Counter of synchronous prescaler" }
+
+[CALR]
+description = "Smooth calibration"
+address_offset = 0x3C
+original = [{ svd = ["STM32H743"], name = "RTC_CALR" }]
+CALM = { bits = { lsb = 0, width = 9 }, description = "Number of masked clocks in a cycle" }
+CALW16 = { bits = { lsb = 13 }, description = "Cycle is 16 seconds" }
+CALW8 = { bits = { lsb = 14 }, description = "Cycle is 8 seconds" }
+CALP = { bits = { lsb = 15 }, description = "Add 512 clocks in a cycle of 32 seconds" }
+
+[TAMPCR]
+description = "Tamper"
+address_offset = 0x40
+original = [{ svd = ["STM32H743"], name = "RTC_TAMPCR" }]
+TAMPxE = { bits = { lsb = [0, 3, 5], first = 1 }, description = "Enable" }
+TAMPIE = { bits = { lsb = 2 }, description = "Interrupt by all tampers" }
+TAMPTS = { bits = { lsb = 7 }, description = "Save timestamp" }
+TAMPFREQ = { bits = { lsb = 8, width = 3 }, description = "Sampling frequency", values = { DIV32768 = 0, DIV16384 = 1, DIV8192 = 2, DIV4096 = 3, DIV2048 = 4, DIV1024 = 5, DIV512 = 6, DIV256 = 7 } }
+TAMPFLT = { bits = { lsb = 11, width = 2 }, description = "Number of samples of active level, or detection of edge", values = { EDGE = 0, SAMPLES2 = 1, SAMPLES4 = 2, SAMPLES8 = 3 } }
+TAMPPRCH = { bits = { lsb = 13, width = 2 }, description = "Precharge before sampling", values = { CYCLES1 = 0, CYCLES2 = 1, CYCLES4 = 2, CYCLES8 = 3 } }
+TAMPPUDIS = { bits = { lsb = 15 }, description = "Disable precharge" }
+TAMPxIE = { bits = { lsb = 16, count = 3, step = 3, first = 1 }, description = "Interrupt" }
+TAMPxNOERASE = { bits = { lsb = 17, count = 3, step = 3, first = 1 }, description = "Backup registers are not erased" }
+TAMPxMF = { bits = { lsb = 18, count = 3, step = 3, first = 1 }, description = "Flag is masked, event is only a trigger" }
+
+[TAMPCR.TAMPxTRG]
+description = "Active level or edge, LOW is a rising edge when TAMPFLT is EDGE"
+bits = { lsb = [1, 4, 6], first = 1 }
+values = { LOW = 0, HIGH = 1 }
+
+[ALRMASSR]
+description = "Sub second of alarm A"
+address_offset = 0x44
+original = [{ svd = ["STM32H743"], name = "RTC_ALRMASSR" }]
+SS = { bits = { lsb = 0, width = 15 }, description = "Value" }
+MASKSS = { bits = { lsb = 24, width = 4 }, description = "Number of compared bits, 0 is none" }
+
+[ALRMBSSR]
+description = "Sub second of alarm B"
+address_offset = 0x48
+original = [{ svd = ["STM32H743"], name = "RTC_ALRMBSSR" }]
+SS = { bits = { lsb = 0, width = 15 }, description = "Value" }
+MASKSS = { bits = { lsb = 24, width = 4 }, description = "Number of compared bits, 0 is none" }
+
+[OR]
+description = "Options"
+address_offset = 0x4C
+original = [{ svd = ["STM32H743"], name = "RTC_OR" }]
+RTC_ALARM_TYPE = { bits = { lsb = 0 }, description = "Type of alarm output on PC13", values = { OPEN_DRAIN = 0, PUSH_PULL = 1 } }
+RTC_OUT_RMP = { bits = { lsb = 1 }, description = "Outputs are on PB2" }
+
+[BKPxR]
+description = "Backup data, erased by tamper"
+address_offset = 0x50
+count = 32
+original = [{ svd = ["STM32H743"], name = "RTC_BKPxR" }]
+BKP = { bits = { lsb = 0, width = 32 } }

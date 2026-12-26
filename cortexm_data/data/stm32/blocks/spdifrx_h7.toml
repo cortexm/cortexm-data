@@ -1,0 +1,136 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# names of data registers, constants and descriptions are ours.
+#
+# SVD has also CR.CKSEN, CR.CKSBKPEN and registers with version and identification.
+# The manual doesn't have them, the bits can't be written and the registers are 0
+# (trial writes, REV_ID 0x1003).
+#
+# Names, bits and constants are verified in RM0433 Rev 9.
+
+description = "S/PDIF receiver"
+features = []
+ref = "RM0433 52.5"
+
+[[original]]
+svd = ["STM32H743"]
+extra = ["CR.CKSEN", "CR.CKSBKPEN", "VERR", "IDR", "SIDR"]
+
+# DRNL1 and DRNL2 are swapped in the header
+[[original]]
+header = ["stm32h743xx"]
+extra = ["CR.CKSEN", "CR.CKSBKPEN"]
+
+[original.name]
+"CR.SPDIFRXEN" = "SPDIFEN"
+"FMT?_DR.DRNL1" = "DRNL2"
+"FMT?_DR.DRNL2" = "DRNL1"
+
+[variants]
+h743 = []
+
+[CR]
+description = "Control, most of it is changed only when disabled"
+address_offset = 0x00
+SPDIFRXEN = { bits = { lsb = 0, width = 2 }, description = "State, from RECEIVE only to IDLE", values = { IDLE = { value = 0, description = "Disabled" }, SYNC = { value = 1, description = "Only synchronization" }, RECEIVE = { value = 3, description = "Synchronization, then receiving" } } }
+RXDMAEN = { bits = { lsb = 2 }, description = "DMA of data" }
+RXSTEO = { bits = { lsb = 3 }, description = "Channels kept aligned after overrun", values = { MONO = 0, STEREO = 1 } }
+DRFMT = { bits = { lsb = 4, width = 2 }, description = "Format of data", values = { RIGHT = { value = 0, description = "FMT0_DR" }, LEFT = { value = 1, description = "FMT1_DR" }, PACKED = { value = 2, description = "FMT2_DR" } } }
+PMSK = { bits = { lsb = 6 }, description = "No parity error in data" }
+VMSK = { bits = { lsb = 7 }, description = "No validity bit in data" }
+CUMSK = { bits = { lsb = 8 }, description = "No channel status and user bits in data" }
+PTMSK = { bits = { lsb = 9 }, description = "No preamble type in data" }
+CBDMAEN = { bits = { lsb = 10 }, description = "DMA of channel status and user bits" }
+CHSEL = { bits = { lsb = 11 }, description = "Channel whose status is in CSR", values = { A = 0, B = 1 } }
+NBTR = { bits = { lsb = 12, width = 2 }, description = "Allowed retries of synchronization", values = { NONE = 0, RETRIES_3 = 1, RETRIES_15 = 2, RETRIES_63 = 3 } }
+WFA = { bits = { lsb = 14 }, description = "Wait for 4 transitions before synchronization" }
+INSEL = { bits = { lsb = 16, width = 3 }, description = "Input", values = { IN1 = 0, IN2 = 1, IN3 = 2, IN4 = 3 } }
+
+[IMR]
+description = "Interrupt enable"
+address_offset = 0x04
+RXNEIE = { bits = { lsb = 0 }, description = "Interrupt by RXNE" }
+CSRNEIE = { bits = { lsb = 1 }, description = "Interrupt by CSRNE" }
+PERRIE = { bits = { lsb = 2 }, description = "Interrupt by PERR" }
+OVRIE = { bits = { lsb = 3 }, description = "Interrupt by OVR" }
+SBLKIE = { bits = { lsb = 4 }, description = "Interrupt by SBD" }
+SYNCDIE = { bits = { lsb = 5 }, description = "Interrupt by SYNCD" }
+IFEIE = { bits = { lsb = 6 }, description = "Interrupt by FERR, SERR and TERR" }
+
+[SR]
+description = "Status"
+address_offset = 0x08
+access = "read-only"
+RXNE = { bits = { lsb = 0 }, description = "Data are received, cleared by reading them" }
+CSRNE = { bits = { lsb = 1 }, description = "CSR is not empty, cleared by reading it" }
+PERR = { bits = { lsb = 2 }, description = "Parity error" }
+OVR = { bits = { lsb = 3 }, description = "Overrun" }
+SBD = { bits = { lsb = 4 }, description = "Start of block, preamble B" }
+SYNCD = { bits = { lsb = 5 }, description = "Synchronization is done" }
+FERR = { bits = { lsb = 6 }, description = "Framing error, cleared by disabling" }
+SERR = { bits = { lsb = 7 }, description = "Synchronization failed after all retries, cleared by disabling" }
+TERR = { bits = { lsb = 8 }, description = "No transitions at the input, cleared by disabling" }
+WIDTH5 = { bits = { lsb = 16, width = 15 }, description = "Kernel clocks in 5 symbols" }
+
+[IFCR]
+description = "Clear flags, by writing 1"
+address_offset = 0x0C
+access = "write-only"
+PERRCF = { bits = { lsb = 2 } }
+OVRCF = { bits = { lsb = 3 } }
+SBDCF = { bits = { lsb = 4 } }
+SYNCDCF = { bits = { lsb = 5 } }
+
+[FMT0_DR]
+description = "Data with DRFMT.RIGHT, reading takes them"
+address_offset = 0x10
+access = "read-only"
+read_action = "modify"
+original = [{ svd = ["STM32H743"], name = "DR_00" }]
+DR = { bits = { lsb = 0, width = 24 }, description = "Sample" }
+PE = { bits = { lsb = 24 }, description = "Parity error" }
+V = { bits = { lsb = 25 }, description = "Validity" }
+U = { bits = { lsb = 26 }, description = "User" }
+C = { bits = { lsb = 27 }, description = "Channel status" }
+PT = { bits = { lsb = 28, width = 2 }, description = "Preamble type", values = { B = 1, M = 2, W = 3 } }
+
+[FMT1_DR]
+description = "Data with DRFMT.LEFT, reading takes them"
+address_offset = 0x10
+access = "read-only"
+read_action = "modify"
+alternative = "FMT0_DR"
+original = [{ svd = ["STM32H743"], name = "DR_01" }]
+PE = { bits = { lsb = 0 }, description = "Parity error" }
+V = { bits = { lsb = 1 }, description = "Validity" }
+U = { bits = { lsb = 2 }, description = "User" }
+C = { bits = { lsb = 3 }, description = "Channel status" }
+PT = { bits = { lsb = 4, width = 2 }, description = "Preamble type", values = { B = 1, M = 2, W = 3 } }
+DR = { bits = { lsb = 8, width = 24 }, description = "Sample" }
+
+[FMT2_DR]
+description = "Data with DRFMT.PACKED, reading takes them"
+address_offset = 0x10
+access = "read-only"
+read_action = "modify"
+alternative = "FMT0_DR"
+original = [{ svd = ["STM32H743"], name = "DR_10" }]
+DRNL1 = { bits = { lsb = 0, width = 16 }, description = "Sample of channel B" }
+DRNL2 = { bits = { lsb = 16, width = 16 }, description = "Sample of channel A" }
+
+[CSR]
+description = "Channel status and user bits, reading takes them"
+address_offset = 0x14
+access = "read-only"
+read_action = "modify"
+USR = { bits = { lsb = 0, width = 16 }, description = "User bits, even are from channel A, the lowest is the oldest" }
+CS = { bits = { lsb = 16, width = 8 }, description = "Status of the channel by CHSEL, the lowest bit is the oldest" }
+SOB = { bits = { lsb = 24 }, description = "The lowest bit of CS is the first one of a block" }
+
+[DIR]
+description = "Debug information"
+address_offset = 0x18
+access = "read-only"
+THI = { bits = { lsb = 0, width = 13 }, description = "High threshold, kernel clocks in 2.5 unit intervals" }
+TLO = { bits = { lsb = 16, width = 13 }, description = "Low threshold, kernel clocks in 1.5 unit intervals" }

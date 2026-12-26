@@ -1,0 +1,478 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# timers of all kinds described once, names and access fixed, constants and
+# descriptions are ours.
+#
+# Full description of all timers (without LPTIM and HRTIM). This block is the
+# 16 bit general purpose timer (TIM3, TIM4), other kinds include it and have
+# only their own features and widths, so each kind has its own type:
+#   tim_v2_32b        TIM2, TIM5
+#   tim_v2_advanced   TIM1, TIM8
+#   tim_v2_basic      TIM6, TIM7
+#   tim_v2_1ch        TIM13, TIM14
+#   tim_v2_2ch        TIM12
+#   tim_v2_1ch_break  TIM16, TIM17
+#   tim_v2_2ch_break  TIM15
+#
+# Features:
+#   ch1, ch2, ch34, ch56: capture/compare channels
+#   updown: counting down and center-aligned, encoder
+#   slave: SMCR, triggered by another timer or by an input
+#   etr: external trigger input
+#   trgo: trigger output for other timers, ADC and DAC
+#   dma: DMA requests
+#   dma_ch2: DMA request of channel 2 (TIM15 doesn't have it)
+#   break: break input, dead time, complementary output, repetition counter
+#   break2: the second break input
+#   af: alternate function options (AF1, AF2)
+#   tisel: selection of timer inputs
+#
+# Only what STM32H743 has. Older timers don't have UIFREMAP, the highest bits
+# of SMS and OCxM, bits 4:3 of TS, AF1, AF2 and TISEL.
+#
+# Fields in two parts are described as two fields, as in SVD: SMS and SMS_3, TS
+# and TS_4_3, OCxM and OCxM_3. Constants are for the lower part, when the
+# higher part is 0. With the higher part:
+#   SMS_3: SMS 0 is reset and trigger
+#   OCxM_3: OCxM 0 and 1 are retriggerable one pulse modes 1 and 2, 4 and 5
+#     combined PWM 1 and 2, 6 and 7 asymmetric PWM 1 and 2 (modes with two
+#     channels only when the timer has them)
+#   TS_4_3 = 1: TS is ITR4 to ITR11
+#
+# What is connected to ITRx, ETRSEL and TIxSEL belongs to the chip, it is not
+# described yet. Filters (ICxF, ETF, BKF) have no constants, only numbers.
+#
+# Names, bits and constants are verified in RM0433 Rev 9.
+
+description = "Timer, general purpose 16 bit"
+features = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "break2", "af", "tisel"]
+ref = "RM0433 38.4, 39.4, 40.4, 40.5, 41.5, 41.6, 42.4"
+
+# each timer has its own name of the break of DFSDM1
+[[original]]
+header = ["stm32h743xx"]
+
+[original.name]
+"AF1.BKDFBKE" = ["BKDF1BK0E", "BKDFBK2E", "BKDF1BK2E"]
+"AF2.BK2DFBKE" = ["BK2DFBK1E", "BK2DFBK3E"]
+
+[variants]
+h743 = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "af", "tisel"]
+
+[CR1]
+description = "Control 1"
+address_offset = 0x00
+CEN = { bits = { lsb = 0 }, description = "Enable counter" }
+UDIS = { bits = { lsb = 1 }, description = "Disable update event" }
+URS = { bits = { lsb = 2 }, description = "Source of update interrupt and DMA request", values = { ANY = 0, COUNTER = 1 } }
+OPM = { bits = { lsb = 3 }, description = "One pulse mode, counter stops at update event" }
+DIR = { bits = { lsb = 4 }, feature = "updown", description = "Direction, read-only in center-aligned and encoder modes", values = { UP = 0, DOWN = 1 } }
+CMS = { bits = { lsb = 5, width = 2 }, feature = "updown", description = "Center-aligned mode, they differ in when CCxIF is set", values = { EDGE = 0, CENTER_DOWN = 1, CENTER_UP = 2, CENTER_BOTH = 3 } }
+ARPE = { bits = { lsb = 7 }, description = "ARR is buffered until update event" }
+CKD = { bits = { lsb = 8, width = 2 }, feature = "ch1", description = "Divider of clock for dead time and filters", values = { DIV1 = 0, DIV2 = 1, DIV4 = 2 } }
+UIFREMAP = { bits = { lsb = 11 }, description = "Copy UIF to bit 31 of CNT" }
+
+[CR2]
+description = "Control 2"
+address_offset = 0x04
+CCPC = { bits = { lsb = 0 }, feature = "break", description = "Preload CCxE, CCxNE and OCxM" }
+CCUS = { bits = { lsb = 2 }, feature = "break", description = "What updates preloaded bits", values = { COMG = 0, COMG_OR_TRGI = 1 } }
+CCDS = { bits = { lsb = 3 }, feature = ["ch1", "dma"], description = "When CCx DMA request is sent", values = { CAPTURE_COMPARE = 0, UPDATE = 1 } }
+TI1S = { bits = { lsb = 7 }, feature = "ch2", description = "Input TI1", values = { CH1 = 0, XOR = 1 } }
+OIS1 = { bits = { lsb = 8 }, feature = "break", description = "Idle level of OC1, when MOE is 0" }
+OIS1N = { bits = { lsb = 9 }, feature = "break", description = "Idle level of OC1N" }
+OIS2 = { bits = { lsb = 10 }, feature = ["ch2", "break"], description = "Idle level of OC2" }
+OIS2N = { bits = { lsb = 11 }, feature = ["ch34", "break"], description = "Idle level of OC2N" }
+OIS3 = { bits = { lsb = 12 }, feature = ["ch34", "break"], description = "Idle level of OC3" }
+OIS3N = { bits = { lsb = 13 }, feature = ["ch34", "break"], description = "Idle level of OC3N" }
+OIS4 = { bits = { lsb = 14 }, feature = ["ch34", "break"], description = "Idle level of OC4" }
+OIS5 = { bits = { lsb = 16 }, feature = "ch56", description = "Idle level of OC5" }
+OIS6 = { bits = { lsb = 18 }, feature = "ch56", description = "Idle level of OC6" }
+
+[CR2.MMS]
+description = "Source of trigger output TRGO"
+bits = { lsb = 4, width = 3 }
+feature = "trgo"
+
+[CR2.MMS.values]
+RESET = { value = 0, description = "UG bit" }
+ENABLE = { value = 1, description = "Counter enable" }
+UPDATE = { value = 2, description = "Update event" }
+COMPARE_PULSE = { value = 3, feature = "ch1", description = "Pulse when CC1IF is to be set" }
+OC1REFC = { value = 4, feature = "ch1" }
+OC2REFC = { value = 5, feature = "ch2" }
+OC3REFC = { value = 6, feature = "ch34" }
+OC4REFC = { value = 7, feature = "ch34" }
+
+[CR2.MMS2]
+description = "Source of trigger output TRGO2, for ADC"
+bits = { lsb = 20, width = 4 }
+feature = "ch56"
+
+[CR2.MMS2.values]
+RESET = 0
+ENABLE = 1
+UPDATE = 2
+COMPARE_PULSE = 3
+OC1REFC = 4
+OC2REFC = 5
+OC3REFC = 6
+OC4REFC = 7
+OC5REFC = 8
+OC6REFC = 9
+OC4REFC_BOTH = { value = 10, description = "Pulse at both edges of OC4REFC" }
+OC6REFC_BOTH = { value = 11, description = "Pulse at both edges of OC6REFC" }
+OC4REFC_RISING_OC6REFC_RISING = 12
+OC4REFC_RISING_OC6REFC_FALLING = 13
+OC5REFC_RISING_OC6REFC_RISING = 14
+OC5REFC_RISING_OC6REFC_FALLING = 15
+
+[SMCR]
+description = "Slave mode"
+address_offset = 0x08
+feature = "slave"
+MSM = { bits = { lsb = 7 }, description = "Delay the trigger to synchronize with slaves" }
+ETF = { bits = { lsb = 8, width = 4 }, feature = "etr", description = "Filter of external trigger" }
+ETPS = { bits = { lsb = 12, width = 2 }, feature = "etr", description = "Divider of external trigger", values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV8 = 3 } }
+ECE = { bits = { lsb = 14 }, feature = "etr", description = "External clock mode 2, clock is ETRF" }
+ETP = { bits = { lsb = 15 }, feature = "etr", description = "External trigger is inverted" }
+SMS_3 = { bits = { lsb = 16 }, description = "Bit 3 of SMS" }
+TS_4_3 = { bits = { lsb = 20, width = 2 }, description = "Bits 4:3 of TS" }
+
+[SMCR.SMS]
+description = "Slave mode, bits 2:0"
+bits = { lsb = 0, width = 3 }
+
+[SMCR.SMS.values]
+DISABLED = 0
+ENCODER1 = { value = 1, feature = "updown", description = "Count at edges of TI1" }
+ENCODER2 = { value = 2, feature = "updown", description = "Count at edges of TI2" }
+ENCODER3 = { value = 3, feature = "updown", description = "Count at edges of TI1 and TI2" }
+RESET = { value = 4, description = "Trigger resets the counter" }
+GATED = { value = 5, description = "Count only when trigger is high" }
+TRIGGER = { value = 6, description = "Trigger starts the counter" }
+EXTERNAL_CLOCK1 = { value = 7, description = "Trigger is the clock" }
+
+[SMCR.TS]
+description = "Trigger input, bits 2:0"
+bits = { lsb = 4, width = 3 }
+values = { ITR0 = 0, ITR1 = 1, ITR2 = 2, ITR3 = 3, TI1F_ED = 4, TI1FP1 = 5, TI2FP2 = 6, ETRF = { value = 7, feature = "etr" } }
+original = [{ svd = ["STM32H743"], name = "TS_2_0" }]
+
+[DIER]
+description = "Interrupts and DMA requests"
+address_offset = 0x0C
+UIE = { bits = { lsb = 0 }, description = "Interrupt by UIF" }
+CC1IE = { bits = { lsb = 1 }, feature = "ch1", description = "Interrupt by CC1IF" }
+CC2IE = { bits = { lsb = 2 }, feature = "ch2", description = "Interrupt by CC2IF" }
+CC3IE = { bits = { lsb = 3 }, feature = "ch34", description = "Interrupt by CC3IF" }
+CC4IE = { bits = { lsb = 4 }, feature = "ch34", description = "Interrupt by CC4IF" }
+COMIE = { bits = { lsb = 5 }, feature = "break", description = "Interrupt by COMIF" }
+TIE = { bits = { lsb = 6 }, feature = "slave", description = "Interrupt by TIF" }
+BIE = { bits = { lsb = 7 }, feature = "break", description = "Interrupt by BIF and B2IF" }
+UDE = { bits = { lsb = 8 }, feature = "dma", description = "DMA request by update" }
+CC1DE = { bits = { lsb = 9 }, feature = ["ch1", "dma"], description = "DMA request by channel 1" }
+CC2DE = { bits = { lsb = 10 }, feature = "dma_ch2", description = "DMA request by channel 2" }
+CC3DE = { bits = { lsb = 11 }, feature = ["ch34", "dma"], description = "DMA request by channel 3" }
+CC4DE = { bits = { lsb = 12 }, feature = ["ch34", "dma"], description = "DMA request by channel 4" }
+COMDE = { bits = { lsb = 13 }, feature = ["slave", "break", "dma"], description = "DMA request by COM event" }
+TDE = { bits = { lsb = 14 }, feature = ["slave", "dma"], description = "DMA request by trigger" }
+
+[SR]
+description = "Flags, cleared by writing 0"
+address_offset = 0x10
+write_action = "zeroToClear"
+UIF = { bits = { lsb = 0 }, description = "Update" }
+CC1IF = { bits = { lsb = 1 }, feature = "ch1", description = "Capture or compare 1" }
+CC2IF = { bits = { lsb = 2 }, feature = "ch2", description = "Capture or compare 2" }
+CC3IF = { bits = { lsb = 3 }, feature = "ch34", description = "Capture or compare 3" }
+CC4IF = { bits = { lsb = 4 }, feature = "ch34", description = "Capture or compare 4" }
+COMIF = { bits = { lsb = 5 }, feature = "break", description = "COM event" }
+TIF = { bits = { lsb = 6 }, feature = "slave", description = "Trigger" }
+BIF = { bits = { lsb = 7 }, feature = "break", description = "Break" }
+B2IF = { bits = { lsb = 8 }, feature = "break2", description = "Break 2" }
+CC1OF = { bits = { lsb = 9 }, feature = "ch1", description = "Capture 1 when CC1IF was already set" }
+CC2OF = { bits = { lsb = 10 }, feature = "ch2", description = "Capture 2 when CC2IF was already set" }
+CC3OF = { bits = { lsb = 11 }, feature = "ch34", description = "Capture 3 when CC3IF was already set" }
+CC4OF = { bits = { lsb = 12 }, feature = "ch34", description = "Capture 4 when CC4IF was already set" }
+SBIF = { bits = { lsb = 13 }, feature = "break2", description = "System break" }
+CC5IF = { bits = { lsb = 16 }, feature = "ch56", description = "Compare 5" }
+CC6IF = { bits = { lsb = 17 }, feature = "ch56", description = "Compare 6" }
+
+[EGR]
+description = "Generate events by software"
+address_offset = 0x14
+access = "write-only"
+UG = { bits = { lsb = 0 }, description = "Update" }
+CC1G = { bits = { lsb = 1 }, feature = "ch1", description = "Capture or compare 1" }
+CC2G = { bits = { lsb = 2 }, feature = "ch2", description = "Capture or compare 2" }
+CC3G = { bits = { lsb = 3 }, feature = "ch34", description = "Capture or compare 3" }
+CC4G = { bits = { lsb = 4 }, feature = "ch34", description = "Capture or compare 4" }
+COMG = { bits = { lsb = 5 }, feature = "break", description = "Update preloaded CCxE, CCxNE and OCxM" }
+TG = { bits = { lsb = 6 }, feature = "slave", description = "Trigger" }
+BG = { bits = { lsb = 7 }, feature = "break", description = "Break" }
+B2G = { bits = { lsb = 8 }, feature = "break2", description = "Break 2" }
+
+[CCMR1_OUTPUT]
+description = "Mode of channels 1 and 2 when they are outputs"
+address_offset = 0x18
+feature = "ch1"
+CC1S = { bits = { lsb = 0, width = 2 }, description = "Direction of channel 1", values = { OUTPUT = 0, TI1 = 1, TI2 = { value = 2, feature = "ch2" }, TRC = { value = 3, feature = "slave" } } }
+OC1FE = { bits = { lsb = 2 }, description = "Fast enable, trigger sets the output without delay" }
+OC1PE = { bits = { lsb = 3 }, description = "CCR1 is buffered until update event" }
+OC1M = { bits = { lsb = 4, width = 3 }, description = "Output mode, bits 2:0", values = { FROZEN = 0, SET = 1, CLEAR = 2, TOGGLE = 3, FORCE_LOW = 4, FORCE_HIGH = 5, PWM1 = 6, PWM2 = 7 } }
+OC1CE = { bits = { lsb = 7 }, feature = "etr", description = "Clear output by ETRF" }
+CC2S = { bits = { lsb = 8, width = 2 }, feature = "ch2", description = "Direction of channel 2", values = { OUTPUT = 0, TI2 = 1, TI1 = 2, TRC = 3 } }
+OC2FE = { bits = { lsb = 10 }, feature = "ch2", description = "Fast enable, trigger sets the output without delay" }
+OC2PE = { bits = { lsb = 11 }, feature = "ch2", description = "CCR2 is buffered until update event" }
+OC2M = { bits = { lsb = 12, width = 3 }, feature = "ch2", description = "Output mode, bits 2:0", values = { FROZEN = 0, SET = 1, CLEAR = 2, TOGGLE = 3, FORCE_LOW = 4, FORCE_HIGH = 5, PWM1 = 6, PWM2 = 7 } }
+OC2CE = { bits = { lsb = 15 }, feature = ["ch2", "etr"], description = "Clear output by ETRF" }
+OC1M_3 = { bits = { lsb = 16 }, description = "Bit 3 of OC1M" }
+OC2M_3 = { bits = { lsb = 24 }, feature = "ch2", description = "Bit 3 of OC2M" }
+
+[CCMR1_INPUT]
+description = "Mode of channels 1 and 2 when they are inputs"
+address_offset = 0x18
+feature = "ch1"
+alternative = "CCMR1_OUTPUT"
+CC1S = { bits = { lsb = 0, width = 2 }, description = "Direction of channel 1", values = { OUTPUT = 0, TI1 = 1, TI2 = { value = 2, feature = "ch2" }, TRC = { value = 3, feature = "slave" } } }
+IC1F = { bits = { lsb = 4, width = 4 }, description = "Filter" }
+CC2S = { bits = { lsb = 8, width = 2 }, feature = "ch2", description = "Direction of channel 2", values = { OUTPUT = 0, TI2 = 1, TI1 = 2, TRC = 3 } }
+IC2F = { bits = { lsb = 12, width = 4 }, feature = "ch2", description = "Filter" }
+
+[CCMR1_INPUT.IC1PSC]
+description = "Capture every Nth edge"
+bits = { lsb = 2, width = 2 }
+values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV8 = 3 }
+original = [{ svd = ["STM32H743"], name = "ICPCS" }]
+
+[CCMR1_INPUT.IC2PSC]
+description = "Capture every Nth edge"
+bits = { lsb = 10, width = 2 }
+feature = "ch2"
+values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV8 = 3 }
+original = [{ svd = ["STM32H743"], name = "IC2PCS" }]
+
+[CCMR2_OUTPUT]
+description = "Mode of channels 3 and 4 when they are outputs"
+address_offset = 0x1C
+feature = "ch34"
+CC3S = { bits = { lsb = 0, width = 2 }, description = "Direction of channel 3", values = { OUTPUT = 0, TI3 = 1, TI4 = 2, TRC = 3 } }
+OC3FE = { bits = { lsb = 2 }, description = "Fast enable, trigger sets the output without delay" }
+OC3PE = { bits = { lsb = 3 }, description = "CCR3 is buffered until update event" }
+OC3M = { bits = { lsb = 4, width = 3 }, description = "Output mode, bits 2:0", values = { FROZEN = 0, SET = 1, CLEAR = 2, TOGGLE = 3, FORCE_LOW = 4, FORCE_HIGH = 5, PWM1 = 6, PWM2 = 7 } }
+OC3CE = { bits = { lsb = 7 }, feature = "etr", description = "Clear output by ETRF" }
+CC4S = { bits = { lsb = 8, width = 2 }, description = "Direction of channel 4", values = { OUTPUT = 0, TI4 = 1, TI3 = 2, TRC = 3 } }
+OC4FE = { bits = { lsb = 10 }, description = "Fast enable, trigger sets the output without delay" }
+OC4PE = { bits = { lsb = 11 }, description = "CCR4 is buffered until update event" }
+OC4M = { bits = { lsb = 12, width = 3 }, description = "Output mode, bits 2:0", values = { FROZEN = 0, SET = 1, CLEAR = 2, TOGGLE = 3, FORCE_LOW = 4, FORCE_HIGH = 5, PWM1 = 6, PWM2 = 7 } }
+OC4CE = { bits = { lsb = 15 }, feature = "etr", description = "Clear output by ETRF", original = [{ svd = ["STM32H743"], name = "O24CE" }] }
+OC3M_3 = { bits = { lsb = 16 }, description = "Bit 3 of OC3M" }
+OC4M_3 = { bits = { lsb = 24 }, description = "Bit 3 of OC4M", original = [{ svd = ["STM32H743"], name = "OC4M_4" }] }
+
+[CCMR2_INPUT]
+description = "Mode of channels 3 and 4 when they are inputs"
+address_offset = 0x1C
+feature = "ch34"
+alternative = "CCMR2_OUTPUT"
+CC3S = { bits = { lsb = 0, width = 2 }, description = "Direction of channel 3", values = { OUTPUT = 0, TI3 = 1, TI4 = 2, TRC = 3 } }
+IC3PSC = { bits = { lsb = 2, width = 2 }, description = "Capture every Nth edge", values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV8 = 3 } }
+IC3F = { bits = { lsb = 4, width = 4 }, description = "Filter" }
+CC4S = { bits = { lsb = 8, width = 2 }, description = "Direction of channel 4", values = { OUTPUT = 0, TI4 = 1, TI3 = 2, TRC = 3 } }
+IC4PSC = { bits = { lsb = 10, width = 2 }, description = "Capture every Nth edge", values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV8 = 3 } }
+IC4F = { bits = { lsb = 12, width = 4 }, description = "Filter" }
+
+[CCER]
+description = "Enable and polarity of channels"
+address_offset = 0x20
+feature = "ch1"
+CC1E = { bits = { lsb = 0 }, description = "Enable output or capture" }
+CC1P = { bits = { lsb = 1 }, description = "Output is active low. Edge of input is selected together with CC1NP" }
+CC1NE = { bits = { lsb = 2 }, feature = "break", description = "Enable complementary output" }
+CC1NP = { bits = { lsb = 3 }, description = "Complementary output is active low" }
+CC2E = { bits = { lsb = 4 }, feature = "ch2", description = "Enable output or capture" }
+CC2P = { bits = { lsb = 5 }, feature = "ch2", description = "Output is active low" }
+CC2NE = { bits = { lsb = 6 }, feature = ["ch34", "break"], description = "Enable complementary output" }
+CC2NP = { bits = { lsb = 7 }, feature = "ch2", description = "Complementary output is active low" }
+CC3E = { bits = { lsb = 8 }, feature = "ch34", description = "Enable output or capture" }
+CC3P = { bits = { lsb = 9 }, feature = "ch34", description = "Output is active low" }
+CC3NE = { bits = { lsb = 10 }, feature = ["ch34", "break"], description = "Enable complementary output" }
+CC3NP = { bits = { lsb = 11 }, feature = "ch34", description = "Complementary output is active low" }
+CC4E = { bits = { lsb = 12 }, feature = "ch34", description = "Enable output or capture" }
+CC4P = { bits = { lsb = 13 }, feature = "ch34", description = "Output is active low" }
+CC4NP = { bits = { lsb = 15 }, feature = "ch34", description = "Only for edge of input" }
+CC5E = { bits = { lsb = 16 }, feature = "ch56", description = "Enable output" }
+CC5P = { bits = { lsb = 17 }, feature = "ch56", description = "Output is active low" }
+CC6E = { bits = { lsb = 20 }, feature = "ch56", description = "Enable output" }
+CC6P = { bits = { lsb = 21 }, feature = "ch56", description = "Output is active low" }
+
+[CNT]
+description = "Counter"
+address_offset = 0x24
+# SVD describes TIM3, TIM4 and TIM12 to TIM14 as TIM2, which has 32 bits
+original = [{ svd = ["STM32H743"], extra = ["CNT.CNT_H"] }]
+CNT = { bits = { lsb = 0, width = 16 }, original = [{ svd = ["STM32H743"], name = "CNT_L" }] }
+UIFCPY = { bits = { lsb = 31 }, access = "read-only", description = "Copy of UIF when UIFREMAP is set", original = [{ svd = ["STM32H743"], missing = true }, { svd = ["STM32H743"], access = "read-write" }] }
+
+[PSC]
+description = "Prescaler"
+address_offset = 0x28
+PSC = { bits = { lsb = 0, width = 16 }, description = "Divider of clock - 1" }
+
+[ARR]
+description = "Auto-reload"
+address_offset = 0x2C
+reset_value = 0x0000FFFF
+original = [{ svd = ["STM32H743"], reset_value = 0, extra = ["ARR.ARR_H"] }]
+ARR = { bits = { lsb = 0, width = 16 }, description = "The highest value of counter", original = [{ svd = ["STM32H743"], name = "ARR_L" }] }
+
+[RCR]
+description = "Repetition counter"
+address_offset = 0x30
+feature = "break"
+REP = { bits = { lsb = 0, width = 8 }, description = "Number of periods for one update event - 1" }
+
+[CCR1]
+description = "Capture or compare value of channel 1"
+address_offset = 0x34
+feature = "ch1"
+original = [{ svd = ["STM32H743"], extra = ["CCR1.CCR1_H"] }]
+CCR1 = { bits = { lsb = 0, width = 16 }, original = [{ svd = ["STM32H743"], name = "CCR1_L" }] }
+
+[CCR2]
+description = "Capture or compare value of channel 2"
+address_offset = 0x38
+feature = "ch2"
+original = [{ svd = ["STM32H743"], extra = ["CCR2.CCR2_H"] }]
+CCR2 = { bits = { lsb = 0, width = 16 }, original = [{ svd = ["STM32H743"], name = "CCR2_L" }] }
+
+[CCR3]
+description = "Capture or compare value of channel 3"
+address_offset = 0x3C
+feature = "ch34"
+original = [{ svd = ["STM32H743"], extra = ["CCR3.CCR3_H"] }]
+CCR3 = { bits = { lsb = 0, width = 16 }, original = [{ svd = ["STM32H743"], name = "CCR3_L" }] }
+
+[CCR4]
+description = "Capture or compare value of channel 4"
+address_offset = 0x40
+feature = "ch34"
+original = [{ svd = ["STM32H743"], extra = ["CCR4.CCR4_H"] }]
+CCR4 = { bits = { lsb = 0, width = 16 }, original = [{ svd = ["STM32H743"], name = "CCR4_L" }] }
+
+[BDTR]
+description = "Break and dead time"
+address_offset = 0x44
+feature = "break"
+DTG = { bits = { lsb = 0, width = 8 }, description = "Dead time, not linear" }
+LOCK = { bits = { lsb = 8, width = 2 }, description = "Write protection, can be written once after reset", values = { OFF = 0, LEVEL1 = 1, LEVEL2 = 2, LEVEL3 = 3 } }
+OSSI = { bits = { lsb = 10 }, description = "Drive inactive outputs when MOE is 0" }
+OSSR = { bits = { lsb = 11 }, description = "Drive inactive outputs when MOE is 1" }
+BKE = { bits = { lsb = 12 }, description = "Enable break" }
+BKP = { bits = { lsb = 13 }, description = "Active level of break", values = { LOW = 0, HIGH = 1 } }
+AOE = { bits = { lsb = 14 }, description = "Set MOE automatically at update event" }
+MOE = { bits = { lsb = 15 }, description = "Enable outputs, cleared by break" }
+BKF = { bits = { lsb = 16, width = 4 }, description = "Filter of break" }
+BK2F = { bits = { lsb = 20, width = 4 }, feature = "break2", description = "Filter of break 2" }
+BK2E = { bits = { lsb = 24 }, feature = "break2", description = "Enable break 2" }
+BK2P = { bits = { lsb = 25 }, feature = "break2", description = "Active level of break 2", values = { LOW = 0, HIGH = 1 } }
+
+[DCR]
+description = "DMA burst"
+address_offset = 0x48
+feature = ["ch1", "dma"]
+DBA = { bits = { lsb = 0, width = 5 }, description = "The first register, its address offset / 4" }
+DBL = { bits = { lsb = 8, width = 5 }, description = "Number of registers - 1" }
+
+[DMAR]
+description = "Access to registers selected by DCR"
+address_offset = 0x4C
+feature = ["ch1", "dma"]
+DMAB = { bits = { lsb = 0, width = 16 } }
+
+[CCMR3]
+description = "Mode of channels 5 and 6, only outputs"
+address_offset = 0x54
+feature = "ch56"
+original = [{ svd = ["STM32H743"], name = "CCMR3_OUTPUT" }]
+OC5FE = { bits = { lsb = 2 }, description = "Fast enable" }
+OC5PE = { bits = { lsb = 3 }, description = "CCR5 is buffered until update event" }
+OC5M = { bits = { lsb = 4, width = 3 }, description = "Output mode, bits 2:0", values = { FROZEN = 0, SET = 1, CLEAR = 2, TOGGLE = 3, FORCE_LOW = 4, FORCE_HIGH = 5, PWM1 = 6, PWM2 = 7 } }
+OC5CE = { bits = { lsb = 7 }, description = "Clear output by ETRF" }
+OC6FE = { bits = { lsb = 10 }, description = "Fast enable" }
+OC6PE = { bits = { lsb = 11 }, description = "CCR6 is buffered until update event" }
+OC6M = { bits = { lsb = 12, width = 3 }, description = "Output mode, bits 2:0", values = { FROZEN = 0, SET = 1, CLEAR = 2, TOGGLE = 3, FORCE_LOW = 4, FORCE_HIGH = 5, PWM1 = 6, PWM2 = 7 } }
+OC6CE = { bits = { lsb = 15 }, description = "Clear output by ETRF" }
+OC5M_3 = { bits = { lsb = 16 }, description = "Bit 3 of OC5M", original = [{ svd = ["STM32H743"], name = "OC5M3" }] }
+OC6M_3 = { bits = { lsb = 24 }, description = "Bit 3 of OC6M", original = [{ svd = ["STM32H743"], name = "OC6M3" }] }
+
+[CCR5]
+description = "Compare value of channel 5"
+address_offset = 0x58
+feature = "ch56"
+CCR5 = { bits = { lsb = 0, width = 16 } }
+GC5C1 = { bits = { lsb = 29 }, description = "Output 1 is ANDed with OC5REF" }
+GC5C2 = { bits = { lsb = 30 }, description = "Output 2 is ANDed with OC5REF" }
+GC5C3 = { bits = { lsb = 31 }, description = "Output 3 is ANDed with OC5REF" }
+
+[CCR6]
+description = "Compare value of channel 6"
+address_offset = 0x5C
+feature = "ch56"
+CCR6 = { bits = { lsb = 0, width = 16 } }
+
+[AF1]
+description = "Sources of break and of external trigger"
+address_offset = 0x60
+feature = "af"
+# reset value is 1 (BKINE) in blocks with break
+original = [
+    { svd = ["STM32H743"], reset_value = 0 },
+    { svd = ["STM32H743"], name = "TIM16_AF1" },
+    { svd = ["STM32H743"], name = "TIM17_AF1" }]
+BKINE = { bits = { lsb = 0 }, feature = "break", description = "Break by pin BKIN" }
+BKCMP1E = { bits = { lsb = 1 }, feature = "break", description = "Break by COMP1" }
+BKCMP2E = { bits = { lsb = 2 }, feature = "break", description = "Break by COMP2" }
+BKINP = { bits = { lsb = 9 }, feature = "break", description = "Invert BKIN" }
+BKCMP1P = { bits = { lsb = 10 }, feature = "break", description = "Invert COMP1" }
+BKCMP2P = { bits = { lsb = 11 }, feature = "break", description = "Invert COMP2" }
+ETRSEL = { bits = { lsb = 14, width = 4 }, feature = "etr", description = "Source of external trigger" }
+
+# Each timer is connected to another break of DFSDM1 and has its number in the
+# name. We need one name, this one is in SVD files F767 and F777.
+[AF1.BKDFBKE]
+description = "Break by DFSDM1"
+bits = { lsb = 8 }
+feature = "break"
+original = [
+    { ref = "RM0433 38.4.26, 41.5.19", svd = ["STM32H743"], name = "BKDF1BK0E" },
+    { svd = ["STM32H743"], name = "BKDFBK1E" },
+    { ref = "RM0433 41.6.17", name = "BKDF1BK1E" },
+    { ref = "RM0433 38.4.28, 41.6.19", name = "BKDF1BK2E" }]
+
+[AF2]
+description = "Sources of break 2"
+address_offset = 0x64
+feature = ["af", "break2"]
+reset_value = 0x00000001
+original = [{ svd = ["STM32H743"], reset_value = 0 }]
+BK2INE = { bits = { lsb = 0 }, description = "Break 2 by pin BKIN2" }
+BK2CMP1E = { bits = { lsb = 1 }, description = "Break 2 by COMP1" }
+BK2CMP2E = { bits = { lsb = 2 }, description = "Break 2 by COMP2" }
+BK2DFBKE = { bits = { lsb = 8 }, description = "Break 2 by DFSDM1", original = [{ ref = "RM0433 38.4.27", svd = ["STM32H743"], name = "BK2DF1BK1E" }, { ref = "RM0433 38.4.29", name = "BK2DF1BK3E" }] }
+BK2INP = { bits = { lsb = 9 }, description = "Invert BKIN2" }
+BK2CMP1P = { bits = { lsb = 10 }, description = "Invert COMP1" }
+BK2CMP2P = { bits = { lsb = 11 }, description = "Invert COMP2" }
+
+[TISEL]
+description = "Sources of inputs"
+address_offset = 0x68
+feature = "tisel"
+original = [
+    { svd = ["STM32H743"], name = "TIM16_TISEL" },
+    { svd = ["STM32H743"], name = "TIM17_TISEL" }]
+TI1SEL = { bits = { lsb = 0, width = 4 }, description = "Source of TI1, 0 is the pin" }
+TI2SEL = { bits = { lsb = 8, width = 4 }, feature = "ch2", description = "Source of TI2, 0 is the pin" }
+TI3SEL = { bits = { lsb = 16, width = 4 }, feature = "ch34", description = "Source of TI3, 0 is the pin" }
+TI4SEL = { bits = { lsb = 24, width = 4 }, feature = "ch34", description = "Source of TI4, 0 is the pin" }

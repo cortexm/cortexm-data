@@ -1,0 +1,69 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm7.h of CMSIS 6.4.0 of ARM (Apache-2.0), changed: names of
+# registers are from PM0253, access and reset values added, descriptions are
+# ours.
+
+description = "System timer"
+ref = "PM0253 4.4"
+
+[[original]]
+header = ["core_cm7"]
+name = { "CSR" = "CTRL", "RVR" = "LOAD", "CVR" = "VAL" }
+
+[[original]]
+ref = "PM0253 4.4"
+prefix = "SYST_"
+
+[variants]
+v7m = []
+
+[CSR]
+description = "Control and status"
+address_offset = 0x00
+reset_value = 0x00000004
+ENABLE = { bits = { lsb = 0 }, description = "Enable the counter" }
+TICKINT = { bits = { lsb = 1 }, description = "Enable the exception when the counter reaches 0" }
+
+[CSR.CLKSOURCE]
+description = "Clock of the counter"
+bits = { lsb = 2 }
+[CSR.CLKSOURCE.values]
+EXTERNAL = { value = 0, description = "Reference clock, selected by the vendor" }
+PROCESSOR = { value = 1, description = "Clock of the core" }
+
+[CSR.COUNTFLAG]
+description = "Counter has reached 0, cleared by reading and by writing of CVR"
+bits = { lsb = 16 }
+access = "read-only"
+read_action = "modify"
+
+[RVR]
+description = "Reload value"
+address_offset = 0x04
+# unknown after reset
+reset_mask = 0xFF000000
+RELOAD = { bits = { lsb = 0, width = 24 }, description = "Loaded when the counter is enabled and when it reaches 0, period - 1" }
+
+[CVR]
+description = "Current value"
+address_offset = 0x08
+# unknown after reset
+reset_mask = 0xFF000000
+CURRENT = { bits = { lsb = 0, width = 24 }, description = "Counter, writing of any value clears it together with COUNTFLAG" }
+
+[CALIB]
+description = "Calibration value"
+address_offset = 0x0C
+access = "read-only"
+reset_value = 0xC0000000
+TENMS = { bits = { lsb = 0, width = 24 }, description = "Reload value for 10 ms, 0 when it isn't known" }
+
+[CALIB.SKEW]
+description = "Accuracy of TENMS"
+bits = { lsb = 30 }
+values = { EXACT = 0, INEXACT = 1 }
+
+[CALIB.NOREF]
+description = "Reference clock doesn't exist, CLKSOURCE is then always 1"
+bits = { lsb = 31 }

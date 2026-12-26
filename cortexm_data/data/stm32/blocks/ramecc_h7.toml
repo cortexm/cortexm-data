@@ -1,0 +1,86 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# addresses of MxFECR, access and names fixed, descriptions are ours.
+#
+# SVD of all H7 have M2FECR to M4FECR at wrong addresses, manuals of all of them
+# (RM0433, RM0399, RM0455, RM0468) have a step of 0x20.
+#
+# Names and bits are verified in RM0433 Rev 9 only. The MCU used for measuring
+# (REV_ID 0x1003) doesn't have this peripheral, see its chip table.
+
+description = "Monitoring of ECC errors in RAM"
+ref = "RM0433 3.4"
+original = [{ svd = ["STM32H743"], address_offset = { M2FECR = 0x58, M3FECR = 0x7C, M4FECR = 0x90 } }]
+
+[variants]
+h743 = []
+
+[IER]
+description = "Global interrupt enable"
+address_offset = 0x00
+GIE = { bits = { lsb = 0 }, description = "Interrupt by any error enabled in this register" }
+GECCSEIE = { bits = { lsb = 1 }, description = "Interrupt by a single error", original = [{ svd = ["STM32H743"], name = "GECCSEIE_" }] }
+GECCDEIE = { bits = { lsb = 2 }, description = "Interrupt by a double error" }
+GECCDEBWIE = { bits = { lsb = 3 }, description = "Interrupt by a double error when only a part of word is written" }
+
+[MxCR]
+description = "Configuration of monitor"
+address_offset = 0x20
+count = 5
+step = 0x20
+first = 1
+ECCSEIE = { bits = { lsb = 2 }, description = "Interrupt by a single error" }
+ECCDEIE = { bits = { lsb = 3 }, description = "Interrupt by a double error" }
+ECCDEBWIE = { bits = { lsb = 4 }, description = "Interrupt by a double error when only a part of word is written" }
+ECCELEN = { bits = { lsb = 5 }, description = "Keep address, data and code of the error" }
+
+[MxSR]
+description = "Flags of monitor"
+address_offset = 0x24
+count = 5
+step = 0x20
+first = 1
+write_action = "zeroToClear"
+SEDCF = { bits = { lsb = 0 }, description = "Single error, corrected" }
+DEDF = { bits = { lsb = 1 }, description = "Double error" }
+DEBWDF = { bits = { lsb = 2 }, description = "Double error when only a part of word was written" }
+
+[MxFAR]
+description = "Address of the error"
+address_offset = 0x28
+count = 5
+step = 0x20
+first = 1
+access = "read-only"
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+FADD = { bits = { lsb = 0, width = 32 } }
+
+[MxFDRL]
+description = "Data with the error, low word"
+address_offset = 0x2C
+count = 5
+step = 0x20
+first = 1
+access = "read-only"
+FDATAL = { bits = { lsb = 0, width = 32 } }
+
+[MxFDRH]
+description = "Data with the error, high word, only for 64 bit RAM"
+address_offset = 0x30
+count = 5
+step = 0x20
+first = 1
+access = "read-only"
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+FDATAH = { bits = { lsb = 0, width = 32 }, original = [{ svd = ["STM32H743"], name = "FEC" }] }
+
+[MxFECR]
+description = "ECC code of the error"
+address_offset = 0x34
+count = 5
+step = 0x20
+first = 1
+access = "read-only"
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+FEC = { bits = { lsb = 0, width = 32 } }

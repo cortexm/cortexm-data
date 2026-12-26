@@ -34,10 +34,6 @@ reason = "reading of SR2 after SR1 clears ADDR (I2C v1)"
 read_action = "modify"
 reason = "reading takes received data from FIFO"
 
-["CEC|HDMI_CEC".RXDR]
-read_action = "modify"
-reason = "reading takes received data, clears RXBR"
-
 ["UCPD*".RXDR]
 read_action = "modify"
 reason = "reading takes received data, clears RXNE"
@@ -46,17 +42,27 @@ reason = "reading takes received data, clears RXNE"
 read_action = "modify"
 reason = "reading takes received data from FIFO"
 
-["SPDIFRX*|SPDIF_RX"."DR|FMT?_DR"]
+# H743 has DR_00, DR_01 and DR_10
+["SPDIFRX*|SPDIF_RX"."DR|DR_??|FMT?_DR"]
 read_action = "modify"
 reason = "reading takes received data from FIFO, clears RXNE"
+
+["SPDIFRX*|SPDIF_RX".CSR]
+read_action = "modify"
+reason = "reading takes channel status, clears CSRNE"
 
 ["ADC*|C_ADC".DR]
 read_action = "modify"
 reason = "reading clears EOC"
 
-["DFSDM*"."RDATAR|FLT*RDATAR"]
+# H743 has DFSDM0_RDATAR (at a wrong address), other series FLT0RDATAR
+["DFSDM*"."RDATAR|*[0-9]RDATAR|*_RDATAR|JDATAR|*[0-9]JDATAR|*_JDATAR"]
 read_action = "modify"
-reason = "reading clears REOCF"
+reason = "reading clears REOCF/JEOCF"
+
+["DFSDM*"."*EXMAX|*EXMIN"]
+read_action = "modify"
+reason = "reading resets the extremes detector"
 
 ["SDADC*"."RDATA*R|JDATA*R"]
 read_action = "modify"
@@ -78,6 +84,10 @@ reason = "reading takes output data from FIFO"
 read_action = "modify"
 reason = "reading takes output data from FIFO"
 
+["SAI*"."ADR|BDR"]
+read_action = "modify"
+reason = "reading takes received data from FIFO"
+
 ["DCMI|PSSI".DR]
 read_action = "modify"
 reason = "reading takes data from FIFO"
@@ -98,11 +108,32 @@ reason = "reading pops receive status from FIFO"
 read_action = "modify"
 reason = "reading clears CEL"
 
-[RTC.SSR]
+["FDCAN*|TT_FDCAN".PSR]
+read_action = "modify"
+reason = "reading sets LEC and DLEC to no change, clears RESI, RBRS, REDL, PXE"
+
+[RTC."SSR|TR"]
 read_action = "modifyExternal"
-reason = "reading locks shadow TR and DR until DR is read"
+reason = "reading locks shadow TR and DR until DR is read (RTC with BCD calendar)"
+
+[HSEM."RLR*"]
+read_action = "modify"
+reason = "reading locks a free semaphore"
+
+["LPTIM*".CNT]
+read_action = "modify"
+reason = "reading resets the counter when CR.RSTARE is set, which can't be read"
 
 # as ST marks the same Ethernet (DWC QoS) in newer SVD files
 ["ETH*"."DMAC*MFCR|MACISR|MACPCSR|MACRXTXSR|MACTSSR|MACTXTSSNR|MACFPECSR|MMC_RX_INTERRUPT|MMC_TX_INTERRUPT|MMC_FPE_TX_ISR|MTLRXQ*MPOCR|MTLTXQ*UR"]
 read_action = "modify"
 reason = "reading clears status or counters"
+
+# RM0433 58.11.4
+["ETH*"."MACLCSR|MACATSSR|MACRWKPFR"]
+read_action = "modify"
+reason = "reading clears status, removes snapshot from FIFO, or moves to the next filter"
+
+["ETH*"."MACTXTSSSR|TX_*_GOOD_PACKETS|TX_PACKET_COUNT_GOOD|RX_*_PACKETS|RX_UNICAST_PACKETS_GOOD|TX_LPI_*_CNTR|RX_LPI_*_CNTR"]
+read_action = "modifyExternal"
+reason = "reading clears flag of an interrupt in another register"

@@ -1,0 +1,186 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# names, access and reset values fixed, constants and descriptions are ours.
+#
+# For MCUs with three power domains (D1, D2, D3) and one core. Events which can
+# be configured (edge, software trigger, pending bit) are 0 to 21, 49, 51, 82
+# and 84 to 86. The others are direct: peripheral keeps its own flag, so they
+# have only masks, and their interrupt is enabled after reset.
+#
+# Silicon of STM32H743 has also masks and pending bits of the second core at
+# 0xC0 (read as CPUIMR* after reset), they are only in dual core MCUs.
+#
+# Names, bits and constants are verified in RM0433 Rev 9.
+
+description = "Extended interrupts and events"
+features = []
+ref = "RM0433 20.6"
+
+# The header has EM19 only as EM with a mask of the whole register, and SWI_3_1
+# are three bits together. MR25 is bit 25 (trial write, REV_ID 0x1003).
+[[original]]
+header = ["stm32h743xx"]
+missing = ["CPUEMR1.MR19", "CPU?MR3.MR88"]
+extra = ["D3PCR3L", "SWIER3.SWI_3_1", "CPUEMR1.EM", "CPUEMR3.EM81"]
+bits = { "D3PMR1.MR25" = { lsb = 24 } }
+name = { "CPUIMR?.MR*" = "IM*", "CPUEMR?.MR*" = "EM*" }
+
+[variants]
+h743 = []
+
+[RTSR1]
+description = "Trigger by rising edge, events 0 to 31"
+address_offset = 0x00
+TR = { bits = { lsb = 0, count = 22 } }
+
+[FTSR1]
+description = "Trigger by falling edge, events 0 to 31"
+address_offset = 0x04
+TR = { bits = { lsb = 0, count = 22 } }
+
+[SWIER1]
+description = "Software trigger, events 0 to 31, reads always 0"
+address_offset = 0x08
+SWIER = { bits = { lsb = 0, count = 22 } }
+
+[D3PMR1]
+description = "Domain 3 pending mask, events 0 to 31"
+address_offset = 0x0C
+MR = { bits = { lsb = 0, count = 26, skip = [16, 17, 18, 22, 23, 24] } }
+
+[D3PCR1L]
+description = "What clears pending request of domain 3, events 0 to 15"
+address_offset = 0x10
+PCS = { bits = { lsb = 0, width = 2, count = 16 }, values = { DMA_CH6 = 0, DMA_CH7 = 1, LPTIM4 = 2, LPTIM5 = 3 } }
+
+[D3PCR1H]
+description = "What clears pending request of domain 3, events 16 to 31"
+address_offset = 0x14
+PCS = { bits = { lsb = 6, width = 2, count = 7, first = 19, skip = [22, 23, 24] }, values = { DMA_CH6 = 0, DMA_CH7 = 1, LPTIM4 = 2, LPTIM5 = 3 } }
+
+[RTSR2]
+description = "Trigger by rising edge, events 32 to 63"
+address_offset = 0x20
+TR = { bits = { lsb = 17, count = 3, first = 49, skip = [50] } }
+
+[FTSR2]
+description = "Trigger by falling edge, events 32 to 63"
+address_offset = 0x24
+TR = { bits = { lsb = 17, count = 3, first = 49, skip = [50] } }
+
+[SWIER2]
+description = "Software trigger, events 32 to 63, reads always 0"
+address_offset = 0x28
+SWIER = { bits = { lsb = 17, count = 3, first = 49, skip = [50] } }
+
+[D3PMR2]
+description = "Domain 3 pending mask, events 32 to 63"
+address_offset = 0x2C
+MR = { bits = { lsb = 2, count = 20, first = 34, skip = [36, 37, 38, 39, 40, 42, 43, 44, 45, 46, 47] } }
+
+[D3PCR2L]
+description = "What clears pending request of domain 3, events 32 to 47"
+address_offset = 0x30
+PCS = { bits = { lsb = 4, width = 2, count = 8, first = 34, skip = [36, 37, 38, 39, 40] }, values = { DMA_CH6 = 0, DMA_CH7 = 1, LPTIM4 = 2, LPTIM5 = 3 } }
+
+[D3PCR2H]
+description = "What clears pending request of domain 3, events 48 to 63"
+address_offset = 0x34
+PCS = { bits = { lsb = 0, width = 2, count = 6, first = 48 }, values = { DMA_CH6 = 0, DMA_CH7 = 1, LPTIM4 = 2, LPTIM5 = 3 } }
+
+[RTSR3]
+description = "Trigger by rising edge, events 64 to 95"
+address_offset = 0x40
+TR = { bits = { lsb = 18, count = 5, first = 82, skip = [83] } }
+
+[FTSR3]
+description = "Trigger by falling edge, events 64 to 95"
+address_offset = 0x44
+TR = { bits = { lsb = 18, count = 5, first = 82, skip = [83] } }
+
+[SWIER3]
+description = "Software trigger, events 64 to 95, reads always 0"
+address_offset = 0x48
+SWIER = { bits = { lsb = 18, count = 5, first = 82, skip = [83] } }
+
+[D3PMR3]
+description = "Domain 3 pending mask, events 64 to 95"
+address_offset = 0x4C
+MR88 = { bits = { lsb = 24 } }
+
+[D3PCR3H]
+description = "What clears pending request of domain 3, events 80 to 95"
+address_offset = 0x54
+# SVD has it at bits 18 and 19, which would be event 89
+original = [{ svd = ["STM32H743"], extra = ["D3PCR3H.PCS88"] }]
+
+[D3PCR3H.PCS88]
+bits = { lsb = 16, width = 2 }
+values = { DMA_CH6 = 0, DMA_CH7 = 1, LPTIM4 = 2, LPTIM5 = 3 }
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[CPUIMR1]
+description = "Interrupt mask, events 0 to 31"
+address_offset = 0x80
+reset_value = 0xFFC00000
+MR = { bits = { lsb = 0, count = 32 } }
+
+[CPUEMR1]
+description = "Event mask, events 0 to 31"
+address_offset = 0x84
+MR = { bits = { lsb = 0, count = 32 } }
+
+[CPUPR1]
+description = "Pending bits, events 0 to 31, cleared by writing 1"
+address_offset = 0x88
+reset_mask = 0
+write_action = "oneToClear"
+PR = { bits = { lsb = 0, count = 22 } }
+
+[CPUIMR2]
+description = "Interrupt mask, events 32 to 63"
+address_offset = 0x90
+# reserved bit 13 is also set
+reset_value = 0xFFF5FFFF
+original = [{ svd = ["STM32H743"], reset_value = 0 }]
+
+[CPUIMR2.MR]
+bits = { lsb = 0, count = 32, first = 32, skip = [45] }
+original = [{ svd = ["STM32H743"], name = "MR", first = 0 }]
+
+[CPUEMR2]
+description = "Event mask, events 32 to 63"
+address_offset = 0x94
+MR = { bits = { lsb = 0, count = 32, first = 32, skip = [45] } }
+
+[CPUPR2]
+description = "Pending bits, events 32 to 63, cleared by writing 1"
+address_offset = 0x98
+reset_mask = 0
+write_action = "oneToClear"
+original = [{ svd = ["STM32H743"], access = "read-only" }]
+PR = { bits = { lsb = 17, count = 3, first = 49, skip = [50] } }
+
+[CPUIMR3]
+description = "Interrupt mask, events 64 to 95"
+address_offset = 0xA0
+# reserved bits 17, 19 and 25 are also set (measured). The manual has
+# 0x018BFFFF, without bit 25.
+reset_value = 0x038BFFFF
+original = [{ svd = ["STM32H743"], access = "read-only", reset_value = 0 }]
+MR = { bits = { lsb = 0, count = 25, first = 64, skip = [81, 83] } }
+
+[CPUEMR3]
+description = "Event mask, events 64 to 95"
+address_offset = 0xA4
+original = [{ svd = ["STM32H743"], access = "read-only" }]
+MR = { bits = { lsb = 0, count = 25, first = 64, skip = [81, 83] } }
+
+[CPUPR3]
+description = "Pending bits, events 64 to 95, cleared by writing 1"
+address_offset = 0xA8
+reset_mask = 0
+write_action = "oneToClear"
+original = [{ svd = ["STM32H743"], access = "read-only" }]
+PR = { bits = { lsb = 18, count = 5, first = 82, skip = [83] } }

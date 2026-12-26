@@ -1,0 +1,124 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# constants and descriptions are ours.
+#
+# F2, F4, F7, L4, H5 and U5 have a similar one, it is not verified in manuals
+# yet.
+#
+# Names, bits and constants are verified in RM0433 Rev 9.
+
+description = "Digital camera interface"
+features = []
+ref = "RM0433 31.5"
+
+# CRE can be written (trial write, REV_ID 0x1003), but the manual has bit 12
+# reserved. FCRC and EDM are in the header only without _Pos and _Msk.
+[[original]]
+header = ["stm32h743xx"]
+missing = ["CR.FCRC", "CR.EDM"]
+extra = ["CR.CRE"]
+
+[variants]
+h743 = []
+
+[CR]
+description = "Control"
+address_offset = 0x00
+CAPTURE = { bits = { lsb = 0 }, description = "Capture from the next frame, cleared by hardware after a snapshot" }
+CM = { bits = { lsb = 1 }, description = "Capture mode", values = { CONTINUOUS = 0, SNAPSHOT = 1 } }
+CROP = { bits = { lsb = 2 }, description = "Capture only the window of CWSTRT and CWSIZE" }
+JPEG = { bits = { lsb = 3 }, description = "JPEG data, HSYNC is their enable" }
+ESS = { bits = { lsb = 4 }, description = "Synchronization, embedded only with 8 bit data", values = { HARDWARE = 0, EMBEDDED = 1 } }
+PCKPOL = { bits = { lsb = 5 }, description = "Edge of pixel clock where data are captured", values = { FALLING = 0, RISING = 1 } }
+HSPOL = { bits = { lsb = 6 }, description = "Level of HSYNC when data are not valid", values = { LOW = 0, HIGH = 1 } }
+VSPOL = { bits = { lsb = 7 }, description = "Level of VSYNC when data are not valid", values = { LOW = 0, HIGH = 1 } }
+FCRC = { bits = { lsb = 8, width = 2 }, description = "Captured frames, only in continuous mode", values = { ALL = 0, HALF = 1, QUARTER = 2 } }
+EDM = { bits = { lsb = 10, width = 2 }, description = "Width of data", values = { BIT8 = 0, BIT10 = 1, BIT12 = 2, BIT14 = 3 } }
+ENABLE = { bits = { lsb = 14 }, description = "Enable" }
+BSM = { bits = { lsb = 16, width = 2 }, description = "Captured bytes, only with 8 bit data", values = { ALL = 0, HALF = 1, QUARTER = 2, TWO_OF_FOUR = 3 } }
+OEBS = { bits = { lsb = 18 }, description = "Which data are captured with BSM", values = { FIRST = 0, SECOND = 1 } }
+LSM = { bits = { lsb = 19 }, description = "Captured lines", values = { ALL = 0, HALF = 1 } }
+OELS = { bits = { lsb = 20 }, description = "Which line is captured with LSM", values = { FIRST = 0, SECOND = 1 } }
+
+[SR]
+description = "Status"
+address_offset = 0x04
+access = "read-only"
+HSYNC = { bits = { lsb = 0 }, description = "Synchronization between lines" }
+VSYNC = { bits = { lsb = 1 }, description = "Synchronization between frames" }
+FNE = { bits = { lsb = 2 }, description = "FIFO is not empty" }
+
+[RIS]
+description = "Flags"
+address_offset = 0x08
+access = "read-only"
+FRAME_RIS = { bits = { lsb = 0 }, description = "Frame or window is captured" }
+OVR_RIS = { bits = { lsb = 1 }, description = "Overrun of FIFO" }
+ERR_RIS = { bits = { lsb = 2 }, description = "Wrong order of embedded synchronization codes" }
+VSYNC_RIS = { bits = { lsb = 3 }, description = "VSYNC became inactive" }
+LINE_RIS = { bits = { lsb = 4 }, description = "HSYNC became active" }
+
+[IER]
+description = "Interrupt enable"
+address_offset = 0x0C
+FRAME_IE = { bits = { lsb = 0 }, description = "Interrupt by FRAME_RIS" }
+OVR_IE = { bits = { lsb = 1 }, description = "Interrupt by OVR_RIS" }
+ERR_IE = { bits = { lsb = 2 }, description = "Interrupt by ERR_RIS" }
+VSYNC_IE = { bits = { lsb = 3 }, description = "Interrupt by VSYNC_RIS" }
+LINE_IE = { bits = { lsb = 4 }, description = "Interrupt by LINE_RIS" }
+
+[MIS]
+description = "Flags with enabled interrupt"
+address_offset = 0x10
+access = "read-only"
+FRAME_MIS = { bits = { lsb = 0 } }
+OVR_MIS = { bits = { lsb = 1 } }
+ERR_MIS = { bits = { lsb = 2 } }
+VSYNC_MIS = { bits = { lsb = 3 } }
+LINE_MIS = { bits = { lsb = 4 } }
+
+[ICR]
+description = "Clear flags, by writing 1"
+address_offset = 0x14
+access = "write-only"
+FRAME_ISC = { bits = { lsb = 0 } }
+OVR_ISC = { bits = { lsb = 1 } }
+ERR_ISC = { bits = { lsb = 2 } }
+VSYNC_ISC = { bits = { lsb = 3 } }
+LINE_ISC = { bits = { lsb = 4 } }
+
+[ESCR]
+description = "Codes of embedded synchronization"
+address_offset = 0x18
+FSC = { bits = { lsb = 0, width = 8 }, description = "Start of frame" }
+LSC = { bits = { lsb = 8, width = 8 }, description = "Start of line" }
+LEC = { bits = { lsb = 16, width = 8 }, description = "End of line" }
+FEC = { bits = { lsb = 24, width = 8 }, description = "End of frame" }
+
+[ESUR]
+description = "Compared bits of codes in ESCR"
+address_offset = 0x1C
+FSU = { bits = { lsb = 0, width = 8 }, description = "Mask of FSC" }
+LSU = { bits = { lsb = 8, width = 8 }, description = "Mask of LSC" }
+LEU = { bits = { lsb = 16, width = 8 }, description = "Mask of LEC" }
+FEU = { bits = { lsb = 24, width = 8 }, description = "Mask of FEC" }
+
+[CWSTRT]
+description = "Start of window"
+address_offset = 0x20
+HOFFCNT = { bits = { lsb = 0, width = 14 }, description = "Skipped pixel clocks" }
+VST = { bits = { lsb = 16, width = 13 }, description = "Skipped lines" }
+
+[CWSIZE]
+description = "Size of window"
+address_offset = 0x24
+CAPCNT = { bits = { lsb = 0, width = 14 }, description = "Pixel clocks - 1" }
+VLINE = { bits = { lsb = 16, width = 14 }, description = "Lines - 1" }
+
+[DR]
+description = "Data, reading takes them from FIFO"
+address_offset = 0x28
+access = "read-only"
+read_action = "modify"
+BYTE = { bits = { lsb = 0, width = 8, count = 4 }, description = "Byte 0 was received first" }

@@ -1,0 +1,246 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# layers as arrays, wrong name, width and reset value fixed, constants and
+# descriptions are ours.
+#
+# Most registers are in the domain of pixel clock. Access to them without this
+# clock stops the whole MCU (ES0392 2.13.1), also from a debugger. PLL3 with its
+# output R must run before LTDCEN is set in RCC.
+#
+# F4, F7, H5, H7R and U5 have a similar one, it is not verified in manuals yet.
+#
+# Names, bits and constants are verified in RM0433 Rev 9. Heights have 12 bits in
+# H743 (trial writes), the manual and SVD have 11.
+
+description = "LCD-TFT display controller"
+features = []
+ref = "RM0433 32.7"
+
+[[original]]
+header = ["stm32h743xx"]
+
+[original.bits]
+"L?WHPCR.WHSPPOS" = { width = 16 }
+"L?WVPCR.WVSTPOS" = { width = 12 }
+"L?WVPCR.WVSPPOS" = { width = 16 }
+
+[variants]
+h743 = []
+
+[SSCR]
+description = "Size of synchronization"
+address_offset = 0x08
+VSH = { bits = { lsb = 0, width = 11 }, description = "Height of vertical synchronization in lines - 1" }
+HSW = { bits = { lsb = 16, width = 12 }, description = "Width of horizontal synchronization in pixels - 1", original = [{ svd = ["STM32H743"], width = 10 }] }
+
+[BPCR]
+description = "Back porch, with synchronization"
+address_offset = 0x0C
+AVBP = { bits = { lsb = 0, width = 11 }, description = "Accumulated lines - 1" }
+AHBP = { bits = { lsb = 16, width = 12 }, description = "Accumulated pixels - 1" }
+
+[AWCR]
+description = "Active area, with synchronization and back porch"
+address_offset = 0x10
+AAH = { bits = { lsb = 0, width = 11 }, description = "Accumulated lines - 1" }
+AAW = { bits = { lsb = 16, width = 12 }, description = "Accumulated pixels - 1", original = [{ svd = ["STM32H743"], name = "AAV" }] }
+
+[TWCR]
+description = "Total size, with front porch"
+address_offset = 0x14
+TOTALH = { bits = { lsb = 0, width = 11 }, description = "Lines - 1" }
+TOTALW = { bits = { lsb = 16, width = 12 }, description = "Pixels - 1" }
+
+[GCR]
+description = "Global control"
+address_offset = 0x18
+reset_value = 0x00002220
+LTDCEN = { bits = { lsb = 0 }, description = "Enable" }
+DBW = { bits = { lsb = 4, width = 3 }, access = "read-only", description = "Width of dithering of blue" }
+DGW = { bits = { lsb = 8, width = 3 }, access = "read-only", description = "Width of dithering of green" }
+DRW = { bits = { lsb = 12, width = 3 }, access = "read-only", description = "Width of dithering of red" }
+DEN = { bits = { lsb = 16 }, description = "Dithering" }
+PCPOL = { bits = { lsb = 28 }, description = "Polarity of pixel clock", values = { LOW = 0, HIGH = 1 } }
+DEPOL = { bits = { lsb = 29 }, description = "Polarity of not data enable", values = { LOW = 0, HIGH = 1 } }
+VSPOL = { bits = { lsb = 30 }, description = "Polarity of vertical synchronization", values = { LOW = 0, HIGH = 1 } }
+HSPOL = { bits = { lsb = 31 }, description = "Polarity of horizontal synchronization", values = { LOW = 0, HIGH = 1 } }
+
+# manual has rw, but by its text only hardware clears these bits. Writing 0 to
+# VBR really doesn't clear it (trial write on H743).
+[SRCR]
+description = "Reload of layer registers, their new values are used and can be read only after it"
+address_offset = 0x24
+write_action = "oneToSet"
+IMR = { bits = { lsb = 0 }, description = "Reload now, cleared by hardware" }
+VBR = { bits = { lsb = 1 }, description = "Reload in vertical blanking, cleared by hardware" }
+
+[BCCR]
+description = "Color of background"
+address_offset = 0x2C
+BCBLUE = { bits = { lsb = 0, width = 8 } }
+BCGREEN = { bits = { lsb = 8, width = 8 } }
+BCRED = { bits = { lsb = 16, width = 8 } }
+
+[IER]
+description = "Interrupt enable"
+address_offset = 0x34
+LIE = { bits = { lsb = 0 }, description = "Interrupt by LIF" }
+FUIE = { bits = { lsb = 1 }, description = "Interrupt by FUIF" }
+TERRIE = { bits = { lsb = 2 }, description = "Interrupt by TERRIF" }
+RRIE = { bits = { lsb = 3 }, description = "Interrupt by RRIF" }
+
+[ISR]
+description = "Flags"
+address_offset = 0x38
+access = "read-only"
+LIF = { bits = { lsb = 0 }, description = "Line LIPCR is reached" }
+FUIF = { bits = { lsb = 1 }, description = "FIFO underrun" }
+TERRIF = { bits = { lsb = 2 }, description = "Bus error" }
+RRIF = { bits = { lsb = 3 }, description = "Registers are reloaded in vertical blanking" }
+
+[ICR]
+description = "Clear flags, by writing 1"
+address_offset = 0x3C
+access = "write-only"
+CLIF = { bits = { lsb = 0 } }
+CFUIF = { bits = { lsb = 1 } }
+CTERRIF = { bits = { lsb = 2 } }
+CRRIF = { bits = { lsb = 3 } }
+
+[LIPCR]
+description = "Position of line interrupt"
+address_offset = 0x40
+LIPOS = { bits = { lsb = 0, width = 11 }, description = "Line" }
+
+[CPSR]
+description = "Current position"
+address_offset = 0x44
+access = "read-only"
+CYPOS = { bits = { lsb = 0, width = 16 }, description = "Line" }
+CXPOS = { bits = { lsb = 16, width = 16 }, description = "Pixel" }
+
+[CDSR]
+description = "Current phase of display, doesn't depend on polarity"
+address_offset = 0x48
+access = "read-only"
+reset_value = 0x0000000F
+VDES = { bits = { lsb = 0 }, description = "Vertical data enable" }
+HDES = { bits = { lsb = 1 }, description = "Horizontal data enable" }
+VSYNCS = { bits = { lsb = 2 }, description = "Vertical synchronization" }
+HSYNCS = { bits = { lsb = 3 }, description = "Horizontal synchronization" }
+
+[LxCR]
+description = "Control of layer"
+address_offset = 0x84
+count = 2
+first = 1
+step = 0x80
+LEN = { bits = { lsb = 0 }, description = "Layer is enabled" }
+COLKEN = { bits = { lsb = 1 }, description = "Color CKCR is transparent" }
+CLUTEN = { bits = { lsb = 4 }, description = "Color look-up table" }
+
+[LxWHPCR]
+description = "Horizontal position of window"
+address_offset = 0x88
+count = 2
+first = 1
+step = 0x80
+WHSTPOS = { bits = { lsb = 0, width = 12 }, description = "The first pixel" }
+WHSPPOS = { bits = { lsb = 16, width = 12 }, description = "The last pixel" }
+
+[LxWVPCR]
+description = "Vertical position of window"
+address_offset = 0x8C
+count = 2
+first = 1
+step = 0x80
+WVSTPOS = { bits = { lsb = 0, width = 11 }, description = "The first line" }
+WVSPPOS = { bits = { lsb = 16, width = 11 }, description = "The last line" }
+
+[LxCKCR]
+description = "Transparent color, for COLKEN"
+address_offset = 0x90
+count = 2
+first = 1
+step = 0x80
+CKBLUE = { bits = { lsb = 0, width = 8 } }
+CKGREEN = { bits = { lsb = 8, width = 8 } }
+CKRED = { bits = { lsb = 16, width = 8 } }
+
+[LxPFCR]
+description = "Pixel format"
+address_offset = 0x94
+count = 2
+first = 1
+step = 0x80
+PF = { bits = { lsb = 0, width = 3 }, description = "Format", values = { ARGB8888 = 0, RGB888 = 1, RGB565 = 2, ARGB1555 = 3, ARGB4444 = 4, L8 = 5, AL44 = 6, AL88 = 7 } }
+
+[LxCACR]
+description = "Constant alpha"
+address_offset = 0x98
+count = 2
+first = 1
+step = 0x80
+reset_value = 0x000000FF
+original = [{ svd = ["STM32H743"], reset_value = 0 }]
+CONSTA = { bits = { lsb = 0, width = 8 }, description = "Alpha, 255 is opaque" }
+
+[LxDCCR]
+description = "Color out of window, or of a disabled layer"
+address_offset = 0x9C
+count = 2
+first = 1
+step = 0x80
+DCBLUE = { bits = { lsb = 0, width = 8 } }
+DCGREEN = { bits = { lsb = 8, width = 8 } }
+DCRED = { bits = { lsb = 16, width = 8 } }
+DCALPHA = { bits = { lsb = 24, width = 8 } }
+
+[LxBFCR]
+description = "Blending factors"
+address_offset = 0xA0
+count = 2
+first = 1
+step = 0x80
+reset_value = 0x00000607
+BF2 = { bits = { lsb = 0, width = 3 }, description = "Factor of layers below, 1 - alpha", values = { CONSTANT = 5, PIXEL_CONSTANT = 7 } }
+BF1 = { bits = { lsb = 8, width = 3 }, description = "Factor of this layer, alpha", values = { CONSTANT = 4, PIXEL_CONSTANT = 6 } }
+
+[LxCFBAR]
+description = "Address of frame buffer"
+address_offset = 0xAC
+count = 2
+first = 1
+step = 0x80
+CFBADD = { bits = { lsb = 0, width = 32 } }
+
+[LxCFBLR]
+description = "Line of frame buffer"
+address_offset = 0xB0
+count = 2
+first = 1
+step = 0x80
+# RM0433 32.7.23
+CFBLL = { bits = { lsb = 0, width = 13 }, description = "Length of line in bytes + 7" }
+CFBP = { bits = { lsb = 16, width = 13 }, description = "Distance of lines in bytes" }
+
+[LxCFBLNR]
+description = "Lines of frame buffer"
+address_offset = 0xB4
+count = 2
+first = 1
+step = 0x80
+CFBLNBR = { bits = { lsb = 0, width = 11 }, description = "Number of lines" }
+
+[LxCLUTWR]
+description = "Write to color look-up table"
+address_offset = 0xC4
+count = 2
+first = 1
+step = 0x80
+access = "write-only"
+BLUE = { bits = { lsb = 0, width = 8 } }
+GREEN = { bits = { lsb = 8, width = 8 } }
+RED = { bits = { lsb = 16, width = 8 } }
+CLUTADD = { bits = { lsb = 24, width = 8 }, description = "Index of color" }

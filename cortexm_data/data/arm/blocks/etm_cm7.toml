@@ -1,0 +1,384 @@
+# SPDX-License-Identifier: MIT
+#
+# By RM0433, core_cm7.h doesn't have it. Descriptions are ours. Configuration of
+# STM32H7: only instruction trace.
+#
+# Most registers can be written only when PRGCTL.EN is 0 and STAT.IDLE is 1.
+# Event is a resource 0 to 15, or with TYPE = PAIR a pair of resources 0 to 7. But
+# there are only 4 resources (IDR4.NUMRSPAIR), so only bits 1:0 of all SEL* exist.
+#
+# Values of IDR*, CONFIG, SSCS0 and AUTHSTAT are measured on STM32H743, the ones in
+# RM0433 are wrong. They don't agree even with its registers: by them there are 4
+# events (EVENTCTL0 has 2) and no single-shot control (SSCC0). PROCSEL,
+# STALLCTL.DSTALL, VISSCTL and SSPCIC0.PC[7:4] can't be written.
+#
+# Only power on resets it, system reset and the NRST pin don't (STM32H743).
+
+include = ["coresight_id"]
+description = "Embedded trace macrocell ETMv4"
+ref = "RM0433 60.6.5"
+
+[variants]
+cm7 = []
+
+[PRGCTL]
+description = "Programming control"
+address_offset = 0x004
+EN = { bits = { lsb = 0 }, description = "Enable trace" }
+
+[PROCSEL]
+description = "Selection of the core, no effect"
+address_offset = 0x008
+PROCSEL = { bits = { lsb = 0 }, description = "Core" }
+
+[STAT]
+description = "Status"
+address_offset = 0x00C
+access = "read-only"
+IDLE = { bits = { lsb = 0 }, description = "ETM is idle" }
+PMSTABLE = { bits = { lsb = 1 }, description = "Registers are stable and can be read" }
+
+[CONFIG]
+description = "Configuration"
+address_offset = 0x010
+# reserved bit 0 is always 1
+reset_value = 0x00000001
+original = [{ ref = "RM0433 60.6.5", reset_value = 0x00000000 }]
+INSTP0 = { bits = { lsb = 1, width = 2 }, access = "read-only", description = "Instructions in P0 elements, 0 is only branches" }
+BB = { bits = { lsb = 3 }, description = "Send addresses of all branches" }
+CCI = { bits = { lsb = 4 }, description = "Count cycles" }
+TS = { bits = { lsb = 11 }, description = "Send global timestamps" }
+RS = { bits = { lsb = 12 }, description = "Enable the return stack" }
+DA = { bits = { lsb = 16 }, access = "read-only", description = "Data addresses are traced" }
+DV = { bits = { lsb = 17 }, access = "read-only", description = "Data values are traced" }
+
+[CONFIG.COND]
+description = "Traced conditional instructions"
+bits = { lsb = 8, width = 3 }
+values = { NONE = 0, LOAD = 1, STORE = 2, LOAD_STORE = 3, ALL = 7 }
+
+[EVENTCTL0]
+description = "Events in the trace"
+address_offset = 0x020
+SEL0 = { bits = { lsb = 0, width = 4 }, description = "Resource of the event 0" }
+TYPE0 = { bits = { lsb = 7 }, description = "Type of SEL0", values = { SINGLE = 0, PAIR = 1 } }
+SEL1 = { bits = { lsb = 8, width = 4 }, description = "Resource of the event 1" }
+TYPE1 = { bits = { lsb = 15 }, description = "Type of SEL1", values = { SINGLE = 0, PAIR = 1 } }
+
+[EVENTCTL1]
+description = "Control of events"
+address_offset = 0x024
+INSTEN = { bits = { lsb = 0, width = 4 }, description = "Send the event as an element, one bit for each event" }
+ATB = { bits = { lsb = 11 }, description = "Enable the trigger of ATB" }
+LPOVERRIDE = { bits = { lsb = 12 }, description = "Low power state doesn't affect resources and events" }
+
+[STALLCTL]
+description = "Stalling of the core when the trace FIFO is nearly full"
+address_offset = 0x02C
+LEVEL = { bits = { lsb = 2, width = 2 }, description = "Threshold, a higher one stalls more and loses less" }
+ISTALL = { bits = { lsb = 8 }, description = "Stall by instruction trace" }
+DSTALL = { bits = { lsb = 9 }, description = "Stall by data trace" }
+
+[TSCTL]
+description = "Event which inserts a global timestamp"
+address_offset = 0x030
+SEL = { bits = { lsb = 0, width = 4 }, description = "Resource" }
+TYPE = { bits = { lsb = 7 }, description = "Type of SEL", values = { SINGLE = 0, PAIR = 1 } }
+
+[SYNCP]
+description = "Synchronization period"
+address_offset = 0x034
+access = "read-only"
+reset_value = 0x0000000A
+PERIOD = { bits = { lsb = 0, width = 5 }, description = "Period is 1 << PERIOD bytes" }
+
+[CCCTL]
+description = "Cycle counting"
+address_offset = 0x038
+THRESHOLD = { bits = { lsb = 0, width = 12 }, description = "Minimum number of cycles between packets, at least 4" }
+
+[TRACEID]
+description = "Identifier of the source"
+address_offset = 0x040
+TRACEID = { bits = { lsb = 0, width = 7 }, description = "Identifier, 0x01 to 0x6F" }
+
+[VICTL]
+description = "Selection of traced instructions"
+address_offset = 0x080
+SEL = { bits = { lsb = 0, width = 4 }, description = "Resource which enables trace" }
+TYPE = { bits = { lsb = 7 }, description = "Type of SEL", values = { SINGLE = 0, PAIR = 1 } }
+SSSTATUS = { bits = { lsb = 9 }, description = "State of the start and stop logic", values = { STOPPED = 0, STARTED = 1 } }
+TRCRESET = { bits = { lsb = 10 }, description = "Always trace reset" }
+TRCERR = { bits = { lsb = 11 }, description = "Always trace system errors" }
+EXLEVEL_S0 = { bits = { lsb = 16 }, description = "Don't trace the thread mode" }
+EXLEVEL_S3 = { bits = { lsb = 19 }, description = "Don't trace the handler mode" }
+
+[VISSCTL]
+description = "Start and stop of trace by address comparators"
+address_offset = 0x088
+START = { bits = { lsb = 0, width = 8 }, description = "Comparators which start trace" }
+STOP = { bits = { lsb = 16, width = 8 }, description = "Comparators which stop trace" }
+
+[VIPCSSCTL]
+description = "Start and stop of trace by comparators of DWT"
+address_offset = 0x08C
+START = { bits = { lsb = 0, width = 4 }, description = "Comparators which start trace" }
+STOP = { bits = { lsb = 16, width = 4 }, description = "Comparators which stop trace" }
+
+[CNTRLDV]
+description = "Reload value of the counter"
+address_offset = 0x140
+VALUE = { bits = { lsb = 0, width = 16 }, description = "Value" }
+
+[IDR8]
+description = "Maximum speculation depth"
+address_offset = 0x180
+access = "read-only"
+reset_value = 0x00000001
+original = [{ ref = "RM0433 60.6.5", reset_value = 0x00000002 }]
+MAXSPEC = { bits = { lsb = 0, width = 32 }, description = "Not committed P0 elements" }
+
+[IDR9]
+description = "Number of P0 right-hand keys"
+address_offset = 0x184
+access = "read-only"
+NUMP0KEY = { bits = { lsb = 0, width = 32 }, description = "Number of keys" }
+
+[IDR10]
+description = "Number of P1 right-hand keys"
+address_offset = 0x188
+access = "read-only"
+NUMP1KEY = { bits = { lsb = 0, width = 32 }, description = "Number of keys" }
+
+[IDR11]
+description = "Number of special P1 right-hand keys"
+address_offset = 0x18C
+access = "read-only"
+NUMP1SPC = { bits = { lsb = 0, width = 32 }, description = "Number of keys" }
+
+[IDR12]
+description = "Number of conditional right-hand keys"
+address_offset = 0x190
+access = "read-only"
+reset_value = 0x00000001
+NUMCONDKEY = { bits = { lsb = 0, width = 32 }, description = "Number of keys" }
+
+[IDR13]
+description = "Number of special conditional right-hand keys"
+address_offset = 0x194
+access = "read-only"
+# text of RM0433 agrees with 0
+original = [{ ref = "RM0433 60.6.5", reset_value = 0x00000001 }]
+NUMCONDSPC = { bits = { lsb = 0, width = 32 }, description = "Number of keys" }
+
+[IMSPEC0]
+description = "Implementation specific extensions"
+address_offset = 0x1C0
+SUPPORT = { bits = { lsb = 0, width = 4 }, access = "read-only", description = "Supported extensions, 0 is none" }
+
+[IDR0]
+description = "Supported features, 0"
+address_offset = 0x1E0
+access = "read-only"
+reset_value = 0x080006E1
+original = [{ ref = "RM0433 60.6.5", reset_value = 0x0C001EE1 }]
+TRCBB = { bits = { lsb = 5 }, description = "Trace of all branches" }
+TRCCOND = { bits = { lsb = 6 }, description = "Trace of conditional instructions" }
+TRCCCI = { bits = { lsb = 7 }, description = "Counting of cycles" }
+RETSTACK = { bits = { lsb = 9 }, description = "Return stack" }
+NUMEVENT = { bits = { lsb = 10, width = 2 }, description = "Number of events - 1" }
+CONDTYPE = { bits = { lsb = 12, width = 2 }, description = "Trace of conditions, 1 is by values of flags" }
+QSUPP = { bits = { lsb = 15, width = 2 }, description = "Q elements" }
+TSSIZE = { bits = { lsb = 24, width = 5 }, description = "Size of the global timestamp, 8 is 64 bits" }
+COMMOPT = { bits = { lsb = 29 }, description = "Mode of the commit field" }
+
+[IDR1]
+description = "Version"
+address_offset = 0x1E4
+access = "read-only"
+reset_value = 0x4100F401
+REVISION = { bits = { lsb = 0, width = 4 }, description = "Revision" }
+TRCARCHMIN = { bits = { lsb = 4, width = 4 }, description = "Architecture, minor version" }
+TRCARCHMAJ = { bits = { lsb = 8, width = 4 }, description = "Architecture, major version" }
+DESIGNER = { bits = { lsb = 24, width = 8 }, description = "Designer, 0x41 is ARM" }
+
+[IDR2]
+description = "Supported sizes"
+address_offset = 0x1E8
+access = "read-only"
+reset_value = 0x00000004
+IASIZE = { bits = { lsb = 0, width = 5 }, description = "Instruction address, bytes" }
+CIDSIZE = { bits = { lsb = 5, width = 5 }, description = "Context identifier, bytes" }
+VMIDSIZE = { bits = { lsb = 10, width = 5 }, description = "Virtual machine identifier, bytes" }
+DASIZE = { bits = { lsb = 15, width = 5 }, description = "Data address, bytes" }
+DVSIZE = { bits = { lsb = 20, width = 5 }, description = "Data value, bytes" }
+CCSIZE = { bits = { lsb = 25, width = 4 }, description = "Cycle counter, bits - 12" }
+
+[IDR3]
+description = "Supported features, 3"
+address_offset = 0x1EC
+access = "read-only"
+reset_value = 0x07090004
+original = [{ ref = "RM0433 60.6.5", reset_value = 0x05090004 }]
+CCITMIN = { bits = { lsb = 0, width = 12 }, description = "Minimum of CCCTL.THRESHOLD" }
+EXLEVEL_S = { bits = { lsb = 16, width = 4 }, description = "Privilege levels, one bit for each" }
+TRCERR = { bits = { lsb = 24 }, description = "VICTL.TRCERR exists" }
+SYNCPR = { bits = { lsb = 25 }, description = "SYNCP is read-only, RM0433 has the opposite meaning" }
+STALLCTL = { bits = { lsb = 26 }, description = "STALLCTL exists" }
+SYSSTALL = { bits = { lsb = 27 }, description = "Core can be stalled" }
+NUMPROC = { bits = { lsb = 28, width = 3 }, description = "Number of cores - 1" }
+NOOVERFLOW = { bits = { lsb = 31 }, description = "Overflow can be prevented" }
+
+[IDR4]
+description = "Numbers of comparators"
+address_offset = 0x1F0
+access = "read-only"
+reset_value = 0x00114000
+original = [{ ref = "RM0433 60.6.5", reset_value = 0x00014000 }]
+NUMACPAIRS = { bits = { lsb = 0, width = 4 }, description = "Pairs of address comparators" }
+NUMDVC = { bits = { lsb = 4, width = 4 }, description = "Data value comparators" }
+SUPPADC = { bits = { lsb = 8 }, description = "Data address comparisons" }
+NUMPC = { bits = { lsb = 12, width = 4 }, description = "Inputs from comparators of DWT" }
+NUMRSPAIR = { bits = { lsb = 16, width = 4 }, description = "Pairs of resources - 1" }
+NUMSSCC = { bits = { lsb = 20, width = 4 }, description = "Single-shot controls" }
+NUMCIDC = { bits = { lsb = 24, width = 4 }, description = "Context identifier comparators" }
+NUMVMIDC = { bits = { lsb = 28, width = 4 }, description = "Virtual machine identifier comparators" }
+
+[IDR5]
+description = "Numbers of resources"
+address_offset = 0x1F4
+access = "read-only"
+reset_value = 0x90C70002
+original = [{ ref = "RM0433 60.6.5", reset_value = 0x90C70402 }]
+NUMEXTIN = { bits = { lsb = 0, width = 9 }, description = "External inputs" }
+NUMEXTINSEL = { bits = { lsb = 9, width = 3 }, description = "Selectors of external inputs" }
+TRACEIDSIZE = { bits = { lsb = 16, width = 6 }, description = "Bits of TRACEID" }
+ATBTRIG = { bits = { lsb = 22 }, description = "EVENTCTL1.ATB exists" }
+LPOVERRIDE = { bits = { lsb = 23 }, description = "EVENTCTL1.LPOVERRIDE exists" }
+NUMSEQSTATE = { bits = { lsb = 25, width = 3 }, description = "States of the sequencer" }
+NUMCNTR = { bits = { lsb = 28, width = 3 }, description = "Counters" }
+REDFUNCNTR = { bits = { lsb = 31 }, description = "Counter has reduced functions" }
+
+[RSCTL2]
+description = "Selection of the resource 2"
+address_offset = 0x208
+SELECT = { bits = { lsb = 0, width = 8 }, description = "Resources of the group, one bit for each" }
+GROUP = { bits = { lsb = 16, width = 3 }, description = "Group of resources" }
+INV = { bits = { lsb = 20 }, description = "Invert the resource" }
+PAIRINV = { bits = { lsb = 21 }, description = "Invert the result of the pair" }
+
+[RSCTL3]
+description = "Selection of the resource 3"
+address_offset = 0x20C
+SELECT = { bits = { lsb = 0, width = 8 }, description = "Resources of the group, one bit for each" }
+GROUP = { bits = { lsb = 16, width = 3 }, description = "Group of resources" }
+INV = { bits = { lsb = 20 }, description = "Invert the resource" }
+
+[SSCC0]
+description = "Control of the single-shot comparator"
+address_offset = 0x280
+RST = { bits = { lsb = 24 }, description = "More matches can be detected" }
+
+[SSCS0]
+description = "Status of the single-shot comparator"
+address_offset = 0x2A0
+# bit 3 is reserved in RM0433, probably it means that comparators of DWT are
+# supported
+reset_value = 0x00000008
+original = [{ ref = "RM0433 60.6.5", reset_value = 0x00000001 }]
+INST = { bits = { lsb = 0 }, access = "read-only", description = "Instruction addresses are supported" }
+DA = { bits = { lsb = 1 }, access = "read-only", description = "Data addresses are supported" }
+DV = { bits = { lsb = 2 }, access = "read-only", description = "Data values are supported" }
+STATUS = { bits = { lsb = 31 }, description = "Match has occurred, without SSCC0.RST software must set it back to 0" }
+
+[SSPCIC0]
+description = "Inputs of the single-shot comparator"
+address_offset = 0x2C0
+PC = { bits = { lsb = 0, width = 8 }, description = "Comparators of DWT, one bit for each" }
+
+[PDC]
+description = "Power down control"
+address_offset = 0x310
+PU = { bits = { lsb = 3 }, description = "Request to keep the power" }
+
+[PDS]
+description = "Power down status"
+address_offset = 0x314
+access = "read-only"
+reset_value = 0x00000003
+POWER = { bits = { lsb = 0 }, description = "ETM is powered" }
+STICKYPD = { bits = { lsb = 1 }, read_action = "modify", description = "Power was lost, cleared by reading" }
+
+[CLAIMSET]
+description = "Set of claim tag"
+address_offset = 0xFA0
+reset_value = 0x0000000F
+write_action = "oneToSet"
+CLAIMSET = { bits = { lsb = 0, width = 4 }, description = "Set the bit, reading gives which bits exist" }
+
+[CLAIMCLR]
+description = "Clear of claim tag"
+address_offset = 0xFA4
+write_action = "oneToClear"
+CLAIMCLR = { bits = { lsb = 0, width = 4 }, description = "Clear the bit, reading gives the tag" }
+
+[LAR]
+description = "Lock access, software writes 0xC5ACCE55 to enable writing"
+address_offset = 0xFB0
+access = "write-only"
+ACCESS_W = { bits = { lsb = 0, width = 32 }, description = "Key" }
+
+[LSR]
+description = "Lock status, it is 0 for a debugger"
+address_offset = 0xFB4
+access = "read-only"
+reset_value = 0x00000003
+# it depends on who reads it
+reset_mask = 0
+LOCKEXIST = { bits = { lsb = 0 }, description = "Lock exists" }
+LOCKGRANT = { bits = { lsb = 1 }, description = "Writing is locked" }
+LOCKTYPE = { bits = { lsb = 2 }, description = "LAR has 8 bits" }
+
+[AUTHSTAT]
+description = "Authentication status"
+address_offset = 0xFB8
+access = "read-only"
+reset_value = 0x000000C0
+# depends on enabled debug
+reset_mask = 0xFFFFFF3F
+# only SNID is implemented, RM0433 says that only NSID and NSNID are
+original = [{ ref = "RM0433 60.6.5", reset_value = 0x0000000A }]
+NSID = { bits = { lsb = 0, width = 2 }, description = "Invasive debug, not implemented", values = { NONE = 0, DISABLED = 2, ENABLED = 3 } }
+NSNID = { bits = { lsb = 2, width = 2 }, description = "Non-invasive debug, not implemented", values = { NONE = 0, DISABLED = 2, ENABLED = 3 } }
+SID = { bits = { lsb = 4, width = 2 }, description = "Secure invasive debug, not implemented" }
+SNID = { bits = { lsb = 6, width = 2 }, description = "Secure non-invasive debug", values = { NONE = 0, DISABLED = 2, ENABLED = 3 } }
+
+[DEVARCH]
+description = "Architecture of the component"
+address_offset = 0xFBC
+access = "read-only"
+reset_value = 0x47704A13
+ARCHID = { bits = { lsb = 0, width = 16 }, description = "Architecture, 0x4A13 is ETMv4" }
+REVISION = { bits = { lsb = 16, width = 4 }, description = "Revision of the architecture" }
+PRESENT = { bits = { lsb = 20 }, description = "This register exists" }
+ARCHITECT = { bits = { lsb = 21, width = 11 }, description = "Architect, 0x23B is ARM" }
+
+[DEVTYPE]
+description = "Type of the component"
+address_offset = 0xFCC
+access = "read-only"
+reset_value = 0x00000013
+MAJORTYPE = { bits = { lsb = 0, width = 4 }, description = "Major type, 3 is a source of trace" }
+SUBTYPE = { bits = { lsb = 4, width = 4 }, description = "Subtype, 1 is a core" }
+
+[PIDR0]
+reset_value = 0x00000075
+
+[PIDR1]
+reset_value = 0x000000B9
+
+[PIDR2]
+reset_value = 0x0000001B
+
+[CIDR1]
+reset_value = 0x00000090

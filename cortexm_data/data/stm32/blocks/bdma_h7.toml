@@ -1,0 +1,91 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# channels as arrays, prefix of names removed, constants and descriptions are
+# ours.
+#
+# DMA with 8 channels and without FIFO. DMA of F0, F1, F3, G0, L4 and others is
+# similar, but its channels are numbered from 1 and most of them don't have
+# double buffer mode.
+#
+# Names, bits and constants are verified in RM0433 Rev 9.
+
+description = "Basic direct memory access"
+features = []
+ref = "RM0433 16.6"
+
+[variants]
+h743 = []
+
+[ISR]
+description = "Flags"
+address_offset = 0x00
+access = "read-only"
+original = [{ svd = ["STM32H743"], name = "BDMA_ISR", access = "read-write" }]
+GIF = { bits = { lsb = 0, count = 8, step = 4 }, description = "Any flag of channel" }
+TCIF = { bits = { lsb = 1, count = 8, step = 4 }, description = "Transfer complete" }
+HTIF = { bits = { lsb = 2, count = 8, step = 4 }, description = "Half of transfer" }
+TEIF = { bits = { lsb = 3, count = 8, step = 4 }, description = "Transfer error" }
+
+[IFCR]
+description = "Clear flags, by writing 1"
+address_offset = 0x04
+access = "write-only"
+original = [{ svd = ["STM32H743"], name = "BDMA_IFCR", access = "read-write" }]
+CGIF = { bits = { lsb = 0, count = 8, step = 4 }, description = "Clear all flags of channel" }
+CTCIF = { bits = { lsb = 1, count = 8, step = 4 } }
+CHTIF = { bits = { lsb = 2, count = 8, step = 4 } }
+CTEIF = { bits = { lsb = 3, count = 8, step = 4 } }
+
+[CCRx]
+description = "Configuration of channel"
+address_offset = 0x08
+count = 8
+step = 0x14
+original = [{ svd = ["STM32H743"], name = "BDMA_CCRx" }]
+EN = { bits = { lsb = 0 }, description = "Enable" }
+TCIE = { bits = { lsb = 1 }, description = "Interrupt by TCIF" }
+HTIE = { bits = { lsb = 2 }, description = "Interrupt by HTIF" }
+TEIE = { bits = { lsb = 3 }, description = "Interrupt by TEIF" }
+DIR = { bits = { lsb = 4 }, description = "Direction", values = { FROM_PERIPHERAL = 0, FROM_MEMORY = 1 } }
+CIRC = { bits = { lsb = 5 }, description = "Circular mode" }
+PINC = { bits = { lsb = 6 }, description = "Increment peripheral address" }
+MINC = { bits = { lsb = 7 }, description = "Increment memory address" }
+PSIZE = { bits = { lsb = 8, width = 2 }, description = "Size of peripheral data", values = { BITS8 = 0, BITS16 = 1, BITS32 = 2 } }
+MSIZE = { bits = { lsb = 10, width = 2 }, description = "Size of memory data", values = { BITS8 = 0, BITS16 = 1, BITS32 = 2 } }
+PL = { bits = { lsb = 12, width = 2 }, description = "Priority", values = { LOW = 0, MEDIUM = 1, HIGH = 2, VERY_HIGH = 3 } }
+MEM2MEM = { bits = { lsb = 14 }, description = "Memory to memory, not with CIRC" }
+DBM = { bits = { lsb = 15 }, description = "Double buffer mode" }
+CT = { bits = { lsb = 16 }, description = "Current memory in double buffer mode", values = { MEMORY0 = 0, MEMORY1 = 1 } }
+
+[CNDTRx]
+description = "Number of data"
+address_offset = 0x0C
+count = 8
+step = 0x14
+original = [{ svd = ["STM32H743"], name = "BDMA_CNDTRx" }]
+NDT = { bits = { lsb = 0, width = 16 }, description = "Remaining number when channel is enabled" }
+
+[CPARx]
+description = "Peripheral address"
+address_offset = 0x10
+count = 8
+step = 0x14
+original = [{ svd = ["STM32H743"], name = "BDMA_CPARx" }]
+PA = { bits = { lsb = 0, width = 32 } }
+
+[CM0ARx]
+description = "Memory address"
+address_offset = 0x14
+count = 8
+step = 0x14
+original = [{ svd = ["STM32H743"], name = "BDMA_CM0ARx" }]
+MA = { bits = { lsb = 0, width = 32 } }
+
+[CM1ARx]
+description = "The second memory address, for double buffer mode"
+address_offset = 0x18
+count = 8
+step = 0x14
+original = [{ svd = ["STM32H743"], name = "BDMA_CM1ARx" }]
+MA = { bits = { lsb = 0, width = 32 } }

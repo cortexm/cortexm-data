@@ -1,0 +1,263 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# CFGR added, bits, access and reset values fixed, constants and descriptions
+# are ours.
+#
+# UR* are copies of option bytes, so their reset value depends on them.
+#
+# Names, bits and constants are verified in RM0433 Rev 9. It says that
+# PA_END_1 and SA_END_1 have bits 23:16, but they have 12 bits in its figures,
+# as [11:0] and also PRAR and SCAR of FLASH. It describes also bit CM4PRESENT
+# in PWRCR, but the figure has it reserved.
+
+description = "System configuration"
+features = []
+ref = "RM0433 12.3"
+
+# UR1 isn't in the manual, it reads as 0x00010001 (REV_ID 0x1003)
+[[original]]
+header = ["stm32h743xx"]
+extra = ["UR1"]
+
+[original.name]
+"PMCR.I2C?FMP" = "I2C*_FMP"
+"PMCR.PB?FMP" = "I2C_PB*_FMP"
+"PMCR.BOOSTE" = "BOOSTEN"
+"PMCR.EPIS" = "EPIS_SEL"
+"UR*.ME?AD_?" = "ME*AD_BANK*"
+"UR*.WRPN_?" = "WRPN_BANK*"
+"UR*.?A_*_?" = "*A*_BANK*"
+"UR17.IO_HSLV" = "IOHSLV"
+
+[variants]
+h743 = []
+
+[PMCR]
+description = "Fast mode plus of I2C, analog switches, ethernet"
+address_offset = 0x04
+reset_value = 0x03000000
+# PxySO depend on package
+reset_mask = 0xF0FFFFFF
+original = [{ svd = ["STM32H743"], reset_value = 0 }]
+I2C1FMP = { bits = { lsb = 0 }, description = "Fast mode plus on all pins of I2C1" }
+I2C2FMP = { bits = { lsb = 1 }, description = "Fast mode plus on all pins of I2C2" }
+I2C3FMP = { bits = { lsb = 2 }, description = "Fast mode plus on all pins of I2C3" }
+I2C4FMP = { bits = { lsb = 3 }, description = "Fast mode plus on all pins of I2C4" }
+PB6FMP = { bits = { lsb = 4 }, description = "Fast mode plus on PB6" }
+PB7FMP = { bits = { lsb = 5 }, description = "Fast mode plus on PB7" }
+PB8FMP = { bits = { lsb = 6 }, description = "Fast mode plus on PB8" }
+PB9FMP = { bits = { lsb = 7 }, description = "Fast mode plus on PB9" }
+BOOSTE = { bits = { lsb = 8 }, description = "Booster of analog switches, for low VDDA" }
+BOOSTVDDSEL = { bits = { lsb = 9 }, description = "Supply of analog switches", values = { VDDA = 0, VDD = 1 } }
+EPIS = { bits = { lsb = 21, width = 3 }, description = "Interface of ethernet PHY", values = { MII = 0, RMII = 4 } }
+PA0SO = { bits = { lsb = 24 }, description = "PA0 and PA0_C are separated" }
+PA1SO = { bits = { lsb = 25 }, description = "PA1 and PA1_C are separated" }
+PC2SO = { bits = { lsb = 26 }, description = "PC2 and PC2_C are separated" }
+PC3SO = { bits = { lsb = 27 }, description = "PC3 and PC3_C are separated" }
+
+[EXTICR1]
+description = "Port of EXTI lines 0 to 3"
+address_offset = 0x08
+EXTI = { bits = { lsb = 0, width = 4, count = 4 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5, PG = 6, PH = 7, PI = 8, PJ = 9, PK = 10 } }
+
+[EXTICR2]
+description = "Port of EXTI lines 4 to 7"
+address_offset = 0x0C
+EXTI = { bits = { lsb = 0, width = 4, count = 4, first = 4 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5, PG = 6, PH = 7, PI = 8, PJ = 9, PK = 10 } }
+
+[EXTICR3]
+description = "Port of EXTI lines 8 to 11"
+address_offset = 0x10
+EXTI = { bits = { lsb = 0, width = 4, count = 4, first = 8 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5, PG = 6, PH = 7, PI = 8, PJ = 9, PK = 10 } }
+
+[EXTICR4]
+description = "Port of EXTI lines 12 to 15"
+address_offset = 0x14
+EXTI = { bits = { lsb = 0, width = 4, count = 4, first = 12 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5, PG = 6, PH = 7, PI = 8, PJ = 9, PK = 10 } }
+
+[CFGR]
+description = "Errors connected to break of timers, bits are cleared only by reset"
+address_offset = 0x18
+write_action = "oneToSet"
+original = [{ svd = ["STM32H743"], missing = true }]
+PVDL = { bits = { lsb = 2 }, description = "Low supply voltage (PVD)" }
+FLASHL = { bits = { lsb = 3 }, description = "Double ECC error of flash" }
+CM7L = { bits = { lsb = 6 }, description = "Lockup of the core" }
+BKRAML = { bits = { lsb = 7 }, description = "Double ECC error of backup RAM" }
+SRAM4L = { bits = { lsb = 9 }, description = "Double ECC error of SRAM4" }
+SRAM3L = { bits = { lsb = 10 }, description = "Double ECC error of SRAM3" }
+SRAM2L = { bits = { lsb = 11 }, description = "Double ECC error of SRAM2" }
+SRAM1L = { bits = { lsb = 12 }, description = "Double ECC error of SRAM1" }
+DTCML = { bits = { lsb = 13 }, description = "Double ECC error of DTCM" }
+ITCML = { bits = { lsb = 14 }, description = "Double ECC error of ITCM" }
+AXISRAML = { bits = { lsb = 15 }, description = "Double ECC error of AXI SRAM" }
+
+[CCCSR]
+description = "I/O compensation cell control and status"
+address_offset = 0x20
+EN = { bits = { lsb = 0 }, description = "Compensation cell, needs CSI clock" }
+CS = { bits = { lsb = 1 }, description = "Used code", values = { CELL = 0, REGISTER = 1 } }
+READY = { bits = { lsb = 8 }, access = "read-only", description = "Compensation cell is ready", original = [{ svd = ["STM32H743"], access = "read-write" }] }
+HSLV = { bits = { lsb = 16 }, description = "High speed I/O at low voltage, dangerous over 2.7 V" }
+
+[CCVR]
+description = "Code from I/O compensation cell"
+address_offset = 0x24
+access = "read-only"
+# 0x88 was measured with disabled cell, the manual has 0
+reset_mask = 0xFFFFFF00
+NCV = { bits = { lsb = 0, width = 4 }, description = "NMOS" }
+PCV = { bits = { lsb = 4, width = 4 }, description = "PMOS" }
+
+[CCCR]
+description = "Code for I/O compensation cell, used with CS"
+address_offset = 0x28
+NCC = { bits = { lsb = 0, width = 4 }, description = "NMOS" }
+PCC = { bits = { lsb = 4, width = 4 }, description = "PMOS" }
+
+[PWRCR]
+description = "Overdrive of core voltage"
+address_offset = 0x2C
+ODEN = { bits = { lsb = 0 }, description = "Voltage scale 0, only from scale 1 and not in revisions Y and W", original = [{ svd = ["STM32H743"], width = 4 }] }
+
+[PKGR]
+description = "Package of the MCU"
+address_offset = 0x124
+access = "read-only"
+reset_mask = 0xFFFFFFF0
+PKG = { bits = { lsb = 0, width = 4 }, values = { LQFP100 = 0, TQFP144 = 2, TQFP176_UFBGA176 = 5, LQFP208_TFBGA240 = 8 } }
+
+[UR0]
+description = "Bank swap and readout protection"
+address_offset = 0x300
+access = "read-only"
+reset_mask = 0xFF00FFF0
+BKS = { bits = { lsb = 0 }, description = "Banks are at their original addresses" }
+RDP = { bits = { lsb = 16, width = 8 }, description = "Readout protection, other values are level 1", values = { LEVEL0 = 0xAA, LEVEL2 = 0xCC } }
+
+[UR2]
+description = "Brownout level and boot address 0"
+address_offset = 0x308
+reset_mask = 0x0000FFF0
+BORH = { bits = { lsb = 0, width = 2 }, access = "read-only", description = "Brownout level", original = [{ svd = ["STM32H743"], access = "read-write" }] }
+BOOT_ADD0 = { bits = { lsb = 16, width = 16 }, description = "High half of boot address when BOOT0 is low" }
+
+[UR3]
+description = "Boot address 1"
+address_offset = 0x30C
+reset_mask = 0
+# SVD has it in the high half, there is a boot address of the second core on
+# silicon of STM32H743 (0x08101FF0 measured with default option bytes)
+original = [{ svd = ["STM32H743"], extra = ["UR3.BOOT_ADD1"] }]
+
+[UR3.BOOT_ADD1]
+description = "High half of boot address when BOOT0 is high"
+bits = { lsb = 0, width = 16 }
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[UR4]
+description = "Protected area of bank 1"
+address_offset = 0x310
+access = "read-only"
+reset_mask = 0xFFF00000
+MEPAD_1 = { bits = { lsb = 16 }, description = "Mass erase keeps protected area of bank 1" }
+
+[UR5]
+description = "Secured area and write protection of bank 1"
+address_offset = 0x314
+access = "read-only"
+reset_mask = 0xFF00FFF0
+MESAD_1 = { bits = { lsb = 0 }, description = "Mass erase keeps secured area of bank 1" }
+WRPN_1 = { bits = { lsb = 16, width = 8 }, description = "One bit for each sector, 0: write protected" }
+
+[UR6]
+description = "Protected area of bank 1"
+address_offset = 0x318
+access = "read-only"
+reset_mask = 0xF000F000
+PA_BEG_1 = { bits = { lsb = 0, width = 12 }, description = "Begin" }
+PA_END_1 = { bits = { lsb = 16, width = 12 }, description = "End" }
+
+[UR7]
+description = "Secured area of bank 1"
+address_offset = 0x31C
+access = "read-only"
+reset_mask = 0xF000F000
+SA_BEG_1 = { bits = { lsb = 0, width = 12 }, description = "Begin" }
+SA_END_1 = { bits = { lsb = 16, width = 12 }, description = "End" }
+
+[UR8]
+description = "Mass erase of bank 2"
+address_offset = 0x320
+access = "read-only"
+reset_mask = 0xFFF0FFF0
+MEPAD_2 = { bits = { lsb = 0 }, description = "Mass erase keeps protected area of bank 2" }
+MESAD_2 = { bits = { lsb = 16 }, description = "Mass erase keeps secured area of bank 2" }
+
+[UR9]
+description = "Write protection and protected area of bank 2"
+address_offset = 0x324
+access = "read-only"
+reset_mask = 0xF000FF00
+WRPN_2 = { bits = { lsb = 0, width = 8 }, description = "One bit for each sector, 0: write protected" }
+PA_BEG_2 = { bits = { lsb = 16, width = 12 }, description = "Begin of protected area" }
+
+[UR10]
+description = "Protected and secured area of bank 2"
+address_offset = 0x328
+access = "read-only"
+reset_mask = 0xF000F000
+PA_END_2 = { bits = { lsb = 0, width = 12 }, description = "End of protected area" }
+SA_BEG_2 = { bits = { lsb = 16, width = 12 }, description = "Begin of secured area" }
+
+[UR11]
+description = "Secured area of bank 2, independent watchdog"
+address_offset = 0x32C
+access = "read-only"
+reset_mask = 0xFFF0F000
+SA_END_2 = { bits = { lsb = 0, width = 12 }, description = "End of secured area" }
+IWDG1M = { bits = { lsb = 16 }, description = "Start of IWDG1", values = { HARDWARE = 0, SOFTWARE = 1 } }
+
+[UR12]
+description = "Secure mode"
+address_offset = 0x330
+access = "read-only"
+reset_mask = 0xFFF0FFF0
+SECURE = { bits = { lsb = 16 }, description = "Secure mode is enabled" }
+
+[UR13]
+description = "Secured RAM, reset by Standby mode"
+address_offset = 0x334
+reset_mask = 0xFFF0FFF0
+original = [{ svd = ["STM32H743"], access = "read-only" }]
+SDRS = { bits = { lsb = 0, width = 2 }, access = "read-only", description = "Size of secured DTCM RAM", values = { KB2 = 0, KB4 = 1, KB8 = 2, KB16 = 3 } }
+D1SBRST = { bits = { lsb = 16 }, description = "Domain 1 enters Standby without reset" }
+
+[UR14]
+description = "Reset by Stop mode"
+address_offset = 0x338
+reset_mask = 0xFFF0FFF0
+D1STPRST = { bits = { lsb = 0 }, description = "Domain 1 enters Stop without reset" }
+
+[UR15]
+description = "Independent watchdog in Standby mode"
+address_offset = 0x33C
+access = "read-only"
+reset_mask = 0xFFF0FFF0
+FZIWDGSTB = { bits = { lsb = 16 }, description = "Watchdog runs in Standby mode" }
+
+[UR16]
+description = "Independent watchdog in Stop mode, private key"
+address_offset = 0x340
+access = "read-only"
+reset_mask = 0xFFF0FFF0
+FZIWDGSTP = { bits = { lsb = 0 }, description = "Watchdog runs in Stop mode" }
+PKP = { bits = { lsb = 16 }, description = "Private key is programmed" }
+
+[UR17]
+description = "High speed I/O at low voltage"
+address_offset = 0x344
+access = "read-only"
+reset_mask = 0xFFFFFFF0
+IO_HSLV = { bits = { lsb = 0 }, description = "MCU works under 2.7 V, HSLV can be used" }

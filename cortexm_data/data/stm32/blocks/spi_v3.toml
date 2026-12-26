@@ -1,0 +1,518 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# names and access fixed, constants and descriptions are ours.
+#
+# The third generation: with TSIZE and separated TXDR and RXDR. Names of fields
+# and bits are verified in RM0433 Rev 9 (50.11), constants are not yet. Access of
+# fields is fixed by SVD files of newer MCUs (H563, H7R, U575). IOLOCK, TXPIE
+# and DXPIE were also written on STM32H743 (CSTART can't be set without SPE).
+#
+# Frames up to 32 bits, instances with frames only up to 16 bits are in
+# spi_v3_16b.
+#
+# Only what STM32H743 has. TSER, TSERF*, UDRDET and 2 bits of UDRCFG are only
+# in H7 (without H7R/S), others have UDRCFG with 1 bit. They will be features
+# with the first of other chips.
+
+description = "Serial peripheral interface"
+features = ["i2s"]
+unverified = true
+
+[variants]
+h7 = ["i2s"]
+
+[CR1]
+description = "Control register 1"
+address_offset = 0x00
+
+[CR1.SPE]
+description = "SPI enable"
+bits = { lsb = 0 }
+
+[CR1.MASRX]
+description = "Master suspends receiving automatically when RX FIFO is full"
+bits = { lsb = 8 }
+
+[CR1.CSTART]
+description = "Start of master transfer"
+bits = { lsb = 9 }
+write_action = "oneToSet"
+original = [{ svd = ["STM32H743"], access = "read-only" }]
+
+[CR1.CSUSP]
+description = "Request to suspend master transfer"
+bits = { lsb = 10 }
+access = "write-only"
+
+[CR1.HDDIR]
+description = "Direction in half duplex mode"
+bits = { lsb = 11 }
+values = { RECEIVER = 0, TRANSMITTER = 1 }
+
+[CR1.SSI]
+description = "Internal slave select, level used instead of SS pin with SSM"
+bits = { lsb = 12 }
+
+[CR1.CRC33_17]
+description = "Full size CRC polynomial (33 or 17 bits)"
+bits = { lsb = 13 }
+
+[CR1.RCRCINI]
+description = "Initial value of receiver CRC"
+bits = { lsb = 14 }
+values = { ZEROS = 0, ONES = 1 }
+original = [{ svd = ["STM32H743"], name = "RCRCI" }]
+
+[CR1.TCRCINI]
+description = "Initial value of transmitter CRC"
+bits = { lsb = 15 }
+values = { ZEROS = 0, ONES = 1 }
+original = [{ svd = ["STM32H743"], name = "TCRCI" }]
+
+[CR1.IOLOCK]
+description = "Lock of alternate function configuration of used pins"
+bits = { lsb = 16 }
+write_action = "oneToSet"
+original = [{ svd = ["STM32H743"], access = "read-only" }]
+
+[CR2]
+description = "Control register 2"
+address_offset = 0x04
+
+[CR2.TSIZE]
+description = "Number of data in transfer, 0: not limited"
+bits = { lsb = 0, width = 16 }
+
+[CR2.TSER]
+description = "Number of data to be loaded into TSIZE after current transfer"
+bits = { lsb = 16, width = 16 }
+# can be written only when it is 0
+write_action = "oneToSet"
+# writable: measured on STM32H743 (DEV_ID 0x450, REV_ID 0x1003)
+original = [{ svd = ["STM32H743"], access = "read-only" }]
+
+[CFG1]
+description = "Configuration register 1"
+address_offset = 0x08
+reset_value = 0x00070007
+
+[CFG1.DSIZE]
+description = "Number of bits in frame - 1"
+bits = { lsb = 0, width = 5 }
+
+[CFG1.FTHLV]
+description = "FIFO threshold, number of frames in packet - 1"
+bits = { lsb = 5, width = 4 }
+original = [{ svd = ["STM32H743"], name = "FTHVL" }]
+
+[CFG1.UDRCFG]
+description = "What slave transmits at underrun"
+bits = { lsb = 9, width = 2 }
+
+[CFG1.UDRCFG.values]
+PATTERN = { value = 0, description = "Pattern from UDRDR" }
+LAST_RECEIVED = { value = 1, description = "The last received frame" }
+LAST_TRANSMITTED = { value = 2, description = "The last transmitted frame" }
+
+[CFG1.UDRDET]
+description = "When underrun of slave is detected"
+bits = { lsb = 11, width = 2 }
+
+[CFG1.UDRDET.values]
+FRAME_BEGIN = { value = 0, description = "At begin of frame" }
+FRAME_END = { value = 1, description = "At end of the last frame" }
+SS_BEGIN = { value = 2, description = "At begin of active SS" }
+
+[CFG1.RXDMAEN]
+description = "RX DMA enable"
+bits = { lsb = 14 }
+
+[CFG1.TXDMAEN]
+description = "TX DMA enable"
+bits = { lsb = 15 }
+
+[CFG1.CRCSIZE]
+description = "Number of bits in CRC - 1"
+bits = { lsb = 16, width = 5 }
+
+[CFG1.CRCEN]
+description = "Hardware CRC calculation enable"
+bits = { lsb = 22 }
+
+[CFG1.MBR]
+description = "Master baud rate, divider of kernel clock"
+bits = { lsb = 28, width = 3 }
+values = { DIV2 = 0, DIV4 = 1, DIV8 = 2, DIV16 = 3, DIV32 = 4, DIV64 = 5, DIV128 = 6, DIV256 = 7 }
+
+[CFG2]
+description = "Configuration register 2"
+address_offset = 0x0C
+
+[CFG2.MSSI]
+description = "Master SS idleness, clock periods between SS and the first data"
+bits = { lsb = 0, width = 4 }
+
+[CFG2.MIDI]
+description = "Master inter-data idleness, clock periods between frames"
+bits = { lsb = 4, width = 4 }
+
+[CFG2.IOSWP]
+description = "Swap of MISO and MOSI pins"
+bits = { lsb = 15 }
+
+[CFG2.COMM]
+description = "Communication mode"
+bits = { lsb = 17, width = 2 }
+values = { FULL_DUPLEX = 0, TRANSMITTER = 1, RECEIVER = 2, HALF_DUPLEX = 3 }
+
+[CFG2.SP]
+description = "Serial protocol"
+bits = { lsb = 19, width = 3 }
+values = { MOTOROLA = 0, TI = 1 }
+
+[CFG2.MASTER]
+description = "SPI is master"
+bits = { lsb = 22 }
+
+[CFG2.LSBFRST]
+description = "The least significant bit is transferred first"
+bits = { lsb = 23 }
+
+[CFG2.CPHA]
+description = "Clock phase"
+bits = { lsb = 24 }
+
+[CFG2.CPHA.values]
+FIRST_EDGE = { value = 0, description = "Data is captured on the first edge" }
+SECOND_EDGE = { value = 1, description = "Data is captured on the second edge" }
+
+[CFG2.CPOL]
+description = "Clock polarity"
+bits = { lsb = 25 }
+
+[CFG2.CPOL.values]
+IDLE_LOW = { value = 0, description = "Clock is low when idle" }
+IDLE_HIGH = { value = 1, description = "Clock is high when idle" }
+
+[CFG2.SSM]
+description = "Software slave management"
+bits = { lsb = 26 }
+
+[CFG2.SSIOP]
+description = "Polarity of SS"
+bits = { lsb = 28 }
+values = { ACTIVE_LOW = 0, ACTIVE_HIGH = 1 }
+
+[CFG2.SSOE]
+description = "SS output enable"
+bits = { lsb = 29 }
+
+[CFG2.SSOM]
+description = "SS output of master is not active between frames"
+bits = { lsb = 30 }
+
+[CFG2.AFCNTR]
+description = "SPI controls its pins also when it is disabled"
+bits = { lsb = 31 }
+
+[IER]
+description = "Interrupt enable register"
+address_offset = 0x10
+
+[IER.RXPIE]
+description = "RXP interrupt enable"
+bits = { lsb = 0 }
+
+# TXPIE and DXPIE are rs in the manual, but writing 0 disables them: measured on
+# STM32H743 (DEV_ID 0x450, REV_ID 0x1003). With write_action they would be
+# disabled also by a change of another bit.
+[IER.TXPIE]
+description = "TXP interrupt enable"
+bits = { lsb = 1 }
+original = [
+    { svd = ["STM32H743"], access = "read-only" },
+    { ref = "RM0433 50.11.5", write_action = "oneToSet" },
+]
+
+[IER.DXPIE]
+description = "DXP interrupt enable"
+bits = { lsb = 2 }
+original = [
+    { svd = ["STM32H743"], name = "DPXPIE", access = "read-only" },
+    { ref = "RM0433 50.11.5", write_action = "oneToSet" },
+]
+
+[IER.EOTIE]
+description = "EOT, SUSP and TXC interrupt enable"
+bits = { lsb = 3 }
+
+[IER.TXTFIE]
+description = "TXTF interrupt enable"
+bits = { lsb = 4 }
+
+[IER.UDRIE]
+description = "UDR interrupt enable"
+bits = { lsb = 5 }
+
+[IER.OVRIE]
+description = "OVR interrupt enable"
+bits = { lsb = 6 }
+
+[IER.CRCEIE]
+description = "CRCE interrupt enable"
+bits = { lsb = 7 }
+
+[IER.TIFREIE]
+description = "TIFRE interrupt enable"
+bits = { lsb = 8 }
+
+[IER.MODFIE]
+description = "MODF interrupt enable"
+bits = { lsb = 9 }
+
+[IER.TSERFIE]
+description = "TSERF interrupt enable"
+bits = { lsb = 10 }
+
+[SR]
+description = "Status register"
+address_offset = 0x14
+access = "read-only"
+reset_value = 0x00001002
+
+[SR.RXP]
+description = "RX FIFO contains at least one packet"
+bits = { lsb = 0 }
+
+[SR.TXP]
+description = "TX FIFO has space for at least one packet"
+bits = { lsb = 1 }
+
+[SR.DXP]
+description = "Both RXP and TXP"
+bits = { lsb = 2 }
+
+[SR.EOT]
+description = "End of transfer"
+bits = { lsb = 3 }
+
+[SR.TXTF]
+description = "All data of transfer are in TX FIFO"
+bits = { lsb = 4 }
+
+[SR.UDR]
+description = "Underrun"
+bits = { lsb = 5 }
+
+[SR.OVR]
+description = "Overrun"
+bits = { lsb = 6 }
+
+[SR.CRCE]
+description = "CRC error"
+bits = { lsb = 7 }
+
+[SR.TIFRE]
+description = "Frame format error in TI mode"
+bits = { lsb = 8 }
+
+[SR.MODF]
+description = "Mode fault"
+bits = { lsb = 9 }
+
+[SR.TSERF]
+description = "TSER was loaded into TSIZE"
+bits = { lsb = 10 }
+
+[SR.SUSP]
+description = "Master transfer is suspended"
+bits = { lsb = 11 }
+
+[SR.TXC]
+description = "TX FIFO is empty and transmission is complete"
+bits = { lsb = 12 }
+
+[SR.RXPLVL]
+description = "Number of frames in RX FIFO above the last complete packet"
+bits = { lsb = 13, width = 2 }
+
+[SR.RXWNE]
+description = "RX FIFO contains at least one 32 bit word"
+bits = { lsb = 15 }
+
+[SR.CTSIZE]
+description = "Number of remaining data in transfer"
+bits = { lsb = 16, width = 16 }
+
+[IFCR]
+description = "Interrupt flag clear register"
+address_offset = 0x18
+access = "write-only"
+
+[IFCR.EOTC]
+description = "Clear EOT"
+bits = { lsb = 3 }
+
+[IFCR.TXTFC]
+description = "Clear TXTF"
+bits = { lsb = 4 }
+
+[IFCR.UDRC]
+description = "Clear UDR"
+bits = { lsb = 5 }
+
+[IFCR.OVRC]
+description = "Clear OVR"
+bits = { lsb = 6 }
+
+[IFCR.CRCEC]
+description = "Clear CRCE"
+bits = { lsb = 7 }
+
+[IFCR.TIFREC]
+description = "Clear TIFRE"
+bits = { lsb = 8 }
+
+[IFCR.MODFC]
+description = "Clear MODF"
+bits = { lsb = 9 }
+
+[IFCR.TSERFC]
+description = "Clear TSERF"
+bits = { lsb = 10 }
+
+[IFCR.SUSPC]
+description = "Clear SUSP"
+bits = { lsb = 11 }
+
+[TXDR]
+description = "Transmit data register, access size selects number of data"
+address_offset = 0x20
+access = "write-only"
+
+[TXDR.TXDR]
+description = "Data to transmit"
+bits = { lsb = 0, width = 32 }
+
+[RXDR]
+description = "Receive data register, access size selects number of data"
+address_offset = 0x30
+access = "read-only"
+# reading takes received data from FIFO and clears RXP
+read_action = "modify"
+
+[RXDR.RXDR]
+description = "Received data"
+bits = { lsb = 0, width = 32 }
+
+[CRCPOLY]
+description = "CRC polynomial register"
+address_offset = 0x40
+reset_value = 0x00000107
+
+[CRCPOLY.CRCPOLY]
+description = "CRC polynomial"
+bits = { lsb = 0, width = 32 }
+
+[TXCRC]
+description = "Transmitter CRC register"
+address_offset = 0x44
+access = "read-only"
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+
+[TXCRC.TXCRC]
+description = "CRC of transmitted data"
+bits = { lsb = 0, width = 32 }
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+
+[RXCRC]
+description = "Receiver CRC register"
+address_offset = 0x48
+access = "read-only"
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+
+[RXCRC.RXCRC]
+description = "CRC of received data"
+bits = { lsb = 0, width = 32 }
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+
+[UDRDR]
+description = "Underrun data register"
+address_offset = 0x4C
+
+[UDRDR.UDRDR]
+description = "Data transmitted by slave at underrun"
+bits = { lsb = 0, width = 32 }
+
+[I2SCFGR]
+description = "I2S configuration register"
+address_offset = 0x50
+feature = "i2s"
+original = [{ svd = ["STM32H743"], name = "CGFR" }]
+
+[I2SCFGR.I2SMOD]
+description = "I2S mode is used instead of SPI"
+bits = { lsb = 0 }
+
+[I2SCFGR.I2SCFG]
+description = "I2S configuration mode"
+bits = { lsb = 1, width = 3 }
+
+[I2SCFGR.I2SCFG.values]
+SLAVE_TX = 0
+SLAVE_RX = 1
+MASTER_TX = 2
+MASTER_RX = 3
+SLAVE_FULL_DUPLEX = 4
+MASTER_FULL_DUPLEX = 5
+
+[I2SCFGR.I2SSTD]
+description = "I2S standard"
+bits = { lsb = 4, width = 2 }
+values = { PHILIPS = 0, MSB = 1, LSB = 2, PCM = 3 }
+
+[I2SCFGR.PCMSYNC]
+description = "PCM frame synchronization"
+bits = { lsb = 7 }
+values = { SHORT = 0, LONG = 1 }
+
+[I2SCFGR.DATLEN]
+description = "Data length"
+bits = { lsb = 8, width = 2 }
+values = { BIT16 = 0, BIT24 = 1, BIT32 = 2 }
+
+[I2SCFGR.CHLEN]
+description = "Channel length"
+bits = { lsb = 10 }
+values = { BIT16 = 0, BIT32 = 1 }
+
+[I2SCFGR.CKPOL]
+description = "Clock edge on which signals are changed and sampled"
+bits = { lsb = 11 }
+
+# SVD has descriptions of FIXCH and WSINV swapped
+[I2SCFGR.FIXCH]
+description = "Fixed channel length in slave mode"
+bits = { lsb = 12 }
+
+[I2SCFGR.WSINV]
+description = "Word select inversion"
+bits = { lsb = 13 }
+
+[I2SCFGR.DATFMT]
+description = "Alignment of data in RXDR and TXDR"
+bits = { lsb = 14 }
+values = { RIGHT = 0, LEFT = 1 }
+
+[I2SCFGR.I2SDIV]
+description = "I2S linear prescaler"
+bits = { lsb = 16, width = 8 }
+
+[I2SCFGR.ODD]
+description = "Odd factor of prescaler, divider is 2 * I2SDIV + ODD"
+bits = { lsb = 24 }
+
+[I2SCFGR.MCKOE]
+description = "Master clock output enable"
+bits = { lsb = 25 }

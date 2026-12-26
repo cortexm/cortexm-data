@@ -1,0 +1,237 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# tables added, names of CONFR4 to CONFR7, constants and descriptions are ours.
+#
+# CONFR1 to CONFR7 are 0 and can't be written when CR.JCEN is 0. Tables are
+# accessible always and keep their values (trial writes).
+#
+# Bits CR.IDMAEN and CR.ODMAEN are in SVD and they can be written (trial write),
+# but the manual has them reserved, MDMA is triggered directly by flags.
+#
+# Numbers of coefficients and data in tables continue in the following registers
+# in the manual (QCOEF4 is in QMEM0_1), here each register has them from 0.
+#
+# HUFFMINx: 100 bits in 4 registers. The manual has 32 bits in the first three
+# and 4 bits in the last one, but each of them has 25 bits (trial write).
+#
+# Names, bits and constants are verified in RM0433 Rev 9.
+
+description = "JPEG codec"
+features = []
+ref = "RM0433 33.5"
+original = [
+    { svd = ["STM32H743"], extra = ["CR.IDMAEN", "CR.ODMAEN"] },
+    { header = ["stm32h743xx"], name = { "CONFR1.COLSPACE" = "COLORSPACE" } }]
+
+[variants]
+h743 = []
+
+[CONFR0]
+description = "Start"
+address_offset = 0x000
+access = "write-only"
+START = { bits = { lsb = 0 }, description = "Start coding, 0 aborts it" }
+
+[CONFR1]
+description = "Image and header"
+address_offset = 0x004
+NF = { bits = { lsb = 0, width = 2 }, description = "Color components - 1" }
+DE = { bits = { lsb = 3 }, description = "Operation", values = { ENCODE = 0, DECODE = 1 } }
+COLSPACE = { bits = { lsb = 4, width = 2 }, description = "Color space, quantization tables - 1", values = { GRAYSCALE = 0, YUV = 1, RGB = 2, CMYK = 3 }, original = [{ svd = ["STM32H743"], name = "COLORSPACE" }] }
+NS = { bits = { lsb = 6, width = 2 }, description = "Components in scan header - 1" }
+HDR = { bits = { lsb = 8 }, description = "Generate or parse the header" }
+YSIZE = { bits = { lsb = 16, width = 16 }, description = "Lines of image" }
+
+[CONFR2]
+description = "Number of MCUs"
+address_offset = 0x008
+NMCU = { bits = { lsb = 0, width = 26 }, description = "Coded units - 1, when decoding only the complete ones" }
+
+[CONFR3]
+description = "Width of image"
+address_offset = 0x00C
+XSIZE = { bits = { lsb = 16, width = 16 }, description = "Pixels in line" }
+
+[CONFRx]
+description = "Color component x - 4"
+address_offset = 0x010
+count = 4
+first = 4
+original = [{ svd = ["STM32H743"], name = "CONFRNx", first = 1 }]
+HD = { bits = { lsb = 0 }, description = "Number of Huffman table of DC coefficients" }
+HA = { bits = { lsb = 1 }, description = "Number of Huffman table of AC coefficients" }
+QT = { bits = { lsb = 2, width = 2 }, description = "Number of quantization table" }
+NB = { bits = { lsb = 4, width = 4 }, description = "Blocks in MCU - 1" }
+VSF = { bits = { lsb = 8, width = 4 }, description = "Vertical sampling factor" }
+HSF = { bits = { lsb = 12, width = 4 }, description = "Horizontal sampling factor" }
+
+[CR]
+description = "Control"
+address_offset = 0x030
+JCEN = { bits = { lsb = 0 }, description = "Enable of the core, CONFR1 to CONFR7 are reset without it" }
+IFTIE = { bits = { lsb = 1 }, description = "Interrupt by IFTF" }
+IFNFIE = { bits = { lsb = 2 }, description = "Interrupt by IFNFF" }
+OFTIE = { bits = { lsb = 3 }, description = "Interrupt by OFTF" }
+OFNEIE = { bits = { lsb = 4 }, description = "Interrupt by OFNEF" }
+EOCIE = { bits = { lsb = 5 }, description = "Interrupt by EOCF" }
+HPDIE = { bits = { lsb = 6 }, description = "Interrupt by HPDF" }
+IFF = { bits = { lsb = 13 }, access = "write-only", description = "Flush input FIFO", original = [{ svd = ["STM32H743"], access = "read-write" }] }
+OFF = { bits = { lsb = 14 }, access = "write-only", description = "Flush output FIFO", original = [{ svd = ["STM32H743"], access = "read-write" }] }
+
+[SR]
+description = "Status"
+address_offset = 0x034
+access = "read-only"
+reset_value = 0x00000006
+IFTF = { bits = { lsb = 1 }, description = "Input FIFO is below its threshold" }
+IFNFF = { bits = { lsb = 2 }, description = "Input FIFO is not full" }
+OFTF = { bits = { lsb = 3 }, description = "Output FIFO reached its threshold" }
+OFNEF = { bits = { lsb = 4 }, description = "Output FIFO is not empty" }
+EOCF = { bits = { lsb = 5 }, description = "End of conversion, all data are in output FIFO" }
+HPDF = { bits = { lsb = 6 }, description = "Header is parsed" }
+COF = { bits = { lsb = 7 }, description = "Codec is running" }
+
+[CFR]
+description = "Clear flags, by writing 1"
+address_offset = 0x038
+write_action = "oneToClear"
+CEOCF = { bits = { lsb = 5 } }
+CHPDF = { bits = { lsb = 6 } }
+
+[DIR]
+description = "Input data"
+address_offset = 0x040
+access = "write-only"
+DATAIN = { bits = { lsb = 0, width = 32 } }
+
+[DOR]
+description = "Output data, reading takes them from FIFO"
+address_offset = 0x044
+access = "read-only"
+read_action = "modify"
+DATAOUT = { bits = { lsb = 0, width = 32 } }
+
+[QMEM0_x]
+description = "Quantization table 0, in zigzag order"
+address_offset = 0x050
+count = 16
+reset_mask = 0
+original = [{ svd = ["STM32H743"], missing = true }]
+QCOEF = { bits = { lsb = 0, width = 8, count = 4 }, description = "Coefficient 4 * number of register + number of field" }
+
+[QMEM1_x]
+description = "Quantization table 1, in zigzag order"
+address_offset = 0x090
+count = 16
+reset_mask = 0
+original = [{ svd = ["STM32H743"], missing = true }]
+QCOEF = { bits = { lsb = 0, width = 8, count = 4 }, description = "Coefficient 4 * number of register + number of field" }
+
+[QMEM2_x]
+description = "Quantization table 2, in zigzag order"
+address_offset = 0x0D0
+count = 16
+reset_mask = 0
+original = [{ svd = ["STM32H743"], missing = true }]
+QCOEF = { bits = { lsb = 0, width = 8, count = 4 }, description = "Coefficient 4 * number of register + number of field" }
+
+[QMEM3_x]
+description = "Quantization table 3, in zigzag order"
+address_offset = 0x110
+count = 16
+reset_mask = 0
+original = [{ svd = ["STM32H743"], missing = true }]
+QCOEF = { bits = { lsb = 0, width = 8, count = 4 }, description = "Coefficient 4 * number of register + number of field" }
+
+[HUFFMIN0_x]
+description = "Minimum values of Huffman table AC0, written by header parser"
+address_offset = 0x150
+count = 4
+reset_mask = 0
+original = [{ svd = ["STM32H743"], missing = true }]
+DATA = { bits = { lsb = 0, width = 25 }, original = [{ ref = "RM0433 33.5.12", width = 32 }] }
+
+[HUFFMIN1_x]
+description = "Minimum values of Huffman table DC0, written by header parser"
+address_offset = 0x160
+count = 4
+reset_mask = 0
+original = [{ svd = ["STM32H743"], missing = true }]
+DATA = { bits = { lsb = 0, width = 25 }, original = [{ ref = "RM0433 33.5.12", width = 32 }] }
+
+[HUFFMIN2_x]
+description = "Minimum values of Huffman table AC1, written by header parser"
+address_offset = 0x170
+count = 4
+reset_mask = 0
+original = [{ svd = ["STM32H743"], missing = true }]
+DATA = { bits = { lsb = 0, width = 25 }, original = [{ ref = "RM0433 33.5.12", width = 32 }] }
+
+[HUFFMIN3_x]
+description = "Minimum values of Huffman table DC1, written by header parser"
+address_offset = 0x180
+count = 4
+reset_mask = 0
+original = [{ svd = ["STM32H743"], missing = true }]
+DATA = { bits = { lsb = 0, width = 25 }, original = [{ ref = "RM0433 33.5.12", width = 32 }] }
+
+[HUFFBASE]
+description = "Base values of Huffman tables, written by header parser: AC0, DC0, AC1 and DC1, 8 registers for each"
+address_offset = 0x190
+count = 32
+reset_mask = 0
+original = [{ svd = ["STM32H743"], missing = true }]
+DATA = { bits = { lsb = 0, width = 9, count = 2, step = 16 } }
+
+[HUFFSYMB]
+description = "Symbols of Huffman tables, written by header parser: 162 of AC0, 12 of DC0 and DC1, 162 of AC1"
+address_offset = 0x210
+count = 84
+reset_mask = 0
+original = [{ svd = ["STM32H743"], missing = true }]
+DATA = { bits = { lsb = 0, width = 8, count = 4 } }
+
+[DHTMEM]
+description = "Huffman tables for generated header: 28 bytes of DC0, 178 of AC0, 28 of DC1, 178 of AC1"
+address_offset = 0x360
+count = 103
+reset_mask = 0
+original = [{ svd = ["STM32H743"], missing = true }]
+DATA = { bits = { lsb = 0, width = 8, count = 4 } }
+
+[HUFFENC_AC0_x]
+description = "Codes of Huffman table AC0 for encoding"
+address_offset = 0x500
+count = 88
+reset_mask = 0
+original = [{ svd = ["STM32H743"], missing = true }]
+HCODE = { bits = { lsb = 0, width = 8, count = 2, step = 16 }, description = "Low 8 bits of code" }
+HLEN = { bits = { lsb = 8, width = 4, count = 2, step = 16 }, description = "Bits of code - 1" }
+
+[HUFFENC_AC1_x]
+description = "Codes of Huffman table AC1 for encoding"
+address_offset = 0x660
+count = 88
+reset_mask = 0
+original = [{ svd = ["STM32H743"], missing = true }]
+HCODE = { bits = { lsb = 0, width = 8, count = 2, step = 16 }, description = "Low 8 bits of code" }
+HLEN = { bits = { lsb = 8, width = 4, count = 2, step = 16 }, description = "Bits of code - 1" }
+
+[HUFFENC_DC0_x]
+description = "Codes of Huffman table DC0 for encoding"
+address_offset = 0x7C0
+count = 8
+reset_mask = 0
+original = [{ svd = ["STM32H743"], missing = true }]
+HCODE = { bits = { lsb = 0, width = 8, count = 2, step = 16 }, description = "Low 8 bits of code" }
+HLEN = { bits = { lsb = 8, width = 4, count = 2, step = 16 }, description = "Bits of code - 1" }
+
+[HUFFENC_DC1_x]
+description = "Codes of Huffman table DC1 for encoding"
+address_offset = 0x7E0
+count = 8
+reset_mask = 0
+original = [{ svd = ["STM32H743"], missing = true }]
+HCODE = { bits = { lsb = 0, width = 8, count = 2, step = 16 }, description = "Low 8 bits of code" }
+HLEN = { bits = { lsb = 8, width = 4, count = 2, step = 16 }, description = "Bits of code - 1" }

@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# access fixed, descriptions are ours.
+#
+# Delay of receive clock for QUADSPI and SDMMC. It has the same registers in
+# SVD files of all series which have it, only N6 has another one.
+#
+# Names and bits are verified in RM0433 Rev 9.
+
+description = "Delay block"
+features = []
+ref = "RM0433 24.4"
+
+[variants]
+h743 = []
+
+[CR]
+description = "Control"
+address_offset = 0x00
+DEN = { bits = { lsb = 0 }, description = "Enable" }
+SEN = { bits = { lsb = 1 }, description = "CFGR can be changed, output clock is off" }
+
+[CFGR]
+description = "Configuration, writable only with CR.SEN"
+address_offset = 0x04
+# LNG and LNGF depend on the input clock, LNGF is 1 on a measured MCU
+reset_mask = 0x7000FFFF
+SEL = { bits = { lsb = 0, width = 4 }, description = "Phase of output clock, in unit delays" }
+UNIT = { bits = { lsb = 8, width = 7 }, description = "Unit delay" }
+LNG = { bits = { lsb = 16, width = 12 }, access = "read-only", description = "Input clock sampled by 12 unit delays", original = [{ svd = ["STM32H743"], access = "read-write" }] }
+LNGF = { bits = { lsb = 31 }, access = "read-only", description = "LNG is valid", original = [{ svd = ["STM32H743"], access = "read-write" }] }

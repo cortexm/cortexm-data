@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# see tim_v2.
+#
+# The same as tim_v2, but with one channel, without DMA and triggers.
+
+include = ["tim_v2"]
+description = "Timer, one channel"
+# it would be empty
+CR2 = false
+
+[variants]
+h743 = ["ch1", "tisel"]

@@ -1,0 +1,153 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# names fixed, constants and descriptions are ours.
+#
+# I2C with TIMINGR (all newer series). The first generation (F1, F2, F4, L1)
+# has CCR and TRISE, it is another block.
+#
+# Only what STM32H743 has.
+#
+# Names and bits are verified in RM0433 Rev 9.
+
+description = "Inter-integrated circuit"
+features = []
+ref = "RM0433 47.9"
+# these are values of OA2MSK
+original = [{ header = ["stm32h743xx"], extra = ["OAR2.OA2MASK0*"] }]
+
+[variants]
+h7 = []
+
+[CR1]
+description = "Control 1"
+address_offset = 0x00
+PE = { bits = { lsb = 0 }, description = "Enable, clearing resets the state and flags" }
+TXIE = { bits = { lsb = 1 }, description = "Interrupt by TXIS" }
+RXIE = { bits = { lsb = 2 }, description = "Interrupt by RXNE" }
+ADDRIE = { bits = { lsb = 3 }, description = "Interrupt by ADDR" }
+NACKIE = { bits = { lsb = 4 }, description = "Interrupt by NACKF" }
+STOPIE = { bits = { lsb = 5 }, description = "Interrupt by STOPF" }
+TCIE = { bits = { lsb = 6 }, description = "Interrupt by TC and TCR" }
+ERRIE = { bits = { lsb = 7 }, description = "Interrupt by errors" }
+DNF = { bits = { lsb = 8, width = 4 }, description = "Length of digital filter in clocks, 0 is off" }
+ANFOFF = { bits = { lsb = 12 }, description = "Analog filter off" }
+TXDMAEN = { bits = { lsb = 14 }, description = "DMA requests of transmitter" }
+RXDMAEN = { bits = { lsb = 15 }, description = "DMA requests of receiver" }
+SBC = { bits = { lsb = 16 }, description = "Control of ACK for each byte in target mode" }
+NOSTRETCH = { bits = { lsb = 17 }, description = "Disable clock stretching in target mode" }
+WUPEN = { bits = { lsb = 18 }, description = "Wake up from Stop mode" }
+GCEN = { bits = { lsb = 19 }, description = "Respond to general call" }
+SMBHEN = { bits = { lsb = 20 }, description = "Respond to SMBus host address" }
+SMBDEN = { bits = { lsb = 21 }, description = "Respond to SMBus device default address" }
+ALERTEN = { bits = { lsb = 22 }, description = "SMBus alert" }
+PECEN = { bits = { lsb = 23 }, description = "Packet error checking" }
+
+[CR2]
+description = "Control 2, transfer"
+address_offset = 0x04
+RD_WRN = { bits = { lsb = 10 }, description = "Direction in controller mode", values = { WRITE = 0, READ = 1 } }
+ADD10 = { bits = { lsb = 11 }, description = "10 bit addressing in controller mode" }
+HEAD10R = { bits = { lsb = 12 }, description = "Send only the first part of 10 bit address before reading" }
+START = { bits = { lsb = 13 }, write_action = "oneToSet", description = "Generate START, cleared by hardware" }
+STOP = { bits = { lsb = 14 }, write_action = "oneToSet", description = "Generate STOP, cleared by hardware" }
+NACK = { bits = { lsb = 15 }, write_action = "oneToSet", description = "Answer NACK to the current byte in target mode" }
+NBYTES = { bits = { lsb = 16, width = 8 }, description = "Number of bytes" }
+RELOAD = { bits = { lsb = 24 }, description = "Transfer continues after NBYTES, with TCR" }
+AUTOEND = { bits = { lsb = 25 }, description = "STOP is sent after NBYTES" }
+PECBYTE = { bits = { lsb = 26 }, write_action = "oneToSet", description = "Transfer PEC" }
+
+[CR2.SADD]
+description = "Address of target, 7 bit address is in bits 7:1"
+bits = { lsb = 0, width = 10 }
+original = [{ svd = ["STM32H743"], name = "SADD0", width = 1 }]
+
+[[CR2.original]]
+svd = ["STM32H743"]
+extra = ["CR2.SADD[1-9]"]
+
+[OAR1]
+description = "Own address 1"
+address_offset = 0x08
+OA1 = { bits = { lsb = 0, width = 10 }, description = "Address, 7 bit address is in bits 7:1" }
+OA1MODE = { bits = { lsb = 10 }, description = "10 bit address" }
+OA1EN = { bits = { lsb = 15 }, description = "Enable" }
+
+[OAR2]
+description = "Own address 2"
+address_offset = 0x0C
+OA2 = { bits = { lsb = 1, width = 7 }, description = "7 bit address" }
+OA2MSK = { bits = { lsb = 8, width = 3 }, description = "Number of the lowest bits of address which are ignored, 7 are all" }
+OA2EN = { bits = { lsb = 15 }, description = "Enable" }
+
+[TIMINGR]
+description = "Timing"
+address_offset = 0x10
+SCLL = { bits = { lsb = 0, width = 8 }, description = "Low period of SCL - 1" }
+SCLH = { bits = { lsb = 8, width = 8 }, description = "High period of SCL - 1" }
+SDADEL = { bits = { lsb = 16, width = 4 }, description = "Data hold time" }
+SCLDEL = { bits = { lsb = 20, width = 4 }, description = "Data setup time - 1" }
+PRESC = { bits = { lsb = 28, width = 4 }, description = "Divider of clock - 1" }
+
+[TIMEOUTR]
+description = "SMBus timeouts"
+address_offset = 0x14
+TIMEOUTA = { bits = { lsb = 0, width = 12 }, description = "Timeout A" }
+TIDLE = { bits = { lsb = 12 }, description = "What timeout A detects", values = { SCL_LOW = 0, BUS_IDLE = 1 } }
+TIMOUTEN = { bits = { lsb = 15 }, description = "Enable timeout A" }
+TIMEOUTB = { bits = { lsb = 16, width = 12 }, description = "Timeout B" }
+TEXTEN = { bits = { lsb = 31 }, description = "Enable timeout B" }
+
+[ISR]
+description = "Flags"
+address_offset = 0x18
+reset_value = 0x00000001
+TXE = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Transmit register is empty, writing 1 flushes it" }
+TXIS = { bits = { lsb = 1 }, write_action = "oneToSet", description = "Next byte must be written to TXDR, writing 1 generates it when NOSTRETCH is set" }
+RXNE = { bits = { lsb = 2 }, access = "read-only", description = "Received byte is in RXDR" }
+ADDR = { bits = { lsb = 3 }, access = "read-only", description = "Own address was received" }
+NACKF = { bits = { lsb = 4 }, access = "read-only", description = "NACK was received" }
+STOPF = { bits = { lsb = 5 }, access = "read-only", description = "STOP was detected" }
+TC = { bits = { lsb = 6 }, access = "read-only", description = "Transfer complete, waiting for START or STOP" }
+TCR = { bits = { lsb = 7 }, access = "read-only", description = "Transfer complete, waiting for new NBYTES" }
+BERR = { bits = { lsb = 8 }, access = "read-only", description = "Bus error" }
+ARLO = { bits = { lsb = 9 }, access = "read-only", description = "Arbitration lost" }
+OVR = { bits = { lsb = 10 }, access = "read-only", description = "Overrun or underrun" }
+PECERR = { bits = { lsb = 11 }, access = "read-only", description = "Wrong PEC" }
+TIMEOUT = { bits = { lsb = 12 }, access = "read-only", description = "Timeout" }
+ALERT = { bits = { lsb = 13 }, access = "read-only", description = "SMBus alert" }
+BUSY = { bits = { lsb = 15 }, access = "read-only", description = "Bus is busy" }
+DIR = { bits = { lsb = 16 }, access = "read-only", description = "Direction in target mode, from the point of controller", values = { WRITE = 0, READ = 1 } }
+ADDCODE = { bits = { lsb = 17, width = 7 }, access = "read-only", description = "Received own address" }
+
+[ICR]
+description = "Clear flags, by writing 1"
+address_offset = 0x1C
+access = "write-only"
+ADDRCF = { bits = { lsb = 3 } }
+NACKCF = { bits = { lsb = 4 } }
+STOPCF = { bits = { lsb = 5 } }
+BERRCF = { bits = { lsb = 8 } }
+ARLOCF = { bits = { lsb = 9 } }
+OVRCF = { bits = { lsb = 10 } }
+PECCF = { bits = { lsb = 11 } }
+TIMOUTCF = { bits = { lsb = 12 } }
+ALERTCF = { bits = { lsb = 13 } }
+
+[PECR]
+description = "Packet error checking"
+address_offset = 0x20
+access = "read-only"
+PEC = { bits = { lsb = 0, width = 8 } }
+
+[RXDR]
+description = "Received data"
+address_offset = 0x24
+access = "read-only"
+read_action = "modify"
+RXDATA = { bits = { lsb = 0, width = 8 } }
+
+[TXDR]
+description = "Data to transmit"
+address_offset = 0x28
+TXDATA = { bits = { lsb = 0, width = 8 } }

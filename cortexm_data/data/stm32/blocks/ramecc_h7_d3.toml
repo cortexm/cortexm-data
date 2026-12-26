@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# the same as in ramecc_h7.
+#
+# RAMECC of domain 3: the same as ramecc_h7, but only with 2 monitors.
+#
+# Verified in RM0433 Rev 9 (table 11).
+
+include = ["ramecc_h7"]
+description = "Monitoring of ECC errors in RAM of domain 3"
+
+[variants]
+h743 = []
+
+[MxCR]
+count = 2
+
+[MxSR]
+count = 2
+
+[MxFAR]
+count = 2
+
+[MxFDRL]
+count = 2
+
+[MxFDRH]
+count = 2
+
+[MxFECR]
+count = 2

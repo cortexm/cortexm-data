@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# access of SWSYNC, constants and descriptions are ours.
+#
+# Other series have the same registers, but other sources of synchronization, and
+# some of them 7 bits of TRIM. It is not verified in manuals yet.
+#
+# Names, bits and constants are verified in RM0433 Rev 9.
+
+description = "Clock recovery system, trimming of HSI48"
+features = []
+ref = "RM0433 9.7"
+
+[variants]
+h743 = []
+
+[CR]
+description = "Control"
+address_offset = 0x00
+reset_value = 0x00002000
+SYNCOKIE = { bits = { lsb = 0 }, description = "Interrupt by SYNCOKF" }
+SYNCWARNIE = { bits = { lsb = 1 }, description = "Interrupt by SYNCWARNF" }
+ERRIE = { bits = { lsb = 2 }, description = "Interrupt by ERRF" }
+ESYNCIE = { bits = { lsb = 3 }, description = "Interrupt by ESYNCF" }
+CEN = { bits = { lsb = 5 }, description = "Counter enable, CFGR can't be written then" }
+AUTOTRIMEN = { bits = { lsb = 6 }, description = "TRIM is controlled by hardware and can't be written" }
+SWSYNC = { bits = { lsb = 7 }, write_action = "oneToSet", description = "Generate synchronization by software, cleared by hardware", original = [{ svd = ["STM32H743"], access = "read-only" }] }
+TRIM = { bits = { lsb = 8, width = 6 }, description = "Trimming of HSI48, higher value is higher frequency" }
+
+[CFGR]
+description = "Configuration, written only when CEN is 0"
+address_offset = 0x04
+reset_value = 0x2022BB7F
+RELOAD = { bits = { lsb = 0, width = 16 }, description = "Clocks of HSI48 between synchronizations minus 1" }
+FELIM = { bits = { lsb = 16, width = 8 }, description = "Limit of error which needs trimming" }
+SYNCDIV = { bits = { lsb = 24, width = 3 }, description = "Divider of synchronization", values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV8 = 3, DIV16 = 4, DIV32 = 5, DIV64 = 6, DIV128 = 7 } }
+SYNCSRC = { bits = { lsb = 28, width = 2 }, description = "Source of synchronization", values = { USB2_SOF = { value = 0, description = "Start of frame of USB2_OTG_FS" }, LSE = 1, USB1_SOF = { value = 2, description = "Start of frame of USB1_OTG_HS" } } }
+SYNCPOL = { bits = { lsb = 31 }, description = "Active edge of synchronization", values = { RISING = 0, FALLING = 1 } }
+
+[ISR]
+description = "Flags and measured error"
+address_offset = 0x08
+access = "read-only"
+SYNCOKF = { bits = { lsb = 0 }, description = "Error is less than 3 * FELIM" }
+SYNCWARNF = { bits = { lsb = 1 }, description = "Error is from 3 * FELIM to 128 * FELIM" }
+ERRF = { bits = { lsb = 2 }, description = "Any of SYNCERR, SYNCMISS and TRIMOVF" }
+ESYNCF = { bits = { lsb = 3 }, description = "Counter reached 0, synchronization is expected" }
+SYNCERR = { bits = { lsb = 8 }, description = "Synchronization too early, HSI48 is too slow" }
+SYNCMISS = { bits = { lsb = 9 }, description = "Synchronization missed, or HSI48 is too fast" }
+TRIMOVF = { bits = { lsb = 10 }, description = "TRIM would overflow or underflow" }
+FEDIR = { bits = { lsb = 15 }, description = "Direction of counter at the last synchronization", values = { UP = { value = 0, description = "HSI48 is faster" }, DOWN = { value = 1, description = "HSI48 is slower" } } }
+FECAP = { bits = { lsb = 16, width = 16 }, description = "Counter at the last synchronization" }
+
+[ICR]
+description = "Clear flags, by writing 1"
+address_offset = 0x0C
+write_action = "oneToClear"
+SYNCOKC = { bits = { lsb = 0 } }
+SYNCWARNC = { bits = { lsb = 1 } }
+ERRC = { bits = { lsb = 2 }, description = "Clear SYNCERR, SYNCMISS and TRIMOVF" }
+ESYNCC = { bits = { lsb = 3 } }

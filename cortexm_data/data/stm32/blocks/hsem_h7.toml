@@ -1,0 +1,80 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# arrays, prefix of names removed, names, width of MASTERID and access fixed,
+# descriptions are ours.
+#
+# HSEM with interrupts of one core. Dual core H7 has another set of them for the
+# second one, WB has COREID and WBA has LOCKID instead of MASTERID.
+#
+# Names and bits are verified in RM0433 Rev 9.
+
+description = "Hardware semaphores"
+features = []
+ref = "RM0433 10.4"
+# the header has COREID with 8 bits instead of it
+original = [{ header = ["stm32h743xx"], missing = ["*.MASTERID"], extra = ["*.COREID"] }]
+
+[variants]
+h743 = []
+
+[Rx]
+description = "Semaphore. Locked in 2 steps: write and read back"
+address_offset = 0x00
+count = 32
+original = [{ svd = ["STM32H743"], name = "HSEM_Rx" }]
+PROCID = { bits = { lsb = 0, width = 8 }, description = "Process, chosen by software" }
+MASTERID = { bits = { lsb = 8, width = 4 }, description = "Bus master", original = [{ svd = ["STM32H743"], width = 8 }] }
+LOCK = { bits = { lsb = 31 }, description = "Locked" }
+
+[RLRx]
+description = "Semaphore, the same as Rx. Reading locks it when it is free"
+address_offset = 0x80
+count = 32
+access = "read-only"
+read_action = "modify"
+original = [{ svd = ["STM32H743"], name = "HSEM_RLRx" }]
+PROCID = { bits = { lsb = 0, width = 8 }, description = "Process, 0 when locked by reading" }
+MASTERID = { bits = { lsb = 8, width = 4 }, description = "Bus master", original = [{ svd = ["STM32H743"], width = 8 }] }
+LOCK = { bits = { lsb = 31 }, description = "Locked" }
+
+[IER]
+description = "Interrupts by free semaphore"
+address_offset = 0x100
+original = [{ svd = ["STM32H743"], name = "HSEM_IER" }]
+ISE = { bits = { lsb = 0, count = 32 }, description = "Enable", original = [{ svd = ["STM32H743"], name = "ISEM" }] }
+
+[ICR]
+description = "Clear flags, by writing 1"
+address_offset = 0x104
+access = "write-only"
+original = [{ svd = ["STM32H743"], name = "HSEM_ICR", access = "read-only" }]
+ISC = { bits = { lsb = 0, count = 32 }, original = [{ svd = ["STM32H743"], name = "ISEM" }] }
+
+[ISR]
+description = "Flags"
+address_offset = 0x108
+access = "read-only"
+original = [{ svd = ["STM32H743"], name = "HSEM_ISR" }]
+ISF = { bits = { lsb = 0, count = 32 }, description = "Semaphore was freed", original = [{ svd = ["STM32H743"], name = "ISEM" }] }
+
+[MISR]
+description = "Flags of enabled interrupts"
+address_offset = 0x10C
+access = "read-only"
+original = [{ svd = ["STM32H743"], name = "HSEM_MISR" }]
+MISF = { bits = { lsb = 0, count = 32 }, description = "Semaphore was freed", original = [{ svd = ["STM32H743"], name = "ISEM" }] }
+
+[CR]
+description = "Free all semaphores of one bus master"
+address_offset = 0x140
+access = "write-only"
+original = [{ svd = ["STM32H743"], name = "HSEM_CR", access = "read-write" }]
+MASTERID = { bits = { lsb = 8, width = 4 }, description = "Bus master", original = [{ svd = ["STM32H743"], width = 8 }] }
+KEY = { bits = { lsb = 16, width = 16 }, description = "Must be equal to KEYR.KEY" }
+
+[KEYR]
+description = "Key for CR"
+address_offset = 0x144
+original = [{ svd = ["STM32H743"], name = "HSEM_KEYR" }]
+KEY = { bits = { lsb = 16, width = 16 } }

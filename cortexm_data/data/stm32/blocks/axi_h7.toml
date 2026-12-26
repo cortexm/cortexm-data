@@ -1,0 +1,179 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# reset values, address of TARG7_FN_MOD_ISS_BM and names fixed, descriptions are
+# ours.
+#
+# SVD has 4 as the reset value of all registers, it is only the one of
+# PERIPH_ID_4.
+#
+# Registers of a not documented INI7 can be written, too (0x48100 to 0x48108,
+# trial writes), they are not here.
+#
+# Names and bits are verified in RM0433 Rev 9. Ports of H743:
+#   INI: 1 D2 AHB, 2 Cortex-M7, 3 SDMMC1, 4 MDMA, 5 DMA2D, 6 LTDC
+#   TARG: 1 AHB3 and D3 AHB, 2 D2 AHB, 3 and 4 flash, 5 FMC, 6 QUADSPI, 7 AXI SRAM
+
+description = "AXI interconnect, only for Cortex-M7"
+ref = "RM0433 2.2.4"
+
+[[original]]
+svd = ["STM32H743"]
+prefix = "AXI_"
+reset_value = 4
+address_offset = { TARG7_FN_MOD_ISS_BM = 0x800C }
+
+# TARG7_FN_MOD_LB doesn't exist (trial write, REV_ID 0x1003)
+[[original]]
+header = ["stm32h743xx"]
+extra = ["AXI_PERIPH_ID_[567]", "AXI_TARG7_FN_MOD_LB"]
+
+[variants]
+h743 = []
+
+[PERIPH_ID_4]
+description = "Peripheral identification"
+address_offset = 0x1FD0
+access = "read-only"
+reset_value = 0x00000004
+JEP106CON = { bits = { lsb = 0, width = 4 }, description = "JEP106 continuation code" }
+KCOUNT4 = { bits = { lsb = 4, width = 4 }, description = "Size of registers", original = [{ ref = "RM0433 2.2.4", name = "4KCOUNT" }] }
+
+[PERIPH_ID_0]
+description = "Peripheral identification"
+address_offset = 0x1FE0
+access = "read-only"
+PARTNUM = { bits = { lsb = 0, width = 8 }, description = "Part number, bits 7:0" }
+
+[PERIPH_ID_1]
+description = "Peripheral identification"
+address_offset = 0x1FE4
+access = "read-only"
+reset_value = 0x000000B4
+PARTNUM = { bits = { lsb = 0, width = 4 }, description = "Part number, bits 11:8" }
+JEP106ID = { bits = { lsb = 4, width = 4 }, description = "JEP106 code, bits 3:0", original = [{ svd = ["STM32H743"], name = "JEP106I" }] }
+
+[PERIPH_ID_2]
+description = "Peripheral identification"
+address_offset = 0x1FE8
+access = "read-only"
+reset_value = 0x0000002B
+JEP106ID = { bits = { lsb = 0, width = 3 }, description = "JEP106 code, bits 6:4" }
+JEDEC = { bits = { lsb = 3 }, description = "JEP106 code is used" }
+REVISION = { bits = { lsb = 4, width = 4 }, description = "Revision, 2 is r0p2" }
+
+[PERIPH_ID_3]
+description = "Peripheral identification"
+address_offset = 0x1FEC
+access = "read-only"
+CUST_MOD_NUM = { bits = { lsb = 0, width = 4 }, description = "Customer modification" }
+REV_AND = { bits = { lsb = 4, width = 4 }, description = "Customer version" }
+
+[COMP_ID_0]
+description = "Component identification"
+address_offset = 0x1FF0
+access = "read-only"
+reset_value = 0x0000000D
+PREAMBLE = { bits = { lsb = 0, width = 8 }, description = "Preamble, bits 7:0" }
+
+[COMP_ID_1]
+description = "Component identification"
+address_offset = 0x1FF4
+access = "read-only"
+reset_value = 0x000000F0
+PREAMBLE = { bits = { lsb = 0, width = 4 }, description = "Preamble, bits 11:8" }
+CLASS = { bits = { lsb = 4, width = 4 }, description = "Component class" }
+
+[COMP_ID_2]
+description = "Component identification"
+address_offset = 0x1FF8
+access = "read-only"
+reset_value = 0x00000005
+PREAMBLE = { bits = { lsb = 0, width = 8 }, description = "Preamble, bits 19:12" }
+
+[COMP_ID_3]
+description = "Component identification"
+address_offset = 0x1FFC
+access = "read-only"
+reset_value = 0x000000B1
+PREAMBLE = { bits = { lsb = 0, width = 8 }, description = "Preamble, bits 27:20" }
+
+[TARGx_FN_MOD_ISS_BM]
+description = "Transactions issued by the switch matrix to target"
+address_offset = 0x2008
+count = 7
+step = 0x1000
+first = 1
+READ_ISS_OVERRIDE = { bits = { lsb = 0 }, description = "Only one read at a time" }
+WRITE_ISS_OVERRIDE = { bits = { lsb = 1 }, description = "Only one write at a time" }
+
+[TARGx_FN_MOD2]
+description = "Packing of data for target"
+address_offset = 0x2024
+count = 7
+step = 0x1000
+first = 1
+skip = [3, 4, 5, 6]
+BYPASS_MERGE = { bits = { lsb = 0 }, description = "Disable packing to the width of output" }
+
+[TARGx_FN_MOD_LB]
+description = "Long bursts to target"
+address_offset = 0x202C
+count = 2
+step = 0x1000
+first = 1
+FN_MOD_LB = { bits = { lsb = 0 }, description = "Long bursts are not divided" }
+
+[TARGx_FN_MOD]
+description = "Transactions issued by target"
+address_offset = 0x2108
+count = 7
+step = 0x1000
+first = 1
+skip = [3, 4, 5, 6]
+READ_ISS_OVERRIDE = { bits = { lsb = 0 }, description = "Only one read at a time" }
+WRITE_ISS_OVERRIDE = { bits = { lsb = 1 }, description = "Only one write at a time" }
+
+[INIx_FN_MOD2]
+description = "Packing of data from initiator"
+address_offset = 0x42024
+count = 3
+step = 0x1000
+first = 1
+skip = [2]
+BYPASS_MERGE = { bits = { lsb = 0 }, description = "Transactions are not altered when possible" }
+
+[INIx_FN_MOD_AHB]
+description = "AHB transactions of initiator"
+address_offset = 0x42028
+count = 3
+step = 0x1000
+first = 1
+skip = [2]
+RD_INC_OVERRIDE = { bits = { lsb = 0 }, description = "Reads are divided to single beats" }
+WR_INC_OVERRIDE = { bits = { lsb = 1 }, description = "Writes are divided to single beats" }
+
+[INIx_READ_QOS]
+description = "Priority of reads from initiator"
+address_offset = 0x42100
+count = 6
+step = 0x1000
+first = 1
+AR_QOS = { bits = { lsb = 0, width = 4 }, description = "15 is the highest priority" }
+
+[INIx_WRITE_QOS]
+description = "Priority of writes from initiator"
+address_offset = 0x42104
+count = 6
+step = 0x1000
+first = 1
+AW_QOS = { bits = { lsb = 0, width = 4 }, description = "15 is the highest priority" }
+
+[INIx_FN_MOD]
+description = "Transactions issued by initiator"
+address_offset = 0x42108
+count = 6
+step = 0x1000
+first = 1
+READ_ISS_OVERRIDE = { bits = { lsb = 0 }, description = "Only one read at a time" }
+WRITE_ISS_OVERRIDE = { bits = { lsb = 1 }, description = "Only one write at a time" }

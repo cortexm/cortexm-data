@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# access fixed, constants and descriptions are ours.
+#
+# DMAMUX2 of H7 for BDMA, in domain 3. The same as dmamux_h7, but it has only 8
+# channels and other widths of request and signal numbers.
+#
+# Names and bits are verified in RM0433 Rev 9.
+
+include = ["dmamux_h7"]
+description = "DMA request multiplexer of domain 3"
+
+[variants]
+h743 = []
+
+[CxCR]
+count = 8
+DMAREQ_ID = { bits = { width = 5 } }
+SYNC_ID = { bits = { width = 5 } }
+
+[CSR.SOF]
+bits = { count = 8 }
+
+[CFR.CSOF]
+bits = { count = 8 }
+
+[RGxCR.SIG_ID]
+bits = { width = 5 }
+
+[RGCFR]
+original = [{ svd = ["STM32H743"], access = "read-only" }]

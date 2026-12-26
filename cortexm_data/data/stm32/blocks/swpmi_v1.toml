@@ -1,0 +1,103 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# constants and descriptions are ours.
+#
+# Names, bits and constants are verified in RM0433 Rev 9. Names of three bits of
+# IER differ between its description and the register map, these are from the map.
+
+description = "Single wire protocol master interface"
+features = []
+ref = "RM0433 53.6"
+original = [{ header = ["stm32h743xx"], name = { "CR.SWPTEN" = "SWPEN", "OR.SWP_*" = "*" } }]
+
+[variants]
+h743 = []
+
+[CR]
+description = "Control"
+address_offset = 0x00
+RXDMA = { bits = { lsb = 0 }, description = "DMA of reception" }
+TXDMA = { bits = { lsb = 1 }, description = "DMA of transmission, cleared by hardware after an empty frame or underrun" }
+RXMODE = { bits = { lsb = 2 }, description = "Buffers of reception, only with DMA", values = { SINGLE = 0, MULTI = 1 } }
+TXMODE = { bits = { lsb = 3 }, description = "Buffers of transmission, only with DMA", values = { SINGLE = 0, MULTI = 1 } }
+LPBK = { bits = { lsb = 4 }, description = "Loopback" }
+SWPACT = { bits = { lsb = 5 }, description = "Activate the bus, only when DEACT is 0" }
+DEACT = { bits = { lsb = 10 }, description = "Request to deactivate the bus, slave can still resume it" }
+SWPTEN = { bits = { lsb = 11 }, description = "Transceiver enable, SWPMI_IO isn't controlled by GPIO" }
+
+[BRR]
+description = "Bit rate"
+address_offset = 0x04
+reset_value = 0x00000001
+BR = { bits = { lsb = 0, width = 8 }, description = "Bit rate is kernel clock / (4 * (BR + 1)), changed only when SWPACT is 0" }
+
+[ISR]
+description = "Status"
+address_offset = 0x0C
+access = "read-only"
+reset_value = 0x000002C2
+RXBFF = { bits = { lsb = 0 }, description = "The last word of received frame is in RDR" }
+TXBEF = { bits = { lsb = 1 }, description = "No more words are needed for transmitted frame" }
+RXBERF = { bits = { lsb = 2 }, description = "CRC error of received frame" }
+RXOVRF = { bits = { lsb = 3 }, description = "Overrun of reception" }
+TXUNRF = { bits = { lsb = 4 }, description = "Underrun of transmission" }
+RXNE = { bits = { lsb = 5 }, description = "RDR is not empty" }
+TXE = { bits = { lsb = 6 }, description = "TDR is empty" }
+TCF = { bits = { lsb = 7 }, description = "Transmission and reception are complete, bus is suspended" }
+SRF = { bits = { lsb = 8 }, description = "Resumed by slave" }
+SUSP = { bits = { lsb = 9 }, description = "Bus is suspended or deactivated" }
+DEACTF = { bits = { lsb = 10 }, description = "Bus is deactivated" }
+RDYF = { bits = { lsb = 11 }, description = "Transceiver is ready" }
+
+[ICR]
+description = "Clear flags, by writing 1"
+address_offset = 0x10
+access = "write-only"
+CRXBFF = { bits = { lsb = 0 } }
+CTXBEF = { bits = { lsb = 1 } }
+CRXBERF = { bits = { lsb = 2 } }
+CRXOVRF = { bits = { lsb = 3 } }
+CTXUNRF = { bits = { lsb = 4 } }
+CTCF = { bits = { lsb = 7 } }
+CSRF = { bits = { lsb = 8 } }
+CRDYF = { bits = { lsb = 11 } }
+
+[IER]
+description = "Interrupt enable"
+address_offset = 0x14
+RXBFIE = { bits = { lsb = 0 }, description = "Interrupt by RXBFF" }
+TXBEIE = { bits = { lsb = 1 }, description = "Interrupt by TXBEF" }
+RXBERIE = { bits = { lsb = 2 }, description = "Interrupt by RXBERF", original = [{ ref = "RM0433 53.6.5", name = "RXBEIE" }] }
+RXOVRIE = { bits = { lsb = 3 }, description = "Interrupt by RXOVRF", original = [{ ref = "RM0433 53.6.5", name = "RXOVREIE" }] }
+TXUNRIE = { bits = { lsb = 4 }, description = "Interrupt by TXUNRF", original = [{ ref = "RM0433 53.6.5", name = "TXUNREIE" }] }
+RIE = { bits = { lsb = 5 }, description = "Interrupt by RXNE" }
+TIE = { bits = { lsb = 6 }, description = "Interrupt by TXE" }
+TCIE = { bits = { lsb = 7 }, description = "Interrupt by TCF" }
+SRIE = { bits = { lsb = 8 }, description = "Interrupt by SRF" }
+RDYIE = { bits = { lsb = 11 }, description = "Interrupt by RDYF" }
+
+[RFL]
+description = "Length of received frame"
+address_offset = 0x18
+access = "read-only"
+RFL = { bits = { lsb = 0, width = 5 }, description = "Bytes, the two lowest bits are number of bytes in the last word" }
+
+[TDR]
+description = "Transmitted data, writing starts the frame"
+address_offset = 0x1C
+access = "write-only"
+TD = { bits = { lsb = 0, width = 32 } }
+
+[RDR]
+description = "Received data, reading takes them"
+address_offset = 0x20
+access = "read-only"
+read_action = "modify"
+RD = { bits = { lsb = 0, width = 32 } }
+
+[OR]
+description = "Options of transceiver"
+address_offset = 0x24
+SWP_TBYP = { bits = { lsb = 0 }, description = "Bypass of the internal transceiver, signals for an external one are at pins" }
+SWP_CLASS = { bits = { lsb = 1 }, description = "Voltage class", values = { C = { value = 0, description = "VDD from 1.62 to 1.98 V, used directly" }, B = { value = 1, description = "VDD from 2.7 to 3.3 V, with internal regulator" } } }

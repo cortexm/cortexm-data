@@ -1,0 +1,258 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# addresses and names of all registers, reset values and access fixed, constants
+# and descriptions are ours.
+#
+# SVD of H743 has all registers at wrong addresses: registers of the same kind
+# one after another, but in the manual and in the MCU (trial writes) each channel
+# has its own 0x20 bytes and each filter its own 0x80 bytes.
+#
+# Some fields exist only in the first channel or filter, others have them
+# reserved. Filter 0 doesn't have JSYNC and RSYNC (trial writes), the manual
+# doesn't say it.
+#
+# Names, bits and constants are verified in RM0433 Rev 9. Numbers of triggers
+# (JEXTSEL, RM0433 table 252) are without names yet.
+
+description = "Digital filter for sigma-delta modulators"
+ref = "RM0433 30.7, 30.8"
+original = [{ header = ["stm32h743xx"], name = { "CH?WDATR" = "CHWDATAR" } }]
+
+[variants]
+h743 = []
+
+[CHxCFGR1]
+description = "Configuration 1 of channel"
+address_offset = 0x00
+count = 8
+step = 0x20
+original = [{ svd = ["STM32H743"], name = "DFSDM_CHCFGxR1", address_offset = 0x00, step = 4 }]
+SITP = { bits = { lsb = 0, width = 2 }, description = "Serial interface", values = { SPI_RISING = 0, SPI_FALLING = 1, MANCHESTER_RISING_0 = { value = 2, description = "Rising edge is 0, falling edge is 1" }, MANCHESTER_RISING_1 = { value = 3, description = "Rising edge is 1, falling edge is 0" } } }
+SPICKSEL = { bits = { lsb = 2, width = 2 }, description = "Clock of SPI", values = { CKIN = { value = 0, description = "External, edge by SITP" }, CKOUT = { value = 1, description = "Internal, edge by SITP" }, CKOUT_HALF_FALLING = { value = 2, description = "Internal, each second falling edge" }, CKOUT_HALF_RISING = { value = 3, description = "Internal, each second rising edge" } } }
+SCDEN = { bits = { lsb = 5 }, description = "Short-circuit detector" }
+CKABEN = { bits = { lsb = 6 }, description = "Detector of missing clock" }
+CHEN = { bits = { lsb = 7 }, description = "Channel enable" }
+CHINSEL = { bits = { lsb = 8 }, description = "Pins of which channel are used", values = { SAME = 0, FOLLOWING = 1 } }
+DATMPX = { bits = { lsb = 12, width = 2 }, description = "Source of data", values = { SERIAL = 0, ADC = 1, REGISTER = { value = 2, description = "CHxDATINR written by CPU or DMA" } } }
+DATPACK = { bits = { lsb = 14, width = 2 }, description = "Samples in CHxDATINR", values = { STANDARD = { value = 0, description = "One in INDAT0" }, INTERLEAVED = { value = 1, description = "Two of this channel" }, DUAL = { value = 2, description = "INDAT1 is for the following channel, only even channels" } } }
+CKOUTDIV = { bits = { lsb = 16, width = 8 }, description = "Divider of CKOUT minus 1, 0 stops it, only channel 0" }
+CKOUTSRC = { bits = { lsb = 30 }, description = "Source of CKOUT, only channel 0", values = { SYSTEM = 0, AUDIO = 1 } }
+DFSDMEN = { bits = { lsb = 31 }, description = "Enable of the whole peripheral, only channel 0" }
+
+[CHxCFGR2]
+description = "Configuration 2 of channel"
+address_offset = 0x04
+count = 8
+step = 0x20
+original = [{ svd = ["STM32H743"], name = "DFSDM_CHCFGxR2", address_offset = 0x20, step = 4 }]
+DTRBS = { bits = { lsb = 3, width = 5 }, description = "Right shift of results" }
+OFFSET = { bits = { lsb = 8, width = 24 }, description = "Signed offset subtracted from results" }
+
+[CHxAWSCDR]
+description = "Analog watchdog and short-circuit detector of channel"
+address_offset = 0x08
+count = 8
+step = 0x20
+original = [{ svd = ["STM32H743"], name = "DFSDM_AWSCDxR", address_offset = 0x40, step = 4 }]
+SCDT = { bits = { lsb = 0, width = 8 }, description = "Number of the same bits which is a short circuit" }
+BKSCD = { bits = { lsb = 12, width = 4 }, description = "Break signals set by the short-circuit detector, one bit for each" }
+AWFOSR = { bits = { lsb = 16, width = 5 }, description = "Oversampling ratio of watchdog filter minus 1, 0 bypasses it" }
+AWFORD = { bits = { lsb = 22, width = 2 }, description = "Watchdog filter", values = { FASTSINC = 0, SINC1 = 1, SINC2 = 2, SINC3 = 3 } }
+
+[CHxWDATR]
+description = "Data of watchdog filter of channel"
+address_offset = 0x0C
+count = 8
+step = 0x20
+access = "read-only"
+original = [{ svd = ["STM32H743"], name = "DFSDM_CHWDATxR", address_offset = 0x60, step = 4 }]
+WDATA = { bits = { lsb = 0, width = 16 } }
+
+[CHxDATINR]
+description = "Input data of channel, when DATMPX is not SERIAL"
+address_offset = 0x10
+count = 8
+step = 0x20
+original = [{ svd = ["STM32H743"], name = "DFSDM_CHDATINxR", address_offset = 0x80, step = 4 }]
+INDAT = { bits = { lsb = 0, width = 16, count = 2 }, description = "Signed samples, their use depends on DATPACK" }
+
+[FLTxCR1]
+description = "Control 1 of filter"
+address_offset = 0x100
+count = 4
+step = 0x80
+original = [{ svd = ["STM32H743"], name = "DFSDMx_CR1", address_offset = 0xA0, step = 4 }]
+DFEN = { bits = { lsb = 0 }, description = "Filter enable" }
+JSWSTART = { bits = { lsb = 1 }, write_action = "oneToSet", description = "Start injected conversion, always read as 0" }
+JSYNC = { bits = { lsb = 3 }, description = "Injected conversion starts together with JSWSTART of filter 0, not in filter 0" }
+JSCAN = { bits = { lsb = 4 }, description = "Trigger converts all injected channels, otherwise only the next one" }
+JDMAEN = { bits = { lsb = 5 }, description = "DMA for injected conversions" }
+JEXTSEL = { bits = { lsb = 8, width = 5 }, description = "Trigger of injected conversions" }
+JEXTEN = { bits = { lsb = 13, width = 2 }, description = "Edge of the trigger", values = { DISABLED = 0, RISING = 1, FALLING = 2, BOTH = 3 } }
+RSWSTART = { bits = { lsb = 17 }, write_action = "oneToSet", description = "Start regular conversion, always read as 0" }
+RCONT = { bits = { lsb = 18 }, description = "Continuous regular conversions" }
+RSYNC = { bits = { lsb = 19 }, description = "Regular conversion starts together with the one of filter 0, not in filter 0" }
+RDMAEN = { bits = { lsb = 21 }, description = "DMA for regular conversions" }
+RCH = { bits = { lsb = 24, width = 3 }, description = "Regular channel" }
+FAST = { bits = { lsb = 29 }, description = "Fast continuous conversions, without refill of the filter" }
+AWFSEL = { bits = { lsb = 30 }, description = "Input of analog watchdog", values = { OUTPUT = { value = 0, description = "Result of the filter, with offset and shift" }, CHANNEL = { value = 1, description = "Watchdog filter of the channel" } } }
+
+[FLTxCR2]
+description = "Control 2 of filter"
+address_offset = 0x104
+count = 4
+step = 0x80
+original = [{ svd = ["STM32H743"], name = "DFSDMx_CR2", address_offset = 0xB0, step = 4 }]
+JEOCIE = { bits = { lsb = 0 } }
+REOCIE = { bits = { lsb = 1 } }
+JOVRIE = { bits = { lsb = 2 } }
+ROVRIE = { bits = { lsb = 3 } }
+AWDIE = { bits = { lsb = 4 } }
+SCDIE = { bits = { lsb = 5 }, description = "Interrupt of short-circuit detectors, only filter 0" }
+CKABIE = { bits = { lsb = 6 }, description = "Interrupt of missing clock, only filter 0" }
+EXCH = { bits = { lsb = 8, width = 8 }, description = "Channels of the extremes detector, one bit for each" }
+AWDCH = { bits = { lsb = 16, width = 8 }, description = "Channels of the analog watchdog, one bit for each" }
+
+[FLTxISR]
+description = "Flags of filter"
+address_offset = 0x108
+count = 4
+step = 0x80
+access = "read-only"
+reset_value = [0x00FF0000, 0x00000000, 0x00000000, 0x00000000]
+original = [{ svd = ["STM32H743"], name = "DFSDMx_ISR", address_offset = 0xC0, step = 4, reset_value = 0x00000000 }]
+JEOCF = { bits = { lsb = 0 }, description = "Injected conversion finished, cleared by reading FLTxJDATAR" }
+REOCF = { bits = { lsb = 1 }, description = "Regular conversion finished, cleared by reading FLTxRDATAR" }
+JOVRF = { bits = { lsb = 2 }, description = "Injected data lost" }
+ROVRF = { bits = { lsb = 3 }, description = "Regular data lost" }
+AWDF = { bits = { lsb = 4 }, description = "Analog watchdog, cleared together with all flags in FLTxAWSR" }
+JCIP = { bits = { lsb = 13 }, description = "Injected conversion is running or waiting" }
+RCIP = { bits = { lsb = 14 }, description = "Regular conversion is running or waiting" }
+CKABF = { bits = { lsb = 16, width = 8 }, description = "Missing clock, one bit for each channel, only filter 0" }
+SCDF = { bits = { lsb = 24, width = 8 }, description = "Short circuit, one bit for each channel, only filter 0" }
+
+[FLTxICR]
+description = "Clear flags of filter, by writing 1"
+address_offset = 0x10C
+count = 4
+step = 0x80
+access = "write-only"
+original = [{ svd = ["STM32H743"], name = "DFSDMx_ICR", address_offset = 0xD0, step = 4, access = "read-write" }]
+CLRJOVRF = { bits = { lsb = 2 } }
+CLRROVRF = { bits = { lsb = 3 } }
+CLRCKABF = { bits = { lsb = 16, width = 8 }, description = "One bit for each channel, only filter 0" }
+CLRSCDF = { bits = { lsb = 24, width = 8 }, description = "One bit for each channel, only filter 0" }
+
+[FLTxJCHGR]
+description = "Injected channels of filter"
+address_offset = 0x110
+count = 4
+step = 0x80
+reset_value = 0x00000001
+original = [{ svd = ["STM32H743"], name = "DFSDMx_JCHGR", address_offset = 0xE0, step = 4, reset_value = 0x00000000 }]
+JCHG = { bits = { lsb = 0, width = 8 }, description = "One bit for each channel, at least one is always set" }
+
+[FLTxFCR]
+description = "Parameters of filter"
+address_offset = 0x114
+count = 4
+step = 0x80
+original = [{ svd = ["STM32H743"], name = "DFSDMx_FCR", address_offset = 0xF0, step = 4 }]
+IOSR = { bits = { lsb = 0, width = 8 }, description = "Oversampling ratio of integrator minus 1, 0 bypasses it" }
+FOSR = { bits = { lsb = 16, width = 10 }, description = "Oversampling ratio of filter minus 1, 0 bypasses it" }
+FORD = { bits = { lsb = 29, width = 3 }, description = "Filter", values = { FASTSINC = 0, SINC1 = 1, SINC2 = 2, SINC3 = 3, SINC4 = 4, SINC5 = 5 } }
+
+[FLTxJDATAR]
+description = "Injected data of filter, reading clears JEOCF"
+address_offset = 0x118
+count = 4
+step = 0x80
+access = "read-only"
+read_action = "modify"
+original = [{ svd = ["STM32H743"], name = "DFSDMx_JDATAR", address_offset = 0x100, step = 4 }]
+JDATACH = { bits = { lsb = 0, width = 3 }, description = "Channel of the data" }
+JDATA = { bits = { lsb = 8, width = 24 }, description = "Signed result" }
+
+[FLTxRDATAR]
+description = "Regular data of filter, reading clears REOCF"
+address_offset = 0x11C
+count = 4
+step = 0x80
+access = "read-only"
+read_action = "modify"
+original = [{ svd = ["STM32H743"], name = "DFSDMx_RDATAR", address_offset = 0x110, step = 4 }]
+RDATACH = { bits = { lsb = 0, width = 3 }, description = "Channel of the data" }
+RPEND = { bits = { lsb = 4 }, description = "Conversion was delayed by an injected one" }
+RDATA = { bits = { lsb = 8, width = 24 }, description = "Signed result" }
+
+[FLTxAWHTR]
+description = "High threshold of analog watchdog"
+address_offset = 0x120
+count = 4
+step = 0x80
+original = [{ svd = ["STM32H743"], name = "DFSDMx_AWHTR", address_offset = 0x120, step = 4 }]
+BKAWH = { bits = { lsb = 0, width = 4 }, description = "Break signals set by the high threshold, one bit for each" }
+AWHT = { bits = { lsb = 8, width = 24 }, description = "Signed, only higher 16 bits are used with AWFSEL = CHANNEL" }
+
+[FLTxAWLTR]
+description = "Low threshold of analog watchdog"
+address_offset = 0x124
+count = 4
+step = 0x80
+original = [{ svd = ["STM32H743"], name = "DFSDMx_AWLTR", address_offset = 0x130, step = 4 }]
+BKAWL = { bits = { lsb = 0, width = 4 }, description = "Break signals set by the low threshold, one bit for each" }
+AWLT = { bits = { lsb = 8, width = 24 }, description = "Signed, only higher 16 bits are used with AWFSEL = CHANNEL" }
+
+[FLTxAWSR]
+description = "Flags of analog watchdog, one bit for each channel"
+address_offset = 0x128
+count = 4
+step = 0x80
+access = "read-only"
+original = [{ svd = ["STM32H743"], name = "DFSDMx_AWSR", address_offset = 0x140, step = 4 }]
+AWLTF = { bits = { lsb = 0, width = 8 }, description = "Low threshold" }
+AWHTF = { bits = { lsb = 8, width = 8 }, description = "High threshold" }
+
+[FLTxAWCFR]
+description = "Clear flags of analog watchdog, by writing 1"
+address_offset = 0x12C
+count = 4
+step = 0x80
+access = "write-only"
+original = [{ svd = ["STM32H743"], name = "DFSDMx_AWCFR", address_offset = 0x150, step = 4, access = "read-write" }]
+CLRAWLTF = { bits = { lsb = 0, width = 8 } }
+CLRAWHTF = { bits = { lsb = 8, width = 8 } }
+
+[FLTxEXMAX]
+description = "Maximum of results, set to the lowest value by reading"
+address_offset = 0x130
+count = 4
+step = 0x80
+access = "read-only"
+read_action = "modify"
+reset_value = 0x80000000
+original = [{ svd = ["STM32H743"], name = "DFSDMx_EXMAX", address_offset = 0x160, step = 4, reset_value = 0x00000000 }]
+EXMAXCH = { bits = { lsb = 0, width = 3 }, description = "Channel of the maximum" }
+EXMAX = { bits = { lsb = 8, width = 24 }, description = "Signed" }
+
+[FLTxEXMIN]
+description = "Minimum of results, set to the highest value by reading"
+address_offset = 0x134
+count = 4
+step = 0x80
+access = "read-only"
+read_action = "modify"
+reset_value = 0x7FFFFF00
+original = [{ svd = ["STM32H743"], name = "DFSDMx_EXMIN", address_offset = 0x170, step = 4, reset_value = 0x00000000 }]
+EXMINCH = { bits = { lsb = 0, width = 3 }, description = "Channel of the minimum" }
+EXMIN = { bits = { lsb = 8, width = 24 }, description = "Signed" }
+
+[FLTxCNVTIMR]
+description = "Duration of conversion"
+address_offset = 0x138
+count = 4
+step = 0x80
+access = "read-only"
+original = [{ svd = ["STM32H743"], name = "DFSDMx_CNVTIMR", address_offset = 0x180, step = 4 }]
+CNVCNT = { bits = { lsb = 4, width = 28 }, description = "In clocks of the peripheral" }

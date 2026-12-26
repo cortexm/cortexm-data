@@ -1,0 +1,85 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# constants and descriptions are ours.
+#
+# Generation 1 is the one of F1, with prescaler and other registers. Other series
+# with this one are not verified in manuals yet.
+#
+# Names, bits and constants are verified in RM0433 Rev 9. Flags are cleared only
+# by writing 1, reading of RXDR doesn't clear RXBR.
+
+description = "HDMI-CEC controller"
+features = []
+ref = "RM0433 59.7"
+original = [{ header = ["stm32h743xx"], name = { "IER.?XACKIE" = "*XACKEIE" } }]
+
+[variants]
+h743 = []
+
+[CR]
+description = "Control"
+address_offset = 0x00
+CECEN = { bits = { lsb = 0 }, description = "Enable, clearing aborts everything and clears this register" }
+TXSOM = { bits = { lsb = 1 }, write_action = "oneToSet", description = "Start of message, cleared by hardware at its end or by an error" }
+TXEOM = { bits = { lsb = 2 }, write_action = "oneToSet", description = "The next byte in TXDR is the last one, set before it is written" }
+
+[CFGR]
+description = "Configuration, written only when disabled"
+address_offset = 0x04
+SFT = { bits = { lsb = 0, width = 3 }, description = "Free time before transmission in bit periods", values = { AUTO = { value = 0, description = "2.5, 4 or 6, by the previous transmission" }, PERIODS_0_5 = 1, PERIODS_1_5 = 2, PERIODS_2_5 = 3, PERIODS_3_5 = 4, PERIODS_4_5 = 5, PERIODS_5_5 = 6, PERIODS_6_5 = 7 } }
+RXTOL = { bits = { lsb = 3 }, description = "Tolerance of received timing", values = { STANDARD = 0, EXTENDED = 1 } }
+BRESTP = { bits = { lsb = 4 }, description = "Bit rising error stops reception" }
+BREGEN = { bits = { lsb = 5 }, description = "Generate error bit by bit rising error" }
+LBPEGEN = { bits = { lsb = 6 }, description = "Generate error bit by long bit period error" }
+BRDNOGEN = { bits = { lsb = 7 }, description = "Never generate error bit in broadcast" }
+SFTOPT = { bits = { lsb = 8 }, description = "Start of the free time", values = { TXSOM = 0, END = { value = 1, description = "End of the previous message" } }, original = [{ ref = "RM0433 59.7.2", name = "SFTOP" }] }
+OAR = { bits = { lsb = 16, width = 15 }, description = "Own addresses, one bit for each" }
+LSTN = { bits = { lsb = 31 }, description = "Receive also messages for other addresses, without acknowledge" }
+
+[TXDR]
+description = "Transmitted data"
+address_offset = 0x08
+access = "write-only"
+TXD = { bits = { lsb = 0, width = 8 } }
+
+[RXDR]
+description = "Received data"
+address_offset = 0x0C
+access = "read-only"
+RXD = { bits = { lsb = 0, width = 8 } }
+
+[ISR]
+description = "Flags"
+address_offset = 0x10
+write_action = "oneToClear"
+RXBR = { bits = { lsb = 0 }, description = "Received byte is in RXDR" }
+RXEND = { bits = { lsb = 1 }, description = "Received byte is the last one" }
+RXOVR = { bits = { lsb = 2 }, description = "Overrun, byte received before RXBR was cleared" }
+BRE = { bits = { lsb = 3 }, description = "Bit rising error" }
+SBPE = { bits = { lsb = 4 }, description = "Short bit period error" }
+LBPE = { bits = { lsb = 5 }, description = "Long bit period error" }
+RXACKE = { bits = { lsb = 6 }, description = "Missing acknowledge of received message" }
+ARBLST = { bits = { lsb = 7 }, description = "Arbitration lost, transmission is repeated" }
+TXBR = { bits = { lsb = 8 }, description = "The next byte is needed in TXDR" }
+TXEND = { bits = { lsb = 9 }, description = "Message is transmitted" }
+TXUDR = { bits = { lsb = 10 }, description = "Underrun, TXDR was written too late" }
+TXERR = { bits = { lsb = 11 }, description = "Low level when the line is released" }
+TXACKE = { bits = { lsb = 12 }, description = "Missing acknowledge of transmitted message, or negative one of broadcast" }
+
+[IER]
+description = "Interrupt enable, written only when disabled"
+address_offset = 0x14
+RXBRIE = { bits = { lsb = 0 } }
+RXENDIE = { bits = { lsb = 1 } }
+RXOVRIE = { bits = { lsb = 2 } }
+BREIE = { bits = { lsb = 3 } }
+SBPEIE = { bits = { lsb = 4 } }
+LBPEIE = { bits = { lsb = 5 } }
+RXACKIE = { bits = { lsb = 6 }, description = "Interrupt by RXACKE" }
+ARBLSTIE = { bits = { lsb = 7 } }
+TXBRIE = { bits = { lsb = 8 } }
+TXENDIE = { bits = { lsb = 9 } }
+TXUDRIE = { bits = { lsb = 10 } }
+TXERRIE = { bits = { lsb = 11 } }
+TXACKIE = { bits = { lsb = 12 }, description = "Interrupt by TXACKE" }

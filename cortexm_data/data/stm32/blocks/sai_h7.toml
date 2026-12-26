@@ -1,0 +1,168 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# both audio blocks A and B are one array, wrong name, width and access fixed,
+# constants and descriptions are ours.
+#
+# Peripheral has two independent audio blocks with the same registers. PDM is
+# only in SAI1 and SAI4 (RM0433 51.3). SAI2 and SAI3 of H743 have its registers
+# too (trial writes), but they are not documented and have no pins.
+#
+# Older series have a similar one, without PDM, OSR and with 4 bits of MCKDIV,
+# it is not verified in manuals yet.
+#
+# Names, bits and constants are verified in RM0433 Rev 9.
+
+description = "Serial audio interface"
+features = ["pdm"]
+ref = "RM0433 51.6"
+
+[[original]]
+svd = ["STM32H743"]
+prefix = "SAI_"
+
+# MCKEN can't be written (trial write, REV_ID 0x1003)
+[[original]]
+header = ["stm32h743xx"]
+extra = ["?CR1.MCKEN", "?CLRFR.CFREQ"]
+name = { "?CR1.NOMCK" = "NODIV" }
+
+[variants]
+h743 = ["pdm"]
+
+[GCR]
+description = "Synchronization with other SAI, only when both blocks are disabled"
+address_offset = 0x00
+SYNCIN = { bits = { lsb = 0, width = 2 }, description = "Source for blocks with SYNCEN = EXTERNAL, it can't be the same SAI", values = { SAI1 = 0, SAI2 = 1, SAI3 = 2, SAI4 = 3 } }
+SYNCOUT = { bits = { lsb = 4, width = 2 }, description = "Signals for other SAI", values = { NONE = 0, BLOCK_A = 1, BLOCK_B = 2 } }
+
+[xCR1]
+description = "Configuration 1"
+address_offset = 0x04
+count = 2
+step = 0x20
+first = "A"
+reset_value = 0x00000040
+MODE = { bits = { lsb = 0, width = 2 }, description = "Direction and source of clock", values = { MASTER_TX = 0, MASTER_RX = 1, SLAVE_TX = 2, SLAVE_RX = 3 } }
+PRTCFG = { bits = { lsb = 2, width = 2 }, description = "Protocol", values = { FREE = 0, SPDIF = 1, AC97 = 2 } }
+DS = { bits = { lsb = 5, width = 3 }, description = "Data size, not used by SPDIF and companding", values = { BIT8 = 2, BIT10 = 3, BIT16 = 4, BIT20 = 5, BIT24 = 6, BIT32 = 7 } }
+LSBFIRST = { bits = { lsb = 8 }, description = "The lowest bit is first" }
+CKSTR = { bits = { lsb = 9 }, description = "Edge of SCK where outputs are changed, inputs are sampled at the other one", values = { RISING = 0, FALLING = 1 } }
+SYNCEN = { bits = { lsb = 10, width = 2 }, description = "Synchronization", values = { ASYNC = 0, INTERNAL = { value = 1, description = "With the other block, only slave" }, EXTERNAL = { value = 2, description = "With other SAI selected by SYNCIN, only slave" } } }
+MONO = { bits = { lsb = 12 }, description = "Mono, only with 2 slots: slot 0 is sent twice, received slot 1 is ignored" }
+OUTDRIV = { bits = { lsb = 13 }, description = "Outputs are driven", values = { ENABLED = { value = 0, description = "When SAIEN is set" }, ALWAYS = 1 } }
+SAIEN = { bits = { lsb = 16 }, description = "Enable, it is 1 until the end of frame after disabling", original = [{ svd = ["STM32H743"], name = "SAIXEN" }] }
+DMAEN = { bits = { lsb = 17 }, description = "DMA requests, MODE must be set before" }
+NOMCK = { bits = { lsb = 19 }, description = "Without master clock, MCKDIV divides only the bit clock", original = [{ ref = "ES0392 2.23.1", name = "NODIV" }] }
+MCKDIV = { bits = { lsb = 20, width = 6 }, description = "Divider of kernel clock, 0 is also 1", original = [{ svd = ["STM32H743"], width = 4 }] }
+OSR = { bits = { lsb = 26 }, description = "Master clock is a multiple of frame frequency", values = { X256 = 0, X512 = 1 } }
+
+[xCR2]
+description = "Configuration 2"
+address_offset = 0x08
+count = 2
+step = 0x20
+first = "A"
+FTH = { bits = { lsb = 0, width = 3 }, description = "Threshold of FIFO", values = { EMPTY = 0, QUARTER = 1, HALF = 2, THREE_QUARTERS = 3, FULL = 4 } }
+FFLUSH = { bits = { lsb = 3 }, access = "write-only", description = "Remove data from FIFO, by writing 1 to disabled block" }
+TRIS = { bits = { lsb = 4 }, description = "Release SD in inactive slots, only transmitter" }
+MUTE = { bits = { lsb = 5 }, description = "Send MUTEVAL instead of data" }
+MUTEVAL = { bits = { lsb = 6 }, description = "What is sent, only with 1 or 2 slots, zeros with more", values = { ZERO = 0, LAST = 1 } }
+MUTECNT = { bits = { lsb = 7, width = 6 }, description = "Number of received mute frames which set MUTEDET" }
+CPL = { bits = { lsb = 13 }, description = "Complement used by companding", values = { ONES = 0, TWOS = 1 } }
+COMP = { bits = { lsb = 14, width = 2 }, description = "Companding, only with free protocol", values = { NONE = 0, U_LAW = 2, A_LAW = 3 } }
+
+[xFRCR]
+description = "Frame, not used by AC97 and SPDIF"
+address_offset = 0x0C
+count = 2
+step = 0x20
+first = "A"
+reset_value = 0x00000007
+FRL = { bits = { lsb = 0, width = 8 }, description = "Length of frame in bits - 1, at least 7" }
+FSALL = { bits = { lsb = 8, width = 7 }, description = "Length of active FS in bits - 1" }
+# manual and SVD have read-only, but its text says it is set by software, and it
+# really can be written (trial write on H743)
+FSDEF = { bits = { lsb = 16 }, description = "Meaning of FS", values = { FRAME = { value = 0, description = "Start of frame" }, CHANNEL = { value = 1, description = "Start of frame and side of channel, number of slots must be even" } }, original = [{ svd = ["STM32H743"], access = "read-only" }, { ref = "RM0433 51.6.4", access = "read-only" }] }
+FSPOL = { bits = { lsb = 17 }, description = "Active level of FS", values = { LOW = 0, HIGH = 1 } }
+FSOFF = { bits = { lsb = 18 }, description = "FS starts one bit before the first slot" }
+
+[xSLOTR]
+description = "Slots, not used by AC97 and SPDIF"
+address_offset = 0x10
+count = 2
+step = 0x20
+first = "A"
+FBOFF = { bits = { lsb = 0, width = 5 }, description = "Position of the first data bit in slot" }
+SLOTSZ = { bits = { lsb = 6, width = 2 }, description = "Size of slot, at least of data", values = { DATA = 0, BIT16 = 1, BIT32 = 2 } }
+NBSLOT = { bits = { lsb = 8, width = 4 }, description = "Number of slots - 1" }
+SLOTEN = { bits = { lsb = 16, width = 16 }, description = "Active slots, one bit for each" }
+
+[xIM]
+description = "Interrupt enable"
+address_offset = 0x14
+count = 2
+step = 0x20
+first = "A"
+OVRUDRIE = { bits = { lsb = 0 }, description = "Interrupt by OVRUDR" }
+MUTEDETIE = { bits = { lsb = 1 }, description = "Interrupt by MUTEDET" }
+WCKCFGIE = { bits = { lsb = 2 }, description = "Interrupt by WCKCFG" }
+FREQIE = { bits = { lsb = 3 }, description = "Interrupt by FREQ, MODE must be set before" }
+CNRDYIE = { bits = { lsb = 4 }, description = "Interrupt by CNRDY" }
+AFSDETIE = { bits = { lsb = 5 }, description = "Interrupt by AFSDET" }
+LFSDETIE = { bits = { lsb = 6 }, description = "Interrupt by LFSDET" }
+
+[xSR]
+description = "Flags"
+address_offset = 0x18
+count = 2
+step = 0x20
+first = "A"
+access = "read-only"
+reset_value = 0x00000008
+OVRUDR = { bits = { lsb = 0 }, description = "Overrun of receiver or underrun of transmitter" }
+MUTEDET = { bits = { lsb = 1 }, description = "MUTECNT mute frames were received" }
+WCKCFG = { bits = { lsb = 2 }, description = "Length of frame can't be used with master clock" }
+FREQ = { bits = { lsb = 3 }, description = "FIFO needs to be read or written" }
+CNRDY = { bits = { lsb = 4 }, description = "AC97 codec is not ready" }
+AFSDET = { bits = { lsb = 5 }, description = "FS came too early, only slave" }
+LFSDET = { bits = { lsb = 6 }, description = "FS came too late, only slave" }
+FLVL = { bits = { lsb = 16, width = 3 }, description = "Level of FIFO", values = { EMPTY = 0, TO_QUARTER = 1, TO_HALF = 2, TO_THREE_QUARTERS = 3, TO_FULL = 4, FULL = 5 } }
+
+[xCLRFR]
+description = "Clear flags, by writing 1"
+address_offset = 0x1C
+count = 2
+step = 0x20
+first = "A"
+access = "write-only"
+COVRUDR = { bits = { lsb = 0 } }
+CMUTEDET = { bits = { lsb = 1 } }
+CWCKCFG = { bits = { lsb = 2 } }
+CCNRDY = { bits = { lsb = 4 } }
+CAFSDET = { bits = { lsb = 5 } }
+CLFSDET = { bits = { lsb = 6 } }
+
+[xDR]
+description = "Data, reading takes them from FIFO of receiver"
+address_offset = 0x20
+count = 2
+step = 0x20
+first = "A"
+read_action = "modify"
+DATA = { bits = { lsb = 0, width = 32 } }
+
+[PDMCR]
+description = "Microphones with PDM, received by block A"
+address_offset = 0x44
+feature = "pdm"
+PDMEN = { bits = { lsb = 0 }, description = "Enable, block A must run as TDM master before" }
+MICNBR = { bits = { lsb = 4, width = 2 }, description = "Number of microphones", values = { MIC2 = 0, MIC4 = 1, MIC6 = 2, MIC8 = 3 } }
+CKEN = { bits = { lsb = 8, count = 4, first = 1 }, description = "Output of clock CKx, H743 has pins only for CK1 and CK2" }
+
+[PDMDLY]
+description = "Delays of microphones, in periods of their clock"
+address_offset = 0x48
+feature = "pdm"
+DLYMxL = { bits = { lsb = 0, width = 3, count = 4, step = 8, first = 1 }, description = "The first one of pair" }
+DLYMxR = { bits = { lsb = 4, width = 3, count = 4, step = 8, first = 1 }, description = "The second one of pair" }

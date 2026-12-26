@@ -1,0 +1,110 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# encoder bits only where the timer has them, constants and descriptions are
+# ours.
+#
+# LPTIM with CMP. Newer series (H5, U5, N6) have capture and compare channels
+# with CCR1 and CCMR1, it is another block.
+#
+# Sources of triggers (TRIGSEL) and of inputs (IN1SEL, IN2SEL) belong to the
+# chip, they are not described yet.
+#
+# Names, bits and constants are verified in RM0433 Rev 9.
+
+description = "Low-power timer"
+# RM0433 43.3: only some timers have encoder mode and the second input,
+# RM0433 43.7.9 and 43.7.10: CFGR2 is described only for LPTIM1 to LPTIM3
+features = ["encoder", "cfgr2"]
+ref = "RM0433 43.7"
+# mask of SNGSTRT has one more bit
+original = [{ header = ["stm32h743xx"], extra = ["CR.SNGSTRT_1"] }]
+
+[variants]
+h743 = ["encoder", "cfgr2"]
+
+[ISR]
+description = "Flags"
+address_offset = 0x00
+access = "read-only"
+CMPM = { bits = { lsb = 0 }, description = "Compare match" }
+ARRM = { bits = { lsb = 1 }, description = "Autoreload match" }
+EXTTRIG = { bits = { lsb = 2 }, description = "Edge of external trigger" }
+CMPOK = { bits = { lsb = 3 }, description = "Write to CMP is finished" }
+ARROK = { bits = { lsb = 4 }, description = "Write to ARR is finished" }
+UP = { bits = { lsb = 5 }, feature = "encoder", description = "Direction changed to up" }
+DOWN = { bits = { lsb = 6 }, feature = "encoder", description = "Direction changed to down" }
+
+[ICR]
+description = "Clear flags, by writing 1"
+address_offset = 0x04
+access = "write-only"
+CMPMCF = { bits = { lsb = 0 } }
+ARRMCF = { bits = { lsb = 1 } }
+EXTTRIGCF = { bits = { lsb = 2 } }
+CMPOKCF = { bits = { lsb = 3 } }
+ARROKCF = { bits = { lsb = 4 } }
+UPCF = { bits = { lsb = 5 }, feature = "encoder" }
+DOWNCF = { bits = { lsb = 6 }, feature = "encoder" }
+
+[IER]
+description = "Interrupts, can be changed only when the timer is disabled"
+address_offset = 0x08
+CMPMIE = { bits = { lsb = 0 }, description = "Interrupt by CMPM" }
+ARRMIE = { bits = { lsb = 1 }, description = "Interrupt by ARRM" }
+EXTTRIGIE = { bits = { lsb = 2 }, description = "Interrupt by EXTTRIG" }
+CMPOKIE = { bits = { lsb = 3 }, description = "Interrupt by CMPOK" }
+ARROKIE = { bits = { lsb = 4 }, description = "Interrupt by ARROK" }
+UPIE = { bits = { lsb = 5 }, feature = "encoder", description = "Interrupt by UP" }
+DOWNIE = { bits = { lsb = 6 }, feature = "encoder", description = "Interrupt by DOWN" }
+
+[CFGR]
+description = "Configuration, can be changed only when the timer is disabled"
+address_offset = 0x0C
+CKSEL = { bits = { lsb = 0 }, description = "Clock of timer", values = { INTERNAL = 0, EXTERNAL = { value = 1, description = "Input 1" } } }
+CKPOL = { bits = { lsb = 1, width = 2 }, description = "Active edge of external clock, or encoder mode 1 to 3", values = { RISING = 0, FALLING = 1, BOTH = 2 } }
+CKFLT = { bits = { lsb = 3, width = 2 }, description = "Filter of external clock", values = { NONE = 0, CYCLES2 = 1, CYCLES4 = 2, CYCLES8 = 3 } }
+TRGFLT = { bits = { lsb = 6, width = 2 }, description = "Filter of trigger", values = { NONE = 0, CYCLES2 = 1, CYCLES4 = 2, CYCLES8 = 3 } }
+PRESC = { bits = { lsb = 9, width = 3 }, description = "Divider of clock", values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV8 = 3, DIV16 = 4, DIV32 = 5, DIV64 = 6, DIV128 = 7 } }
+TRIGSEL = { bits = { lsb = 13, width = 3 }, description = "Source of trigger" }
+TRIGEN = { bits = { lsb = 17, width = 2 }, description = "Edge of trigger", values = { SOFTWARE = 0, RISING = 1, FALLING = 2, BOTH = 3 } }
+TIMOUT = { bits = { lsb = 19 }, description = "Trigger restarts running timer" }
+WAVE = { bits = { lsb = 20 }, description = "Set-once mode" }
+WAVPOL = { bits = { lsb = 21 }, description = "Polarity of output", values = { NORMAL = 0, INVERTED = 1 } }
+PRELOAD = { bits = { lsb = 22 }, description = "ARR and CMP are updated at the end of period" }
+COUNTMODE = { bits = { lsb = 23 }, description = "What is counted", values = { INTERNAL = 0, EXTERNAL = { value = 1, description = "Input 1" } } }
+ENC = { bits = { lsb = 24 }, feature = "encoder", description = "Encoder mode" }
+
+[CR]
+description = "Control"
+address_offset = 0x10
+ENABLE = { bits = { lsb = 0 }, description = "Enable" }
+SNGSTRT = { bits = { lsb = 1 }, description = "Start one period, cleared by hardware" }
+CNTSTRT = { bits = { lsb = 2 }, description = "Start continuous mode, cleared by hardware" }
+COUNTRST = { bits = { lsb = 3 }, write_action = "oneToSet", description = "Reset the counter, cleared by hardware" }
+RSTARE = { bits = { lsb = 4 }, access = "write-only", description = "Reading of CNT resets it. State of this bit can't be read", original = [{ svd = ["STM32H743"], access = "read-write" }] }
+
+[CMP]
+description = "Compare"
+address_offset = 0x14
+CMP = { bits = { lsb = 0, width = 16 } }
+
+[ARR]
+description = "Autoreload"
+address_offset = 0x18
+reset_value = 0x00000001
+ARR = { bits = { lsb = 0, width = 16 }, description = "Period - 1" }
+
+[CNT]
+description = "Counter, reading resets it when CR.RSTARE is set"
+address_offset = 0x1C
+access = "read-only"
+read_action = "modify"
+CNT = { bits = { lsb = 0, width = 16 } }
+
+[CFGR2]
+description = "Configuration 2, inputs"
+address_offset = 0x24
+feature = "cfgr2"
+IN1SEL = { bits = { lsb = 0, width = 2 }, description = "Source of input 1" }
+IN2SEL = { bits = { lsb = 4, width = 2 }, feature = "encoder", description = "Source of input 2" }

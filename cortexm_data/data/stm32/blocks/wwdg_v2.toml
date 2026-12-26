@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# width of WDGTB fixed, constants and descriptions are ours.
+#
+# WWDG with 3 bits of WDGTB at 13:11. Older series (F0 to F7, L0 to L5) have
+# only 2 bits at 8:7, it is another block.
+#
+# Names, bits and constants are verified in RM0433 Rev 9.
+
+description = "Window watchdog"
+features = []
+ref = "RM0433 44.5"
+
+[variants]
+h7 = []
+
+[CR]
+description = "Control"
+address_offset = 0x00
+reset_value = 0x0000007F
+T = { bits = { lsb = 0, width = 7 }, description = "Counter, runs also without WDGA, reset is generated below 0x40" }
+WDGA = { bits = { lsb = 7 }, write_action = "oneToSet", description = "Start, only reset stops it" }
+
+[CFR]
+description = "Configuration"
+address_offset = 0x04
+reset_value = 0x0000007F
+W = { bits = { lsb = 0, width = 7 }, description = "Window, counter can't be written when it is higher" }
+EWI = { bits = { lsb = 9 }, write_action = "oneToSet", description = "Interrupt by EWIF, only reset disables it" }
+
+[CFR.WDGTB]
+description = "Divider of clock, after fixed 4096"
+bits = { lsb = 11, width = 3 }
+values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV8 = 3, DIV16 = 4, DIV32 = 5, DIV64 = 6, DIV128 = 7 }
+original = [{ svd = ["STM32H743"], width = 2 }]
+
+[SR]
+description = "Flags"
+address_offset = 0x08
+EWIF = { bits = { lsb = 0 }, write_action = "zeroToClear", description = "Counter reached 0x40, cleared by writing 0" }

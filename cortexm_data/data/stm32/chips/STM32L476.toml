@@ -1,0 +1,96 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 of STMicroelectronics (Apache-2.0), changed:
+# reset values of GPIO are measured, SVD has the values of STM32F4.
+#
+# There is no GPIOI: SVD has bit RCC_AHB2ENR.GPIOIEN, but it can't be set
+# (measured on DEV_ID 0x415, REV_ID 0x1007).
+
+description = "STM32L476"
+# not all peripherals are here yet
+incomplete = true
+
+[GPIOA]
+block = "gpio_v2"
+base = 0x48000000
+features = ["brr", "ascr"]
+reset_value = { MODER = 0xABFFFFFF, OSPEEDR = 0x0C000000, PUPDR = 0x64000000 }
+measured = "DEV_ID 0x415, REV_ID 0x1007"
+original = [
+    { svd = ["STM32L476"], reset_value = { MODER = 0xA8000000, OSPEEDR = 0 } },
+]
+
+[GPIOB]
+block = "gpio_v2"
+base = 0x48000400
+features = ["brr", "ascr"]
+reset_value = { MODER = 0xFFFFFEBF, OSPEEDR = 0x000000C0, PUPDR = 0x00000100 }
+measured = "DEV_ID 0x415, REV_ID 0x1007"
+original = [{ svd = ["STM32L476"], reset_value = { MODER = 0x00000280 } }]
+
+[GPIOC]
+block = "gpio_v2"
+base = 0x48000800
+features = ["brr", "ascr"]
+reset_value = { MODER = 0xFFFFFFFF }
+measured = "DEV_ID 0x415, REV_ID 0x1007"
+original = [{ svd = ["STM32L476"], reset_value = { MODER = 0 } }]
+
+[GPIOD]
+block = "gpio_v2"
+base = 0x48000C00
+features = ["brr", "ascr"]
+reset_value = { MODER = 0xFFFFFFFF }
+measured = "DEV_ID 0x415, REV_ID 0x1007"
+original = [{ svd = ["STM32L476"], reset_value = { MODER = 0 } }]
+
+[GPIOE]
+block = "gpio_v2"
+base = 0x48001000
+features = ["brr", "ascr"]
+reset_value = { MODER = 0xFFFFFFFF }
+measured = "DEV_ID 0x415, REV_ID 0x1007"
+original = [{ svd = ["STM32L476"], reset_value = { MODER = 0 } }]
+
+[GPIOF]
+block = "gpio_v2"
+base = 0x48001400
+features = ["brr", "ascr"]
+reset_value = { MODER = 0xFFFFFFFF }
+measured = "DEV_ID 0x415, REV_ID 0x1007"
+original = [{ svd = ["STM32L476"], reset_value = { MODER = 0 } }]
+
+[GPIOG]
+block = "gpio_v2"
+base = 0x48001800
+features = ["brr", "ascr"]
+reset_value = { MODER = 0xFFFFFFFF }
+measured = "DEV_ID 0x415, REV_ID 0x1007"
+original = [{ svd = ["STM32L476"], reset_value = { MODER = 0 } }]
+
+# only pins PH0 and PH1 exist
+[GPIOH]
+block = "gpio_v2"
+base = 0x48001C00
+features = ["brr", "ascr"]
+reset_value = { MODER = 0x0000000F }
+measured = "DEV_ID 0x415, REV_ID 0x1007"
+original = [{ svd = ["STM32L476"], reset_value = { MODER = 0 } }]
+
+[SPI1]
+block = "spi_v2"
+base = 0x40013000
+irq = { SPI1 = 35 }
+measured = "DEV_ID 0x415, REV_ID 0x1007"
+
+[SPI2]
+block = "spi_v2"
+base = 0x40003800
+irq = { SPI2 = 36 }
+measured = "DEV_ID 0x415, REV_ID 0x1007"
+
+[SPI3]
+block = "spi_v2"
+base = 0x40003C00
+irq = { SPI3 = 51 }
+measured = "DEV_ID 0x415, REV_ID 0x1007"

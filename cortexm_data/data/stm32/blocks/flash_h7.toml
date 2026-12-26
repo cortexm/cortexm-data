@@ -1,0 +1,456 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# names, access and reset values fixed, constants and descriptions are ours.
+#
+# For MCUs with two banks. Registers of bank 2 are at 0x100 above the ones of
+# bank 1, registers common for both banks are at both addresses (aliases).
+#
+# Option bytes: *_CUR* are the used ones, *_PRG* are to be programmed. Their
+# reset value is what is programmed in the MCU, so it isn't defined here.
+#
+# Silicon of STM32H743 has also boot addresses of the second core at 0x48 and
+# 0x4C, they are only in dual core MCUs.
+#
+# Names, bits and constants are verified in RM0433 Rev 9. It describes
+# CRCRDERR1 and CRCRDERR2 only in 4.7.10 and not at registers, manuals of other
+# H7 have them at both places.
+
+description = "Flash memory interface"
+features = []
+ref = "RM0433 4.9"
+
+# The header has one set of fields for both banks, without numbers. ALL_BANK is
+# bit 7 and addresses of CRC have only bits 19:2 (trial writes, REV_ID 0x1003).
+[[original]]
+header = ["stm32h743xx"]
+missing = ["CR2.SPSS2"]
+
+[original.bits]
+"CRCCR?.ALL_BANK" = { lsb = 22 }
+"CRC?ADD?R.CRC_*_ADDR" = { lsb = 0, width = 32 }
+
+[original.name]
+"[CS]R[12].*[12]" = "*"
+"CCR[12].*[12]" = "*"
+"PRAR_*.*[12]" = "*"
+"SCAR_*.*[12]" = "*"
+"WPSN_*.*[12]" = "*"
+"ECC_FA?R.*[12]" = "*"
+"OPTSR_*.NRST_STDY_D1" = "NRST_STBY_D1"
+"OPTSR_*.IWDG_FZ_*" = "FZ_IWDG_*"
+"BOOT_*.BOOT_ADD?" = "ADD*"
+
+[variants]
+h743 = []
+
+[ACR]
+description = "Access control"
+address_offset = 0x00
+aliases = { ACR_ = 0x100 }
+reset_value = 0x00000037
+LATENCY = { bits = { lsb = 0, width = 4 }, description = "Number of wait states" }
+WRHIGHFREQ = { bits = { lsb = 4, width = 2 }, description = "Delay of signals when programming, by frequency" }
+
+[KEYR1]
+description = "Unlock of CR1, both keys must be written"
+address_offset = 0x04
+access = "write-only"
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+KEY1R = { bits = { lsb = 0, width = 32 }, values = { KEY1 = 0x45670123, KEY2 = 0xCDEF89AB } }
+
+[OPTKEYR]
+description = "Unlock of OPTCR, both keys must be written"
+address_offset = 0x08
+aliases = { OPTKEYR_ = 0x108 }
+access = "write-only"
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+OPTKEYR = { bits = { lsb = 0, width = 32 }, values = { KEY1 = 0x08192A3B, KEY2 = 0x4C5D6E7F } }
+
+[CR1]
+description = "Control of bank 1"
+address_offset = 0x0C
+reset_value = 0x00000031
+original = [{ svd = ["STM32H743"], reset_value = 0 }]
+LOCK1 = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Register is locked, cleared by KEYR1" }
+PG1 = { bits = { lsb = 1 }, description = "Programming" }
+SER1 = { bits = { lsb = 2 }, description = "Sector erase" }
+BER1 = { bits = { lsb = 3 }, description = "Bank erase" }
+PSIZE1 = { bits = { lsb = 4, width = 2 }, description = "Parallelism, by supply voltage", values = { BYTE = 0, HALF_WORD = 1, WORD = 2, DOUBLE_WORD = 3 } }
+FW1 = { bits = { lsb = 6 }, description = "Program also incomplete flash word" }
+START1 = { bits = { lsb = 7 }, description = "Start erase" }
+SNB1 = { bits = { lsb = 8, width = 3 }, description = "Sector to erase" }
+CRC_EN = { bits = { lsb = 15 }, description = "CRC calculation" }
+EOPIE1 = { bits = { lsb = 16 }, description = "Interrupt by EOP1" }
+WRPERRIE1 = { bits = { lsb = 17 }, description = "Interrupt by WRPERR1" }
+PGSERRIE1 = { bits = { lsb = 18 }, description = "Interrupt by PGSERR1" }
+STRBERRIE1 = { bits = { lsb = 19 }, description = "Interrupt by STRBERR1" }
+INCERRIE1 = { bits = { lsb = 21 }, description = "Interrupt by INCERR1" }
+OPERRIE1 = { bits = { lsb = 22 }, description = "Interrupt by OPERR1" }
+RDPERRIE1 = { bits = { lsb = 23 }, description = "Interrupt by RDPERR1" }
+RDSERRIE1 = { bits = { lsb = 24 }, description = "Interrupt by RDSERR1" }
+SNECCERRIE1 = { bits = { lsb = 25 }, description = "Interrupt by SNECCERR1", original = [{ svd = ["STM32H743"], name = "SNECCERR1" }] }
+DBECCERRIE1 = { bits = { lsb = 26 }, description = "Interrupt by DBECCERR1" }
+CRCENDIE1 = { bits = { lsb = 27 }, description = "Interrupt by CRCEND1" }
+CRCRDERRIE1 = { bits = { lsb = 28 }, description = "Interrupt by CRCRDERR1" }
+
+[SR1]
+description = "Status of bank 1"
+address_offset = 0x10
+access = "read-only"
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+BSY1 = { bits = { lsb = 0 }, description = "Programming or erase is running" }
+WBNE1 = { bits = { lsb = 1 }, description = "Write buffer waits for the rest of flash word" }
+QW1 = { bits = { lsb = 2 }, description = "Operation waits in the queue" }
+CRC_BUSY1 = { bits = { lsb = 3 }, description = "CRC calculation is running" }
+EOP1 = { bits = { lsb = 16 }, description = "End of operation" }
+WRPERR1 = { bits = { lsb = 17 }, description = "Write protection error" }
+PGSERR1 = { bits = { lsb = 18 }, description = "Programming sequence error" }
+STRBERR1 = { bits = { lsb = 19 }, description = "The same byte written more times to the buffer" }
+INCERR1 = { bits = { lsb = 21 }, description = "Inconsistency error" }
+OPERR1 = { bits = { lsb = 22 }, description = "Operation error" }
+RDPERR1 = { bits = { lsb = 23 }, description = "Read of protected area" }
+RDSERR1 = { bits = { lsb = 24 }, description = "Read of secured area" }
+SNECCERR1 = { bits = { lsb = 25 }, description = "One bit error corrected by ECC", original = [{ svd = ["STM32H743"], name = "SNECCERR" }] }
+DBECCERR1 = { bits = { lsb = 26 }, description = "Two bit error detected by ECC" }
+CRCEND1 = { bits = { lsb = 27 }, description = "End of CRC calculation" }
+CRCRDERR1 = { bits = { lsb = 28 }, description = "Read error in CRC calculation", ref = "RM0433 4.7.10" }
+
+[CCR1]
+description = "Clear flags of bank 1, by writing 1"
+address_offset = 0x14
+access = "write-only"
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+CLR_EOP1 = { bits = { lsb = 16 } }
+CLR_WRPERR1 = { bits = { lsb = 17 } }
+CLR_PGSERR1 = { bits = { lsb = 18 } }
+CLR_STRBERR1 = { bits = { lsb = 19 } }
+CLR_INCERR1 = { bits = { lsb = 21 } }
+CLR_OPERR1 = { bits = { lsb = 22 } }
+CLR_RDPERR1 = { bits = { lsb = 23 } }
+CLR_RDSERR1 = { bits = { lsb = 24 } }
+CLR_SNECCERR1 = { bits = { lsb = 25 } }
+CLR_DBECCERR1 = { bits = { lsb = 26 } }
+CLR_CRCEND1 = { bits = { lsb = 27 } }
+CLR_CRCRDERR1 = { bits = { lsb = 28 }, ref = "RM0433 4.7.10" }
+
+[OPTCR]
+description = "Control of option bytes"
+address_offset = 0x18
+aliases = { OPTCR_ = 0x118 }
+reset_value = 0x00000001
+# SWAP_BANK is loaded from option bytes
+reset_mask = 0x7FFFFFFF
+original = [{ svd = ["STM32H743"], reset_value = 0 }]
+OPTLOCK = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Register is locked, cleared by OPTKEYR" }
+OPTSTART = { bits = { lsb = 1 }, access = "write-only", description = "Start programming of option bytes", original = [{ svd = ["STM32H743"], access = "read-write" }] }
+MER = { bits = { lsb = 4 }, access = "write-only", description = "Erase of both banks", original = [{ svd = ["STM32H743"], access = "read-write" }] }
+OPTCHANGEERRIE = { bits = { lsb = 30 }, description = "Interrupt by OPTCHANGEERR" }
+SWAP_BANK = { bits = { lsb = 31 }, access = "read-only", description = "Banks are swapped", original = [{ svd = ["STM32H743"], access = "read-write" }] }
+
+[OPTSR_CUR]
+description = "Used option bytes"
+address_offset = 0x1C
+aliases = { OPTSR_CUR_ = 0x11C }
+access = "read-only"
+reset_mask = 0
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+OPT_BUSY = { bits = { lsb = 0 }, description = "Programming of option bytes is running" }
+BOR_LEV = { bits = { lsb = 2, width = 2 }, description = "Brownout level, 0 is off" }
+IWDG1_SW = { bits = { lsb = 4 }, description = "Start of IWDG1", values = { HARDWARE = 0, SOFTWARE = 1 } }
+NRST_STOP_D1 = { bits = { lsb = 6 }, description = "Domain 1 enters Stop without reset" }
+NRST_STDY_D1 = { bits = { lsb = 7 }, description = "Domain 1 enters Standby without reset", original = [{ svd = ["STM32H743"], name = "NRST_STBY_D1" }] }
+RDP = { bits = { lsb = 8, width = 8 }, description = "Readout protection, other values are level 1", values = { LEVEL0 = 0xAA, LEVEL2 = 0xCC } }
+IWDG_FZ_STOP = { bits = { lsb = 17 }, description = "Watchdog runs in Stop mode" }
+IWDG_FZ_SDBY = { bits = { lsb = 18 }, description = "Watchdog runs in Standby mode" }
+ST_RAM_SIZE = { bits = { lsb = 19, width = 2 }, description = "Size of DTCM RAM for ST code", values = { KB2 = 0, KB4 = 1, KB8 = 2, KB16 = 3 } }
+SECURITY = { bits = { lsb = 21 }, description = "Secure mode is enabled" }
+IO_HSLV = { bits = { lsb = 29 }, description = "MCU works under 2.7 V, high speed I/O can be used" }
+OPTCHANGEERR = { bits = { lsb = 30 }, description = "Programming of option bytes failed" }
+SWAP_BANK_OPT = { bits = { lsb = 31 }, description = "Banks are swapped" }
+
+[OPTSR_PRG]
+description = "Option bytes to be programmed"
+address_offset = 0x20
+aliases = { OPTSR_PRG_ = 0x120 }
+reset_mask = 0
+BOR_LEV = { bits = { lsb = 2, width = 2 }, description = "Brownout level, 0 is off" }
+IWDG1_SW = { bits = { lsb = 4 }, description = "Start of IWDG1", values = { HARDWARE = 0, SOFTWARE = 1 } }
+NRST_STOP_D1 = { bits = { lsb = 6 }, description = "Domain 1 enters Stop without reset", original = [{ svd = ["STM32H743"], name = "NRST_STOP" }] }
+RDP = { bits = { lsb = 8, width = 8 }, description = "Readout protection, other values are level 1, LEVEL2 is irreversible", values = { LEVEL0 = 0xAA, LEVEL2 = 0xCC } }
+IWDG_FZ_STOP = { bits = { lsb = 17 }, description = "Watchdog runs in Stop mode", original = [{ svd = ["STM32H743"], name = "FZ_IWDG_STOP" }] }
+IWDG_FZ_SDBY = { bits = { lsb = 18 }, description = "Watchdog runs in Standby mode", original = [{ svd = ["STM32H743"], name = "FZ_IWDG_SDBY" }] }
+ST_RAM_SIZE = { bits = { lsb = 19, width = 2 }, description = "Size of DTCM RAM for ST code", values = { KB2 = 0, KB4 = 1, KB8 = 2, KB16 = 3 } }
+SECURITY = { bits = { lsb = 21 }, description = "Secure mode is enabled" }
+IO_HSLV = { bits = { lsb = 29 }, description = "MCU works under 2.7 V, high speed I/O can be used" }
+SWAP_BANK_OPT = { bits = { lsb = 31 }, description = "Banks are swapped" }
+
+[OPTSR_PRG.NRST_STDY_D1]
+description = "Domain 1 enters Standby without reset"
+bits = { lsb = 7 }
+original = [
+    { svd = ["STM32H743"], name = "NRST_STBY_D1" },
+    { svd = ["STM32H743"], name = "NRST_STDY" }]
+
+[OPTCCR]
+description = "Clear flag of option bytes"
+address_offset = 0x24
+aliases = { OPTCCR_ = 0x124 }
+access = "write-only"
+CLR_OPTCHANGEERR = { bits = { lsb = 30 }, description = "Clear OPTCHANGEERR, by writing 1" }
+
+[PRAR_CUR1]
+description = "Used protected area (PCROP) of bank 1"
+address_offset = 0x28
+access = "read-only"
+reset_mask = 0x0000F000
+PROT_AREA_START1 = { bits = { lsb = 0, width = 12 }, description = "The first 256 bytes, higher than end: no area" }
+PROT_AREA_END1 = { bits = { lsb = 16, width = 12 }, description = "The last 256 bytes" }
+DMEP1 = { bits = { lsb = 31 }, description = "Area is erased when readout protection is removed" }
+
+[PRAR_PRG1]
+description = "Protected area (PCROP) of bank 1 to be programmed"
+address_offset = 0x2C
+reset_mask = 0x0000F000
+PROT_AREA_START1 = { bits = { lsb = 0, width = 12 }, description = "The first 256 bytes, higher than end: no area" }
+PROT_AREA_END1 = { bits = { lsb = 16, width = 12 }, description = "The last 256 bytes" }
+DMEP1 = { bits = { lsb = 31 }, description = "Area is erased when readout protection is removed" }
+
+[SCAR_CUR1]
+description = "Used secured area of bank 1"
+address_offset = 0x30
+access = "read-only"
+reset_mask = 0x0000F000
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+SEC_AREA_START1 = { bits = { lsb = 0, width = 12 }, description = "The first 256 bytes, higher than end: no area" }
+SEC_AREA_END1 = { bits = { lsb = 16, width = 12 }, description = "The last 256 bytes" }
+DMES1 = { bits = { lsb = 31 }, description = "Area is erased when readout protection is removed" }
+
+[SCAR_PRG1]
+description = "Secured area of bank 1 to be programmed"
+address_offset = 0x34
+reset_mask = 0x0000F000
+SEC_AREA_START1 = { bits = { lsb = 0, width = 12 }, description = "The first 256 bytes, higher than end: no area" }
+SEC_AREA_END1 = { bits = { lsb = 16, width = 12 }, description = "The last 256 bytes" }
+DMES1 = { bits = { lsb = 31 }, description = "Area is erased when readout protection is removed" }
+
+[WPSN_CUR1R]
+description = "Used write protection of bank 1"
+address_offset = 0x38
+access = "read-only"
+reset_mask = 0xFFFFFF00
+WRPSN1 = { bits = { lsb = 0, width = 8 }, description = "One bit for each sector, 0: write protected" }
+
+[WPSN_PRG1R]
+description = "Write protection of bank 1 to be programmed"
+address_offset = 0x3C
+reset_mask = 0xFFFFFF00
+WRPSN1 = { bits = { lsb = 0, width = 8 }, description = "One bit for each sector, 0: write protected" }
+
+[BOOT_CURR]
+description = "Used boot addresses"
+address_offset = 0x40
+aliases = { BOOT_CURR_ = 0x140 }
+access = "read-only"
+reset_mask = 0
+BOOT_ADD0 = { bits = { lsb = 0, width = 16 }, description = "High half of address when BOOT0 is low" }
+BOOT_ADD1 = { bits = { lsb = 16, width = 16 }, description = "High half of address when BOOT0 is high" }
+
+[BOOT_PRGR]
+description = "Boot addresses to be programmed"
+address_offset = 0x44
+aliases = { BOOT_PRGR_ = 0x144 }
+reset_mask = 0
+original = [{ svd = ["STM32H743"], access = "read-only" }]
+BOOT_ADD0 = { bits = { lsb = 0, width = 16 }, description = "High half of address when BOOT0 is low" }
+BOOT_ADD1 = { bits = { lsb = 16, width = 16 }, description = "High half of address when BOOT0 is high" }
+
+[CRCCR1]
+description = "Control of CRC calculation in bank 1"
+address_offset = 0x50
+reset_value = 0x001C0000
+original = [{ svd = ["STM32H743"], reset_value = 0, access = "read-write" }]
+CRC_SECT = { bits = { lsb = 0, width = 3 }, description = "Sector added by ADD_SECT" }
+ALL_BANK = { bits = { lsb = 7 }, access = "write-only", description = "Whole bank" }
+CRC_BY_SECT = { bits = { lsb = 8 }, description = "By list of sectors, not by addresses" }
+ADD_SECT = { bits = { lsb = 9 }, access = "write-only", description = "Add CRC_SECT to the list" }
+CLEAN_SECT = { bits = { lsb = 10 }, access = "write-only", description = "Clear the list" }
+START_CRC = { bits = { lsb = 16 }, description = "Start calculation" }
+CLEAN_CRC = { bits = { lsb = 17 }, access = "write-only", description = "Clear the result" }
+CRC_BURST = { bits = { lsb = 20, width = 2 }, description = "Number of flash words (256 bits) in burst", values = { WORDS4 = 0, WORDS16 = 1, WORDS64 = 2, WORDS256 = 3 } }
+
+[CRCSADD1R]
+description = "Begin of CRC calculation in bank 1"
+address_offset = 0x54
+CRC_START_ADDR = { bits = { lsb = 2, width = 18 }, description = "Address in bank" }
+
+[CRCEADD1R]
+description = "End of CRC calculation in bank 1"
+address_offset = 0x58
+CRC_END_ADDR = { bits = { lsb = 2, width = 18 }, description = "Address in bank" }
+
+[CRCDATAR]
+description = "Result of CRC calculation"
+address_offset = 0x5C
+aliases = { CRCDATAR_ = 0x15C }
+access = "read-only"
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+CRC_DATA = { bits = { lsb = 0, width = 32 } }
+
+[ECC_FA1R]
+description = "Address of ECC error in bank 1"
+address_offset = 0x60
+access = "read-only"
+FAIL_ECC_ADDR1 = { bits = { lsb = 0, width = 15 }, description = "Number of flash word (256 bits)" }
+
+[KEYR2]
+description = "Unlock of CR2, both keys must be written"
+address_offset = 0x104
+access = "write-only"
+original = [{ svd = ["STM32H743"], access = "read-only" }]
+KEY2R = { bits = { lsb = 0, width = 32 }, values = { KEY1 = 0x45670123, KEY2 = 0xCDEF89AB }, original = [{ svd = ["STM32H743"], name = "KEYR2" }] }
+
+[CR2]
+description = "Control of bank 2"
+address_offset = 0x10C
+reset_value = 0x00000031
+LOCK2 = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Register is locked, cleared by KEYR2" }
+PG2 = { bits = { lsb = 1 }, description = "Programming" }
+SER2 = { bits = { lsb = 2 }, description = "Sector erase" }
+BER2 = { bits = { lsb = 3 }, description = "Bank erase" }
+PSIZE2 = { bits = { lsb = 4, width = 2 }, description = "Parallelism, by supply voltage", values = { BYTE = 0, HALF_WORD = 1, WORD = 2, DOUBLE_WORD = 3 } }
+FW2 = { bits = { lsb = 6 }, description = "Program also incomplete flash word" }
+START2 = { bits = { lsb = 7 }, description = "Start erase" }
+SNB2 = { bits = { lsb = 8, width = 3 }, description = "Sector to erase" }
+SPSS2 = { bits = { lsb = 14 }, description = "Special sector instead of user sectors" }
+CRC_EN = { bits = { lsb = 15 }, description = "CRC calculation" }
+EOPIE2 = { bits = { lsb = 16 }, description = "Interrupt by EOP2" }
+WRPERRIE2 = { bits = { lsb = 17 }, description = "Interrupt by WRPERR2" }
+PGSERRIE2 = { bits = { lsb = 18 }, description = "Interrupt by PGSERR2" }
+STRBERRIE2 = { bits = { lsb = 19 }, description = "Interrupt by STRBERR2" }
+INCERRIE2 = { bits = { lsb = 21 }, description = "Interrupt by INCERR2" }
+OPERRIE2 = { bits = { lsb = 22 }, description = "Interrupt by OPERR2" }
+RDPERRIE2 = { bits = { lsb = 23 }, description = "Interrupt by RDPERR2" }
+RDSERRIE2 = { bits = { lsb = 24 }, description = "Interrupt by RDSERR2" }
+SNECCERRIE2 = { bits = { lsb = 25 }, description = "Interrupt by SNECCERR2" }
+DBECCERRIE2 = { bits = { lsb = 26 }, description = "Interrupt by DBECCERR2" }
+CRCENDIE2 = { bits = { lsb = 27 }, description = "Interrupt by CRCEND2" }
+CRCRDERRIE2 = { bits = { lsb = 28 }, description = "Interrupt by CRCRDERR2" }
+
+[SR2]
+description = "Status of bank 2"
+address_offset = 0x110
+access = "read-only"
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+BSY2 = { bits = { lsb = 0 }, description = "Programming or erase is running" }
+WBNE2 = { bits = { lsb = 1 }, description = "Write buffer waits for the rest of flash word" }
+QW2 = { bits = { lsb = 2 }, description = "Operation waits in the queue" }
+CRC_BUSY2 = { bits = { lsb = 3 }, description = "CRC calculation is running" }
+EOP2 = { bits = { lsb = 16 }, description = "End of operation" }
+WRPERR2 = { bits = { lsb = 17 }, description = "Write protection error" }
+PGSERR2 = { bits = { lsb = 18 }, description = "Programming sequence error" }
+STRBERR2 = { bits = { lsb = 19 }, description = "The same byte written more times to the buffer" }
+INCERR2 = { bits = { lsb = 21 }, description = "Inconsistency error" }
+OPERR2 = { bits = { lsb = 22 }, description = "Operation error" }
+RDPERR2 = { bits = { lsb = 23 }, description = "Read of protected area" }
+RDSERR2 = { bits = { lsb = 24 }, description = "Read of secured area" }
+SNECCERR2 = { bits = { lsb = 25 }, description = "One bit error corrected by ECC" }
+DBECCERR2 = { bits = { lsb = 26 }, description = "Two bit error detected by ECC" }
+CRCEND2 = { bits = { lsb = 27 }, description = "End of CRC calculation" }
+CRCRDERR2 = { bits = { lsb = 28 }, description = "Read error in CRC calculation", ref = "RM0433 4.7.10", original = [{ svd = ["STM32H743"], missing = true }] }
+
+[CCR2]
+description = "Clear flags of bank 2, by writing 1"
+address_offset = 0x114
+access = "write-only"
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+CLR_EOP2 = { bits = { lsb = 16 } }
+CLR_WRPERR2 = { bits = { lsb = 17 } }
+CLR_PGSERR2 = { bits = { lsb = 18 } }
+CLR_STRBERR2 = { bits = { lsb = 19 } }
+CLR_INCERR2 = { bits = { lsb = 21 } }
+CLR_OPERR2 = { bits = { lsb = 22 } }
+CLR_RDPERR2 = { bits = { lsb = 23 } }
+CLR_RDSERR2 = { bits = { lsb = 24 }, original = [{ svd = ["STM32H743"], name = "CLR_RDSERR1" }] }
+CLR_SNECCERR2 = { bits = { lsb = 25 } }
+CLR_DBECCERR2 = { bits = { lsb = 26 }, original = [{ svd = ["STM32H743"], name = "CLR_DBECCERR1" }] }
+CLR_CRCEND2 = { bits = { lsb = 27 } }
+CLR_CRCRDERR2 = { bits = { lsb = 28 }, ref = "RM0433 4.7.10", original = [{ svd = ["STM32H743"], missing = true }] }
+
+[PRAR_CUR2]
+description = "Used protected area (PCROP) of bank 2"
+address_offset = 0x128
+access = "read-only"
+reset_mask = 0x0000F000
+PROT_AREA_START2 = { bits = { lsb = 0, width = 12 }, description = "The first 256 bytes, higher than end: no area" }
+PROT_AREA_END2 = { bits = { lsb = 16, width = 12 }, description = "The last 256 bytes" }
+DMEP2 = { bits = { lsb = 31 }, description = "Area is erased when readout protection is removed" }
+
+[PRAR_PRG2]
+description = "Protected area (PCROP) of bank 2 to be programmed"
+address_offset = 0x12C
+reset_mask = 0x0000F000
+PROT_AREA_START2 = { bits = { lsb = 0, width = 12 }, description = "The first 256 bytes, higher than end: no area" }
+PROT_AREA_END2 = { bits = { lsb = 16, width = 12 }, description = "The last 256 bytes" }
+DMEP2 = { bits = { lsb = 31 }, description = "Area is erased when readout protection is removed" }
+
+[SCAR_CUR2]
+description = "Used secured area of bank 2"
+address_offset = 0x130
+access = "read-only"
+reset_mask = 0x0000F000
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+SEC_AREA_START2 = { bits = { lsb = 0, width = 12 }, description = "The first 256 bytes, higher than end: no area" }
+SEC_AREA_END2 = { bits = { lsb = 16, width = 12 }, description = "The last 256 bytes" }
+DMES2 = { bits = { lsb = 31 }, description = "Area is erased when readout protection is removed" }
+
+[SCAR_PRG2]
+description = "Secured area of bank 2 to be programmed"
+address_offset = 0x134
+reset_mask = 0x0000F000
+SEC_AREA_START2 = { bits = { lsb = 0, width = 12 }, description = "The first 256 bytes, higher than end: no area" }
+SEC_AREA_END2 = { bits = { lsb = 16, width = 12 }, description = "The last 256 bytes" }
+DMES2 = { bits = { lsb = 31 }, description = "Area is erased when readout protection is removed" }
+
+[WPSN_CUR2R]
+description = "Used write protection of bank 2"
+address_offset = 0x138
+access = "read-only"
+reset_mask = 0xFFFFFF00
+WRPSN2 = { bits = { lsb = 0, width = 8 }, description = "One bit for each sector, 0: write protected" }
+
+[WPSN_PRG2R]
+description = "Write protection of bank 2 to be programmed"
+address_offset = 0x13C
+reset_mask = 0xFFFFFF00
+WRPSN2 = { bits = { lsb = 0, width = 8 }, description = "One bit for each sector, 0: write protected" }
+
+[CRCCR2]
+description = "Control of CRC calculation in bank 2"
+address_offset = 0x150
+reset_value = 0x001C0000
+original = [{ svd = ["STM32H743"], reset_value = 0, access = "read-write" }]
+CRC_SECT = { bits = { lsb = 0, width = 3 }, description = "Sector added by ADD_SECT" }
+ALL_BANK = { bits = { lsb = 7 }, access = "write-only", description = "Whole bank" }
+CRC_BY_SECT = { bits = { lsb = 8 }, description = "By list of sectors, not by addresses" }
+ADD_SECT = { bits = { lsb = 9 }, access = "write-only", description = "Add CRC_SECT to the list" }
+CLEAN_SECT = { bits = { lsb = 10 }, access = "write-only", description = "Clear the list" }
+START_CRC = { bits = { lsb = 16 }, description = "Start calculation" }
+CLEAN_CRC = { bits = { lsb = 17 }, access = "write-only", description = "Clear the result" }
+CRC_BURST = { bits = { lsb = 20, width = 2 }, description = "Number of flash words (256 bits) in burst", values = { WORDS4 = 0, WORDS16 = 1, WORDS64 = 2, WORDS256 = 3 } }
+
+[CRCSADD2R]
+description = "Begin of CRC calculation in bank 2"
+address_offset = 0x154
+CRC_START_ADDR = { bits = { lsb = 2, width = 18 }, description = "Address in bank" }
+
+[CRCEADD2R]
+description = "End of CRC calculation in bank 2"
+address_offset = 0x158
+CRC_END_ADDR = { bits = { lsb = 2, width = 18 }, description = "Address in bank" }
+
+[ECC_FA2R]
+description = "Address of ECC error in bank 2"
+address_offset = 0x160
+access = "read-only"
+FAIL_ECC_ADDR2 = { bits = { lsb = 0, width = 15 }, description = "Number of flash word (256 bits)" }

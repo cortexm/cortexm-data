@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# addresses of data registers fixed, descriptions are ours.
+#
+# SVD of H743 has data registers from 0x1C, but in the manual and in the MCU
+# (trial writes) DINR0 is at 0x100 and DOUTR0 at 0x180.
+#
+# Names and bits are verified in RM0433 Rev 9.
+
+description = "Management data input/output slave"
+features = []
+ref = "RM0433 54.4"
+
+[variants]
+h743 = []
+
+[CR]
+description = "Configuration"
+address_offset = 0x000
+EN = { bits = { lsb = 0 }, description = "Enable" }
+WRIE = { bits = { lsb = 1 }, description = "Interrupt by any flag of WRFR" }
+RDIE = { bits = { lsb = 2 }, description = "Interrupt by any flag of RDFR" }
+EIE = { bits = { lsb = 3 }, description = "Interrupt by any flag of SR" }
+DPC = { bits = { lsb = 7 }, description = "Frames without preamble are accepted, changed only when disabled" }
+PORT_ADDRESS = { bits = { lsb = 8, width = 5 }, description = "Own address, changed only when disabled" }
+
+[WRFR]
+description = "Flags of written registers"
+address_offset = 0x004
+access = "read-only"
+WRF = { bits = { lsb = 0, width = 32 }, description = "One bit for each DINR written by the master" }
+
+[CWRFR]
+description = "Clear flags of written registers, by writing 1"
+address_offset = 0x008
+write_action = "oneToClear"
+CWRF = { bits = { lsb = 0, width = 32 } }
+
+[RDFR]
+description = "Flags of read registers"
+address_offset = 0x00C
+access = "read-only"
+RDF = { bits = { lsb = 0, width = 32 }, description = "One bit for each DOUTR read by the master" }
+
+[CRDFR]
+description = "Clear flags of read registers, by writing 1"
+address_offset = 0x010
+write_action = "oneToClear"
+CRDF = { bits = { lsb = 0, width = 32 } }
+
+[SR]
+description = "Flags of errors"
+address_offset = 0x014
+access = "read-only"
+PERF = { bits = { lsb = 0 }, description = "Preamble error" }
+SERF = { bits = { lsb = 1 }, description = "Start error" }
+TERF = { bits = { lsb = 2 }, description = "Turnaround error" }
+
+[CLRFR]
+description = "Clear flags of errors, by writing 1"
+address_offset = 0x018
+write_action = "oneToClear"
+CPERF = { bits = { lsb = 0 } }
+CSERF = { bits = { lsb = 1 } }
+CTERF = { bits = { lsb = 2 } }
+
+[DINRx]
+description = "Data written by the master, read twice when it can be changing"
+address_offset = 0x100
+count = 32
+access = "read-only"
+original = [{ svd = ["STM32H743"], name = "DINRx", address_offset = 0x1C, step = 4 }]
+DIN = { bits = { lsb = 0, width = 16 }, original = [{ svd = ["STM32H743"], name = "DINx" }] }
+
+[DOUTRx]
+description = "Data for the master, writing is ignored when it is just being read"
+address_offset = 0x180
+count = 32
+original = [{ svd = ["STM32H743"], name = "DOUTRx", address_offset = 0x9C, step = 4 }]
+DOUT = { bits = { lsb = 0, width = 16 }, original = [{ svd = ["STM32H743"], name = "DOUTx" }] }

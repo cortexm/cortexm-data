@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# not existing registers removed, constants and descriptions are ours.
+#
+# The same as usart_v3 without all its features, only BRR is longer: baud rate
+# is 256 * clock / BRR. Number of generation is the one of usart_v3.
+#
+# Names and bits are verified in RM0433 Rev 9. It has a wrong value of HALF in
+# RXFTCFG and TXFTCFG there (0b110), USART has 0b010.
+
+include = ["usart_v3"]
+description = "Low power UART"
+ref = "RM0433 49.7"
+original = [{ svd = ["STM32H743"], extra = ["GTPR", "RTOR", "RQR.ABRRQ"] }]
+
+[variants]
+h7 = []
+
+[BRR.BRR]
+description = "256 * clock / baud rate, minimum is 0x300"
+bits = { width = 20 }

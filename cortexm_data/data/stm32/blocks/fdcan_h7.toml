@@ -1,0 +1,720 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# prefix of names removed, names, widths, access and reset values fixed,
+# registers of time-triggered operation only where they exist, constants and
+# descriptions are ours.
+#
+# FDCAN with configurable message RAM (full M_CAN). Other series (G0, G4, H5,
+# L5, U5, ...) have a reduced one with fixed RAM and with RXGFC instead of GFC,
+# it is another block.
+#
+# Inputs of event trigger and of stop watch (EVTSEL, SWTDEL) belong to the chip,
+# they are not described yet. Elements in the message RAM are not described.
+#
+# Names, bits and constants are verified in RM0433 Rev 9.
+
+description = "CAN FD controller"
+# tt: time-triggered operation (TTCAN), RM0433 56.4.8: only FDCAN1
+features = ["tt"]
+ref = "RM0433 56.5, 56.6"
+
+[[original]]
+svd = ["STM32H743"]
+prefix = "FDCAN_"
+
+# ND is one field in the manual, the header has a bit for each buffer
+[[original]]
+header = ["stm32h743xx"]
+missing = ["NDAT?.ND", "RXF1S.DMS"]
+extra = ["NDAT?.ND*", "IE.BE?E", "ILS.BE?E"]
+
+[original.name]
+"ILS.*L" = "*E"
+"TTILS.*L" = "*S"
+"TTIR.IWTG" = "IWT"
+"TTTS.SWTDEL" = "SWTSEL"
+
+[variants]
+h743 = ["tt"]
+
+[CREL]
+description = "Release of the core"
+address_offset = 0x00
+access = "read-only"
+reset_value = 0x32141218
+original = [{ svd = ["STM32H743"], reset_value = 0 }]
+DAY = { bits = { lsb = 0, width = 8 }, description = "Day, BCD" }
+MON = { bits = { lsb = 8, width = 8 }, description = "Month, BCD" }
+YEAR = { bits = { lsb = 16, width = 4 }, description = "Last digit of year" }
+SUBSTEP = { bits = { lsb = 20, width = 4 }, description = "Sub-step of release" }
+STEP = { bits = { lsb = 24, width = 4 }, description = "Step of release" }
+REL = { bits = { lsb = 28, width = 4 }, description = "Release" }
+
+[ENDN]
+description = "Test of endianness"
+address_offset = 0x04
+access = "read-only"
+reset_value = 0x87654321
+original = [{ svd = ["STM32H743"], reset_value = 0 }]
+ETV = { bits = { lsb = 0, width = 32 }, description = "Always 0x87654321" }
+
+[DBTP]
+description = "Timing of data phase, writable only with CCCR.CCE and CCCR.INIT"
+address_offset = 0x0C
+reset_value = 0x00000A33
+original = [{ svd = ["STM32H743"], access = "read-only", reset_value = 0 }]
+DSJW = { bits = { lsb = 0, width = 4 }, description = "Synchronization jump width - 1" }
+DTSEG2 = { bits = { lsb = 4, width = 4 }, description = "Time after sample point - 1" }
+DTSEG1 = { bits = { lsb = 8, width = 5 }, description = "Time before sample point - 1" }
+DBRP = { bits = { lsb = 16, width = 5 }, description = "Divider of clock - 1" }
+TDC = { bits = { lsb = 23 }, description = "Compensation of transceiver delay" }
+
+[TEST]
+description = "Test, writable only with CCCR.TEST"
+address_offset = 0x10
+# RX is state of the pin
+reset_mask = 0xFFFFFF7F
+original = [{ svd = ["STM32H743"], access = "read-only" }]
+LBCK = { bits = { lsb = 4 }, description = "Loop back" }
+TX = { bits = { lsb = 5, width = 2 }, description = "Control of transmit pin", values = { CORE = 0, SAMPLE_POINT = 1, DOMINANT = 2, RECESSIVE = 3 } }
+RX = { bits = { lsb = 7 }, access = "read-only", description = "State of receive pin", values = { DOMINANT = 0, RECESSIVE = 1 } }
+
+[RWD]
+description = "Watchdog of message RAM"
+address_offset = 0x14
+original = [{ svd = ["STM32H743"], access = "read-only" }]
+WDC = { bits = { lsb = 0, width = 8 }, description = "Start value, 0 is disabled" }
+WDV = { bits = { lsb = 8, width = 8 }, access = "read-only", description = "Counter" }
+
+[CCCR]
+description = "Control"
+address_offset = 0x18
+reset_value = 0x00000001
+original = [{ svd = ["STM32H743"], reset_value = 0 }]
+INIT = { bits = { lsb = 0 }, description = "Initialization, no communication" }
+CCE = { bits = { lsb = 1 }, description = "Configuration can be changed, only with INIT" }
+ASM = { bits = { lsb = 2 }, description = "Restricted operation" }
+CSA = { bits = { lsb = 3 }, access = "read-only", description = "Clock can be stopped", original = [{ svd = ["STM32H743"], access = "read-write" }] }
+CSR = { bits = { lsb = 4 }, description = "Request to stop clock" }
+MON = { bits = { lsb = 5 }, description = "Bus monitoring" }
+DAR = { bits = { lsb = 6 }, description = "No automatic retransmission" }
+TEST = { bits = { lsb = 7 }, description = "Enable register TEST" }
+FDOE = { bits = { lsb = 8 }, description = "FD operation" }
+BRSE = { bits = { lsb = 9 }, description = "Bit rate switching", original = [{ svd = ["STM32H743"], name = "BSE" }] }
+PXHD = { bits = { lsb = 12 }, description = "No handling of protocol exception" }
+EFBI = { bits = { lsb = 13 }, description = "Edge filter during bus integration" }
+TXP = { bits = { lsb = 14 }, description = "Pause of 2 bits after each transmitted frame" }
+NISO = { bits = { lsb = 15 }, description = "Format of FD frame", values = { ISO = 0, BOSCH = 1 } }
+
+[NBTP]
+description = "Nominal timing, writable only with CCCR.CCE and CCCR.INIT"
+address_offset = 0x1C
+reset_value = 0x06000A03
+original = [{ svd = ["STM32H743"], reset_value = 0 }]
+NTSEG2 = { bits = { lsb = 0, width = 7 }, description = "Time after sample point - 1", original = [{ svd = ["STM32H743"], name = "TSEG2" }] }
+NTSEG1 = { bits = { lsb = 8, width = 8 }, description = "Time before sample point - 1" }
+NBRP = { bits = { lsb = 16, width = 9 }, description = "Divider of clock - 1" }
+NSJW = { bits = { lsb = 25, width = 7 }, description = "Synchronization jump width - 1" }
+
+[TSCC]
+description = "Configuration of timestamp"
+address_offset = 0x20
+TSS = { bits = { lsb = 0, width = 2 }, description = "Source of timestamp", values = { ZERO = 0, INTERNAL = 1, EXTERNAL = { value = 2, description = "Counter of TIM3" } } }
+TCP = { bits = { lsb = 16, width = 4 }, description = "Divider of timestamp and timeout counters - 1" }
+
+[TSCV]
+description = "Timestamp, writing resets it"
+address_offset = 0x24
+TSC = { bits = { lsb = 0, width = 16 }, description = "Counter in bit times" }
+
+[TOCC]
+description = "Configuration of timeout"
+address_offset = 0x28
+reset_value = 0xFFFF0000
+original = [{ svd = ["STM32H743"], reset_value = 0 }]
+ETOC = { bits = { lsb = 0 }, description = "Enable" }
+TOS = { bits = { lsb = 1, width = 2 }, description = "What controls the counter", values = { CONTINUOUS = 0, TX_EVENT_FIFO = 1, RX_FIFO0 = 2, RX_FIFO1 = 3 } }
+TOP = { bits = { lsb = 16, width = 16 }, description = "Start value of counter" }
+
+[TOCV]
+description = "Timeout, writing starts it again"
+address_offset = 0x2C
+reset_value = 0x0000FFFF
+original = [{ svd = ["STM32H743"], reset_value = 0 }]
+TOC = { bits = { lsb = 0, width = 16 }, description = "Counter in bit times, runs down" }
+
+[ECR]
+description = "Counters of errors, reading clears CEL"
+address_offset = 0x40
+access = "read-only"
+read_action = "modify"
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+TEC = { bits = { lsb = 0, width = 8 }, description = "Transmit errors" }
+REC = { bits = { lsb = 8, width = 7 }, description = "Receive errors", original = [{ svd = ["STM32H743"], name = "TREC" }] }
+RP = { bits = { lsb = 15 }, description = "Receive errors reached 128" }
+CEL = { bits = { lsb = 16, width = 8 }, description = "All protocol errors, cleared by reading" }
+
+[PSR]
+description = "Status, reading changes LEC, DLEC, RESI, RBRS, REDL and PXE"
+address_offset = 0x44
+access = "read-only"
+read_action = "modify"
+reset_value = 0x00000707
+original = [{ svd = ["STM32H743"], access = "read-write", reset_value = 0 }]
+LEC = { bits = { lsb = 0, width = 3 }, description = "Last error, reading sets NO_CHANGE", values = { NONE = 0, STUFF = 1, FORM = 2, ACK = 3, BIT1 = 4, BIT0 = 5, CRC = 6, NO_CHANGE = 7 } }
+ACT = { bits = { lsb = 3, width = 2 }, description = "Activity", values = { SYNCHRONIZING = 0, IDLE = 1, RECEIVER = 2, TRANSMITTER = 3 } }
+EP = { bits = { lsb = 5 }, description = "Error passive" }
+EW = { bits = { lsb = 6 }, description = "One of error counters reached 96" }
+BO = { bits = { lsb = 7 }, description = "Bus off" }
+DLEC = { bits = { lsb = 8, width = 3 }, description = "Last error in data phase, reading sets NO_CHANGE", values = { NONE = 0, STUFF = 1, FORM = 2, ACK = 3, BIT1 = 4, BIT0 = 5, CRC = 6, NO_CHANGE = 7 } }
+RESI = { bits = { lsb = 11 }, description = "ESI of last received FD message, cleared by reading" }
+RBRS = { bits = { lsb = 12 }, description = "BRS of last received FD message, cleared by reading" }
+REDL = { bits = { lsb = 13 }, description = "FD message received, cleared by reading" }
+PXE = { bits = { lsb = 14 }, description = "Protocol exception, cleared by reading" }
+TDCV = { bits = { lsb = 16, width = 7 }, description = "Position of secondary sample point" }
+
+[TDCR]
+description = "Compensation of transmitter delay, writable only with CCCR.CCE and CCCR.INIT"
+address_offset = 0x48
+original = [{ svd = ["STM32H743"], access = "read-only" }]
+TDCF = { bits = { lsb = 0, width = 7 }, description = "Filter window" }
+TDCO = { bits = { lsb = 8, width = 7 }, description = "Offset of secondary sample point" }
+
+[IR]
+description = "Flags, cleared by writing 1"
+address_offset = 0x50
+write_action = "oneToClear"
+original = [{ svd = ["STM32H743"], access = "read-only" }]
+RF0N = { bits = { lsb = 0 }, description = "New message in RX FIFO 0" }
+RF0W = { bits = { lsb = 1 }, description = "RX FIFO 0 reached watermark" }
+RF0F = { bits = { lsb = 2 }, description = "RX FIFO 0 is full" }
+RF0L = { bits = { lsb = 3 }, description = "Message for RX FIFO 0 is lost" }
+RF1N = { bits = { lsb = 4 }, description = "New message in RX FIFO 1" }
+RF1W = { bits = { lsb = 5 }, description = "RX FIFO 1 reached watermark" }
+RF1F = { bits = { lsb = 6 }, description = "RX FIFO 1 is full" }
+RF1L = { bits = { lsb = 7 }, description = "Message for RX FIFO 1 is lost" }
+HPM = { bits = { lsb = 8 }, description = "High priority message" }
+TC = { bits = { lsb = 9 }, description = "Transmission completed" }
+TCF = { bits = { lsb = 10 }, description = "Cancellation of transmission finished" }
+TFE = { bits = { lsb = 11 }, description = "TX FIFO is empty", original = [{ svd = ["STM32H743"], name = "TEF" }] }
+TEFN = { bits = { lsb = 12 }, description = "New element in TX event FIFO" }
+TEFW = { bits = { lsb = 13 }, description = "TX event FIFO reached watermark" }
+TEFF = { bits = { lsb = 14 }, description = "TX event FIFO is full" }
+TEFL = { bits = { lsb = 15 }, description = "Element of TX event FIFO is lost" }
+TSW = { bits = { lsb = 16 }, description = "Timestamp overflow" }
+MRAF = { bits = { lsb = 17 }, description = "Failed access to message RAM" }
+TOO = { bits = { lsb = 18 }, description = "Timeout" }
+DRX = { bits = { lsb = 19 }, description = "Message in dedicated RX buffer" }
+ELO = { bits = { lsb = 22 }, description = "Overflow of ECR.CEL" }
+EP = { bits = { lsb = 23 }, description = "Error passive changed" }
+EW = { bits = { lsb = 24 }, description = "Error warning changed" }
+BO = { bits = { lsb = 25 }, description = "Bus off changed" }
+WDI = { bits = { lsb = 26 }, description = "Watchdog of message RAM" }
+PEA = { bits = { lsb = 27 }, description = "Protocol error in arbitration phase" }
+PED = { bits = { lsb = 28 }, description = "Protocol error in data phase" }
+ARA = { bits = { lsb = 29 }, description = "Access to reserved address" }
+
+[IE]
+description = "Interrupts by flags in IR"
+address_offset = 0x54
+# RM0433 56.5.16: bits 20 and 21 are reserved
+original = [{ svd = ["STM32H743"], access = "read-only", extra = ["IE.BECE", "IE.BEUE"] }]
+RF0NE = { bits = { lsb = 0 }, description = "Interrupt by RF0N" }
+RF0WE = { bits = { lsb = 1 }, description = "Interrupt by RF0W" }
+RF0FE = { bits = { lsb = 2 }, description = "Interrupt by RF0F" }
+RF0LE = { bits = { lsb = 3 }, description = "Interrupt by RF0L" }
+RF1NE = { bits = { lsb = 4 }, description = "Interrupt by RF1N" }
+RF1WE = { bits = { lsb = 5 }, description = "Interrupt by RF1W" }
+RF1FE = { bits = { lsb = 6 }, description = "Interrupt by RF1F" }
+RF1LE = { bits = { lsb = 7 }, description = "Interrupt by RF1L" }
+HPME = { bits = { lsb = 8 }, description = "Interrupt by HPM" }
+TCE = { bits = { lsb = 9 }, description = "Interrupt by TC" }
+TCFE = { bits = { lsb = 10 }, description = "Interrupt by TCF" }
+TFEE = { bits = { lsb = 11 }, description = "Interrupt by TFE", original = [{ svd = ["STM32H743"], name = "TEFE" }] }
+TEFNE = { bits = { lsb = 12 }, description = "Interrupt by TEFN" }
+TEFWE = { bits = { lsb = 13 }, description = "Interrupt by TEFW" }
+TEFFE = { bits = { lsb = 14 }, description = "Interrupt by TEFF" }
+TEFLE = { bits = { lsb = 15 }, description = "Interrupt by TEFL" }
+TSWE = { bits = { lsb = 16 }, description = "Interrupt by TSW" }
+MRAFE = { bits = { lsb = 17 }, description = "Interrupt by MRAF" }
+TOOE = { bits = { lsb = 18 }, description = "Interrupt by TOO" }
+DRXE = { bits = { lsb = 19 }, description = "Interrupt by DRX" }
+ELOE = { bits = { lsb = 22 }, description = "Interrupt by ELO" }
+EPE = { bits = { lsb = 23 }, description = "Interrupt by EP" }
+EWE = { bits = { lsb = 24 }, description = "Interrupt by EW" }
+BOE = { bits = { lsb = 25 }, description = "Interrupt by BO" }
+WDIE = { bits = { lsb = 26 }, description = "Interrupt by WDI" }
+PEAE = { bits = { lsb = 27 }, description = "Interrupt by PEA" }
+PEDE = { bits = { lsb = 28 }, description = "Interrupt by PED" }
+ARAE = { bits = { lsb = 29 }, description = "Interrupt by ARA" }
+
+[ILS]
+description = "Number of interrupt line (0 or 1) for each flag in IR"
+address_offset = 0x58
+# RM0433 56.5.17: bits 20 and 21 are reserved
+original = [{ svd = ["STM32H743"], access = "read-only", extra = ["ILS.BECL", "ILS.BEUL"] }]
+RF0NL = { bits = { lsb = 0 }, description = "Line of RF0N" }
+RF0WL = { bits = { lsb = 1 }, description = "Line of RF0W" }
+RF0FL = { bits = { lsb = 2 }, description = "Line of RF0F" }
+RF0LL = { bits = { lsb = 3 }, description = "Line of RF0L" }
+RF1NL = { bits = { lsb = 4 }, description = "Line of RF1N" }
+RF1WL = { bits = { lsb = 5 }, description = "Line of RF1W" }
+RF1FL = { bits = { lsb = 6 }, description = "Line of RF1F" }
+RF1LL = { bits = { lsb = 7 }, description = "Line of RF1L" }
+HPML = { bits = { lsb = 8 }, description = "Line of HPM" }
+TCL = { bits = { lsb = 9 }, description = "Line of TC" }
+TCFL = { bits = { lsb = 10 }, description = "Line of TCF" }
+TFEL = { bits = { lsb = 11 }, description = "Line of TFE", original = [{ svd = ["STM32H743"], name = "TEFL" }] }
+TEFNL = { bits = { lsb = 12 }, description = "Line of TEFN" }
+TEFWL = { bits = { lsb = 13 }, description = "Line of TEFW" }
+TEFFL = { bits = { lsb = 14 }, description = "Line of TEFF" }
+TEFLL = { bits = { lsb = 15 }, description = "Line of TEFL" }
+TSWL = { bits = { lsb = 16 }, description = "Line of TSW" }
+MRAFL = { bits = { lsb = 17 }, description = "Line of MRAF" }
+TOOL = { bits = { lsb = 18 }, description = "Line of TOO" }
+DRXL = { bits = { lsb = 19 }, description = "Line of DRX" }
+ELOL = { bits = { lsb = 22 }, description = "Line of ELO" }
+EPL = { bits = { lsb = 23 }, description = "Line of EP" }
+EWL = { bits = { lsb = 24 }, description = "Line of EW" }
+BOL = { bits = { lsb = 25 }, description = "Line of BO" }
+WDIL = { bits = { lsb = 26 }, description = "Line of WDI" }
+PEAL = { bits = { lsb = 27 }, description = "Line of PEA" }
+PEDL = { bits = { lsb = 28 }, description = "Line of PED" }
+ARAL = { bits = { lsb = 29 }, description = "Line of ARA" }
+
+[ILE]
+description = "Enable interrupt lines"
+address_offset = 0x5C
+EINT = { bits = { lsb = 0, count = 2 }, description = "Enable the line" }
+
+[GFC]
+description = "Global filter, writable only with CCCR.CCE and CCCR.INIT"
+address_offset = 0x80
+RRFE = { bits = { lsb = 0 }, description = "Reject remote frames with extended ID" }
+RRFS = { bits = { lsb = 1 }, description = "Reject remote frames with standard ID" }
+ANFE = { bits = { lsb = 2, width = 2 }, description = "Frames with extended ID which don't match any filter", values = { RX_FIFO0 = 0, RX_FIFO1 = 1, REJECT = 2 } }
+ANFS = { bits = { lsb = 4, width = 2 }, description = "Frames with standard ID which don't match any filter", values = { RX_FIFO0 = 0, RX_FIFO1 = 1, REJECT = 2 } }
+
+[SIDFC]
+description = "Filters of standard ID, writable only with CCCR.CCE and CCCR.INIT"
+address_offset = 0x84
+FLSSA = { bits = { lsb = 2, width = 14 }, description = "Address in message RAM, in words" }
+LSS = { bits = { lsb = 16, width = 8 }, description = "Number of filters, at most 128" }
+
+[XIDFC]
+description = "Filters of extended ID, writable only with CCCR.CCE and CCCR.INIT"
+address_offset = 0x88
+FLESA = { bits = { lsb = 2, width = 14 }, description = "Address in message RAM, in words" }
+# the manual has 8 bits, copied from SIDFC, but there are only 64 filters and the
+# MCU has 7 bits (trial write), as CMSIS header
+LSE = { bits = { lsb = 16, width = 7 }, description = "Number of filters, at most 64", original = [{ svd = ["STM32H743"], width = 8 }, { ref = "RM0433 56.5.21", width = 8 }] }
+
+[XIDAM]
+description = "Mask of extended ID, writable only with CCCR.CCE and CCCR.INIT"
+address_offset = 0x90
+reset_value = 0x1FFFFFFF
+original = [{ svd = ["STM32H743"], reset_value = 0 }]
+EIDM = { bits = { lsb = 0, width = 29 } }
+
+[HPMS]
+description = "Last high priority message"
+address_offset = 0x94
+access = "read-only"
+BIDX = { bits = { lsb = 0, width = 6 }, description = "Index of element in FIFO" }
+MSI = { bits = { lsb = 6, width = 2 }, description = "Where the message is", values = { NONE = 0, OVERRUN = 1, RX_FIFO0 = 2, RX_FIFO1 = 3 } }
+FIDX = { bits = { lsb = 8, width = 7 }, description = "Index of matching filter" }
+FLST = { bits = { lsb = 15 }, description = "Which filters", values = { STANDARD = 0, EXTENDED = 1 } }
+
+[NDAT1]
+description = "New data in RX buffers 0 to 31, cleared by writing 1"
+address_offset = 0x98
+write_action = "oneToClear"
+original = [{ svd = ["STM32H743"], access = "read-only", extra = ["NDAT1.ND*"] }]
+ND = { bits = { lsb = 0, width = 32 }, description = "Bit for each buffer", original = [{ svd = ["STM32H743"], name = "ND0", width = 1 }] }
+
+[NDAT2]
+description = "New data in RX buffers 32 to 63, cleared by writing 1"
+address_offset = 0x9C
+write_action = "oneToClear"
+original = [{ svd = ["STM32H743"], access = "read-only", extra = ["NDAT2.ND*"] }]
+ND = { bits = { lsb = 0, width = 32 }, description = "Bit for each buffer", original = [{ svd = ["STM32H743"], name = "ND32", width = 1 }] }
+
+[RXF0C]
+description = "Configuration of RX FIFO 0, writable only with CCCR.CCE and CCCR.INIT"
+address_offset = 0xA0
+F0SA = { bits = { lsb = 2, width = 14 }, description = "Address in message RAM, in words" }
+F0S = { bits = { lsb = 16, width = 7 }, description = "Number of elements, at most 64", original = [{ svd = ["STM32H743"], width = 8 }] }
+F0WM = { bits = { lsb = 24, width = 7 }, description = "Watermark, 0 is disabled", original = [{ svd = ["STM32H743"], width = 8 }] }
+F0OM = { bits = { lsb = 31 }, description = "What to do when it is full", values = { BLOCKING = 0, OVERWRITE = 1 }, original = [{ svd = ["STM32H743"], missing = true }] }
+
+[RXF0S]
+description = "Status of RX FIFO 0"
+address_offset = 0xA4
+access = "read-only"
+# manual has rw here, but the same register of FIFO 1 is read-only
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+F0FL = { bits = { lsb = 0, width = 7 }, description = "Number of elements in FIFO" }
+F0GI = { bits = { lsb = 8, width = 6 }, description = "Get index", original = [{ svd = ["STM32H743"], name = "F0G" }] }
+F0PI = { bits = { lsb = 16, width = 6 }, description = "Put index", original = [{ svd = ["STM32H743"], name = "F0P" }] }
+F0F = { bits = { lsb = 24 }, description = "FIFO is full" }
+RF0L = { bits = { lsb = 25 }, description = "Message is lost, copy of IR.RF0L" }
+
+[RXF0A]
+description = "Acknowledge of RX FIFO 0"
+address_offset = 0xA8
+F0AI = { bits = { lsb = 0, width = 6 }, description = "Index of the last element read", original = [{ svd = ["STM32H743"], name = "FA01" }] }
+
+[RXBC]
+description = "Configuration of RX buffers, writable only with CCCR.CCE and CCCR.INIT"
+address_offset = 0xAC
+RBSA = { bits = { lsb = 2, width = 14 }, description = "Address in message RAM, in words" }
+
+[RXF1C]
+description = "Configuration of RX FIFO 1, writable only with CCCR.CCE and CCCR.INIT"
+address_offset = 0xB0
+F1SA = { bits = { lsb = 2, width = 14 }, description = "Address in message RAM, in words" }
+F1S = { bits = { lsb = 16, width = 7 }, description = "Number of elements, at most 64" }
+F1WM = { bits = { lsb = 24, width = 7 }, description = "Watermark, 0 is disabled" }
+F1OM = { bits = { lsb = 31 }, description = "What to do when it is full", values = { BLOCKING = 0, OVERWRITE = 1 }, original = [{ svd = ["STM32H743"], missing = true }] }
+
+[RXF1S]
+description = "Status of RX FIFO 1"
+address_offset = 0xB4
+access = "read-only"
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+F1FL = { bits = { lsb = 0, width = 7 }, description = "Number of elements in FIFO" }
+F1GI = { bits = { lsb = 8, width = 6 }, description = "Get index", original = [{ svd = ["STM32H743"], width = 7 }] }
+F1PI = { bits = { lsb = 16, width = 6 }, description = "Put index", original = [{ svd = ["STM32H743"], width = 7 }] }
+F1F = { bits = { lsb = 24 }, description = "FIFO is full" }
+RF1L = { bits = { lsb = 25 }, description = "Message is lost, copy of IR.RF1L" }
+DMS = { bits = { lsb = 30, width = 2 }, description = "Received debug messages", values = { IDLE = 0, A = 1, AB = 2, ABC = 3 } }
+
+[RXF1A]
+description = "Acknowledge of RX FIFO 1"
+address_offset = 0xB8
+F1AI = { bits = { lsb = 0, width = 6 }, description = "Index of the last element read" }
+
+[RXESC]
+description = "Size of data in received elements, writable only with CCCR.CCE and CCCR.INIT"
+address_offset = 0xBC
+F0DS = { bits = { lsb = 0, width = 3 }, description = "RX FIFO 0", values = { BYTES8 = 0, BYTES12 = 1, BYTES16 = 2, BYTES20 = 3, BYTES24 = 4, BYTES32 = 5, BYTES48 = 6, BYTES64 = 7 } }
+F1DS = { bits = { lsb = 4, width = 3 }, description = "RX FIFO 1", values = { BYTES8 = 0, BYTES12 = 1, BYTES16 = 2, BYTES20 = 3, BYTES24 = 4, BYTES32 = 5, BYTES48 = 6, BYTES64 = 7 } }
+RBDS = { bits = { lsb = 8, width = 3 }, description = "RX buffers", values = { BYTES8 = 0, BYTES12 = 1, BYTES16 = 2, BYTES20 = 3, BYTES24 = 4, BYTES32 = 5, BYTES48 = 6, BYTES64 = 7 } }
+
+[TXBC]
+description = "Configuration of TX buffers, writable only with CCCR.CCE and CCCR.INIT"
+address_offset = 0xC0
+TBSA = { bits = { lsb = 2, width = 14 }, description = "Address in message RAM, in words" }
+NDTB = { bits = { lsb = 16, width = 6 }, description = "Number of dedicated buffers, at most 32" }
+TFQS = { bits = { lsb = 24, width = 6 }, description = "Size of FIFO or queue, at most 32" }
+TFQM = { bits = { lsb = 30 }, description = "Mode", values = { FIFO = 0, QUEUE = 1 } }
+
+[TXFQS]
+description = "Status of TX FIFO or queue"
+address_offset = 0xC4
+access = "read-only"
+TFFL = { bits = { lsb = 0, width = 6 }, description = "Number of free elements in FIFO" }
+TFGI = { bits = { lsb = 8, width = 5 }, description = "Get index of FIFO" }
+TFQPI = { bits = { lsb = 16, width = 5 }, description = "Put index" }
+TFQF = { bits = { lsb = 21 }, description = "FIFO or queue is full" }
+
+[TXESC]
+description = "Size of data in transmitted elements, writable only with CCCR.CCE and CCCR.INIT"
+address_offset = 0xC8
+TBDS = { bits = { lsb = 0, width = 3 }, description = "TX buffers", values = { BYTES8 = 0, BYTES12 = 1, BYTES16 = 2, BYTES20 = 3, BYTES24 = 4, BYTES32 = 5, BYTES48 = 6, BYTES64 = 7 } }
+
+[TXBRP]
+description = "Pending requests for transmission"
+address_offset = 0xCC
+access = "read-only"
+TRP = { bits = { lsb = 0, width = 32 }, description = "Bit for each buffer" }
+
+[TXBAR]
+description = "Requests for transmission"
+address_offset = 0xD0
+write_action = "oneToSet"
+AR = { bits = { lsb = 0, width = 32 }, description = "Bit for each buffer, writing 0 has no effect" }
+
+[TXBCR]
+description = "Requests for cancellation of transmission"
+address_offset = 0xD4
+write_action = "oneToSet"
+CR = { bits = { lsb = 0, width = 32 }, description = "Bit for each buffer, writing 0 has no effect" }
+
+[TXBTO]
+description = "Transmitted buffers"
+address_offset = 0xD8
+access = "read-only"
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+TO = { bits = { lsb = 0, width = 32 }, description = "Bit for each buffer" }
+
+[TXBCF]
+description = "Cancelled buffers"
+address_offset = 0xDC
+access = "read-only"
+CF = { bits = { lsb = 0, width = 32 }, description = "Bit for each buffer" }
+
+[TXBTIE]
+description = "Interrupt IR.TC of each buffer"
+address_offset = 0xE0
+TIE = { bits = { lsb = 0, width = 32 }, description = "Bit for each buffer" }
+
+[TXBCIE]
+description = "Interrupt IR.TCF of each buffer"
+address_offset = 0xE4
+CFIE = { bits = { lsb = 0, width = 32 }, description = "Bit for each buffer", original = [{ svd = ["STM32H743"], name = "CF" }] }
+
+[TXEFC]
+description = "Configuration of TX event FIFO, writable only with CCCR.CCE and CCCR.INIT"
+address_offset = 0xF0
+EFSA = { bits = { lsb = 2, width = 14 }, description = "Address in message RAM, in words" }
+EFS = { bits = { lsb = 16, width = 6 }, description = "Number of elements, at most 32" }
+EFWM = { bits = { lsb = 24, width = 6 }, description = "Watermark, 0 is disabled" }
+
+[TXEFS]
+description = "Status of TX event FIFO"
+address_offset = 0xF4
+access = "read-only"
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+EFFL = { bits = { lsb = 0, width = 6 }, description = "Number of elements in FIFO" }
+EFGI = { bits = { lsb = 8, width = 5 }, description = "Get index" }
+EFPI = { bits = { lsb = 16, width = 5 }, description = "Put index" }
+EFF = { bits = { lsb = 24 }, description = "FIFO is full" }
+TEFL = { bits = { lsb = 25 }, description = "Element is lost, copy of IR.TEFL" }
+
+[TXEFA]
+description = "Acknowledge of TX event FIFO"
+address_offset = 0xF8
+EFAI = { bits = { lsb = 0, width = 5 }, description = "Index of the last element read" }
+
+[TTTMC]
+description = "Trigger memory, writable only with CCCR.CCE and CCCR.INIT"
+address_offset = 0x100
+feature = "tt"
+TMSA = { bits = { lsb = 2, width = 14 }, description = "Address in message RAM, in words" }
+TME = { bits = { lsb = 16, width = 7 }, description = "Number of elements, at most 64" }
+
+[TTRMC]
+description = "Reference message, writable only with CCCR.CCE and CCCR.INIT"
+address_offset = 0x104
+feature = "tt"
+RID = { bits = { lsb = 0, width = 29 }, description = "ID" }
+XTD = { bits = { lsb = 30 }, description = "Length of ID", values = { STANDARD = 0, EXTENDED = 1 } }
+RMPS = { bits = { lsb = 31 }, description = "Additional payload from TX buffer 0" }
+
+[TTOCF]
+description = "Configuration of TT operation, writable only with CCCR.CCE and CCCR.INIT"
+address_offset = 0x108
+feature = "tt"
+reset_value = 0x00010000
+original = [{ svd = ["STM32H743"], reset_value = 0 }]
+OM = { bits = { lsb = 0, width = 2 }, description = "Operation mode", values = { EVENT = 0, LEVEL1 = 1, LEVEL2 = 2, LEVEL0 = 3 } }
+GEN = { bits = { lsb = 3 }, description = "Gaps, synchronized by external event" }
+TM = { bits = { lsb = 4 }, description = "Potential time master" }
+LDSDL = { bits = { lsb = 5, width = 3 }, description = "Limit of synchronization deviation, 2 ^ (LDSDL + 5)" }
+IRTO = { bits = { lsb = 8, width = 7 }, description = "Initial offset of reference trigger" }
+EECS = { bits = { lsb = 15 }, description = "External clock synchronization" }
+AWL = { bits = { lsb = 16, width = 8 }, description = "Limit of application watchdog in 256 NTU, 0 is disabled" }
+EGTF = { bits = { lsb = 24 }, description = "Global time filtering" }
+ECC = { bits = { lsb = 25 }, description = "Automatic clock calibration" }
+EVTP = { bits = { lsb = 26 }, description = "Edge of event trigger", values = { RISING = 0, FALLING = 1 } }
+
+[TTMLM]
+description = "Limits of matrix, writable only with CCCR.CCE and CCCR.INIT"
+address_offset = 0x10C
+feature = "tt"
+CCM = { bits = { lsb = 0, width = 6 }, description = "Number of basic cycles in matrix cycle - 1, power of 2" }
+CSS = { bits = { lsb = 6, width = 2 }, description = "Sync pulse", values = { NONE = 0, BASIC_CYCLE = 1, MATRIX_CYCLE = 2 } }
+TXEW = { bits = { lsb = 8, width = 4 }, description = "TX enable window - 1" }
+ENTT = { bits = { lsb = 16, width = 12 }, description = "Expected number of TX triggers" }
+
+[TURCF]
+description = "Time unit ratio, writable only with CCCR.CCE and CCCR.INIT"
+address_offset = 0x110
+feature = "tt"
+# measured, also the text of RM0433 56.6.5 says that DC is 0x1000 after reset
+reset_value = 0x10000000
+original = [{ svd = ["STM32H743"], ref = "RM0433 56.6.5", reset_value = 0 }]
+NCL = { bits = { lsb = 0, width = 16 }, description = "Numerator, bit 16 is always 1" }
+DC = { bits = { lsb = 16, width = 14 }, description = "Denominator, can't be 0" }
+ELT = { bits = { lsb = 31 }, description = "Enable local time" }
+
+[TTOCN]
+description = "Control of TT operation"
+address_offset = 0x114
+feature = "tt"
+SGT = { bits = { lsb = 0 }, description = "Set global time, cleared by hardware" }
+ECS = { bits = { lsb = 1 }, description = "Synchronize external clock, cleared by hardware" }
+SWP = { bits = { lsb = 2 }, description = "Edge of stop watch", values = { RISING = 0, FALLING = 1 } }
+SWS = { bits = { lsb = 3, width = 2 }, description = "Time captured by stop watch", values = { DISABLED = 0, CYCLE = 1, LOCAL = 2, GLOBAL = 3 } }
+RTIE = { bits = { lsb = 5 }, description = "Pulse by register time mark" }
+TMC = { bits = { lsb = 6, width = 2 }, description = "Time compared with register time mark", values = { DISABLED = 0, CYCLE = 1, LOCAL = 2, GLOBAL = 3 } }
+TTIE = { bits = { lsb = 8 }, description = "Pulse by trigger time mark" }
+GCS = { bits = { lsb = 9 }, description = "Gap is controlled by event trigger" }
+FGP = { bits = { lsb = 10 }, description = "Finish gap, cleared by reference message" }
+TMG = { bits = { lsb = 11 }, description = "Gap is finished by register time mark" }
+NIG = { bits = { lsb = 12 }, description = "Next is gap, cleared by reference message" }
+ESCN = { bits = { lsb = 13 }, description = "Synchronization to external time schedule" }
+LCKC = { bits = { lsb = 15 }, access = "read-only", description = "Register is locked, last write is being synchronized", original = [{ svd = ["STM32H743"], access = "read-write" }] }
+
+[TTGTP]
+description = "Preset of global time"
+address_offset = 0x118
+feature = "tt"
+original = [{ svd = ["STM32H743"], name = "CAN_TTGTP" }]
+TP = { bits = { lsb = 0, width = 16 }, description = "Signed change of master reference mark", original = [{ svd = ["STM32H743"], name = "NCL" }] }
+CTP = { bits = { lsb = 16, width = 16 }, description = "Cycle time expected at event trigger" }
+
+[TTTMK]
+description = "Register time mark"
+address_offset = 0x11C
+feature = "tt"
+TM = { bits = { lsb = 0, width = 16 }, description = "Time mark" }
+TICC = { bits = { lsb = 16, width = 7 }, description = "Cycles where it is valid" }
+LCKM = { bits = { lsb = 31 }, access = "read-only", description = "Register is locked, last write is being synchronized", original = [{ svd = ["STM32H743"], access = "read-write" }] }
+
+[TTIR]
+description = "Flags of TT operation, cleared by writing 1"
+address_offset = 0x120
+write_action = "oneToClear"
+feature = "tt"
+SBC = { bits = { lsb = 0 }, description = "Start of basic cycle" }
+SMC = { bits = { lsb = 1 }, description = "Start of matrix cycle" }
+CSM = { bits = { lsb = 2 }, description = "Synchronization mode changed" }
+SOG = { bits = { lsb = 3 }, description = "Start of gap" }
+RTMI = { bits = { lsb = 4 }, description = "Register time mark" }
+TTMI = { bits = { lsb = 5 }, description = "Trigger time mark" }
+SWE = { bits = { lsb = 6 }, description = "Stop watch" }
+GTW = { bits = { lsb = 7 }, description = "Overflow of global time" }
+GTD = { bits = { lsb = 8 }, description = "Discontinuity of global time" }
+GTE = { bits = { lsb = 9 }, description = "Error of global time" }
+TXU = { bits = { lsb = 10 }, description = "Less TX triggers than expected" }
+TXO = { bits = { lsb = 11 }, description = "More TX triggers than expected" }
+SE1 = { bits = { lsb = 12 }, description = "Scheduling error 1" }
+SE2 = { bits = { lsb = 13 }, description = "Scheduling error 2" }
+ELC = { bits = { lsb = 14 }, description = "Error level changed" }
+IWTG = { bits = { lsb = 15 }, description = "Initialization watch trigger" }
+WT = { bits = { lsb = 16 }, description = "Watch trigger, reference message is missing" }
+AW = { bits = { lsb = 17 }, description = "Application watchdog" }
+CER = { bits = { lsb = 18 }, description = "Error in trigger list" }
+
+[TTIE]
+description = "Interrupts by flags in TTIR"
+address_offset = 0x124
+feature = "tt"
+SBCE = { bits = { lsb = 0 }, description = "Interrupt by SBC" }
+SMCE = { bits = { lsb = 1 }, description = "Interrupt by SMC" }
+CSME = { bits = { lsb = 2 }, description = "Interrupt by CSM" }
+SOGE = { bits = { lsb = 3 }, description = "Interrupt by SOG" }
+RTMIE = { bits = { lsb = 4 }, description = "Interrupt by RTMI" }
+TTMIE = { bits = { lsb = 5 }, description = "Interrupt by TTMI" }
+SWEE = { bits = { lsb = 6 }, description = "Interrupt by SWE" }
+GTWE = { bits = { lsb = 7 }, description = "Interrupt by GTW" }
+GTDE = { bits = { lsb = 8 }, description = "Interrupt by GTD" }
+GTEE = { bits = { lsb = 9 }, description = "Interrupt by GTE" }
+TXUE = { bits = { lsb = 10 }, description = "Interrupt by TXU" }
+TXOE = { bits = { lsb = 11 }, description = "Interrupt by TXO" }
+SE1E = { bits = { lsb = 12 }, description = "Interrupt by SE1" }
+SE2E = { bits = { lsb = 13 }, description = "Interrupt by SE2" }
+ELCE = { bits = { lsb = 14 }, description = "Interrupt by ELC" }
+IWTE = { bits = { lsb = 15 }, description = "Interrupt by IWTG", original = [{ svd = ["STM32H743"], name = "IWTGE" }] }
+WTE = { bits = { lsb = 16 }, description = "Interrupt by WT" }
+AWE = { bits = { lsb = 17 }, description = "Interrupt by AW" }
+CERE = { bits = { lsb = 18 }, description = "Interrupt by CER" }
+
+[TTILS]
+description = "Number of interrupt line (0 or 1) for each flag in TTIR"
+address_offset = 0x128
+feature = "tt"
+SBCL = { bits = { lsb = 0 }, description = "Line of SBC" }
+SMCL = { bits = { lsb = 1 }, description = "Line of SMC" }
+CSML = { bits = { lsb = 2 }, description = "Line of CSM" }
+SOGL = { bits = { lsb = 3 }, description = "Line of SOG" }
+RTMIL = { bits = { lsb = 4 }, description = "Line of RTMI" }
+TTMIL = { bits = { lsb = 5 }, description = "Line of TTMI" }
+SWEL = { bits = { lsb = 6 }, description = "Line of SWE" }
+GTWL = { bits = { lsb = 7 }, description = "Line of GTW" }
+GTDL = { bits = { lsb = 8 }, description = "Line of GTD" }
+GTEL = { bits = { lsb = 9 }, description = "Line of GTE" }
+TXUL = { bits = { lsb = 10 }, description = "Line of TXU" }
+TXOL = { bits = { lsb = 11 }, description = "Line of TXO" }
+SE1L = { bits = { lsb = 12 }, description = "Line of SE1" }
+SE2L = { bits = { lsb = 13 }, description = "Line of SE2" }
+ELCL = { bits = { lsb = 14 }, description = "Line of ELC" }
+IWTL = { bits = { lsb = 15 }, description = "Line of IWTG", original = [{ svd = ["STM32H743"], name = "IWTGL" }] }
+WTL = { bits = { lsb = 16 }, description = "Line of WT" }
+AWL = { bits = { lsb = 17 }, description = "Line of AW" }
+CERL = { bits = { lsb = 18 }, description = "Line of CER" }
+
+[TTOST]
+description = "Status of TT operation"
+address_offset = 0x12C
+feature = "tt"
+access = "read-only"
+reset_value = 0x00000080
+original = [{ svd = ["STM32H743"], access = "read-write", reset_value = 0 }]
+EL = { bits = { lsb = 0, width = 2 }, description = "Error level", values = { NONE = 0, WARNING = 1, ERROR = 2, SEVERE = 3 } }
+MS = { bits = { lsb = 2, width = 2 }, description = "Master state", values = { OFF = 0, SLAVE = 1, BACKUP_MASTER = 2, MASTER = 3 } }
+SYS = { bits = { lsb = 4, width = 2 }, description = "Synchronization state", values = { OUT = 0, SYNCHRONIZING = 1, IN_GAP = 2, IN_SCHEDULE = 3 } }
+QGTP = { bits = { lsb = 6 }, description = "Global time is in phase with master", original = [{ svd = ["STM32H743"], name = "GTP" }] }
+QCS = { bits = { lsb = 7 }, description = "Clock speed is synchronized to master" }
+RTO = { bits = { lsb = 8, width = 8 }, description = "Offset of reference trigger" }
+WGTD = { bits = { lsb = 22 }, description = "Waits for preset of global time" }
+GFI = { bits = { lsb = 23 }, description = "Gap finished" }
+TMP = { bits = { lsb = 24, width = 3 }, description = "Priority of time master" }
+GSI = { bits = { lsb = 27 }, description = "Gap started" }
+WFE = { bits = { lsb = 28 }, description = "Gap is announced" }
+AWE = { bits = { lsb = 29 }, description = "Application watchdog was not served" }
+WECS = { bits = { lsb = 30 }, description = "Waits for external clock synchronization" }
+SPL = { bits = { lsb = 31 }, description = "Phase is inside of range" }
+
+[TURNA]
+description = "Actual numerator of time unit ratio"
+address_offset = 0x130
+feature = "tt"
+access = "read-only"
+# measured, bit 16 of numerator is always 1 (RM0433 56.6.5)
+reset_value = 0x00010000
+original = [{ svd = ["STM32H743"], ref = "RM0433 56.6.13", reset_value = 0 }]
+NAV = { bits = { lsb = 0, width = 18 } }
+
+[TTLGT]
+description = "Local and global time"
+address_offset = 0x134
+feature = "tt"
+access = "read-only"
+LT = { bits = { lsb = 0, width = 16 }, description = "Local time" }
+GT = { bits = { lsb = 16, width = 16 }, description = "Global time" }
+
+[TTCTC]
+description = "Cycle time and count"
+address_offset = 0x138
+feature = "tt"
+access = "read-only"
+reset_value = 0x003F0000
+original = [{ svd = ["STM32H743"], reset_value = 0 }]
+CT = { bits = { lsb = 0, width = 16 }, description = "Cycle time" }
+CC = { bits = { lsb = 16, width = 6 }, description = "Cycle count" }
+
+[TTCPT]
+description = "Values captured by stop watch"
+address_offset = 0x13C
+feature = "tt"
+access = "read-only"
+CCV = { bits = { lsb = 0, width = 6 }, description = "Cycle count", original = [{ svd = ["STM32H743"], name = "CT" }] }
+SWV = { bits = { lsb = 16, width = 16 }, description = "Time selected by TTOCN.SWS" }
+
+[TTCSM]
+description = "Cycle sync mark"
+address_offset = 0x140
+feature = "tt"
+access = "read-only"
+CSM = { bits = { lsb = 0, width = 16 }, description = "Cycle time" }
+
+[TTTS]
+description = "Selection of triggers"
+address_offset = 0x300
+feature = "tt"
+SWTDEL = { bits = { lsb = 0, width = 2 }, description = "Input of stop watch" }
+EVTSEL = { bits = { lsb = 4, width = 2 }, description = "Input of event trigger" }

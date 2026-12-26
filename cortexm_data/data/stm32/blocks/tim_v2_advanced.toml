@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# see tim_v2.
+#
+# The same as tim_v2, with break inputs, complementary outputs and channels 5
+# and 6. Repetition counter has 16 bits.
+
+include = ["tim_v2"]
+description = "Timer, advanced"
+
+[variants]
+h743 = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "break2", "af", "tisel"]
+
+[RCR.REP]
+bits = { width = 16 }
+original = [{ svd = ["STM32H743"], width = 8 }]
+
+[DMAR.DMAB]
+bits = { width = 32 }
+original = [{ svd = ["STM32H743"], width = 16 }]
+
+[AF1]
+reset_value = 0x00000001

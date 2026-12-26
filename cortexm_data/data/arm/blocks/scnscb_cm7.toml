@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm7.h of CMSIS 6.4.0 of ARM (Apache-2.0), changed: bits and
+# reset values by DDI0489F, identification registers added, descriptions are ours.
+#
+# Beginning and end of the system control space (SCS), in the middle are all other
+# peripherals of the core.
+
+include = ["coresight_id"]
+description = "System control registers which are not in SCB"
+ref = "DDI0489F 3.2"
+
+# DISMCYCINT (bit 0) is only there, it is reserved in all manuals
+[[original]]
+header = ["core_cm7"]
+missing = ["PIDR?", "CIDR?", "ACTLR.DISCRITAXIRUW", "ACTLR.DISFPUISSOPT"]
+extra = ["ACTLR.DISMCYCINT"]
+
+[variants]
+cm7 = []
+
+[ICTR]
+description = "Number of interrupts"
+address_offset = 0x004
+access = "read-only"
+ref = "DDI0489F 7.3.1"
+# selected by the vendor
+reset_mask = 0xFFFFFFF0
+INTLINESNUM = { bits = { lsb = 0, width = 4 }, description = "Number of interrupts / 32 - 1, rounded up" }
+
+# PM0253 has only DISFOLD, FPEXCODIS, DISRAMODE and DISITMATBFLUSH
+[ACTLR]
+description = "Auxiliary control, disables parts of the core"
+address_offset = 0x008
+ref = "DDI0489F 3.3.1"
+# DISITMATBFLUSH is always 1, STM32H743 has this value, too
+reset_value = 0x00001000
+original = [{ ref = "DDI0489F 3.2", reset_value = 0x00000000 }]
+DISFOLD = { bits = { lsb = 2 }, description = "Disable dual issue of instructions" }
+FPEXCODIS = { bits = { lsb = 10 }, description = "Disable outputs of FPU exceptions" }
+DISRAMODE = { bits = { lsb = 11 }, description = "Disable dynamic read allocation" }
+DISITMATBFLUSH = { bits = { lsb = 12 }, access = "read-only", description = "Flush of trace from ITM and DWT is disabled, always 1" }
+DISBTACREAD = { bits = { lsb = 13 }, description = "Don't use the branch target cache, only static prediction" }
+DISBTACALLOC = { bits = { lsb = 14 }, description = "Don't allocate new entries in the branch target cache" }
+DISCRITAXIRUR = { bits = { lsb = 15 }, description = "Critical reads wait for other reads at AXI" }
+DISDI = { bits = { lsb = 16, width = 5 }, description = "Disable dual issue with this instruction in channel 0: direct branch, indirect branch, load to PC, integer MAC and MUL, VFP" }
+DISISSCH1 = { bits = { lsb = 21, width = 5 }, description = "Disable issue of this instruction in channel 1, the same instructions as in DISDI" }
+DISDYNADD = { bits = { lsb = 26 }, description = "Do all additions and subtractions in EX2" }
+DISCRITAXIRUW = { bits = { lsb = 27 }, description = "Critical reads wait for writes at AXI" }
+DISFPUISSOPT = { bits = { lsb = 28 }, description = "0 is normal operation, the manual doesn't say more" }
+
+# 0 without FPU
+[PIDR0]
+reset_value = 0x0000000C

@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm7.h of CMSIS 6.4.0 of ARM (Apache-2.0), changed: bits and
+# reset values by DDI0489F, descriptions are ours.
+#
+# It exists only with ECC of caches. Names of fields are from core_cm7.h, the
+# manual has only descriptions there.
+#
+# Smaller caches don't have the highest bits of INDEX, with 16 KB they are 11:4 in
+# IEBR and 11:5 in DEBR. Only power on clears these registers.
+
+description = "Errors found by ECC of caches"
+ref = "DDI0489F 3.3.10"
+
+# It has the same bits for both caches, but the data cache has 4 ways and its
+# location is with words, not double words
+[[original]]
+header = ["core_cm7"]
+[original.bits]
+"DEBR?.LDO" = { width = 2 }
+"DEBR?.INDEX" = { lsb = 4, width = 10 }
+"DEBR?.WAY" = { width = 1 }
+
+[variants]
+cm7 = []
+
+[IEBR]
+description = "Error in the instruction cache"
+address_offset = 0x00
+count = 2
+# others are unknown after power on
+reset_mask = 0xC0000003
+VALID = { bits = { lsb = 0 }, description = "Record is valid" }
+LOCK = { bits = { lsb = 1 }, description = "Record is locked by software, hardware can't change it" }
+LDO = { bits = { lsb = 2, width = 2 }, description = "Double word in the line" }
+INDEX = { bits = { lsb = 4, width = 10 }, description = "Index of the line" }
+WAY = { bits = { lsb = 14 }, description = "Way of the cache" }
+RAMBANK = { bits = { lsb = 16 }, description = "RAM with the error", values = { TAG = 0, DATA = 1 } }
+TYPE = { bits = { lsb = 17 }, description = "Type of the error", values = { CORRECTABLE = 0, UNCORRECTABLE = 1 } }
+USER = { bits = { lsb = 30, width = 2 }, description = "Free bits for software, cleared by a new record" }
+
+[DEBR]
+description = "Error in the data cache"
+address_offset = 0x08
+count = 2
+ref = "DDI0489F 3.3.11"
+# others are unknown after power on
+reset_mask = 0xC0000003
+VALID = { bits = { lsb = 0 }, description = "Record is valid" }
+LOCK = { bits = { lsb = 1 }, description = "Record is locked by software, hardware can't change it" }
+LDO = { bits = { lsb = 2, width = 3 }, description = "Word in the line" }
+INDEX = { bits = { lsb = 5, width = 9 }, description = "Index of the line" }
+WAY = { bits = { lsb = 14, width = 2 }, description = "Way of the cache" }
+RAMBANK = { bits = { lsb = 16 }, description = "RAM with the error", values = { TAG = 0, DATA = 1 } }
+TYPE = { bits = { lsb = 17 }, description = "Type of the error", values = { CORRECTABLE = 0, UNCORRECTABLE = 1 } }
+USER = { bits = { lsb = 30, width = 2 }, description = "Free bits for software, cleared by a new record" }

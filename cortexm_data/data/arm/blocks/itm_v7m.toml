@@ -1,0 +1,88 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm7.h of CMSIS 6.4.0 of ARM (Apache-2.0), changed: names and
+# bits by RM0433, reset values added, descriptions are ours.
+#
+# It needs DEMCR.TRCENA. LAR and LSR are not in RM0433, only in core_cm7.h and in
+# DDI0489F 12.3. STM32H743 doesn't have the lock, LSR is always 0.
+#
+# Only power on resets it, system reset and the NRST pin don't (STM32H743).
+
+include = ["coresight_id"]
+description = "Instrumentation trace macrocell"
+ref = "RM0433 60.6.3"
+
+[[original]]
+header = ["core_cm7"]
+missing = ["PIDR?", "CIDR?"]
+# reading says if the port is ready
+access = ["STIM*"]
+bits = { "TPR.PRIVMASK" = { width = 32 } }
+name = { "STIM*" = "PORT", "TCR.TXENA" = "DWTENA" }
+
+[variants]
+v7m = []
+
+[STIMx]
+description = "Stimulus port, 8, 16 or 32 bits can be written"
+address_offset = 0x000
+count = 32
+# undefined after reset
+reset_mask = 0
+STIMULUS = { bits = { lsb = 0, width = 32 }, description = "Data to send, bit 0 is read as 1 when the port can accept data" }
+
+[TER]
+description = "Enable of stimulus ports"
+address_offset = 0xE00
+STIMENA = { bits = { lsb = 0, width = 32 }, description = "Enable, one bit for each port" }
+
+[TPR]
+description = "Privileges of stimulus ports"
+address_offset = 0xE40
+PRIVMASK = { bits = { lsb = 0, width = 4 }, description = "Only for privileged software, one bit for 8 ports" }
+
+[TCR]
+description = "Control"
+address_offset = 0xE80
+# TRACEBUSID is unknown after power on
+reset_mask = 0xFF80FFFF
+ITMENA = { bits = { lsb = 0 }, description = "Enable ITM" }
+TSENA = { bits = { lsb = 1 }, description = "Enable local timestamps" }
+SYNCENA = { bits = { lsb = 2 }, description = "Enable synchronization packets, their period is DWT.CTRL.SYNCTAP" }
+TXENA = { bits = { lsb = 3 }, description = "Enable packets of DWT" }
+SWOENA = { bits = { lsb = 4 }, access = "read-only", description = "Timestamps are clocked by the asynchronous output, not by the core" }
+TRACEBUSID = { bits = { lsb = 16, width = 7 }, description = "Identifier of the source, 0 when it is the only one" }
+BUSY = { bits = { lsb = 23 }, access = "read-only", description = "ITM is processing events" }
+
+# optional by DDI0403E C1.7.6, in STM32H743 it can't be written
+[TCR.TSPRESCALE]
+description = "Prescaler of local timestamps"
+bits = { lsb = 8, width = 2 }
+values = { DIV1 = 0, DIV4 = 1, DIV16 = 2, DIV64 = 3 }
+
+[TCR.GTSFREQ]
+description = "Period of global timestamps"
+bits = { lsb = 10, width = 2 }
+[TCR.GTSFREQ.values]
+DISABLED = 0
+CYCLES128 = { value = 1, description = "About 128 cycles" }
+CYCLES8192 = { value = 2, description = "About 8192 cycles" }
+PACKET = { value = 3, description = "After every packet, when the output FIFO is empty" }
+
+[LAR]
+description = "Lock access, software writes 0xC5ACCE55 to enable writing"
+address_offset = 0xFB0
+access = "write-only"
+
+[LSR]
+description = "Lock status, it is 0 for a debugger"
+address_offset = 0xFB4
+access = "read-only"
+# it depends on who reads it
+reset_mask = 0
+PRESENT = { bits = { lsb = 0 }, description = "Lock exists" }
+ACCESS = { bits = { lsb = 1 }, description = "Writing is locked" }
+BYTEACC = { bits = { lsb = 2 }, description = "LAR has 8 bits" }
+
+[PIDR0]
+reset_value = 0x00000001

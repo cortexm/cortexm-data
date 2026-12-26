@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: MIT
+#
+# By RM0433, core_cm7.h doesn't have it. LAR and LSR are only in DDI0489F
+# table 9-7. Descriptions are ours.
+#
+# Only power on resets it: breakpoints and CTRL.ENABLE stay after system reset and
+# also after reset by the NRST pin (STM32H743). It doesn't have the lock, LSR is
+# always 0.
+
+include = ["coresight_id"]
+description = "Breakpoint unit, version 2, without flash patch"
+ref = "RM0433 60.6.4"
+
+[variants]
+v2 = []
+
+[CTRL]
+description = "Control"
+address_offset = 0x000
+reset_value = 0x10000080
+ENABLE = { bits = { lsb = 0 }, description = "Enable the unit" }
+KEY = { bits = { lsb = 1 }, description = "It must be written as 1, otherwise the write is ignored" }
+NUM_CODE = { bits = { lsb = 4, width = 4 }, access = "read-only", description = "Number of instruction comparators" }
+NUM_LIT = { bits = { lsb = 8, width = 4 }, access = "read-only", description = "Number of literal comparators" }
+NUM_CODE_6_4 = { bits = { lsb = 12, width = 3 }, access = "read-only", description = "Number of instruction comparators, bits 6:4" }
+REV = { bits = { lsb = 28, width = 4 }, access = "read-only", description = "Version - 1" }
+
+[COMPx]
+description = "Comparator"
+address_offset = 0x008
+count = 8
+# only BE has a defined value after power on (DDI0489F table 9-7)
+reset_mask = 0x00000001
+BE = { bits = { lsb = 0 }, description = "Enable the breakpoint" }
+BPADDR = { bits = { lsb = 1, width = 31 }, description = "Address, bits 31:1, it is 0 when BE is 0" }
+
+[LAR]
+description = "Lock access, software writes 0xC5ACCE55 to enable writing"
+address_offset = 0xFB0
+access = "write-only"
+
+[LSR]
+description = "Lock status, it is 0 for a debugger"
+address_offset = 0xFB4
+access = "read-only"
+# it depends on who reads it
+reset_mask = 0
+
+[PIDR0]
+reset_value = 0x0000000E

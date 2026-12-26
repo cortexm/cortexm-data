@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: MIT
+#
+# By RM0433, core_cm7.h doesn't have it. Descriptions are ours.
+#
+# Entries: SCS (SCNSCB in our data), DWT, FPB, ITM, TPIU, ETM. The last two are
+# marked as not present in STM32H7: ETM is in the ROM table of the vendor and TPIU
+# is out of the core.
+
+include = ["coresight_id"]
+description = "ROM table of the private peripheral bus"
+ref = "RM0433 60.6.1"
+
+[variants]
+cm7 = []
+
+[ENTRY]
+description = "Component"
+address_offset = 0x000
+count = 6
+access = "read-only"
+reset_value = [
+    0xFFF0F003, 0xFFF02003, 0xFFF03003, 0xFFF01003, 0xFFF41002, 0xFFF42002]
+PRESENT = { bits = { lsb = 0 }, description = "Component exists" }
+FORMAT = { bits = { lsb = 1 }, description = "Entry has 32 bits" }
+OFFSET = { bits = { lsb = 12, width = 20 }, description = "Signed offset of the component from this table, bits 31:12" }
+
+[MEMTYPE]
+description = "Type of memory"
+address_offset = 0xFCC
+access = "read-only"
+reset_value = 0x00000001
+SYSMEM = { bits = { lsb = 0 }, description = "System memory is at the same bus" }
+
+[PIDR0]
+reset_value = 0x000000C7
+
+# bits and the map of registers in RM0433 agree with our value, and DDI0489F 9.1.2
+[PIDR1]
+reset_value = 0x000000B4
+original = [{ ref = "RM0433 60.6.1", reset_value = 0x000000B0 }]
+
+[CIDR1]
+reset_value = 0x00000010

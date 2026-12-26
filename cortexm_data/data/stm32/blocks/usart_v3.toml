@@ -1,0 +1,288 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# names and bits fixed, constants and descriptions are ours.
+#
+# The third generation: with FIFO and PRESC. The first one has SR and DR, the
+# second one has ISR and ICR, but no FIFO.
+#
+# Features by table 402 of RM0433:
+#   uart: what LPUART doesn't have: LIN, IrDA, auto baud rate, receiver timeout
+#   sync: synchronous (SPI) mode, not in UART
+#   smartcard: smartcard mode, not in UART
+#
+# Meaning of two flags depends on FIFOEN: RXNE and TXE are RXFNE (FIFO is not
+# empty) and TXFNF (FIFO is not full) when FIFO is used, the same for their
+# interrupts. The manual describes CR1 and ISR twice because of it, here they
+# are only once.
+#
+# Names, bits and constants are verified in RM0433 Rev 9.
+
+description = "Universal synchronous and asynchronous receiver and transmitter"
+features = ["uart", "sync", "smartcard"]
+ref = "RM0433 48.8"
+
+# SVD has all UART derived from USART1
+[[original]]
+svd = ["STM32H743"]
+extra = [
+    "CR1.EOBIE", "CR2.SLVEN", "CR2.DIS_NSS", "CR2.LBCL", "CR2.CPHA",
+    "CR2.CPOL", "CR2.CLKEN", "CR3.NACK", "CR3.SCEN", "CR3.SCARCNT",
+    "CR3.TCBGTIE", "GTPR.GT", "RTOR.BLEN", "ISR.EOBF", "ISR.UDR", "ISR.TCBGT",
+    "ICR.TCBGTC", "ICR.EOBCF", "ICR.UDRCF"]
+
+# LPUART has the same macros
+[[original]]
+header = ["stm32h743xx"]
+missing = ["BRR.BRR"]
+extra = ["BRR.DIV_FRACTION", "BRR.DIV_MANTISSA"]
+
+[original.name]
+"CR1.RXNEIE" = "RXNEIE_RXFNEIE"
+"CR1.TXEIE" = "TXEIE_TXFNFIE"
+"CR2.ABRMOD" = "ABRMODE"
+"ISR.RXNE" = "RXNE_RXFNE"
+"ISR.TXE" = "TXE_TXFNF"
+
+[variants]
+h7 = ["uart", "sync", "smartcard"]
+
+[CR1]
+description = "Control register 1"
+address_offset = 0x00
+original = [{ svd = ["STM32H743"], extra = ["CR1.DEDT1", "CR1.DEDT2", "CR1.DEDT3", "CR1.DEDT4", "CR1.DEAT1", "CR1.DEAT2", "CR1.DEAT3", "CR1.DEAT4"] }]
+UE = { bits = { lsb = 0 }, description = "Enable" }
+UESM = { bits = { lsb = 1 }, description = "Works also in Stop mode, can wake up" }
+RE = { bits = { lsb = 2 }, description = "Receiver" }
+TE = { bits = { lsb = 3 }, description = "Transmitter" }
+IDLEIE = { bits = { lsb = 4 }, description = "Interrupt by IDLE" }
+RXNEIE = { bits = { lsb = 5 }, description = "Interrupt by RXNE or ORE", original = [{ ref = "RM0433 48.8.1", name = "RXFNEIE" }] }
+TCIE = { bits = { lsb = 6 }, description = "Interrupt by TC" }
+TXEIE = { bits = { lsb = 7 }, description = "Interrupt by TXE", original = [{ ref = "RM0433 48.8.1", name = "TXFNFIE" }] }
+PEIE = { bits = { lsb = 8 }, description = "Interrupt by PE" }
+PS = { bits = { lsb = 9 }, description = "Parity", values = { EVEN = 0, ODD = 1 } }
+PCE = { bits = { lsb = 10 }, description = "Parity bit, it is the highest bit of data" }
+WAKE = { bits = { lsb = 11 }, description = "What ends mute mode", values = { IDLE = 0, ADDRESS = 1 } }
+M0 = { bits = { lsb = 12 }, description = "Length of data with parity, 9 bits. 8 bits without M0 and M1" }
+MME = { bits = { lsb = 13 }, description = "Mute mode" }
+CMIE = { bits = { lsb = 14 }, description = "Interrupt by CMF" }
+OVER8 = { bits = { lsb = 15 }, description = "Oversampling by 8, not by 16", feature = "uart" }
+RTOIE = { bits = { lsb = 26 }, description = "Interrupt by RTOF", feature = "uart" }
+EOBIE = { bits = { lsb = 27 }, description = "Interrupt by EOBF", feature = "smartcard" }
+M1 = { bits = { lsb = 28 }, description = "Length of data with parity, 7 bits" }
+FIFOEN = { bits = { lsb = 29 }, description = "FIFO" }
+TXFEIE = { bits = { lsb = 30 }, description = "Interrupt by TXFE" }
+RXFFIE = { bits = { lsb = 31 }, description = "Interrupt by RXFF" }
+
+[CR1.DEDT]
+description = "Time between the last stop bit and deactivation of DE"
+bits = { lsb = 16, width = 5 }
+original = [{ svd = ["STM32H743"], name = "DEDT0", width = 1 }]
+
+[CR1.DEAT]
+description = "Time between activation of DE and the start bit"
+bits = { lsb = 21, width = 5 }
+original = [{ svd = ["STM32H743"], name = "DEAT0", width = 1 }]
+
+[CR2]
+description = "Control register 2"
+address_offset = 0x04
+original = [{ svd = ["STM32H743"], extra = ["CR2.ABRMOD1", "CR2.ADD4_7"] }]
+SLVEN = { bits = { lsb = 0 }, description = "Synchronous slave", feature = "sync" }
+DIS_NSS = { bits = { lsb = 3 }, description = "Slave is always selected, NSS is ignored", feature = "sync" }
+ADDM7 = { bits = { lsb = 4 }, description = "Address has 7 bits, not 4" }
+LBDL = { bits = { lsb = 5 }, description = "Length of detected LIN break", feature = "uart", values = { BITS10 = 0, BITS11 = 1 } }
+LBDIE = { bits = { lsb = 6 }, description = "Interrupt by LBDF", feature = "uart" }
+LBCL = { bits = { lsb = 8 }, description = "Clock pulse also for the last data bit", feature = "sync" }
+CLKEN = { bits = { lsb = 11 }, description = "Clock on CK pin, used also by smartcard", feature = "sync" }
+LINEN = { bits = { lsb = 14 }, description = "LIN mode", feature = "uart" }
+SWAP = { bits = { lsb = 15 }, description = "Swapped RX and TX pins" }
+RXINV = { bits = { lsb = 16 }, description = "Inverted level on RX pin" }
+TXINV = { bits = { lsb = 17 }, description = "Inverted level on TX pin" }
+DATAINV = { bits = { lsb = 18 }, description = "Inverted data bits", original = [{ svd = ["STM32H743"], name = "TAINV" }] }
+MSBFIRST = { bits = { lsb = 19 }, description = "The highest bit is the first" }
+ABREN = { bits = { lsb = 20 }, description = "Auto baud rate", feature = "uart" }
+RTOEN = { bits = { lsb = 23 }, description = "Receiver timeout", feature = "uart" }
+
+[CR2.CPHA]
+description = "Clock phase"
+bits = { lsb = 9 }
+feature = "sync"
+values = { FIRST_EDGE = 0, SECOND_EDGE = 1 }
+
+[CR2.CPOL]
+description = "Clock polarity"
+bits = { lsb = 10 }
+feature = "sync"
+values = { IDLE_LOW = 0, IDLE_HIGH = 1 }
+
+[CR2.STOP]
+description = "Stop bits"
+bits = { lsb = 12, width = 2 }
+
+[CR2.STOP.values]
+ONE = 0
+HALF = { value = 1, feature = "uart" }
+TWO = 2
+ONE_AND_HALF = { value = 3, feature = "uart" }
+
+[CR2.ABRMOD]
+description = "What auto baud rate measures"
+bits = { lsb = 21, width = 2 }
+feature = "uart"
+original = [{ svd = ["STM32H743"], name = "ABRMOD0", width = 1 }]
+
+[CR2.ABRMOD.values]
+START_BIT = { value = 0, description = "Length of the start bit, data must begin with 1" }
+FALLING_EDGES = { value = 1, description = "Time between two falling edges, the first two data bits must be 1 and 0" }
+FRAME_7F = { value = 2, description = "Received 0x7F" }
+FRAME_55 = { value = 3, description = "Received 0x55" }
+
+[CR2.ADD]
+description = "Own address, or character for CMF"
+bits = { lsb = 24, width = 8 }
+original = [{ svd = ["STM32H743"], name = "ADD0_3", width = 4 }]
+
+[CR3]
+description = "Control register 3"
+address_offset = 0x08
+EIE = { bits = { lsb = 0 }, description = "Interrupt by errors FE, ORE, NE and UDR" }
+IREN = { bits = { lsb = 1 }, description = "IrDA mode", feature = "uart" }
+IRLP = { bits = { lsb = 2 }, description = "Low power IrDA", feature = "uart" }
+HDSEL = { bits = { lsb = 3 }, description = "Half duplex, only TX pin is used" }
+NACK = { bits = { lsb = 4 }, description = "Smartcard, NACK at parity error", feature = "smartcard" }
+SCEN = { bits = { lsb = 5 }, description = "Smartcard mode", feature = "smartcard" }
+DMAR = { bits = { lsb = 6 }, description = "DMA for receiver" }
+DMAT = { bits = { lsb = 7 }, description = "DMA for transmitter" }
+RTSE = { bits = { lsb = 8 }, description = "RTS flow control" }
+CTSE = { bits = { lsb = 9 }, description = "CTS flow control" }
+CTSIE = { bits = { lsb = 10 }, description = "Interrupt by CTSIF" }
+ONEBIT = { bits = { lsb = 11 }, description = "One sample of each bit, not three", feature = "uart" }
+OVRDIS = { bits = { lsb = 12 }, description = "No overrun error, old data is overwritten" }
+DDRE = { bits = { lsb = 13 }, description = "DMA is stopped by receiver error" }
+DEM = { bits = { lsb = 14 }, description = "Driver enable on RTS pin (RS485)" }
+DEP = { bits = { lsb = 15 }, description = "Active level of DE", values = { HIGH = 0, LOW = 1 } }
+SCARCNT = { bits = { lsb = 17, width = 3 }, description = "Number of retries of smartcard", feature = "smartcard" }
+WUS = { bits = { lsb = 20, width = 2 }, description = "What sets WUF", values = { ADDRESS = 0, START_BIT = 2, RXNE = 3 } }
+WUFIE = { bits = { lsb = 22 }, description = "Interrupt by WUF" }
+TXFTIE = { bits = { lsb = 23 }, description = "Interrupt by TXFT" }
+TCBGTIE = { bits = { lsb = 24 }, description = "Interrupt by TCBGT", feature = "smartcard" }
+RXFTIE = { bits = { lsb = 28 }, description = "Interrupt by RXFT" }
+
+[CR3.RXFTCFG]
+description = "Threshold of RX FIFO, filled part"
+bits = { lsb = 25, width = 3 }
+values = { EIGHTH = 0, QUARTER = 1, HALF = 2, THREE_QUARTERS = 3, SEVEN_EIGHTHS = 4, FULL = 5 }
+
+[CR3.TXFTCFG]
+description = "Threshold of TX FIFO, empty part"
+bits = { lsb = 29, width = 3 }
+values = { EIGHTH = 0, QUARTER = 1, HALF = 2, THREE_QUARTERS = 3, SEVEN_EIGHTHS = 4, EMPTY = 5 }
+
+[BRR]
+description = "Baud rate"
+address_offset = 0x0C
+original = [{ svd = ["STM32H743"], extra = ["BRR.BRR_4_15"] }]
+
+[BRR.BRR]
+description = "Divider of clock, with OVER8 bits 0 to 2 are shifted right and bit 3 is 0"
+bits = { lsb = 0, width = 16 }
+original = [{ svd = ["STM32H743"], name = "BRR_0_3", width = 4 }]
+
+[GTPR]
+description = "Guard time and prescaler"
+address_offset = 0x10
+feature = "uart"
+PSC = { bits = { lsb = 0, width = 8 }, description = "Divider for IrDA, half of divider for smartcard" }
+GT = { bits = { lsb = 8, width = 8 }, description = "Guard time of smartcard", feature = "smartcard" }
+
+[RTOR]
+description = "Receiver timeout"
+address_offset = 0x14
+feature = "uart"
+RTO = { bits = { lsb = 0, width = 24 }, description = "Number of bits without a start bit" }
+BLEN = { bits = { lsb = 24, width = 8 }, description = "Length of smartcard block", feature = "smartcard" }
+
+[RQR]
+description = "Requests, by writing 1"
+address_offset = 0x18
+access = "write-only"
+ABRRQ = { bits = { lsb = 0 }, description = "Measure baud rate again", feature = "uart" }
+SBKRQ = { bits = { lsb = 1 }, description = "Send break" }
+MMRQ = { bits = { lsb = 2 }, description = "Enter mute mode" }
+RXFRQ = { bits = { lsb = 3 }, description = "Discard received data" }
+TXFRQ = { bits = { lsb = 4 }, description = "Discard data to transmit" }
+
+[ISR]
+description = "Status"
+address_offset = 0x1C
+access = "read-only"
+reset_value = 0x000000C0
+PE = { bits = { lsb = 0 }, description = "Parity error" }
+FE = { bits = { lsb = 1 }, description = "Framing error, or received break" }
+NE = { bits = { lsb = 2 }, description = "Noise detected", original = [{ svd = ["STM32H743"], name = "NF" }] }
+ORE = { bits = { lsb = 3 }, description = "Overrun error" }
+IDLE = { bits = { lsb = 4 }, description = "Idle line detected" }
+RXNE = { bits = { lsb = 5 }, description = "Received data is ready", original = [{ ref = "RM0433 48.8.9", name = "RXFNE" }] }
+TC = { bits = { lsb = 6 }, description = "Transmission complete" }
+TXE = { bits = { lsb = 7 }, description = "Next data can be written", original = [{ ref = "RM0433 48.8.9", name = "TXFNF" }] }
+LBDF = { bits = { lsb = 8 }, description = "LIN break detected", feature = "uart" }
+CTSIF = { bits = { lsb = 9 }, description = "CTS changed" }
+CTS = { bits = { lsb = 10 }, description = "Inverted level of CTS pin" }
+RTOF = { bits = { lsb = 11 }, description = "Receiver timeout", feature = "uart" }
+EOBF = { bits = { lsb = 12 }, description = "End of smartcard block", feature = "smartcard" }
+UDR = { bits = { lsb = 13 }, description = "Underrun of synchronous slave", feature = "sync" }
+ABRE = { bits = { lsb = 14 }, description = "Auto baud rate failed", feature = "uart" }
+ABRF = { bits = { lsb = 15 }, description = "Auto baud rate finished", feature = "uart" }
+BUSY = { bits = { lsb = 16 }, description = "Receiving" }
+CMF = { bits = { lsb = 17 }, description = "Received character ADD" }
+SBKF = { bits = { lsb = 18 }, description = "Break will be sent" }
+RWU = { bits = { lsb = 19 }, description = "Receiver is in mute mode" }
+WUF = { bits = { lsb = 20 }, description = "Wake up event" }
+TEACK = { bits = { lsb = 21 }, description = "Transmitter is enabled" }
+REACK = { bits = { lsb = 22 }, description = "Receiver is enabled" }
+TXFE = { bits = { lsb = 23 }, description = "TX FIFO is empty" }
+RXFF = { bits = { lsb = 24 }, description = "RX FIFO is full" }
+TCBGT = { bits = { lsb = 25 }, description = "Transmission complete before guard time", feature = "smartcard" }
+RXFT = { bits = { lsb = 26 }, description = "RX FIFO reached its threshold" }
+TXFT = { bits = { lsb = 27 }, description = "TX FIFO reached its threshold" }
+
+[ICR]
+description = "Clear flags, by writing 1"
+address_offset = 0x20
+access = "write-only"
+PECF = { bits = { lsb = 0 } }
+FECF = { bits = { lsb = 1 } }
+NECF = { bits = { lsb = 2 }, original = [{ svd = ["STM32H743"], name = "NCF" }] }
+ORECF = { bits = { lsb = 3 } }
+IDLECF = { bits = { lsb = 4 } }
+TXFECF = { bits = { lsb = 5 }, feature = "uart" }
+TCCF = { bits = { lsb = 6 } }
+TCBGTCF = { bits = { lsb = 7 }, feature = "smartcard", original = [{ svd = ["STM32H743"], name = "TCBGTC" }] }
+LBDCF = { bits = { lsb = 8 }, feature = "uart" }
+CTSCF = { bits = { lsb = 9 } }
+RTOCF = { bits = { lsb = 11 }, feature = "uart" }
+EOBCF = { bits = { lsb = 12 }, feature = "smartcard" }
+UDRCF = { bits = { lsb = 13 }, feature = "sync" }
+CMCF = { bits = { lsb = 17 } }
+WUCF = { bits = { lsb = 20 } }
+
+[RDR]
+description = "Received data, reading takes it"
+address_offset = 0x24
+access = "read-only"
+read_action = "modify"
+RDR = { bits = { lsb = 0, width = 9 } }
+
+[TDR]
+description = "Data to transmit"
+address_offset = 0x28
+TDR = { bits = { lsb = 0, width = 9 } }
+
+[PRESC]
+description = "Prescaler of kernel clock"
+address_offset = 0x2C
+
+[PRESC.PRESCALER]
+bits = { lsb = 0, width = 4 }
+values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV6 = 3, DIV8 = 4, DIV10 = 5, DIV12 = 6, DIV16 = 7, DIV32 = 8, DIV64 = 9, DIV128 = 10, DIV256 = 11 }

@@ -1,0 +1,275 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F407 of STMicroelectronics (Apache-2.0), changed:
+# constants and descriptions are ours.
+#
+# The first generation: without FIFO, frame has 8 or 16 bits (DFF). Names of
+# fields are the ones used in most SVD files, not verified in manuals yet.
+
+description = "Serial peripheral interface"
+features = ["i2s"]
+unverified = true
+original = [{ header = ["stm32f407xx"], name = { "SR.TIFRFE" = "FRE" } }]
+
+[variants]
+f4 = ["i2s"]
+
+[CR1]
+description = "Control register 1"
+address_offset = 0x00
+
+[CR1.CPHA]
+description = "Clock phase"
+bits = { lsb = 0 }
+
+[CR1.CPHA.values]
+FIRST_EDGE = { value = 0, description = "Data is captured on the first edge" }
+SECOND_EDGE = { value = 1, description = "Data is captured on the second edge" }
+
+[CR1.CPOL]
+description = "Clock polarity"
+bits = { lsb = 1 }
+
+[CR1.CPOL.values]
+IDLE_LOW = { value = 0, description = "Clock is low when idle" }
+IDLE_HIGH = { value = 1, description = "Clock is high when idle" }
+
+[CR1.MSTR]
+description = "Master selection"
+bits = { lsb = 2 }
+
+[CR1.MSTR.values]
+SLAVE = { value = 0, description = "Slave" }
+MASTER = { value = 1, description = "Master" }
+
+[CR1.BR]
+description = "Baud rate, divider of peripheral clock"
+bits = { lsb = 3, width = 3 }
+values = { DIV2 = 0, DIV4 = 1, DIV8 = 2, DIV16 = 3, DIV32 = 4, DIV64 = 5, DIV128 = 6, DIV256 = 7 }
+
+[CR1.SPE]
+description = "SPI enable"
+bits = { lsb = 6 }
+
+[CR1.LSBFIRST]
+description = "The least significant bit is transferred first"
+bits = { lsb = 7 }
+
+[CR1.SSI]
+description = "Internal slave select, level used instead of NSS pin with SSM"
+bits = { lsb = 8 }
+
+[CR1.SSM]
+description = "Software slave management"
+bits = { lsb = 9 }
+
+[CR1.RXONLY]
+description = "Receive only"
+bits = { lsb = 10 }
+
+[CR1.DFF]
+description = "Data frame format"
+bits = { lsb = 11 }
+values = { BIT8 = 0, BIT16 = 1 }
+
+[CR1.CRCNEXT]
+description = "CRC is transferred next"
+bits = { lsb = 12 }
+
+[CR1.CRCEN]
+description = "Hardware CRC calculation enable"
+bits = { lsb = 13 }
+
+[CR1.BIDIOE]
+description = "Output enable in bidirectional mode"
+bits = { lsb = 14 }
+
+[CR1.BIDIMODE]
+description = "Bidirectional mode on one data line"
+bits = { lsb = 15 }
+
+[CR2]
+description = "Control register 2"
+address_offset = 0x04
+
+[CR2.RXDMAEN]
+description = "RX buffer DMA enable"
+bits = { lsb = 0 }
+
+[CR2.TXDMAEN]
+description = "TX buffer DMA enable"
+bits = { lsb = 1 }
+
+[CR2.SSOE]
+description = "Slave select output enable"
+bits = { lsb = 2 }
+
+[CR2.FRF]
+description = "Frame format"
+bits = { lsb = 4 }
+values = { MOTOROLA = 0, TI = 1 }
+
+[CR2.ERRIE]
+description = "Error interrupt enable"
+bits = { lsb = 5 }
+
+[CR2.RXNEIE]
+description = "RX buffer not empty interrupt enable"
+bits = { lsb = 6 }
+
+[CR2.TXEIE]
+description = "TX buffer empty interrupt enable"
+bits = { lsb = 7 }
+
+[SR]
+description = "Status register"
+address_offset = 0x08
+reset_value = 0x0002
+
+[SR.RXNE]
+description = "RX buffer not empty"
+bits = { lsb = 0 }
+access = "read-only"
+
+[SR.TXE]
+description = "TX buffer empty"
+bits = { lsb = 1 }
+access = "read-only"
+
+[SR.CHSIDE]
+description = "Channel side"
+bits = { lsb = 2 }
+access = "read-only"
+feature = "i2s"
+values = { LEFT = 0, RIGHT = 1 }
+
+[SR.UDR]
+description = "Underrun"
+bits = { lsb = 3 }
+access = "read-only"
+feature = "i2s"
+
+[SR.CRCERR]
+description = "CRC error, cleared by writing 0"
+bits = { lsb = 4 }
+write_action = "zeroToClear"
+
+[SR.MODF]
+description = "Mode fault"
+bits = { lsb = 5 }
+access = "read-only"
+
+[SR.OVR]
+description = "Overrun"
+bits = { lsb = 6 }
+access = "read-only"
+
+[SR.BSY]
+description = "Busy"
+bits = { lsb = 7 }
+access = "read-only"
+
+[SR.TIFRFE]
+description = "Frame format error in TI mode"
+bits = { lsb = 8 }
+access = "read-only"
+
+[DR]
+description = "Data register"
+address_offset = 0x0C
+# reading takes received data and clears RXNE
+read_action = "modify"
+
+[DR.DR]
+description = "Received data or data to transmit"
+bits = { lsb = 0, width = 16 }
+
+[CRCPR]
+description = "CRC polynomial register"
+address_offset = 0x10
+reset_value = 0x0007
+
+[CRCPR.CRCPOLY]
+description = "CRC polynomial"
+bits = { lsb = 0, width = 16 }
+
+[RXCRCR]
+description = "RX CRC register"
+address_offset = 0x14
+access = "read-only"
+
+[RXCRCR.RXCRC]
+description = "CRC of received data"
+bits = { lsb = 0, width = 16 }
+
+[TXCRCR]
+description = "TX CRC register"
+address_offset = 0x18
+access = "read-only"
+
+[TXCRCR.TXCRC]
+description = "CRC of transmitted data"
+bits = { lsb = 0, width = 16 }
+
+[I2SCFGR]
+description = "I2S configuration register"
+address_offset = 0x1C
+feature = "i2s"
+
+[I2SCFGR.CHLEN]
+description = "Channel length"
+bits = { lsb = 0 }
+values = { BIT16 = 0, BIT32 = 1 }
+
+[I2SCFGR.DATLEN]
+description = "Data length"
+bits = { lsb = 1, width = 2 }
+values = { BIT16 = 0, BIT24 = 1, BIT32 = 2 }
+
+[I2SCFGR.CKPOL]
+description = "Clock polarity when idle"
+bits = { lsb = 3 }
+values = { IDLE_LOW = 0, IDLE_HIGH = 1 }
+
+[I2SCFGR.I2SSTD]
+description = "I2S standard"
+bits = { lsb = 4, width = 2 }
+values = { PHILIPS = 0, MSB = 1, LSB = 2, PCM = 3 }
+
+[I2SCFGR.PCMSYNC]
+description = "PCM frame synchronization"
+bits = { lsb = 7 }
+values = { SHORT = 0, LONG = 1 }
+
+[I2SCFGR.I2SCFG]
+description = "I2S configuration mode"
+bits = { lsb = 8, width = 2 }
+values = { SLAVE_TX = 0, SLAVE_RX = 1, MASTER_TX = 2, MASTER_RX = 3 }
+
+[I2SCFGR.I2SE]
+description = "I2S enable"
+bits = { lsb = 10 }
+
+[I2SCFGR.I2SMOD]
+description = "I2S mode is used instead of SPI"
+bits = { lsb = 11 }
+
+[I2SPR]
+description = "I2S prescaler register"
+address_offset = 0x20
+reset_value = 0x0002
+feature = "i2s"
+# SVD has 00000010, which is decimal 10, probably meant as binary
+original = [{ svd = ["STM32F407"], reset_value = 10 }]
+
+[I2SPR.I2SDIV]
+description = "I2S linear prescaler"
+bits = { lsb = 0, width = 8 }
+
+[I2SPR.ODD]
+description = "Odd factor of prescaler, divider is 2 * I2SDIV + ODD"
+bits = { lsb = 8 }
+
+[I2SPR.MCKOE]
+description = "Master clock output enable"
+bits = { lsb = 9 }

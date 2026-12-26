@@ -1,0 +1,79 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# names fixed, constants and descriptions are ours.
+#
+# Registers common for a pair of ADC (master and slave), 0x300 after the
+# master. ADC3 of H743 has them too, although it doesn't have a slave.
+#
+# Names, bits and constants are verified in RM0433 Rev 9.
+
+description = "Common registers of analog to digital converters"
+features = []
+ref = "RM0433 25.7"
+
+[variants]
+h743 = []
+
+[CSR]
+description = "Copy of ISR of both ADC"
+address_offset = 0x00
+access = "read-only"
+ADRDY_MST = { bits = { lsb = 0 }, description = "Ready" }
+EOSMP_MST = { bits = { lsb = 1 }, description = "End of sampling" }
+EOC_MST = { bits = { lsb = 2 }, description = "End of regular conversion" }
+EOS_MST = { bits = { lsb = 3 }, description = "End of regular sequence" }
+OVR_MST = { bits = { lsb = 4 }, description = "Overrun" }
+JEOC_MST = { bits = { lsb = 5 }, description = "End of injected conversion" }
+JEOS_MST = { bits = { lsb = 6 }, description = "End of injected sequence" }
+AWDx_MST = { bits = { lsb = 7, count = 3, first = 1 }, description = "Analog watchdog" }
+JQOVF_MST = { bits = { lsb = 10 }, description = "Overflow of injected queue" }
+ADRDY_SLV = { bits = { lsb = 16 }, description = "Ready" }
+EOSMP_SLV = { bits = { lsb = 17 }, description = "End of sampling" }
+EOC_SLV = { bits = { lsb = 18 }, description = "End of regular conversion" }
+EOS_SLV = { bits = { lsb = 19 }, description = "End of regular sequence" }
+OVR_SLV = { bits = { lsb = 20 }, description = "Overrun" }
+JEOC_SLV = { bits = { lsb = 21 }, description = "End of injected conversion" }
+JEOS_SLV = { bits = { lsb = 22 }, description = "End of injected sequence" }
+AWDx_SLV = { bits = { lsb = 23, count = 3, first = 1 }, description = "Analog watchdog" }
+JQOVF_SLV = { bits = { lsb = 26 }, description = "Overflow of injected queue" }
+
+[CCR]
+description = "Common control"
+address_offset = 0x08
+DELAY = { bits = { lsb = 8, width = 4 }, description = "Delay between sampling of master and slave in interleaved mode" }
+DAMDF = { bits = { lsb = 14, width = 2 }, description = "Format of data in CDR and CDR2", values = { UNUSED = 0, BITS32_TO_10 = 2, BITS8 = 3 } }
+CKMODE = { bits = { lsb = 16, width = 2 }, description = "Clock, asynchronous or from bus", values = { ASYNCHRONOUS = 0, BUS_DIV1 = 1, BUS_DIV2 = 2, BUS_DIV4 = 3 } }
+PRESC = { bits = { lsb = 18, width = 4 }, description = "Divider of asynchronous clock", values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV6 = 3, DIV8 = 4, DIV10 = 5, DIV12 = 6, DIV16 = 7, DIV32 = 8, DIV64 = 9, DIV128 = 10, DIV256 = 11 } }
+VREFEN = { bits = { lsb = 22 }, description = "Internal reference channel" }
+TSEN = { bits = { lsb = 23 }, description = "Temperature sensor channel", original = [{ svd = ["STM32H743"], name = "VSENSEEN" }] }
+VBATEN = { bits = { lsb = 24 }, description = "VBAT channel" }
+
+[CCR.DUAL]
+description = "Dual mode"
+bits = { lsb = 0, width = 5 }
+
+[CCR.DUAL.values]
+INDEPENDENT = 0
+REGULAR_AND_INJECTED = { value = 1, description = "Both simultaneous" }
+REGULAR_AND_ALTERNATE = { value = 2, description = "Regular simultaneous and alternate trigger" }
+INTERLEAVED_AND_INJECTED = { value = 3, description = "Interleaved and injected simultaneous" }
+INJECTED = { value = 5, description = "Injected simultaneous" }
+REGULAR = { value = 6, description = "Regular simultaneous" }
+INTERLEAVED = 7
+ALTERNATE = { value = 9, description = "Alternate trigger" }
+
+[CDR]
+description = "Regular data of both ADC"
+address_offset = 0x0C
+access = "read-only"
+read_action = "modify"
+RDATA_MST = { bits = { lsb = 0, width = 16 }, description = "Master" }
+RDATA_SLV = { bits = { lsb = 16, width = 16 }, description = "Slave" }
+
+[CDR2]
+description = "Regular 32 bit data, alternating master and slave"
+address_offset = 0x10
+access = "read-only"
+read_action = "modify"
+RDATA_ALT = { bits = { lsb = 0, width = 32 } }

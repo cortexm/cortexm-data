@@ -1,0 +1,69 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm7.h of CMSIS 6.4.0 of ARM (Apache-2.0), changed: access of
+# fields added, descriptions are ours.
+#
+# These registers are not in PM0253 and RM0433. System reset clears only C_HALT
+# and MON_*, power on also C_DEBUGEN, C_SNAPSTALL and the whole DEMCR, other bits
+# are unknown then.
+
+description = "Debug control block"
+ref = "DDI0403E C1.6"
+
+# DHCSR.S_* are at the same bits, but only for reading
+[[original]]
+header = ["core_cm7"]
+extra = ["DHCSR.DBGKEY"]
+
+[variants]
+v7m = []
+
+[DHCSR]
+description = "Halting debug control and status, 0xA05F must be written to bits 31:16"
+address_offset = 0x00
+# changed by a debugger, S_* depend on the state of the core
+reset_mask = 0
+C_DEBUGEN = { bits = { lsb = 0 }, description = "Enable halting debug, only a debugger can write it" }
+C_HALT = { bits = { lsb = 1 }, description = "Halt request" }
+C_STEP = { bits = { lsb = 2 }, description = "Step one instruction" }
+C_MASKINTS = { bits = { lsb = 3 }, description = "Mask PendSV, SysTick and interrupts, only when halted" }
+C_SNAPSTALL = { bits = { lsb = 5 }, description = "Force debug state also with a stalled load or store" }
+S_REGRDY = { bits = { lsb = 16 }, access = "read-only", description = "Transfer by DCRSR is done" }
+S_HALT = { bits = { lsb = 17 }, access = "read-only", description = "Core is halted" }
+S_SLEEP = { bits = { lsb = 18 }, access = "read-only", description = "Core is sleeping" }
+S_LOCKUP = { bits = { lsb = 19 }, access = "read-only", description = "Core is locked up" }
+S_RETIRE_ST = { bits = { lsb = 24 }, access = "read-only", read_action = "modify", description = "Instruction was done since the last reading, cleared by reading" }
+S_RESET_ST = { bits = { lsb = 25 }, access = "read-only", read_action = "modify", description = "Core was reset since the last reading, cleared by reading" }
+
+[DCRSR]
+description = "Transfer of a core register, only when halted"
+address_offset = 0x04
+access = "write-only"
+REGSEL = { bits = { lsb = 0, width = 7 }, description = "Core register" }
+REGWNR = { bits = { lsb = 16 }, description = "Direction", values = { READ = 0, WRITE = 1 } }
+
+[DCRDR]
+description = "Data of a core register"
+address_offset = 0x08
+# unknown after reset
+reset_mask = 0
+DBGTMP = { bits = { lsb = 0, width = 32 }, description = "Data" }
+
+[DEMCR]
+description = "Debug exception and monitor control"
+address_offset = 0x0C
+# others are cleared only by power on, and a debugger changes them
+reset_mask = 0x000F0000
+VC_CORERESET = { bits = { lsb = 0 }, description = "Halt at reset" }
+VC_MMERR = { bits = { lsb = 4 }, description = "Halt at MemManage" }
+VC_NOCPERR = { bits = { lsb = 5 }, description = "Halt at UsageFault by a coprocessor" }
+VC_CHKERR = { bits = { lsb = 6 }, description = "Halt at UsageFault by a checking error (alignment, division)" }
+VC_STATERR = { bits = { lsb = 7 }, description = "Halt at UsageFault by a state error" }
+VC_BUSERR = { bits = { lsb = 8 }, description = "Halt at BusFault" }
+VC_INTERR = { bits = { lsb = 9 }, description = "Halt at a fault by entry to an exception or return from it" }
+VC_HARDERR = { bits = { lsb = 10 }, description = "Halt at HardFault" }
+MON_EN = { bits = { lsb = 16 }, description = "Enable DebugMonitor" }
+MON_PEND = { bits = { lsb = 17 }, description = "DebugMonitor is pending" }
+MON_STEP = { bits = { lsb = 18 }, description = "Step by DebugMonitor" }
+MON_REQ = { bits = { lsb = 19 }, description = "Free bit for software of DebugMonitor" }
+TRCENA = { bits = { lsb = 24 }, description = "Enable DWT and ITM" }

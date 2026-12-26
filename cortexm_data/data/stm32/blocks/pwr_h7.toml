@@ -1,0 +1,112 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# constants and descriptions are ours.
+#
+# For MCUs with three power domains (D1, D2, D3) and with LDO only. Others have
+# also SMPS (bit 2 of CR3 is SDEN there). STM32H7A3 has the same registers, but
+# other domains.
+#
+# Names, bits and constants are verified in RM0433 Rev 9.
+
+description = "Power control"
+features = []
+ref = "RM0433 6.8"
+
+# WKUPC is one field in the manual
+[[original]]
+header = ["stm32h743xx"]
+missing = ["WKUPCR.WKUPC"]
+extra = ["WKUPCR.WKUPC[1-6]"]
+name = { "CR1.PVDE" = "PVDEN" }
+
+[variants]
+h743 = []
+
+[CR1]
+description = "Control register 1"
+address_offset = 0x00
+reset_value = 0xF000C000
+LPDS = { bits = { lsb = 0 }, description = "Low power regulator in Stop mode" }
+PVDE = { bits = { lsb = 4 }, description = "Detector of supply voltage (PVD)" }
+PLS = { bits = { lsb = 5, width = 3 }, description = "Level of PVD, 7 is external voltage on PVD_IN" }
+DBP = { bits = { lsb = 8 }, description = "Enable write access to backup domain" }
+FLPS = { bits = { lsb = 9 }, description = "Flash in low power mode in Stop mode" }
+SVOS = { bits = { lsb = 14, width = 2 }, description = "Voltage scale in Stop mode", values = { SCALE5 = 1, SCALE4 = 2, SCALE3 = 3 } }
+AVDEN = { bits = { lsb = 16 }, description = "Detector of analog voltage (AVD)" }
+ALS = { bits = { lsb = 17, width = 2 }, description = "Level of AVD" }
+
+[CSR1]
+description = "Status register 1"
+address_offset = 0x04
+access = "read-only"
+reset_value = 0x00004000
+PVDO = { bits = { lsb = 4 }, description = "Supply voltage is under level of PVD" }
+ACTVOSRDY = { bits = { lsb = 13 }, description = "Voltage is ready for ACTVOS" }
+ACTVOS = { bits = { lsb = 14, width = 2 }, description = "Used voltage scale", values = { SCALE3 = 1, SCALE2 = 2, SCALE1 = 3 } }
+AVDO = { bits = { lsb = 16 }, description = "Analog voltage is under level of AVD" }
+
+[CR2]
+description = "Control register 2, not changed by system reset"
+address_offset = 0x08
+BREN = { bits = { lsb = 0 }, description = "Backup regulator, keeps backup RAM on battery" }
+MONEN = { bits = { lsb = 4 }, description = "Monitoring of battery voltage and temperature" }
+BRRDY = { bits = { lsb = 16 }, access = "read-only", description = "Backup regulator is ready" }
+VBATL = { bits = { lsb = 20 }, access = "read-only", description = "Battery voltage is under low level" }
+VBATH = { bits = { lsb = 21 }, access = "read-only", description = "Battery voltage is over high level" }
+TEMPL = { bits = { lsb = 22 }, access = "read-only", description = "Temperature is under low level" }
+TEMPH = { bits = { lsb = 23 }, access = "read-only", description = "Temperature is over high level" }
+
+[CR3]
+description = "Control register 3: supply, reset only by power on"
+address_offset = 0x0C
+# revision Y (REV_ID 0x1003), revision V has 0x00000046. System reset doesn't
+# change it, so 0x05000002 written by firmware was measured after it.
+reset_value = 0x00000006
+ref = "RM0433 6.8.4"
+BYPASS = { bits = { lsb = 0 }, description = "External supply of the core" }
+LDOEN = { bits = { lsb = 1 }, description = "LDO regulator" }
+SCUEN = { bits = { lsb = 2 }, description = "Supply configuration can be still written" }
+VBE = { bits = { lsb = 8 }, description = "Charging of battery" }
+VBRS = { bits = { lsb = 9 }, description = "Resistor for charging of battery", values = { R5K = 0, R1K5 = 1 } }
+USB33DEN = { bits = { lsb = 24 }, description = "Detector of USB supply voltage" }
+USBREGEN = { bits = { lsb = 25 }, description = "USB regulator" }
+USB33RDY = { bits = { lsb = 26 }, access = "read-only", description = "USB supply voltage is ready" }
+
+[CPUCR]
+description = "Low power modes of the core"
+address_offset = 0x10
+PDDS_D1 = { bits = { lsb = 0 }, description = "Domain 1 in deep sleep", values = { STOP = 0, STANDBY = 1 } }
+PDDS_D2 = { bits = { lsb = 1 }, description = "Domain 2 in deep sleep", values = { STOP = 0, STANDBY = 1 } }
+PDDS_D3 = { bits = { lsb = 2 }, description = "Domain 3 in deep sleep", values = { STOP = 0, STANDBY = 1 } }
+STOPF = { bits = { lsb = 5 }, access = "read-only", description = "System was in Stop mode" }
+SBF = { bits = { lsb = 6 }, access = "read-only", description = "System was in Standby mode" }
+SBF_D1 = { bits = { lsb = 7 }, access = "read-only", description = "Domain 1 was in Standby mode" }
+SBF_D2 = { bits = { lsb = 8 }, access = "read-only", description = "Domain 2 was in Standby mode" }
+CSSF = { bits = { lsb = 9 }, description = "Clear flags STOPF and SBF*" }
+RUN_D3 = { bits = { lsb = 11 }, description = "Domain 3 runs also when the core is in deep sleep" }
+
+[D3CR]
+description = "Voltage scale in Run mode"
+address_offset = 0x18
+reset_value = 0x00004000
+VOSRDY = { bits = { lsb = 13 }, access = "read-only", description = "Voltage is ready for VOS" }
+VOS = { bits = { lsb = 14, width = 2 }, values = { SCALE3 = 1, SCALE2 = 2, SCALE1 = 3 } }
+
+[WKUPCR]
+description = "Wake up flags clear, by writing 1"
+address_offset = 0x20
+write_action = "oneToClear"
+WKUPC = { bits = { lsb = 0, width = 6 }, description = "One bit for each pin" }
+
+[WKUPFR]
+description = "Wake up flags"
+address_offset = 0x24
+WKUPF = { bits = { lsb = 0, count = 6, first = 1 } }
+
+[WKUPEPR]
+description = "Wake up pins"
+address_offset = 0x28
+WKUPEN = { bits = { lsb = 0, count = 6, first = 1 } }
+WKUPP = { bits = { lsb = 8, count = 6, first = 1 }, description = "Edge", values = { RISING = 0, FALLING = 1 } }
+WKUPPUPD = { bits = { lsb = 16, width = 2, count = 6, first = 1 }, values = { NONE = 0, UP = 1, DOWN = 2 } }

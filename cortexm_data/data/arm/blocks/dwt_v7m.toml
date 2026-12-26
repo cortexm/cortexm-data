@@ -1,0 +1,158 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm7.h of CMSIS 6.4.0 of ARM (Apache-2.0), changed: names and
+# bits by RM0433, reset values added, descriptions are ours.
+#
+# It needs DEMCR.TRCENA. LAR and LSR are not in RM0433, only in core_cm7.h and in
+# DDI0489F 11.3. STM32H743 doesn't have the lock, LSR is always 0.
+#
+# Only power on resets it, system reset and the NRST pin don't (STM32H743), so
+# also watchpoints stay there. Counters and comparators don't have any defined
+# value then (DDI0489F table 11-1).
+
+include = ["coresight_id"]
+description = "Data watchpoint and trace unit"
+ref = "RM0433 60.6.2"
+
+# registers COMPx, MASKx and FUNCTx don't have fields there
+[[original]]
+header = ["core_cm7"]
+missing = ["PIDR?", "CIDR?"]
+name = { "FUNCT*" = "FUNCTION*", "SLPCNT" = "SLEEPCNT" }
+
+[variants]
+v7m = []
+
+[CTRL]
+description = "Control"
+address_offset = 0x000
+reset_value = 0x40000000
+# POSTPRESET, POSTINIT, CYCTAP and SYNCTAP are unknown (DDI0403E C1.8.7)
+reset_mask = 0xFFFFF001
+CYCCNTENA = { bits = { lsb = 0 }, description = "Enable CYCCNT" }
+POSTPRESET = { bits = { lsb = 1, width = 4 }, description = "Reload value of the counter POSTCNT", original = [{ ref = "RM0433 60.6.2", name = "POSTRESET" }] }
+POSTINIT = { bits = { lsb = 5, width = 4 }, description = "Initial value of the counter POSTCNT, writable only when PCSAMPLENA and CYCEVTENA are 0" }
+PCSAMPLENA = { bits = { lsb = 12 }, description = "Send periodic samples of PC" }
+EXCTRCENA = { bits = { lsb = 16 }, description = "Send exceptions" }
+CPIEVTENA = { bits = { lsb = 17 }, description = "Send overflow of CPICNT" }
+EXCEVTENA = { bits = { lsb = 18 }, description = "Send overflow of EXCCNT" }
+SLEEPEVTENA = { bits = { lsb = 19 }, description = "Send overflow of SLPCNT" }
+LSUEVTENA = { bits = { lsb = 20 }, description = "Send overflow of LSUCNT" }
+FOLDEVTENA = { bits = { lsb = 21 }, description = "Send overflow of FOLDCNT" }
+CYCEVTENA = { bits = { lsb = 22 }, description = "Send underflow of POSTCNT, not together with PCSAMPLENA" }
+NOPRFCNT = { bits = { lsb = 24 }, access = "read-only", description = "Profiling counters don't exist" }
+NOCYCCNT = { bits = { lsb = 25 }, access = "read-only", description = "CYCCNT doesn't exist" }
+NOEXTTRIG = { bits = { lsb = 26 }, access = "read-only", description = "Output signals of comparators don't exist" }
+NOTRCPKT = { bits = { lsb = 27 }, access = "read-only", description = "Trace is not supported" }
+NUMCOMP = { bits = { lsb = 28, width = 4 }, access = "read-only", description = "Number of comparators" }
+
+[CTRL.CYCTAP]
+description = "Bit of CYCCNT which is counted by POSTCNT"
+bits = { lsb = 9 }
+values = { BIT6 = 0, BIT10 = 1 }
+
+[CTRL.SYNCTAP]
+description = "Bit of CYCCNT which sends synchronization packets"
+bits = { lsb = 10, width = 2 }
+values = { DISABLED = 0, BIT24 = 1, BIT26 = 2, BIT28 = 3 }
+
+[CYCCNT]
+description = "Counter of clock cycles"
+address_offset = 0x004
+CYCCNT = { bits = { lsb = 0, width = 32 }, description = "Counter" }
+
+[CPICNT]
+description = "Counter of additional cycles of instructions and fetches"
+address_offset = 0x008
+reset_mask = 0xFFFFFF00
+CPICNT = { bits = { lsb = 0, width = 8 }, description = "Counter" }
+
+[EXCCNT]
+description = "Counter of cycles used by entry to exceptions and return"
+address_offset = 0x00C
+reset_mask = 0xFFFFFF00
+EXCCNT = { bits = { lsb = 0, width = 8 }, description = "Counter" }
+
+[SLPCNT]
+description = "Counter of cycles in sleep"
+address_offset = 0x010
+reset_mask = 0xFFFFFF00
+SLEEPCNT = { bits = { lsb = 0, width = 8 }, description = "Counter" }
+
+[LSUCNT]
+description = "Counter of additional cycles of loads and stores"
+address_offset = 0x014
+reset_mask = 0xFFFFFF00
+LSUCNT = { bits = { lsb = 0, width = 8 }, description = "Counter" }
+
+[FOLDCNT]
+description = "Counter of instructions which took no cycle"
+address_offset = 0x018
+reset_mask = 0xFFFFFF00
+FOLDCNT = { bits = { lsb = 0, width = 8 }, description = "Counter" }
+
+[PCSR]
+description = "Sample of PC"
+address_offset = 0x01C
+access = "read-only"
+reset_mask = 0
+EIASAMPLE = { bits = { lsb = 0, width = 32 }, description = "Address of an instruction, 0xFFFFFFFF when the core is halted" }
+
+[COMPx]
+description = "Value of the comparator"
+address_offset = 0x020
+count = 4
+step = 0x10
+reset_mask = 0
+COMP = { bits = { lsb = 0, width = 32 }, description = "Address, data, or a number of cycles" }
+
+[MASKx]
+description = "Mask of the comparator"
+address_offset = 0x024
+count = 4
+step = 0x10
+reset_mask = 0xFFFFFFE0
+MASK = { bits = { lsb = 0, width = 5 }, description = "Number of ignored bits of the address" }
+
+# Only the comparator 0 has CYCMATCH and only the comparator 1 has LNK1ENA and all
+# DATAV* (trial writes on STM32H743)
+[FUNCTx]
+description = "Function of the comparator"
+address_offset = 0x028
+count = 4
+step = 0x10
+# LNK1ENA is always 1 there
+reset_value = [0x00000000, 0x00000200, 0x00000000, 0x00000000]
+original = [{ ref = "RM0433 60.6.2", reset_value = 0x00000000 }]
+FUNCTION = { bits = { lsb = 0, width = 4 }, description = "Action, its meaning depends on DATAVMATCH and CYCMATCH" }
+EMITRANGE = { bits = { lsb = 5 }, description = "Send offset of the data address" }
+CYCMATCH = { bits = { lsb = 7 }, description = "Compare CYCCNT, only comparator 0" }
+LNK1ENA = { bits = { lsb = 9 }, access = "read-only", description = "Second linked comparator is supported" }
+DATAVADDR0 = { bits = { lsb = 12, width = 4 }, description = "Linked comparator of the address, for DATAVMATCH" }
+DATAVADDR1 = { bits = { lsb = 16, width = 4 }, description = "Second linked comparator of the address, for DATAVMATCH" }
+MATCHED = { bits = { lsb = 24 }, access = "read-only", read_action = "modify", description = "Comparator has matched, cleared by reading" }
+
+[FUNCTx.DATAVMATCH]
+description = "What is compared"
+bits = { lsb = 8 }
+values = { ADDRESS = 0, DATA = 1 }
+
+[FUNCTx.DATAVSIZE]
+description = "Size of compared data"
+bits = { lsb = 10, width = 2 }
+values = { BYTE = 0, HALFWORD = 1, WORD = 2 }
+
+[LAR]
+description = "Lock access, software writes 0xC5ACCE55 to enable writing"
+address_offset = 0xFB0
+access = "write-only"
+
+[LSR]
+description = "Lock status, it is 0 for a debugger"
+address_offset = 0xFB4
+access = "read-only"
+# it depends on who reads it
+reset_mask = 0
+
+[PIDR0]
+reset_value = 0x00000002

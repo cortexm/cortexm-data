@@ -1,0 +1,221 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# missing fields and color tables added, widths fixed, constants and
+# descriptions are ours.
+#
+# F4, F7, L4+ and U5 have a similar one, by their SVD files F4 and F7 can't swap
+# colors (AI, RBS). It is not verified in manuals yet.
+#
+# Revision Y of H743 has an older version: by trial writes it doesn't have LOM,
+# SB (also ES0392 2.2.29) and modes with fixed color, and line offsets have 14
+# bits. SVD describes this version, manual the newer one.
+#
+# Names, bits and constants are verified in RM0433 Rev 9.
+
+description = "Copying and conversion of images (Chrom-ART)"
+features = []
+ref = "RM0433 18.5"
+
+# The header has colors of OCOLR for each format of pixel: 1 is ARGB8888, the
+# other ones are 2 RGB565, 3 ARGB1555 and 4 ARGB4444, half of them with a wrong
+# mask.
+[[original]]
+header = ["stm32h743xx"]
+extra = ["OCOLR.*_[2-4]"]
+mask = ["OCOLR.GREEN_[23]", "OCOLR.RED_[23]"]
+name = { "OCOLR.*" = "*_1" }
+
+[variants]
+h743 = []
+
+[CR]
+description = "Control"
+address_offset = 0x00
+START = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Start, cleared by hardware at the end" }
+SUSP = { bits = { lsb = 1 }, description = "Suspend" }
+ABORT = { bits = { lsb = 2 }, write_action = "oneToSet", description = "Abort, cleared by hardware" }
+LOM = { bits = { lsb = 6 }, description = "Unit of line offsets", values = { PIXELS = 0, BYTES = 1 }, original = [{ svd = ["STM32H743"], missing = true }, { measured = "DEV_ID 0x450, REV_ID 0x1003", missing = true }] }
+TEIE = { bits = { lsb = 8 }, description = "Interrupt by TEIF" }
+TCIE = { bits = { lsb = 9 }, description = "Interrupt by TCIF" }
+TWIE = { bits = { lsb = 10 }, description = "Interrupt by TWIF" }
+CAEIE = { bits = { lsb = 11 }, description = "Interrupt by CAEIF" }
+CTCIE = { bits = { lsb = 12 }, description = "Interrupt by CTCIF" }
+CEIE = { bits = { lsb = 13 }, description = "Interrupt by CEIF" }
+
+[CR.MODE]
+description = "Mode"
+bits = { lsb = 16, width = 3 }
+original = [
+    { svd = ["STM32H743"], width = 2 },
+    { measured = "DEV_ID 0x450, REV_ID 0x1003", width = 2 },
+]
+
+[CR.MODE.values]
+M2M = { value = 0, description = "Copy of foreground" }
+M2M_PFC = { value = 1, description = "Copy of foreground with conversion of format" }
+M2M_BLEND = { value = 2, description = "Blending of foreground and background" }
+R2M = { value = 3, description = "Fill by OCOLR" }
+M2M_BLEND_FG = { value = 4, description = "Blending of background with foreground of fixed color" }
+M2M_BLEND_BG = { value = 5, description = "Blending of foreground with background of fixed color" }
+
+[ISR]
+description = "Flags"
+address_offset = 0x04
+access = "read-only"
+TEIF = { bits = { lsb = 0 }, description = "Transfer error" }
+TCIF = { bits = { lsb = 1 }, description = "Transfer complete" }
+TWIF = { bits = { lsb = 2 }, description = "Line LWR is transferred" }
+CAEIF = { bits = { lsb = 3 }, description = "CPU accessed color table while it was loading" }
+CTCIF = { bits = { lsb = 4 }, description = "Color table is loaded" }
+CEIF = { bits = { lsb = 5 }, description = "Wrong configuration" }
+
+[IFCR]
+description = "Clear flags, by writing 1"
+address_offset = 0x08
+write_action = "oneToClear"
+CTEIF = { bits = { lsb = 0 } }
+CTCIF = { bits = { lsb = 1 }, description = "Clears TCIF" }
+CTWIF = { bits = { lsb = 2 } }
+CAECIF = { bits = { lsb = 3 }, description = "Clears CAEIF" }
+CCTCIF = { bits = { lsb = 4 }, description = "Clears CTCIF" }
+CCEIF = { bits = { lsb = 5 } }
+
+[FGMAR]
+description = "Address of foreground"
+address_offset = 0x0C
+MA = { bits = { lsb = 0, width = 32 } }
+
+[FGOR]
+description = "Line offset of foreground"
+address_offset = 0x10
+LO = { bits = { lsb = 0, width = 16 }, description = "Added at the end of line, in units of LOM", original = [{ svd = ["STM32H743"], width = 14 }, { measured = "DEV_ID 0x450, REV_ID 0x1003", width = 14 }] }
+
+[BGMAR]
+description = "Address of background"
+address_offset = 0x14
+MA = { bits = { lsb = 0, width = 32 } }
+
+[BGOR]
+description = "Line offset of background"
+address_offset = 0x18
+LO = { bits = { lsb = 0, width = 16 }, description = "Added at the end of line, in units of LOM", original = [{ svd = ["STM32H743"], width = 14 }, { measured = "DEV_ID 0x450, REV_ID 0x1003", width = 14 }] }
+
+[FGPFCCR]
+description = "Pixel format of foreground"
+address_offset = 0x1C
+CM = { bits = { lsb = 0, width = 4 }, description = "Format", values = { ARGB8888 = 0, RGB888 = 1, RGB565 = 2, ARGB1555 = 3, ARGB4444 = 4, L8 = 5, AL44 = 6, AL88 = 7, L4 = 8, A8 = 9, A4 = 10, YCBCR = 11 } }
+CCM = { bits = { lsb = 4 }, description = "Format of color table", values = { ARGB8888 = 0, RGB888 = 1 } }
+# manual has rc_w1, but its text says that writing 1 starts it. RM0090 and
+# RM0351 have rs.
+START = { bits = { lsb = 5 }, write_action = "oneToSet", description = "Load color table, cleared by hardware", original = [{ ref = "RM0433 18.5.8", write_action = "oneToClear" }] }
+CS = { bits = { lsb = 8, width = 8 }, description = "Number of colors in table - 1" }
+AM = { bits = { lsb = 16, width = 2 }, description = "Alpha of pixels", values = { KEEP = 0, REPLACE = 1, MULTIPLY = 2 } }
+CSS = { bits = { lsb = 18, width = 2 }, description = "Subsampling of YCbCr", values = { YCBCR444 = 0, YCBCR422 = 1, YCBCR420 = 2 } }
+AI = { bits = { lsb = 20 }, description = "Invert alpha" }
+RBS = { bits = { lsb = 21 }, description = "Swap red and blue" }
+ALPHA = { bits = { lsb = 24, width = 8 }, description = "Alpha for AM" }
+
+[FGCOLR]
+description = "Color of foreground, for formats A4 and A8 and for fixed color"
+address_offset = 0x20
+BLUE = { bits = { lsb = 0, width = 8 } }
+GREEN = { bits = { lsb = 8, width = 8 } }
+RED = { bits = { lsb = 16, width = 8 } }
+
+[BGPFCCR]
+description = "Pixel format of background"
+address_offset = 0x24
+CM = { bits = { lsb = 0, width = 4 }, description = "Format", values = { ARGB8888 = 0, RGB888 = 1, RGB565 = 2, ARGB1555 = 3, ARGB4444 = 4, L8 = 5, AL44 = 6, AL88 = 7, L4 = 8, A8 = 9, A4 = 10 } }
+CCM = { bits = { lsb = 4 }, description = "Format of color table", values = { ARGB8888 = 0, RGB888 = 1 } }
+# the same as in FGPFCCR
+START = { bits = { lsb = 5 }, write_action = "oneToSet", description = "Load color table, cleared by hardware", original = [{ ref = "RM0433 18.5.10", write_action = "oneToClear" }] }
+CS = { bits = { lsb = 8, width = 8 }, description = "Number of colors in table - 1" }
+AM = { bits = { lsb = 16, width = 2 }, description = "Alpha of pixels", values = { KEEP = 0, REPLACE = 1, MULTIPLY = 2 } }
+AI = { bits = { lsb = 20 }, description = "Invert alpha" }
+RBS = { bits = { lsb = 21 }, description = "Swap red and blue" }
+ALPHA = { bits = { lsb = 24, width = 8 }, description = "Alpha for AM" }
+
+[BGCOLR]
+description = "Color of background, for formats A4 and A8 and for fixed color"
+address_offset = 0x28
+BLUE = { bits = { lsb = 0, width = 8 } }
+GREEN = { bits = { lsb = 8, width = 8 } }
+RED = { bits = { lsb = 16, width = 8 } }
+
+[FGCMAR]
+description = "Address of color table of foreground"
+address_offset = 0x2C
+MA = { bits = { lsb = 0, width = 32 } }
+
+[BGCMAR]
+description = "Address of color table of background"
+address_offset = 0x30
+MA = { bits = { lsb = 0, width = 32 } }
+
+[OPFCCR]
+description = "Pixel format of output"
+address_offset = 0x34
+CM = { bits = { lsb = 0, width = 3 }, description = "Format", values = { ARGB8888 = 0, RGB888 = 1, RGB565 = 2, ARGB1555 = 3, ARGB4444 = 4 } }
+SB = { bits = { lsb = 8 }, description = "Swap bytes in half-words", original = [{ svd = ["STM32H743"], missing = true }, { measured = "DEV_ID 0x450, REV_ID 0x1003", missing = true }] }
+AI = { bits = { lsb = 20 }, description = "Invert alpha" }
+RBS = { bits = { lsb = 21 }, description = "Swap red and blue" }
+
+# RM0433 18.5.15 to 18.5.18: fields are only for ARGB8888 and RGB888, in other
+# output formats the color is in the lower half, packed as one pixel
+[OCOLR]
+description = "Color for filling, in the output format"
+address_offset = 0x38
+BLUE = { bits = { lsb = 0, width = 8 } }
+GREEN = { bits = { lsb = 8, width = 8 } }
+RED = { bits = { lsb = 16, width = 8 } }
+ALPHA = { bits = { lsb = 24, width = 8 } }
+
+[OMAR]
+description = "Address of output"
+address_offset = 0x3C
+MA = { bits = { lsb = 0, width = 32 } }
+
+[OOR]
+description = "Line offset of output"
+address_offset = 0x40
+LO = { bits = { lsb = 0, width = 16 }, description = "Added at the end of line, in units of LOM", original = [{ svd = ["STM32H743"], width = 14 }, { measured = "DEV_ID 0x450, REV_ID 0x1003", width = 14 }] }
+
+[NLR]
+description = "Size of area"
+address_offset = 0x44
+NL = { bits = { lsb = 0, width = 16 }, description = "Number of lines" }
+PL = { bits = { lsb = 16, width = 14 }, description = "Pixels in line" }
+
+[LWR]
+description = "Line for TWIF"
+address_offset = 0x48
+LW = { bits = { lsb = 0, width = 16 }, description = "Line" }
+
+[AMTCR]
+description = "Limit of bus load"
+address_offset = 0x4C
+EN = { bits = { lsb = 0 }, description = "Enable" }
+DT = { bits = { lsb = 8, width = 8 }, description = "Minimum of clock cycles between accesses" }
+
+[FGCLUTx]
+description = "Color table of foreground"
+address_offset = 0x400
+count = 256
+reset_mask = 0
+original = [{ svd = ["STM32H743"], missing = true }]
+BLUE = { bits = { lsb = 0, width = 8 } }
+GREEN = { bits = { lsb = 8, width = 8 } }
+RED = { bits = { lsb = 16, width = 8 } }
+ALPHA = { bits = { lsb = 24, width = 8 } }
+
+[BGCLUTx]
+description = "Color table of background"
+address_offset = 0x800
+count = 256
+reset_mask = 0
+original = [{ svd = ["STM32H743"], missing = true }]
+BLUE = { bits = { lsb = 0, width = 8 } }
+GREEN = { bits = { lsb = 8, width = 8 } }
+RED = { bits = { lsb = 16, width = 8 } }
+ALPHA = { bits = { lsb = 24, width = 8 } }

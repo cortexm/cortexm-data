@@ -1,0 +1,76 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm7.h of CMSIS 6.4.0 of ARM (Apache-2.0), changed: reset
+# values added, aliases are described only once, descriptions are ours.
+#
+# Region must be aligned to its size.
+
+description = "Memory protection unit"
+ref = "PM0253 4.6"
+
+# mask of all attributes together
+[[original]]
+header = ["core_cm7"]
+extra = ["RASR.ATTRS"]
+
+[variants]
+v7m = []
+
+[TYPE]
+description = "Number of regions"
+address_offset = 0x00
+access = "read-only"
+reset_value = 0x00000800
+SEPARATE = { bits = { lsb = 0 }, description = "Separate regions for instructions and data, always 0" }
+DREGION = { bits = { lsb = 8, width = 8 }, description = "Number of regions" }
+IREGION = { bits = { lsb = 16, width = 8 }, description = "Number of instruction regions, always 0" }
+
+[CTRL]
+description = "Control"
+address_offset = 0x04
+ENABLE = { bits = { lsb = 0 }, description = "Enable MPU" }
+HFNMIENA = { bits = { lsb = 1 }, description = "MPU is used also in HardFault, NMI and with FAULTMASK" }
+PRIVDEFENA = { bits = { lsb = 2 }, description = "Privileged software can use the default memory map out of regions" }
+
+[RNR]
+description = "Number of the region in RBAR and RASR"
+address_offset = 0x08
+# unknown after reset
+reset_mask = 0xFFFFFF00
+REGION = { bits = { lsb = 0, width = 8 }, description = "Number of the region" }
+
+[RBAR]
+description = "Address of the region"
+address_offset = 0x0C
+aliases = { RBAR_A1 = 0x14, RBAR_A2 = 0x1C, RBAR_A3 = 0x24 }
+# unknown after reset
+reset_mask = 0x00000010
+REGION = { bits = { lsb = 0, width = 4 }, description = "Number of the region, written to RNR with VALID" }
+VALID = { bits = { lsb = 4 }, description = "Use REGION instead of RNR and write it there, it is read as 0" }
+ADDR = { bits = { lsb = 5, width = 27 }, description = "Address, bits 31:5" }
+
+[RASR]
+description = "Attributes and size of the region"
+address_offset = 0x10
+aliases = { RASR_A1 = 0x18, RASR_A2 = 0x20, RASR_A3 = 0x28 }
+# only ENABLE is defined after reset
+reset_mask = 0x00000001
+ENABLE = { bits = { lsb = 0 }, description = "Enable the region" }
+SIZE = { bits = { lsb = 1, width = 5 }, description = "Size is 2 << SIZE, at least 4 (32 B)" }
+SRD = { bits = { lsb = 8, width = 8 }, description = "Disable of subregions, one bit for each 1/8 of the region" }
+B = { bits = { lsb = 16 }, description = "Bufferable" }
+C = { bits = { lsb = 17 }, description = "Cacheable" }
+S = { bits = { lsb = 18 }, description = "Shareable" }
+TEX = { bits = { lsb = 19, width = 3 }, description = "Type of memory, together with C and B" }
+XN = { bits = { lsb = 28 }, description = "Instructions can't be fetched" }
+
+[RASR.AP]
+description = "Access of privileged and unprivileged software"
+bits = { lsb = 24, width = 3 }
+[RASR.AP.values]
+NONE = { value = 0, description = "No access" }
+PRIV_RW = { value = 1, description = "Privileged can read and write" }
+PRIV_RW_USER_RO = { value = 2, description = "Unprivileged can only read" }
+RW = { value = 3, description = "Full access" }
+PRIV_RO = { value = 5, description = "Privileged can only read, no access of unprivileged" }
+RO = { value = 6, description = "Read only for both" }

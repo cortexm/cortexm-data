@@ -1,0 +1,153 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F407 and STM32L476 of STMicroelectronics
+# (Apache-2.0), changed: fields renamed, constants and descriptions are ours.
+#
+# Names of fields: ST SVD files use two sets, MODER0/OSPEEDR0/PUPDR0/IDR0/ODR0
+# (older ones, 739 ports) and MODE0/OSPEED0/PUPD0/ID0/OD0 (newer ones, 885
+# ports). The more frequent one is used. Not verified in manuals yet.
+
+description = "General purpose I/O port"
+features = ["brr", "ascr"]
+unverified = true
+
+[variants]
+f4 = []
+l47 = ["brr", "ascr"]
+
+[MODER]
+description = "Port mode register"
+address_offset = 0x00
+
+[MODER.MODE]
+description = "Mode of pin"
+bits = { lsb = 0, width = 2, count = 16 }
+original = [{ svd = ["STM32F407", "STM32L476"], name = "MODER" }]
+
+[MODER.MODE.values]
+INPUT = { value = 0, description = "Input" }
+OUTPUT = { value = 1, description = "General purpose output" }
+ALTERNATE = { value = 2, description = "Alternate function" }
+ANALOG = { value = 3, description = "Analog" }
+
+[OTYPER]
+description = "Output type register"
+address_offset = 0x04
+
+[OTYPER.OT]
+description = "Output type of pin"
+bits = { lsb = 0, width = 1, count = 16 }
+
+[OTYPER.OT.values]
+PUSH_PULL = { value = 0, description = "Push-pull" }
+OPEN_DRAIN = { value = 1, description = "Open-drain" }
+
+[OSPEEDR]
+description = "Output speed register"
+address_offset = 0x08
+
+[OSPEEDR.OSPEED]
+description = "Output speed of pin"
+bits = { lsb = 0, width = 2, count = 16 }
+original = [{ svd = ["STM32F407", "STM32L476"], name = "OSPEEDR" }]
+
+[OSPEEDR.OSPEED.values]
+LOW = { value = 0, description = "Low speed" }
+MEDIUM = { value = 1, description = "Medium speed" }
+HIGH = { value = 2, description = "High speed" }
+VERY_HIGH = { value = 3, description = "Very high speed" }
+
+[PUPDR]
+description = "Pull-up and pull-down register"
+address_offset = 0x0C
+
+[PUPDR.PUPD]
+description = "Pull-up or pull-down of pin"
+bits = { lsb = 0, width = 2, count = 16 }
+original = [{ svd = ["STM32F407", "STM32L476"], name = "PUPDR" }]
+
+[PUPDR.PUPD.values]
+NONE = { value = 0, description = "No pull-up or pull-down" }
+PULL_UP = { value = 1, description = "Pull-up" }
+PULL_DOWN = { value = 2, description = "Pull-down" }
+
+[IDR]
+description = "Input data register"
+address_offset = 0x10
+access = "read-only"
+
+[IDR.ID]
+description = "Input level of pin"
+bits = { lsb = 0, width = 1, count = 16 }
+original = [{ svd = ["STM32F407", "STM32L476"], name = "IDR" }]
+
+[ODR]
+description = "Output data register"
+address_offset = 0x14
+
+[ODR.OD]
+description = "Output level of pin"
+bits = { lsb = 0, width = 1, count = 16 }
+original = [{ svd = ["STM32F407", "STM32L476"], name = "ODR" }]
+
+[BSRR]
+description = "Bit set and reset register"
+address_offset = 0x18
+access = "write-only"
+
+[BSRR.BS]
+description = "Set output of pin, it has priority over reset"
+bits = { lsb = 0, width = 1, count = 16 }
+
+[BSRR.BR]
+description = "Reset output of pin"
+bits = { lsb = 16, width = 1, count = 16 }
+
+[LCKR]
+description = "Configuration lock register"
+address_offset = 0x1C
+
+[LCKR.LCK]
+description = "Lock configuration of pin"
+bits = { lsb = 0, width = 1, count = 16 }
+
+[LCKR.LCKK]
+description = "Lock key, configuration is locked until reset"
+bits = { lsb = 16, width = 1 }
+
+[AFRL]
+description = "Alternate function register, pins 0 to 7"
+address_offset = 0x20
+
+[AFRL.AFSEL]
+description = "Alternate function of pin"
+bits = { lsb = 0, width = 4, count = 8 }
+original = [{ svd = ["STM32F407", "STM32L476"], name = "AFRL" }]
+
+[AFRH]
+description = "Alternate function register, pins 8 to 15"
+address_offset = 0x24
+
+[AFRH.AFSEL]
+description = "Alternate function of pin"
+bits = { lsb = 0, width = 4, count = 8, first = 8 }
+original = [{ svd = ["STM32F407", "STM32L476"], name = "AFRH" }]
+
+[BRR]
+description = "Bit reset register"
+address_offset = 0x28
+access = "write-only"
+feature = "brr"
+
+[BRR.BR]
+description = "Reset output of pin"
+bits = { lsb = 0, width = 1, count = 16 }
+
+[ASCR]
+description = "Analog switch control register"
+address_offset = 0x2C
+feature = "ascr"
+
+[ASCR.ASC]
+description = "Connect analog switch of pin to ADC input"
+bits = { lsb = 0, width = 1, count = 16 }

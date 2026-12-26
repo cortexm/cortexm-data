@@ -1,0 +1,1281 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# one peripheral instead of four (GLOBAL, HOST, DEVICE and PWRCLK), channels and
+# endpoints as arrays, missing registers and fields added, wrong names, access
+# and reset values fixed, constants and descriptions are ours.
+#
+# USB OTG controller of H7: 16 channels in host mode, 9 bidirectional endpoints
+# in device mode. OTG of other series has another number of them and another
+# GCCFG, they will be other blocks.
+#
+# Registers of the mode which is not selected must not be accessed.
+#
+# Names, bits and constants are verified in RM0433 Rev 9. It describes revision
+# V of H743, but reset values of FIFO sizes were measured on revision Y: the
+# manual has 0x200 words for each FIFO, which doesn't agree with its own values
+# of GRXFSIZ, HNPTXSTS and HPTXFSIZ. Values which are different only because of
+# the revision are noted as `measured`. Registers of host mode are not measured:
+# after reset the core is in device mode, and it stays there when only
+# GUSBCFG.FHMOD is set (tried without the kernel clock and USB regulator).
+
+description = "USB on-the-go, host and device"
+# ulpi: external high-speed PHY
+# scatter_gather: DMA with lists of descriptors, only in revision V of H743
+features = ["ulpi", "scatter_gather"]
+ref = "RM0433 57.14"
+
+# channels 12 to 15 and a part of IN endpoints 6 and 7 have wrong addresses in
+# SVD, also the ones of other registers
+[[original]]
+svd = ["STM32H743"]
+prefix = "OTG_HS_"
+missing = ["DIEPCTL8", "DIEPINT8", "DIEPTSIZ8", "DTXFSTS8", "DOEPCTL8", "DOEPINT8", "DOEPTSIZ8"]
+
+[original.address_offset]
+HCCHAR12 = 0x678
+HCSPLT12 = 0x67C
+HCINT12 = 0x680
+HCINTMSK12 = 0x684
+HCTSIZ12 = 0x688
+HCDMA12 = 0x68C
+HCCHAR13 = 0x690
+HCSPLT13 = 0x694
+HCINT13 = 0x698
+HCINTMSK13 = 0x69C
+HCTSIZ13 = 0x6A0
+HCDMA13 = 0x6A4
+HCCHAR14 = 0x6A8
+HCSPLT14 = 0x6AC
+HCINT14 = 0x6B0
+HCINTMSK14 = 0x6B4
+HCTSIZ14 = 0x6B8
+HCDMA14 = 0x6BC
+HCCHAR15 = 0x6C0
+HCSPLT15 = 0x6C4
+HCINT15 = 0x6C8
+HCINTMSK15 = 0x6CC
+HCTSIZ15 = 0x6D0
+HCDMA15 = 0x6D4
+DIEPTSIZ6 = 0x9A0
+DTXFSTS6 = 0x9A4
+DIEPTSIZ7 = 0x9A8
+DTXFSTS7 = 0x9AC
+
+# The header is shared with other series: H7 has only 8 more FIFOs of IN endpoints
+# (DIEPTXF[0] is DIEPTXF1) and no ADP. EPMISM can be written (trial write, REV_ID
+# 0x1003), but the manual has bit 17 reserved. HAL accesses FIFOs only by their
+# address. Fields of DMA with descriptors and some newer ones are missing.
+[[original]]
+header = ["stm32h743xx"]
+missing = [
+    "HFLBADDR", "HCDMAB*", "DFIFO*", "GOTGINT.MULTVALCHG",
+    "GRXSTS*_DEVICE.FRMNUM", "GRXSTS*_DEVICE.STSPHST", "HCFG.DESCDMA",
+    "HCFG.FRLSTEN", "HCFG.PERSSCHEDENA", "HFIR.RLDCTRL", "HCINT*.BNA",
+    "HCINT*.XCSXACTERR", "HCINT*.DESCLSTROLL", "HCINTMSK*.BNAMSK",
+    "HCINTMSK*.DESCLSTROLLMSK", "HCTSIZ*.SCHED_INFO", "HCTSIZ*.NTD",
+    "HCDMA*.DMASG", "DCFG.DESCDMA", "DSTS.DEVLNSTS", "D?EP*MSK*.AHBERRM",
+    "DIEPMSK.NAKM", "DOEPCTL?.EONUM_DPID", "DOEPINT?.BNA",
+    "PCGCCTL.ENL1GTG", "PCGCCTL.PHYSLEEP", "PCGCCTL.SUSP"]
+extra = [
+    "GSNPSID", "GHWCFG[1-3]", "GPWRDN", "GADPCTL", "DIEPTXF[89]",
+    "DIEPTXF1[0-4]", "GUSBCFG.CTXPKT", "GINTMSK.EPMISM",
+    "D?EPEACHMSK1.INEPNMM", "DIEPINT?.BERR"]
+
+[original.name]
+"DEACHINTMSK" = "DEACHMSK"
+"DIEPEACHMSK1" = "DINEP1MSK"
+"DOEPEACHMSK1" = "DOUTEP1MSK"
+"GOTGCTL.BSVLD" = "BSESVLD"
+"GAHBCFG.GINTMSK" = "GINT"
+"GUSBCFG.PHYLPC" = "PHYLPCS"
+"GRSTCTL.PSRST" = "HSRST"
+"GINTSTS.GONAKEFF" = "BOUTNAKEFF"
+"GINTSTS.IPXFR" = "PXFR_INCOMPISOOUT"
+"GINTSTS.WKUPINT" = "WKUINT"
+"GINTMSK.IPXFRM" = "PXFRM_IISOOXFRM"
+"GINTMSK.RSTDETM" = "RSTDEM"
+"HPTXFSIZ.PTXFSIZ" = "PTXFD"
+"HCCHAR*.MCNT" = "MC"
+"HCINTMSK*.AHBERRM" = "AHBERR"
+"HCTSIZ*.DOPNG" = "DOPING"
+"DIEPMSK.BNAM" = "BIM"
+"DOEPMSK.STSPHSRXM" = "OTEPSPRM"
+"DOEPMSK.B2BSTUPM" = "B2BSTUP"
+"DOEPMSK.OUTPKTERRM" = "OPEM"
+"DOEPMSK.BNAM" = "BOIM"
+"DOEP*MSK*.N*MSK" = "N*M"
+"D?EPEACHMSK1.BNAM" = "BIM"
+"DOEPEACHMSK1.STUPM" = "TOM"
+"DOEPEACHMSK1.OTEPDM" = "ITTXFEMSK"
+"DOEPEACHMSK1.B2BSTUPM" = "INEPNEM"
+"DOEPEACHMSK1.OUTPKTERRM" = "TXFURM"
+"DIEPTSIZ?.MCNT" = "MULCNT"
+"DOEPCTL?.SD1PID_SODDFRM" = "SODDFRM"
+"DOEPINT?.STSPHSRX" = "OTEPSPR"
+"PCGCCTL.STPPCLK" = "STOPCLK"
+"PCGCCTL.GATEHCLK" = "GATECLK"
+
+[variants]
+h743 = ["ulpi", "scatter_gather"]
+
+# Core global registers
+
+[GOTGCTL]
+description = "OTG control and status"
+address_offset = 0x000
+reset_value = 0x00010000
+reset_mask = 0xF837FF3F
+original = [{ svd = ["STM32H743"], reset_value = 0x00000800 }]
+SRQSCS = { bits = { lsb = 0 }, access = "read-only", description = "Session request was successful" }
+SRQ = { bits = { lsb = 1 }, description = "Session request" }
+VBVALOEN = { bits = { lsb = 2 }, description = "VBUS valid is taken from VBVALOVAL" }
+VBVALOVAL = { bits = { lsb = 3 }, description = "Value of VBUS valid for VBVALOEN" }
+AVALOEN = { bits = { lsb = 4 }, description = "A-session valid is taken from AVALOVAL" }
+AVALOVAL = { bits = { lsb = 5 }, description = "Value of A-session valid for AVALOEN" }
+BVALOEN = { bits = { lsb = 6 }, description = "B-session valid is taken from BVALOVAL" }
+BVALOVAL = { bits = { lsb = 7 }, description = "Value of B-session valid for BVALOEN" }
+HNGSCS = { bits = { lsb = 8 }, access = "read-only", description = "Host negotiation was successful" }
+HNPRQ = { bits = { lsb = 9 }, description = "HNP request" }
+HSHNPEN = { bits = { lsb = 10 }, description = "Host has enabled HNP in the device" }
+DHNPEN = { bits = { lsb = 11 }, description = "HNP in device mode" }
+EHEN = { bits = { lsb = 12 }, description = "State machine of embedded host instead of OTG A-device" }
+CIDSTS = { bits = { lsb = 16 }, access = "read-only", description = "Role by ID pin of the connector", values = { A_DEVICE = 0, B_DEVICE = 1 } }
+DBCT = { bits = { lsb = 17 }, access = "read-only", description = "Debounce time of connection", values = { LONG = 0, SHORT = 1 } }
+ASVLD = { bits = { lsb = 18 }, access = "read-only", description = "A-session is valid" }
+BSVLD = { bits = { lsb = 19 }, access = "read-only", description = "B-session is valid" }
+OTGVER = { bits = { lsb = 20 }, description = "Version of OTG", values = { V1_3 = 0, V2_0 = 1 } }
+CURMOD = { bits = { lsb = 21 }, access = "read-only", description = "Current mode", values = { DEVICE = 0, HOST = 1 } }
+
+[GOTGINT]
+description = "OTG interrupt flags, cleared by writing 1"
+address_offset = 0x004
+write_action = "oneToClear"
+reset_mask = 0xFFEFFFFF
+SEDET = { bits = { lsb = 2 }, description = "End of session" }
+SRSSCHG = { bits = { lsb = 8 }, description = "Change of GOTGCTL.SRQSCS" }
+HNSSCHG = { bits = { lsb = 9 }, description = "Change of GOTGCTL.HNGSCS" }
+HNGDET = { bits = { lsb = 17 }, description = "Host negotiation request" }
+ADTOCHG = { bits = { lsb = 18 }, description = "Timeout of A-device" }
+DBCDNE = { bits = { lsb = 19 }, description = "End of debounce after connection" }
+
+# only in the errata sheet, masked by GINTMSK.CIDSCHGM
+[GOTGINT.MULTVALCHG]
+bits = { lsb = 20 }
+description = "Change of ID pin with more levels"
+original = [{ svd = ["STM32H743"], name = "IDCHNG" }, { ref = "RM0433 57.14.2", missing = true }]
+
+[GAHBCFG]
+description = "AHB configuration"
+address_offset = 0x008
+HBSTLEN = { bits = { lsb = 1, width = 4 }, description = "Burst of DMA", values = { SINGLE = 0, INCR = 1, INCR4 = 3, INCR8 = 5, INCR16 = 7 } }
+DMAEN = { bits = { lsb = 5 }, description = "DMA, without it FIFO is accessed by CPU" }
+TXFELVL = { bits = { lsb = 7 }, description = "Level for DIEPINTx.TXFE and GINTSTS.NPTXFE", values = { HALF_EMPTY = 0, EMPTY = 1 } }
+PTXFELVL = { bits = { lsb = 8 }, description = "Level for GINTSTS.PTXFE", values = { HALF_EMPTY = 0, EMPTY = 1 } }
+
+[GAHBCFG.GINTMSK]
+bits = { lsb = 0 }
+description = "Interrupt output, 0 masks all interrupts"
+original = [{ svd = ["STM32H743"], name = "GINT" }]
+
+[GUSBCFG]
+description = "USB configuration"
+address_offset = 0x00C
+reset_value = 0x00001410
+reset_mask = 0xBFFFFFFF
+original = [{ svd = ["STM32H743"], reset_value = 0x00000A00 }]
+TOCAL = { bits = { lsb = 0, width = 3 }, description = "PHY clocks added to the timeout in full speed" }
+SRPCAP = { bits = { lsb = 8 }, description = "SRP capability" }
+HNPCAP = { bits = { lsb = 9 }, description = "HNP capability" }
+TRDT = { bits = { lsb = 10, width = 4 }, description = "Turnaround time in PHY clocks, minimum depends on AHB clock" }
+ULPIFSLS = { bits = { lsb = 17 }, feature = "ulpi", description = "Interface for full and low speed", values = { ULPI = 0, SERIAL = 1 } }
+ULPIAR = { bits = { lsb = 18 }, feature = "ulpi", description = "Auto-resume by PHY" }
+ULPICSM = { bits = { lsb = 19 }, feature = "ulpi", description = "Clock of PHY runs in suspend" }
+ULPIEVBUSD = { bits = { lsb = 20 }, feature = "ulpi", description = "Source of driven VBUS", values = { INTERNAL = 0, EXTERNAL = 1 } }
+ULPIEVBUSI = { bits = { lsb = 21 }, feature = "ulpi", description = "Comparator of VBUS", values = { INTERNAL = 0, EXTERNAL = 1 } }
+TSDPS = { bits = { lsb = 22 }, description = "Signal which drives data line pulsing", values = { UTMI_TXVALID = 0, UTMI_TERMSEL = 1 } }
+PCCI = { bits = { lsb = 23 }, feature = "ulpi", description = "PHY inverts the external VBUS indicator" }
+PTCI = { bits = { lsb = 24 }, feature = "ulpi", description = "Indicator is not qualified by the internal comparator" }
+ULPIIPD = { bits = { lsb = 25 }, feature = "ulpi", description = "Disable protection of the interface in PHY" }
+FHMOD = { bits = { lsb = 29 }, description = "Force host mode" }
+FDMOD = { bits = { lsb = 30 }, description = "Force device mode" }
+
+[GUSBCFG.PHYSEL]
+bits = { lsb = 6 }
+description = "PHY"
+values = { ULPI = { value = 0, description = "External, high speed" }, INTERNAL = { value = 1, description = "Full speed" } }
+original = [{ svd = ["STM32H743"], access = "write-only" }]
+
+[GUSBCFG.PHYLPC]
+bits = { lsb = 15 }
+description = "Clock of PHY in low power"
+values = { PLL_480MHZ = 0, EXTERNAL_48MHZ = 1 }
+original = [{ svd = ["STM32H743"], name = "PHYLPCS" }]
+
+[GRSTCTL]
+description = "Reset, bits are cleared by hardware when it is done"
+address_offset = 0x010
+reset_value = 0x80000000
+original = [{ svd = ["STM32H743"], reset_value = 0x20000000 }]
+CSRST = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Reset of the core" }
+FCRST = { bits = { lsb = 2 }, write_action = "oneToSet", description = "Reset of the frame counter in host mode" }
+RXFFLSH = { bits = { lsb = 4 }, write_action = "oneToSet", description = "Flush of the receive FIFO" }
+TXFFLSH = { bits = { lsb = 5 }, write_action = "oneToSet", description = "Flush of the transmit FIFO selected by TXFNUM" }
+TXFNUM = { bits = { lsb = 6, width = 5 }, description = "Number of FIFO to flush, in host mode 0 is nonperiodic and 1 periodic", values = { ALL = 16 } }
+DMAREQ = { bits = { lsb = 30 }, access = "read-only", description = "DMA request is in progress" }
+AHBIDL = { bits = { lsb = 31 }, access = "read-only", description = "AHB master is idle" }
+
+[GRSTCTL.PSRST]
+bits = { lsb = 1 }
+write_action = "oneToSet"
+description = "Reset of state machines, enumeration is kept"
+original = [{ svd = ["STM32H743"], name = "HSRST" }]
+
+[GINTSTS]
+description = "Interrupt flags, cleared by writing 1, read-only ones at their source"
+address_offset = 0x014
+write_action = "oneToClear"
+reset_value = 0x04000020
+reset_mask = 0xAFFFFFFF
+CMOD = { bits = { lsb = 0 }, access = "read-only", description = "Current mode", values = { DEVICE = 0, HOST = 1 } }
+MMIS = { bits = { lsb = 1 }, description = "Access to registers of the other mode" }
+OTGINT = { bits = { lsb = 2 }, access = "read-only", description = "Interrupt in GOTGINT" }
+SOF = { bits = { lsb = 3 }, description = "Start of frame" }
+RXFLVL = { bits = { lsb = 4 }, access = "read-only", description = "Receive FIFO is not empty" }
+NPTXFE = { bits = { lsb = 5 }, access = "read-only", description = "Nonperiodic transmit FIFO is empty, by GAHBCFG.TXFELVL" }
+GINAKEFF = { bits = { lsb = 6 }, access = "read-only", description = "Global NAK of nonperiodic IN endpoints is active" }
+ESUSP = { bits = { lsb = 10 }, description = "Bus is idle for 3 ms" }
+USBSUSP = { bits = { lsb = 11 }, description = "Suspend" }
+USBRST = { bits = { lsb = 12 }, description = "Reset on the bus" }
+ENUMDNE = { bits = { lsb = 13 }, description = "Speed is enumerated, see DSTS.ENUMSPD" }
+ISOODRP = { bits = { lsb = 14 }, description = "Isochronous OUT packet was dropped, receive FIFO is full" }
+EOPF = { bits = { lsb = 15 }, description = "End of periodic frame, by DCFG.PFIVL" }
+IEPINT = { bits = { lsb = 18 }, access = "read-only", description = "Interrupt of IN endpoint, see DAINT" }
+OEPINT = { bits = { lsb = 19 }, access = "read-only", description = "Interrupt of OUT endpoint, see DAINT" }
+IISOIXFR = { bits = { lsb = 20 }, description = "Incomplete isochronous IN transfer" }
+DATAFSUSP = { bits = { lsb = 22 }, description = "Fetch of data by DMA is suspended" }
+HPRTINT = { bits = { lsb = 24 }, access = "read-only", description = "Interrupt of the port, see HPRT" }
+HCINT = { bits = { lsb = 25 }, access = "read-only", description = "Interrupt of channel, see HAINT" }
+PTXFE = { bits = { lsb = 26 }, access = "read-only", description = "Periodic transmit FIFO is empty, by GAHBCFG.PTXFELVL" }
+CIDSCHG = { bits = { lsb = 28 }, description = "Change of ID pin" }
+DISCINT = { bits = { lsb = 29 }, description = "Device was disconnected" }
+SRQINT = { bits = { lsb = 30 }, description = "Session request in host mode, new session in device mode" }
+
+[GINTSTS.WKUPINT]
+bits = { lsb = 31 }
+description = "Resume or remote wake-up"
+original = [{ svd = ["STM32H743"], name = "WKUINT" }]
+
+[GINTSTS.GONAKEFF]
+bits = { lsb = 7 }
+access = "read-only"
+description = "Global NAK of OUT endpoints is active"
+original = [{ svd = ["STM32H743"], name = "BOUTNAKEFF" }]
+
+# in device mode it is INCOMPISOOUT
+[GINTSTS.IPXFR]
+bits = { lsb = 21 }
+description = "Incomplete periodic transfer, isochronous OUT in device mode"
+original = [{ svd = ["STM32H743"], name = "PXFR_INCOMPISOOUT" }]
+
+[GINTSTS.RSTDET]
+bits = { lsb = 23 }
+description = "Reset on the bus in suspend"
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[GINTSTS.LPMINT]
+bits = { lsb = 27 }
+description = "LPM transaction"
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[GINTMSK]
+description = "Interrupt enable, 0 masks the interrupt"
+address_offset = 0x018
+MMISM = { bits = { lsb = 1 } }
+OTGINT = { bits = { lsb = 2 } }
+SOFM = { bits = { lsb = 3 } }
+RXFLVLM = { bits = { lsb = 4 } }
+NPTXFEM = { bits = { lsb = 5 } }
+GINAKEFFM = { bits = { lsb = 6 } }
+GONAKEFFM = { bits = { lsb = 7 } }
+ESUSPM = { bits = { lsb = 10 } }
+USBSUSPM = { bits = { lsb = 11 } }
+USBRST = { bits = { lsb = 12 } }
+ENUMDNEM = { bits = { lsb = 13 } }
+ISOODRPM = { bits = { lsb = 14 } }
+EOPFM = { bits = { lsb = 15 } }
+IEPINT = { bits = { lsb = 18 } }
+OEPINT = { bits = { lsb = 19 } }
+IISOIXFRM = { bits = { lsb = 20 } }
+FSUSPM = { bits = { lsb = 22 } }
+HCIM = { bits = { lsb = 25 } }
+PTXFEM = { bits = { lsb = 26 } }
+LPMINTM = { bits = { lsb = 27 } }
+CIDSCHGM = { bits = { lsb = 28 } }
+DISCINT = { bits = { lsb = 29 } }
+SRQIM = { bits = { lsb = 30 } }
+WUIM = { bits = { lsb = 31 } }
+
+[GINTMSK.IPXFRM]
+bits = { lsb = 21 }
+original = [{ svd = ["STM32H743"], name = "PXFRM_IISOOXFRM" }]
+
+[GINTMSK.RSTDETM]
+bits = { lsb = 23 }
+original = [{ svd = ["STM32H743"], name = "RSTDE" }]
+
+# RM0433 57.15.2: the first step of host initialization is to unmask it, so it
+# can't be read-only as in 57.14.7
+[GINTMSK.PRTIM]
+bits = { lsb = 24 }
+original = [{ svd = ["STM32H743"], access = "read-only" }, { ref = "RM0433 57.14.7", access = "read-only" }]
+
+[GRXSTSR_DEVICE]
+description = "Status of the received packet in device mode, without removing it"
+address_offset = 0x01C
+access = "read-only"
+original = [{ ref = "RM0433 57.14.8", name = "GRXSTSR" }, { svd = ["STM32H743"], name = "OTG_HS_GRXSTSR_DEVICE" }]
+EPNUM = { bits = { lsb = 0, width = 4 }, description = "Number of endpoint" }
+BCNT = { bits = { lsb = 4, width = 11 }, description = "Number of bytes" }
+DPID = { bits = { lsb = 15, width = 2 }, description = "PID of data", values = { DATA0 = 0, DATA2 = 1, DATA1 = 2, MDATA = 3 } }
+PKTSTS = { bits = { lsb = 17, width = 4 }, description = "Status", values = { OUT_NAK = { value = 1, description = "Global OUT NAK" }, OUT_DATA = 2, OUT_COMPLETE = 3, SETUP_COMPLETE = 4, SETUP_DATA = 6 } }
+FRMNUM = { bits = { lsb = 21, width = 4 }, description = "Lowest bits of the frame number" }
+
+[GRXSTSR_DEVICE.STSPHST]
+bits = { lsb = 27 }
+description = "Start of the status phase of a control write"
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[GRXSTSR_HOST]
+description = "Status of the received packet in host mode, without removing it"
+address_offset = 0x01C
+alternative = "GRXSTSR_DEVICE"
+access = "read-only"
+original = [{ ref = "RM0433 57.14.9", name = "GRXSTSR" }]
+CHNUM = { bits = { lsb = 0, width = 4 }, description = "Number of channel" }
+BCNT = { bits = { lsb = 4, width = 11 }, description = "Number of bytes" }
+DPID = { bits = { lsb = 15, width = 2 }, description = "PID of data", values = { DATA0 = 0, DATA2 = 1, DATA1 = 2, MDATA = 3 } }
+PKTSTS = { bits = { lsb = 17, width = 4 }, description = "Status", values = { IN_DATA = 2, IN_COMPLETE = 3, TOGGLE_ERROR = 5, HALTED = { value = 7, description = "Channel is halted" } } }
+
+[GRXSTSP_DEVICE]
+description = "Status of the received packet in device mode, reading removes it"
+address_offset = 0x020
+access = "read-only"
+read_action = "modify"
+original = [{ ref = "RM0433 57.14.10", name = "GRXSTSP" }]
+EPNUM = { bits = { lsb = 0, width = 4 }, description = "Number of endpoint" }
+BCNT = { bits = { lsb = 4, width = 11 }, description = "Number of bytes" }
+DPID = { bits = { lsb = 15, width = 2 }, description = "PID of data", values = { DATA0 = 0, DATA2 = 1, DATA1 = 2, MDATA = 3 } }
+PKTSTS = { bits = { lsb = 17, width = 4 }, description = "Status", values = { OUT_NAK = { value = 1, description = "Global OUT NAK" }, OUT_DATA = 2, OUT_COMPLETE = 3, SETUP_COMPLETE = 4, SETUP_DATA = 6 } }
+FRMNUM = { bits = { lsb = 21, width = 4 }, description = "Lowest bits of the frame number" }
+
+[GRXSTSP_DEVICE.STSPHST]
+bits = { lsb = 27 }
+description = "Start of the status phase of a control write"
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[GRXSTSP_HOST]
+description = "Status of the received packet in host mode, reading removes it"
+address_offset = 0x020
+alternative = "GRXSTSP_DEVICE"
+access = "read-only"
+read_action = "modify"
+original = [{ ref = "RM0433 57.14.11", name = "GRXSTSP" }]
+CHNUM = { bits = { lsb = 0, width = 4 }, description = "Number of channel" }
+BCNT = { bits = { lsb = 4, width = 11 }, description = "Number of bytes" }
+DPID = { bits = { lsb = 15, width = 2 }, description = "PID of data", values = { DATA0 = 0, DATA2 = 1, DATA1 = 2, MDATA = 3 } }
+PKTSTS = { bits = { lsb = 17, width = 4 }, description = "Status", values = { IN_DATA = 2, IN_COMPLETE = 3, TOGGLE_ERROR = 5, HALTED = { value = 7, description = "Channel is halted" } } }
+
+[GRXFSIZ]
+description = "Size of the receive FIFO"
+address_offset = 0x024
+reset_value = 0x00000400
+original = [{ svd = ["STM32H743"], reset_value = 0x00000200 }]
+RXFD = { bits = { lsb = 0, width = 16 }, description = "Depth in words" }
+
+[HNPTXFSIZ]
+description = "Nonperiodic transmit FIFO in host mode"
+address_offset = 0x028
+reset_value = 0x04000400
+original = [{ svd = ["STM32H743"], name = "OTG_HS_HNPTXFSIZ_HOST", reset_value = 0x00000200 }, { ref = "RM0433 57.14.13", reset_value = 0x02000200 }]
+NPTXFSA = { bits = { lsb = 0, width = 16 }, description = "Start address in FIFO RAM" }
+NPTXFD = { bits = { lsb = 16, width = 16 }, description = "Depth in words" }
+
+[DIEPTXF0]
+description = "Transmit FIFO of endpoint 0 in device mode"
+address_offset = 0x028
+alternative = "HNPTXFSIZ"
+reset_value = 0x04000400
+original = [{ svd = ["STM32H743"], name = "OTG_HS_DIEPTXF0_DEVICE", reset_value = 0x00000200 }, { ref = "RM0433 57.14.13", reset_value = 0x02000200 }]
+TX0FSA = { bits = { lsb = 0, width = 16 }, description = "Start address in FIFO RAM" }
+TX0FD = { bits = { lsb = 16, width = 16 }, description = "Depth in words" }
+
+[HNPTXSTS]
+description = "Status of the nonperiodic transmit FIFO and queue"
+address_offset = 0x02C
+reset_value = 0x00080400
+access = "read-only"
+original = [{ svd = ["STM32H743"], name = "OTG_HS_GNPTXSTS", reset_value = 0x00080200 }]
+NPTXFSAV = { bits = { lsb = 0, width = 16 }, description = "Free words in the FIFO" }
+NPTQXSAV = { bits = { lsb = 16, width = 8 }, description = "Free places in the request queue" }
+NPTXQTOP = { bits = { lsb = 24, width = 7 }, description = "Processed request: bit 0 last entry, 2:1 type, 6:3 channel or endpoint" }
+
+[GCCFG]
+description = "PHY and battery charging detection"
+address_offset = 0x038
+reset_mask = 0xFFFF0000
+PWRDWN = { bits = { lsb = 16 }, description = "Full speed PHY is on, 0 is power down" }
+BCDEN = { bits = { lsb = 17 }, description = "Battery charging detector" }
+DCDEN = { bits = { lsb = 18 }, description = "Detection of data contact" }
+PDEN = { bits = { lsb = 19 }, description = "Primary detection" }
+SDEN = { bits = { lsb = 20 }, description = "Secondary detection" }
+VBDEN = { bits = { lsb = 21 }, description = "Detection of VBUS" }
+
+[GCCFG.DCDET]
+bits = { lsb = 0 }
+access = "read-only"
+description = "Contact of data lines"
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+
+[GCCFG.PDET]
+bits = { lsb = 1 }
+access = "read-only"
+description = "Primary detection: charging port, not SDP"
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+
+[GCCFG.SDET]
+bits = { lsb = 2 }
+access = "read-only"
+description = "Secondary detection"
+values = { CDP = 0, DCP = 1 }
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+
+[GCCFG.PS2DET]
+bits = { lsb = 3 }
+access = "read-only"
+description = "Pull-up at DM: PS2 port or proprietary charger"
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+
+[CID]
+description = "Identification of the core"
+address_offset = 0x03C
+reset_value = 0x00002300
+original = [{ svd = ["STM32H743"], reset_value = 0x00001200 }, { measured = "DEV_ID 0x450, REV_ID 0x1003", reset_value = 0x00002100 }]
+PRODUCT_ID = { bits = { lsb = 0, width = 32 } }
+
+[GLPMCFG]
+description = "Link power management"
+address_offset = 0x054
+LPMEN = { bits = { lsb = 0 }, description = "LPM" }
+LPMACK = { bits = { lsb = 1 }, description = "Response to LPM token in device mode", values = { NYET = 0, ACK = 1 } }
+L1SSEN = { bits = { lsb = 7 }, description = "Suspend of PHY in L1" }
+BESLTHRS = { bits = { lsb = 8, width = 4 }, description = "Threshold of BESL for deep sleep, time of resume in host mode", values = { US75 = 0, US100 = 1, US150 = 2, US250 = 3, US350 = 4, US450 = 5, US950 = 6 } }
+L1DSEN = { bits = { lsb = 12 }, description = "Deep sleep of PHY in L1" }
+SLPSTS = { bits = { lsb = 15 }, access = "read-only", description = "Port is in L1" }
+L1RSMOK = { bits = { lsb = 16 }, access = "read-only", description = "Resume from L1 is allowed" }
+LPMCHIDX = { bits = { lsb = 17, width = 4 }, description = "Channel of LPM transaction in host mode" }
+LPMRCNT = { bits = { lsb = 21, width = 3 }, description = "Number of retries in host mode" }
+SNDLPM = { bits = { lsb = 24 }, write_action = "oneToSet", description = "Send LPM transaction in host mode, cleared by hardware" }
+LPMRCNTSTS = { bits = { lsb = 25, width = 3 }, access = "read-only", description = "Remaining retries" }
+ENBESL = { bits = { lsb = 28 }, description = "BESL by the LPM errata of USB" }
+
+# read-only in device mode
+[GLPMCFG.BESL]
+bits = { lsb = 2, width = 4 }
+description = "Best effort service latency, received one in device mode"
+values = { US125 = 0, US150 = 1, US200 = 2, US300 = 3, US400 = 4, US500 = 5, US1000 = 6, US2000 = 7, US3000 = 8, US4000 = 9, US5000 = 10, US6000 = 11, US7000 = 12, US8000 = 13, US9000 = 14, US10000 = 15 }
+original = [{ svd = ["STM32H743"], access = "read-only" }]
+
+[GLPMCFG.LPMRSP]
+bits = { lsb = 13, width = 2 }
+access = "read-only"
+description = "Response to LPM transaction"
+values = { ERROR = { value = 0, description = "No handshake" }, STALL = 1, NYET = 2, ACK = 3 }
+original = [{ svd = ["STM32H743"], name = "LPMRST" }]
+
+# read-only in device mode
+[GLPMCFG.REMWAKE]
+bits = { lsb = 6 }
+description = "Remote wake-up in LPM transaction, received one in device mode"
+original = [{ svd = ["STM32H743"], access = "read-only" }]
+
+# EPINFBADDR leaves 72 words, 4 for each direction of endpoint, as needed by
+# scatter-gather DMA (RM0433 57.11.1). Revision Y without it has only 18 words.
+[GDFIFOCFG]
+description = "FIFO RAM for DMA"
+address_offset = 0x05C
+reset_value = 0x03B80400
+original = [{ svd = ["STM32H743"], missing = true }, { measured = "DEV_ID 0x450, REV_ID 0x1003", reset_value = 0x03EE0400 }]
+GDFIFOCFG = { bits = { lsb = 0, width = 16 }, description = "Size of the whole FIFO RAM" }
+EPINFBADDR = { bits = { lsb = 16, width = 16 }, description = "Start of the place where DMA has its addresses, in words" }
+
+# measured value is the one in device mode
+[HPTXFSIZ]
+description = "Periodic transmit FIFO in host mode"
+address_offset = 0x100
+reset_value = 0x04000800
+original = [{ svd = ["STM32H743"], reset_value = 0x02000600 }, { measured = "DEV_ID 0x450, REV_ID 0x1003", reset_value = 0 }]
+PTXSA = { bits = { lsb = 0, width = 16 }, description = "Start address in FIFO RAM" }
+
+[HPTXFSIZ.PTXFSIZ]
+bits = { lsb = 16, width = 16 }
+description = "Depth in words"
+original = [{ svd = ["STM32H743"], name = "PTXFD" }]
+
+[DIEPTXFx]
+description = "Transmit FIFO of IN endpoint in device mode"
+address_offset = 0x104
+count = 8
+first = 1
+reset_value = [0x04000800, 0x04000C00, 0x04001000, 0x04001400, 0x04001800, 0x04001C00, 0x04002000, 0x04002400]
+# only DIEPTXF8 has another prefix, SVD has the same reset values as the manual
+original = [{ svd = ["STM32H743"], name = "OTG_DIEPTXFx", reset_value = [0x02000400, 0x02000600, 0x02000800, 0x02000A00, 0x02000C00, 0x02000E00, 0x02001000, 0x02001200] }, { ref = "RM0433 57.14.20", reset_value = [0x02000400, 0x02000600, 0x02000800, 0x02000A00, 0x02000C00, 0x02000E00, 0x02001000, 0x02001200] }]
+INEPTXSA = { bits = { lsb = 0, width = 16 }, description = "Start address in FIFO RAM" }
+INEPTXFD = { bits = { lsb = 16, width = 16 }, description = "Depth in words" }
+
+# Host mode, measured values are the ones in device mode, when they are undefined
+
+[HCFG]
+description = "Host configuration"
+address_offset = 0x400
+original = [{ measured = "DEV_ID 0x450, REV_ID 0x1003", reset_value = 0x00200000 }]
+FSLSPCS = { bits = { lsb = 0, width = 2 }, description = "Clock of PHY in full and low speed", values = { MHZ48 = 1, MHZ6 = { value = 2, description = "Only in low speed" } } }
+FSLSS = { bits = { lsb = 2 }, access = "read-only", description = "Only full and low speed" }
+
+[HCFG.DESCDMA]
+bits = { lsb = 23 }
+feature = "scatter_gather"
+description = "Scatter-gather DMA"
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[HCFG.FRLSTEN]
+bits = { lsb = 24, width = 2 }
+feature = "scatter_gather"
+description = "Number of entries in the frame list"
+values = { ENTRIES8 = 1, ENTRIES16 = 2, ENTRIES32 = 3 }
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[HCFG.PERSSCHEDENA]
+bits = { lsb = 26 }
+feature = "scatter_gather"
+description = "Periodic scheduling"
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[HFIR]
+description = "Interval of frames"
+address_offset = 0x404
+reset_value = 0x0000EA60
+original = [{ measured = "DEV_ID 0x450, REV_ID 0x1003", reset_value = 0x000017D7 }]
+FRIVL = { bits = { lsb = 0, width = 16 }, description = "Interval in PHY clocks" }
+
+[HFIR.RLDCTRL]
+bits = { lsb = 16 }
+description = "FRIVL can be changed at run time"
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[HFNUM]
+description = "Frame number"
+address_offset = 0x408
+reset_value = 0x00003FFF
+access = "read-only"
+FRNUM = { bits = { lsb = 0, width = 16 }, description = "Frame number" }
+FTREM = { bits = { lsb = 16, width = 16 }, description = "Remaining time of the frame in PHY clocks" }
+
+[HPTXSTS]
+description = "Status of the periodic transmit FIFO and queue"
+address_offset = 0x410
+reset_value = 0x00080100
+access = "read-only"
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+PTXFSAVL = { bits = { lsb = 0, width = 16 }, description = "Free words in the FIFO" }
+PTXQSAV = { bits = { lsb = 16, width = 8 }, description = "Free places in the request queue" }
+PTXQTOP = { bits = { lsb = 24, width = 8 }, description = "Processed request: bit 0 last entry, 2:1 type, 6:3 channel, 7 odd frame" }
+
+[HAINT]
+description = "Interrupt flags of channels, cleared in HCINTx"
+address_offset = 0x414
+access = "read-only"
+HAINT = { bits = { lsb = 0, width = 16 }, description = "One bit for each channel" }
+
+[HAINTMSK]
+description = "Interrupt enable of channels, 0 masks the interrupt"
+address_offset = 0x418
+HAINTM = { bits = { lsb = 0, width = 16 }, description = "One bit for each channel" }
+
+[HFLBADDR]
+description = "Address of the frame list"
+address_offset = 0x41C
+feature = "scatter_gather"
+original = [{ svd = ["STM32H743"], missing = true }]
+HFLBADDR = { bits = { lsb = 0, width = 32 } }
+
+# PENA is cleared by writing 1, so it must be written as 0 with other bits
+[HPRT]
+description = "Port, changes are cleared by writing 1"
+address_offset = 0x440
+PCSTS = { bits = { lsb = 0 }, access = "read-only", description = "Device is connected" }
+PCDET = { bits = { lsb = 1 }, write_action = "oneToClear", description = "Device was connected" }
+PENA = { bits = { lsb = 2 }, write_action = "oneToClear", description = "Port is enabled, writing 1 disables it" }
+PENCHNG = { bits = { lsb = 3 }, write_action = "oneToClear", description = "Change of PENA" }
+POCA = { bits = { lsb = 4 }, access = "read-only", description = "Overcurrent" }
+POCCHNG = { bits = { lsb = 5 }, write_action = "oneToClear", description = "Change of POCA" }
+PRES = { bits = { lsb = 6 }, description = "Resume" }
+PSUSP = { bits = { lsb = 7 }, write_action = "oneToSet", description = "Suspend, cleared by hardware" }
+PRST = { bits = { lsb = 8 }, description = "Reset, its time is given by software" }
+PLSTS = { bits = { lsb = 10, width = 2 }, access = "read-only", description = "Level of lines: bit 0 DP, bit 1 DM" }
+PPWR = { bits = { lsb = 12 }, description = "Power of the port, cleared by overcurrent" }
+PTCTL = { bits = { lsb = 13, width = 4 }, description = "Test mode", values = { DISABLED = 0, J = 1, K = 2, SE0_NAK = 3, PACKET = 4, FORCE_ENABLE = 5 } }
+PSPD = { bits = { lsb = 17, width = 2 }, access = "read-only", description = "Speed of the device", values = { HIGH = 0, FULL = 1, LOW = 2 } }
+
+[HCCHARx]
+description = "Characteristics of channel"
+address_offset = 0x500
+count = 16
+step = 0x20
+MPSIZ = { bits = { lsb = 0, width = 11 }, description = "Maximum packet size" }
+EPNUM = { bits = { lsb = 11, width = 4 }, description = "Number of endpoint in the device" }
+EPDIR = { bits = { lsb = 15 }, description = "Direction", values = { OUT = 0, IN = 1 } }
+LSDEV = { bits = { lsb = 17 }, description = "Low speed device" }
+EPTYP = { bits = { lsb = 18, width = 2 }, description = "Type of transfer", values = { CONTROL = 0, ISOCHRONOUS = 1, BULK = 2, INTERRUPT = 3 } }
+DAD = { bits = { lsb = 22, width = 7 }, description = "Address of the device" }
+ODDFRM = { bits = { lsb = 29 }, description = "Periodic transfer in odd frames" }
+CHDIS = { bits = { lsb = 30 }, write_action = "oneToSet", description = "Disable the channel" }
+CHENA = { bits = { lsb = 31 }, write_action = "oneToSet", description = "Enable the channel, cleared by hardware" }
+
+[HCCHARx.MCNT]
+bits = { lsb = 20, width = 2 }
+description = "Transactions in a frame, 1 to 3"
+original = [{ svd = ["STM32H743"], name = "MC" }]
+
+[HCSPLTx]
+description = "Split transactions of channel"
+address_offset = 0x504
+count = 16
+step = 0x20
+PRTADDR = { bits = { lsb = 0, width = 7 }, description = "Port of the hub" }
+HUBADDR = { bits = { lsb = 7, width = 7 }, description = "Address of the hub" }
+XACTPOS = { bits = { lsb = 14, width = 2 }, description = "Payload sent with OUT transaction", values = { MIDDLE = 0, END = 1, BEGIN = 2, ALL = 3 } }
+COMPLSPLT = { bits = { lsb = 16 }, description = "Complete split" }
+SPLITEN = { bits = { lsb = 31 }, description = "Split transactions" }
+
+[HCINTx]
+description = "Interrupt flags of channel, cleared by writing 1"
+address_offset = 0x508
+write_action = "oneToClear"
+count = 16
+step = 0x20
+XFRC = { bits = { lsb = 0 }, description = "Transfer is complete" }
+CHH = { bits = { lsb = 1 }, description = "Channel is halted" }
+AHBERR = { bits = { lsb = 2 }, description = "AHB error of DMA" }
+STALL = { bits = { lsb = 3 }, description = "STALL received" }
+NAK = { bits = { lsb = 4 }, description = "NAK received" }
+ACK = { bits = { lsb = 5 }, description = "ACK received or sent" }
+NYET = { bits = { lsb = 6 }, description = "NYET received" }
+TXERR = { bits = { lsb = 7 }, description = "CRC error, timeout, bit stuffing or wrong EOP" }
+BBERR = { bits = { lsb = 8 }, description = "Babble" }
+FRMOR = { bits = { lsb = 9 }, description = "Frame overrun" }
+DTERR = { bits = { lsb = 10 }, description = "Wrong data toggle" }
+
+[HCINTx.BNA]
+bits = { lsb = 11 }
+description = "Descriptor is not ready"
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[HCINTx.XCSXACTERR]
+bits = { lsb = 12 }
+description = "Too many transaction errors"
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[HCINTx.DESCLSTROLL]
+bits = { lsb = 13 }
+description = "Rollover of the list of descriptors"
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[HCINTMSKx]
+description = "Interrupt enable of channel, 0 masks the interrupt"
+address_offset = 0x50C
+count = 16
+step = 0x20
+XFRCM = { bits = { lsb = 0 } }
+CHHM = { bits = { lsb = 1 } }
+STALLM = { bits = { lsb = 3 }, original = [{ svd = ["STM32H743"], name = "STALL" }] }
+NAKM = { bits = { lsb = 4 } }
+ACKM = { bits = { lsb = 5 } }
+NYET = { bits = { lsb = 6 } }
+TXERRM = { bits = { lsb = 7 } }
+BBERRM = { bits = { lsb = 8 } }
+FRMORM = { bits = { lsb = 9 } }
+DTERRM = { bits = { lsb = 10 } }
+
+[HCINTMSKx.AHBERRM]
+bits = { lsb = 2 }
+original = [{ svd = ["STM32H743"], name = "AHBERR" }]
+
+[HCINTMSKx.BNAMSK]
+bits = { lsb = 11 }
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[HCINTMSKx.DESCLSTROLLMSK]
+bits = { lsb = 13 }
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[HCTSIZx]
+description = "Size of transfer"
+address_offset = 0x510
+count = 16
+step = 0x20
+XFRSIZ = { bits = { lsb = 0, width = 19 }, description = "Number of bytes" }
+PKTCNT = { bits = { lsb = 19, width = 10 }, description = "Number of packets" }
+DPID = { bits = { lsb = 29, width = 2 }, description = "PID of the first packet", values = { DATA0 = 0, DATA2 = 1, DATA1 = 2, MDATA = { value = 3, description = "SETUP of a control transfer" } } }
+
+[HCTSIZx.DOPNG]
+bits = { lsb = 31 }
+description = "PING protocol"
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[HCTSIZSGx]
+description = "Size of scatter-gather transfer"
+address_offset = 0x510
+count = 16
+step = 0x20
+alternative = "HCTSIZx"
+feature = "scatter_gather"
+original = [{ svd = ["STM32H743"], missing = true }]
+SCHED_INFO = { bits = { lsb = 0, width = 8 }, description = "Microframes with transfer, one bit for each" }
+NTD = { bits = { lsb = 8, width = 8 }, description = "Number of descriptors - 1" }
+PID = { bits = { lsb = 29, width = 2 }, description = "PID of the first packet", values = { DATA0 = 0, DATA2 = 1, DATA1 = 2, MDATA = { value = 3, description = "SETUP of a control transfer" } } }
+DOPNG = { bits = { lsb = 31 }, description = "PING protocol" }
+
+# Addresses of DMA are in FIFO RAM (RM0433 57.11.1), so they are undefined after
+# reset, also the ones of endpoints
+[HCDMAx]
+description = "Address of DMA buffer"
+address_offset = 0x514
+count = 16
+step = 0x20
+reset_mask = 0
+DMAADDR = { bits = { lsb = 0, width = 32 } }
+
+[HCDMASGx]
+description = "Address of the list of descriptors"
+address_offset = 0x514
+count = 16
+step = 0x20
+alternative = "HCDMAx"
+reset_mask = 0
+feature = "scatter_gather"
+original = [{ svd = ["STM32H743"], missing = true }]
+DMASG = { bits = { lsb = 3, width = 29 }, description = "Aligned address of the list and index of descriptor" }
+
+[HCDMABx]
+description = "Current address of scatter-gather buffer"
+address_offset = 0x51C
+count = 16
+step = 0x20
+reset_mask = 0
+access = "read-only"
+feature = "scatter_gather"
+original = [{ svd = ["STM32H743"], missing = true }]
+HCDMAB = { bits = { lsb = 0, width = 32 } }
+
+# Device mode
+
+[DCFG]
+description = "Device configuration"
+address_offset = 0x800
+reset_value = 0x02200000
+original = [{ measured = "DEV_ID 0x450, REV_ID 0x1003", reset_value = 0x08200000 }]
+DSPD = { bits = { lsb = 0, width = 2 }, description = "Speed", values = { HIGH = 0, FULL_HS_PHY = { value = 1, description = "Full speed with high speed PHY" }, FULL = { value = 3, description = "Internal PHY" } } }
+NZLSOHSK = { bits = { lsb = 2 }, description = "Handshake for status OUT which is not empty", values = { NORMAL = 0, STALL = 1 } }
+DAD = { bits = { lsb = 4, width = 7 }, description = "Address of the device" }
+PFIVL = { bits = { lsb = 11, width = 2 }, description = "Part of the frame when GINTSTS.EOPF is set", values = { PERCENT80 = 0, PERCENT85 = 1, PERCENT90 = 2, PERCENT95 = 3 } }
+PERSCHIVL = { bits = { lsb = 24, width = 2 }, description = "Part of the frame for periodic IN data in scatter-gather DMA", values = { PERCENT25 = 0, PERCENT50 = 1, PERCENT75 = 2 } }
+
+[DCFG.XCVRDLY]
+bits = { lsb = 14 }
+feature = "ulpi"
+description = "Delay of ULPI during chirp, for some PHY"
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[DCFG.ERRATIM]
+bits = { lsb = 15 }
+description = "Mask early suspend after erratic error"
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[DCFG.DESCDMA]
+bits = { lsb = 23 }
+feature = "scatter_gather"
+description = "Scatter-gather DMA"
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[DCTL]
+description = "Device control"
+address_offset = 0x804
+reset_value = 0x00000002
+original = [{ svd = ["STM32H743"], reset_value = 0 }]
+RWUSIG = { bits = { lsb = 0 }, description = "Remote wake-up signal" }
+SDIS = { bits = { lsb = 1 }, description = "Soft disconnect" }
+GINSTS = { bits = { lsb = 2 }, access = "read-only", description = "Global NAK of nonperiodic IN endpoints" }
+GONSTS = { bits = { lsb = 3 }, access = "read-only", description = "Global NAK of OUT endpoints" }
+TCTL = { bits = { lsb = 4, width = 3 }, description = "Test mode", values = { DISABLED = 0, J = 1, K = 2, SE0_NAK = 3, PACKET = 4, FORCE_ENABLE = 5 } }
+SGINAK = { bits = { lsb = 7 }, access = "write-only", description = "Set the global IN NAK" }
+CGINAK = { bits = { lsb = 8 }, access = "write-only", description = "Clear the global IN NAK" }
+SGONAK = { bits = { lsb = 9 }, access = "write-only", description = "Set the global OUT NAK" }
+CGONAK = { bits = { lsb = 10 }, access = "write-only", description = "Clear the global OUT NAK" }
+POPRGDNE = { bits = { lsb = 11 }, description = "Registers are programmed after power down" }
+
+[DCTL.ENCONTONBNA]
+bits = { lsb = 17 }
+description = "Continue with the same descriptor after BNA"
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[DCTL.DSBESLRJCT]
+bits = { lsb = 18 }
+description = "Reject LPM with BESL above the threshold"
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[DSTS]
+description = "Device status"
+address_offset = 0x808
+reset_value = 0x00000010
+access = "read-only"
+SUSPSTS = { bits = { lsb = 0 }, description = "Suspend" }
+ENUMSPD = { bits = { lsb = 1, width = 2 }, description = "Enumerated speed", values = { HIGH = 0, FULL_HS_PHY = { value = 1, description = "Full speed with high speed PHY" }, FULL = { value = 3, description = "Internal PHY" } } }
+EERR = { bits = { lsb = 3 }, description = "Erratic error" }
+FNSOF = { bits = { lsb = 8, width = 14 }, description = "Frame number of the received SOF" }
+
+[DSTS.DEVLNSTS]
+bits = { lsb = 22, width = 2 }
+description = "Level of lines: bit 0 DM, bit 1 DP"
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[DIEPMSK]
+description = "Interrupt enable shared by all IN endpoints, 0 masks the interrupt"
+address_offset = 0x810
+XFRCM = { bits = { lsb = 0 } }
+EPDM = { bits = { lsb = 1 } }
+TOM = { bits = { lsb = 3 } }
+ITTXFEMSK = { bits = { lsb = 4 } }
+INEPNMM = { bits = { lsb = 5 } }
+INEPNEM = { bits = { lsb = 6 } }
+TXFURM = { bits = { lsb = 8 } }
+
+[DIEPMSK.AHBERRM]
+bits = { lsb = 2 }
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[DIEPMSK.BNAM]
+bits = { lsb = 9 }
+original = [{ svd = ["STM32H743"], name = "BIM" }]
+
+[DIEPMSK.NAKM]
+bits = { lsb = 13 }
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[DOEPMSK]
+description = "Interrupt enable shared by all OUT endpoints, 0 masks the interrupt"
+address_offset = 0x814
+XFRCM = { bits = { lsb = 0 } }
+EPDM = { bits = { lsb = 1 } }
+STUPM = { bits = { lsb = 3 } }
+OTEPDM = { bits = { lsb = 4 } }
+
+[DOEPMSK.AHBERRM]
+bits = { lsb = 2 }
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[DOEPMSK.STSPHSRXM]
+bits = { lsb = 5 }
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[DOEPMSK.B2BSTUPM]
+bits = { lsb = 6 }
+original = [{ svd = ["STM32H743"], name = "B2BSTUP" }]
+
+[DOEPMSK.OUTPKTERRM]
+bits = { lsb = 8 }
+original = [{ svd = ["STM32H743"], name = "OPEM" }]
+
+[DOEPMSK.BNAM]
+bits = { lsb = 9 }
+original = [{ svd = ["STM32H743"], name = "BOIM" }]
+
+[DOEPMSK.BERRM]
+bits = { lsb = 12 }
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[DOEPMSK.NAKMSK]
+bits = { lsb = 13 }
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[DOEPMSK.NYETMSK]
+bits = { lsb = 14 }
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[DAINT]
+description = "Interrupt flags of endpoints, cleared in DIEPINTx and DOEPINTx"
+address_offset = 0x818
+access = "read-only"
+IEPINT = { bits = { lsb = 0, width = 16 }, description = "One bit for each IN endpoint" }
+OEPINT = { bits = { lsb = 16, width = 16 }, description = "One bit for each OUT endpoint" }
+
+[DAINTMSK]
+description = "Interrupt enable of endpoints, 0 masks the interrupt"
+address_offset = 0x81C
+IEPM = { bits = { lsb = 0, width = 16 }, description = "One bit for each IN endpoint" }
+OEPM = { bits = { lsb = 16, width = 16 }, description = "One bit for each OUT endpoint" }
+
+[DVBUSDIS]
+description = "Discharge time of VBUS after pulsing in SRP"
+address_offset = 0x828
+reset_value = 0x000017D7
+VBUSDT = { bits = { lsb = 0, width = 16 }, description = "Time in 1024 PHY clocks" }
+
+[DVBUSPULSE]
+description = "Pulsing time of VBUS in SRP"
+address_offset = 0x82C
+reset_value = 0x000005B8
+
+# the manual has 16 bits, the MCU only 12 (trial write), as SVD and CMSIS header
+[DVBUSPULSE.DVBUSP]
+bits = { lsb = 0, width = 12 }
+description = "Time in 1024 PHY clocks"
+original = [{ ref = "RM0433 57.14.48", width = 16 }]
+
+[DTHRCTL]
+description = "Thresholds of FIFO"
+address_offset = 0x830
+original = [{ measured = "DEV_ID 0x450, REV_ID 0x1003", reset_value = 0x0C100020 }]
+NONISOTHREN = { bits = { lsb = 0 }, description = "Threshold of nonisochronous IN endpoints" }
+ISOTHREN = { bits = { lsb = 1 }, description = "Threshold of isochronous IN endpoints" }
+TXTHRLEN = { bits = { lsb = 2, width = 9 }, description = "Transmit threshold in words" }
+RXTHREN = { bits = { lsb = 16 }, description = "Receive threshold" }
+RXTHRLEN = { bits = { lsb = 17, width = 9 }, description = "Receive threshold in words" }
+ARPEN = { bits = { lsb = 27 }, description = "Parking of DMA arbiter for IN endpoints" }
+
+[DIEPEMPMSK]
+description = "Interrupt enable of DIEPINTx.TXFE, 0 masks the interrupt"
+address_offset = 0x834
+INEPTXFEM = { bits = { lsb = 0, width = 16 }, description = "One bit for each IN endpoint" }
+
+[DEACHINT]
+description = "Interrupt flags of endpoint 1, which has its own interrupts"
+address_offset = 0x838
+access = "read-only"
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+IEP1INT = { bits = { lsb = 1 }, description = "IN endpoint" }
+OEP1INT = { bits = { lsb = 17 }, description = "OUT endpoint" }
+
+[DEACHINTMSK]
+description = "Interrupt enable of endpoint 1, 0 masks the interrupt"
+address_offset = 0x83C
+IEP1INTM = { bits = { lsb = 1 }, description = "IN endpoint" }
+OEP1INTM = { bits = { lsb = 17 }, description = "OUT endpoint" }
+
+[DIEPEACHMSK1]
+description = "Interrupt enable of IN endpoint 1, 0 masks the interrupt"
+address_offset = 0x844
+original = [{ svd = ["STM32H743"], missing = true }, { ref = "RM0433 57.14.53", name = "HS_DIEPEACHMSK1" }]
+XFRCM = { bits = { lsb = 0 } }
+EPDM = { bits = { lsb = 1 } }
+AHBERRM = { bits = { lsb = 2 } }
+TOM = { bits = { lsb = 3 } }
+ITTXFEMSK = { bits = { lsb = 4 } }
+INEPNEM = { bits = { lsb = 6 } }
+TXFURM = { bits = { lsb = 8 } }
+BNAM = { bits = { lsb = 9 } }
+NAKM = { bits = { lsb = 13 } }
+
+[DOEPEACHMSK1]
+description = "Interrupt enable of OUT endpoint 1, 0 masks the interrupt"
+address_offset = 0x884
+original = [{ svd = ["STM32H743"], missing = true }, { ref = "RM0433 57.14.54", name = "HS_DOEPEACHMSK1" }]
+XFRCM = { bits = { lsb = 0 } }
+EPDM = { bits = { lsb = 1 } }
+AHBERRM = { bits = { lsb = 2 } }
+STUPM = { bits = { lsb = 3 } }
+OTEPDM = { bits = { lsb = 4 } }
+B2BSTUPM = { bits = { lsb = 6 } }
+OUTPKTERRM = { bits = { lsb = 8 } }
+BNAM = { bits = { lsb = 9 } }
+BERRM = { bits = { lsb = 12 } }
+NAKMSK = { bits = { lsb = 13 } }
+NYETMSK = { bits = { lsb = 14 } }
+
+# endpoint 0 is always active, it is measured
+[DIEPCTLx]
+description = "Control of IN endpoint"
+address_offset = 0x900
+count = 9
+step = 0x20
+reset_value = [0x8000, 0, 0, 0, 0, 0, 0, 0, 0]
+original = [{ svd = ["STM32H743"], reset_value = 0 }, { ref = "RM0433 57.14.55", reset_value = 0 }]
+MPSIZ = { bits = { lsb = 0, width = 11 }, description = "Maximum packet size, for endpoint 0 the same as in DOEPCTL0" }
+USBAEP = { bits = { lsb = 15 }, description = "Endpoint is active in the current configuration" }
+NAKSTS = { bits = { lsb = 17 }, access = "read-only", description = "Endpoint responds by NAK" }
+EPTYP = { bits = { lsb = 18, width = 2 }, description = "Type of endpoint", values = { CONTROL = 0, ISOCHRONOUS = 1, BULK = 2, INTERRUPT = 3 } }
+STALL = { bits = { lsb = 21 }, description = "Response by STALL" }
+TXFNUM = { bits = { lsb = 22, width = 4 }, description = "Number of transmit FIFO" }
+CNAK = { bits = { lsb = 26 }, access = "write-only", description = "Clear NAK" }
+SNAK = { bits = { lsb = 27 }, access = "write-only", description = "Set NAK" }
+SODDFRM = { bits = { lsb = 29 }, access = "write-only", description = "Set odd frame" }
+EPDIS = { bits = { lsb = 30 }, write_action = "oneToSet", description = "Disable the endpoint, cleared by hardware" }
+EPENA = { bits = { lsb = 31 }, write_action = "oneToSet", description = "Enable the endpoint, cleared by hardware" }
+
+# RM0433 has two names of these bits, by the type of endpoint
+[DIEPCTLx.EONUM_DPID]
+bits = { lsb = 16 }
+access = "read-only"
+description = "Frame of isochronous endpoint, PID of the others"
+values = { EVEN_DATA0 = 0, ODD_DATA1 = 1 }
+original = [{ ref = "RM0433 57.14.55", name = "EONUM" }]
+
+[DIEPCTLx.SD0PID_SEVNFRM]
+bits = { lsb = 28 }
+access = "write-only"
+description = "Set even frame of isochronous endpoint, DATA0 of the others"
+original = [{ ref = "RM0433 57.14.55", name = "SD0PID" }]
+
+[DIEPINTx]
+description = "Interrupt flags of IN endpoint, cleared by writing 1"
+address_offset = 0x908
+write_action = "oneToClear"
+count = 9
+step = 0x20
+reset_value = 0x00000080
+# reset value in SVD is right only for endpoint 0, BERR belongs to DOEPINTx
+original = [{ svd = ["STM32H743"], reset_value = 0, extra = ["DIEPINT?.BERR"] }]
+XFRC = { bits = { lsb = 0 }, description = "Transfer is complete" }
+EPDISD = { bits = { lsb = 1 }, description = "Endpoint is disabled" }
+TOC = { bits = { lsb = 3 }, description = "Timeout of control endpoint" }
+ITTXFE = { bits = { lsb = 4 }, description = "IN token with empty FIFO" }
+INEPNE = { bits = { lsb = 6 }, description = "NAK of endpoint is active" }
+TXFE = { bits = { lsb = 7 }, access = "read-only", description = "Transmit FIFO is empty, by GAHBCFG.TXFELVL" }
+TXFIFOUDRN = { bits = { lsb = 8 }, description = "Underrun of transmit FIFO" }
+BNA = { bits = { lsb = 9 }, description = "Descriptor is not ready" }
+PKTDRPSTS = { bits = { lsb = 11 }, description = "Isochronous packet was dropped" }
+NAK = { bits = { lsb = 13 }, description = "NAK was sent" }
+
+[DIEPINTx.AHBERR]
+bits = { lsb = 2 }
+description = "AHB error of DMA"
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[DIEPINTx.INEPNM]
+bits = { lsb = 5 }
+description = "Data at the top of FIFO are for another endpoint"
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[DIEPTSIZ0]
+description = "Size of transfer of IN endpoint 0"
+address_offset = 0x910
+XFRSIZ = { bits = { lsb = 0, width = 7 }, description = "Number of bytes" }
+PKTCNT = { bits = { lsb = 19, width = 2 }, description = "Number of packets" }
+
+[DIEPTSIZx]
+description = "Size of transfer of IN endpoint"
+address_offset = 0x930
+count = 8
+step = 0x20
+first = 1
+XFRSIZ = { bits = { lsb = 0, width = 19 }, description = "Number of bytes" }
+PKTCNT = { bits = { lsb = 19, width = 10 }, description = "Number of packets" }
+MCNT = { bits = { lsb = 29, width = 2 }, description = "Packets in a frame of periodic endpoint, 1 to 3" }
+
+[DIEPDMAx]
+description = "Address of DMA buffer of IN endpoint"
+address_offset = 0x914
+count = 9
+step = 0x20
+reset_mask = 0
+original = [{ svd = ["STM32H743"], name = "OTG_HS_DIEPDMAx", first = 1, missing = true }]
+DMAADDR = { bits = { lsb = 0, width = 32 } }
+
+[DTXFSTSx]
+description = "Status of transmit FIFO of IN endpoint"
+address_offset = 0x918
+count = 9
+step = 0x20
+reset_value = 0x00000400
+access = "read-only"
+# access of DTXFSTS6 and DTXFSTS7
+original = [{ svd = ["STM32H743"], reset_value = 0, access = "read-write" }, { ref = "RM0433 57.14.59", reset_value = 0x00000200 }]
+INEPTFSAV = { bits = { lsb = 0, width = 16 }, description = "Free words" }
+
+[DOEPCTL0]
+description = "Control of OUT endpoint 0"
+address_offset = 0xB00
+reset_value = 0x00008000
+MPSIZ = { bits = { lsb = 0, width = 2 }, access = "read-only", description = "Maximum packet size, the same as in DIEPCTL0", values = { BYTES64 = 0, BYTES32 = 1, BYTES16 = 2, BYTES8 = 3 } }
+USBAEP = { bits = { lsb = 15 }, access = "read-only", description = "Endpoint is active, always 1" }
+NAKSTS = { bits = { lsb = 17 }, access = "read-only", description = "Endpoint responds by NAK" }
+EPTYP = { bits = { lsb = 18, width = 2 }, access = "read-only", description = "Type of endpoint, always control" }
+SNPM = { bits = { lsb = 20 }, description = "Snoop mode, packets are not checked" }
+STALL = { bits = { lsb = 21 }, write_action = "oneToSet", description = "Response by STALL, cleared by SETUP" }
+CNAK = { bits = { lsb = 26 }, access = "write-only", description = "Clear NAK" }
+SNAK = { bits = { lsb = 27 }, access = "write-only", description = "Set NAK" }
+EPDIS = { bits = { lsb = 30 }, access = "read-only", description = "Endpoint 0 can't be disabled" }
+EPENA = { bits = { lsb = 31 }, access = "write-only", description = "Enable the endpoint" }
+
+[DOEPCTLx]
+description = "Control of OUT endpoint"
+address_offset = 0xB20
+count = 8
+step = 0x20
+first = 1
+MPSIZ = { bits = { lsb = 0, width = 11 }, description = "Maximum packet size" }
+USBAEP = { bits = { lsb = 15 }, description = "Endpoint is active in the current configuration" }
+NAKSTS = { bits = { lsb = 17 }, access = "read-only", description = "Endpoint responds by NAK" }
+EPTYP = { bits = { lsb = 18, width = 2 }, description = "Type of endpoint", values = { CONTROL = 0, ISOCHRONOUS = 1, BULK = 2, INTERRUPT = 3 } }
+SNPM = { bits = { lsb = 20 }, description = "Snoop mode, packets are not checked" }
+STALL = { bits = { lsb = 21 }, description = "Response by STALL" }
+CNAK = { bits = { lsb = 26 }, access = "write-only", description = "Clear NAK" }
+SNAK = { bits = { lsb = 27 }, access = "write-only", description = "Set NAK" }
+EPDIS = { bits = { lsb = 30 }, write_action = "oneToSet", description = "Disable the endpoint, cleared by hardware" }
+EPENA = { bits = { lsb = 31 }, write_action = "oneToSet", description = "Enable the endpoint, cleared by hardware" }
+
+# RM0433 has two names of these bits, by the type of endpoint
+[DOEPCTLx.EONUM_DPID]
+bits = { lsb = 16 }
+access = "read-only"
+description = "Frame of isochronous endpoint, PID of the others"
+values = { EVEN_DATA0 = 0, ODD_DATA1 = 1 }
+original = [{ ref = "RM0433 57.14.65", name = "EONUM" }]
+
+[DOEPCTLx.SD0PID_SEVNFRM]
+bits = { lsb = 28 }
+access = "write-only"
+description = "Set even frame of isochronous endpoint, DATA0 of the others"
+original = [{ ref = "RM0433 57.14.65", name = "SD0PID" }]
+
+[DOEPCTLx.SD1PID_SODDFRM]
+bits = { lsb = 29 }
+access = "write-only"
+description = "Set odd frame of isochronous endpoint, DATA1 of the others"
+original = [{ svd = ["STM32H743"], name = "SODDFRM" }, { ref = "RM0433 57.14.65", name = "SD1PID" }]
+
+# Bit 7 is TXFE only in DIEPINTx, here it is reserved. The manual has it in the
+# reset value of all endpoints, SVD in the one of endpoint 0, real MCU has 0.
+[DOEPINTx]
+description = "Interrupt flags of OUT endpoint, cleared by writing 1"
+address_offset = 0xB08
+write_action = "oneToClear"
+count = 9
+step = 0x20
+original = [{ svd = ["STM32H743"], reset_value = 0x00000080 }, { ref = "RM0433 57.14.62", reset_value = 0x00000080 }]
+XFRC = { bits = { lsb = 0 }, description = "Transfer is complete" }
+EPDISD = { bits = { lsb = 1 }, description = "Endpoint is disabled" }
+STUP = { bits = { lsb = 3 }, description = "End of SETUP phase" }
+OTEPDIS = { bits = { lsb = 4 }, description = "OUT token with disabled endpoint" }
+B2BSTUP = { bits = { lsb = 6 }, description = "More than 3 SETUP packets" }
+NYET = { bits = { lsb = 14 }, description = "NYET was sent" }
+
+[DOEPINTx.AHBERR]
+bits = { lsb = 2 }
+description = "AHB error of DMA"
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[DOEPINTx.STSPHSRX]
+bits = { lsb = 5 }
+description = "Status phase of a control write"
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[DOEPINTx.OUTPKTERR]
+bits = { lsb = 8 }
+description = "Overflow or CRC error of OUT packet"
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[DOEPINTx.BNA]
+bits = { lsb = 9 }
+description = "Descriptor is not ready"
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[DOEPINTx.BERR]
+bits = { lsb = 12 }
+description = "Babble"
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[DOEPINTx.NAK]
+bits = { lsb = 13 }
+description = "NAK was sent"
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[DOEPINTx.STPKTRX]
+bits = { lsb = 15 }
+description = "SETUP packet in buffer DMA mode"
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[DOEPTSIZ0]
+description = "Size of transfer of OUT endpoint 0"
+address_offset = 0xB10
+XFRSIZ = { bits = { lsb = 0, width = 7 }, description = "Number of bytes" }
+PKTCNT = { bits = { lsb = 19 }, description = "Number of packets" }
+STUPCNT = { bits = { lsb = 29, width = 2 }, description = "Number of SETUP packets which can be received, 1 to 3" }
+
+[DOEPTSIZx]
+description = "Size of transfer of OUT endpoint"
+address_offset = 0xB30
+count = 8
+step = 0x20
+first = 1
+XFRSIZ = { bits = { lsb = 0, width = 19 }, description = "Number of bytes" }
+PKTCNT = { bits = { lsb = 19, width = 10 }, description = "Number of packets" }
+
+# RM0433 has two names of these bits, by the type of endpoint
+[DOEPTSIZx.RXDPID_STUPCNT]
+bits = { lsb = 29, width = 2 }
+description = "PID of isochronous endpoint, number of SETUP packets (1 to 3) of control one"
+values = { DATA0 = 0, DATA2 = 1, DATA1 = 2, MDATA = 3 }
+original = [{ ref = "RM0433 57.14.66", name = "RXDPID" }]
+
+[DOEPDMAx]
+description = "Address of DMA buffer of OUT endpoint"
+address_offset = 0xB14
+count = 9
+step = 0x20
+reset_mask = 0
+original = [{ svd = ["STM32H743"], missing = true }]
+DMAADDR = { bits = { lsb = 0, width = 32 } }
+
+# Both modes
+
+[PCGCCTL]
+description = "Power and clock gating"
+address_offset = 0xE00
+reset_value = 0x200B8000
+original = [{ svd = ["STM32H743"], name = "OTG_HS_PCGCR", reset_value = 0 }, { measured = "DEV_ID 0x450, REV_ID 0x1003", reset_value = 0 }]
+STPPCLK = { bits = { lsb = 0 }, description = "Stop the clock of PHY" }
+GATEHCLK = { bits = { lsb = 1 }, description = "Gate HCLK of the core" }
+
+[PCGCCTL.PHYSUSP]
+bits = { lsb = 4 }
+access = "read-only"
+description = "PHY is suspended"
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+
+[PCGCCTL.ENL1GTG]
+bits = { lsb = 5 }
+description = "Clock gating in L1"
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[PCGCCTL.PHYSLEEP]
+bits = { lsb = 6 }
+access = "read-only"
+description = "PHY is in sleep"
+original = [{ svd = ["STM32H743"], missing = true }]
+
+[PCGCCTL.SUSP]
+bits = { lsb = 7 }
+access = "read-only"
+description = "PHY is in deep sleep in L1"
+original = [{ svd = ["STM32H743"], missing = true }]
+
+# Any address in the 4 KB up to the next one is the same FIFO. In device mode
+# only the first 9 are used.
+[DFIFOx]
+description = "FIFO of endpoint or channel: write to transmit, read to receive"
+address_offset = 0x1000
+count = 16
+step = 0x1000
+read_action = "modify"
+original = [{ svd = ["STM32H743"], missing = true }]

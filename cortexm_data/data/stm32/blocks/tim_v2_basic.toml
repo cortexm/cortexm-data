@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# see tim_v2.
+#
+# The same as tim_v2, but without channels, mostly as a trigger of DAC.
+
+include = ["tim_v2"]
+description = "Timer, basic"
+
+[variants]
+h743 = ["trgo", "dma"]

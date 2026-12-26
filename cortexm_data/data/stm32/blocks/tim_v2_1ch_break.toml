@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# see tim_v2.
+#
+# The same as tim_v2, but with one channel, its complementary output and break.
+
+include = ["tim_v2"]
+description = "Timer, one channel with complementary output"
+
+[variants]
+h743 = ["ch1", "dma", "break", "af", "tisel"]
+
+[AF1]
+reset_value = 0x00000001

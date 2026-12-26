@@ -1,0 +1,87 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm7.h of CMSIS 6.4.0 of ARM (Apache-2.0), changed: FPB, ETM,
+# CTI and PPB_ROM are added by RM0433.
+#
+# Features are what a vendor can leave out. Peripheral with a `feature` exists only
+# with it, others are only for consumers (and for <cpu> in SVD): fpu_dp is double
+# precision, icache and dcache are L1 caches, itcm and dtcm are tightly coupled
+# memories. ecc is error correction in caches.
+#
+# Chip can change peripherals in its `core` table: base address, reset values of
+# registers which the vendor selects, interrupt of FPU.
+#
+# TPIU at 0xE0040000 is missing, STM32H7 has another one out of the core.
+
+description = "Cortex-M7"
+features = [
+    "fpu", "fpu_dp", "mpu", "icache", "dcache", "ecc", "itcm", "dtcm", "etm",
+    "cti"]
+
+[[original]]
+header = ["core_cm7"]
+missing = ["FPB*", "ETM*", "CTI*", "PPB_ROM*"]
+extra = ["TPIU.*"]
+# core registers are not in memory
+unused = ["APSR_*", "IPSR_*", "XPSR_*", "CONTROL_*", "TPIU_*"]
+
+[ITM]
+block = "itm_v7m"
+base = 0xE0000000
+
+[DWT]
+block = "dwt_v7m"
+base = 0xE0001000
+
+[FPB]
+block = "fpb_v2"
+base = 0xE0002000
+
+[SCNSCB]
+block = "scnscb_cm7"
+base = 0xE000E000
+
+[SYSTICK]
+block = "systick_v7m"
+base = 0xE000E010
+
+[NVIC]
+block = "nvic_v7m"
+base = 0xE000E100
+
+[SCB]
+block = "scb_cm7"
+base = 0xE000ED00
+
+[MPU]
+block = "mpu_v7m"
+base = 0xE000ED90
+feature = "mpu"
+
+[DCB]
+block = "dcb_v7m"
+base = 0xE000EDF0
+
+[FPU]
+block = "fpu_v5"
+base = 0xE000EF30
+feature = "fpu"
+
+[ERRBNK]
+block = "errbnk_cm7"
+base = 0xE000EFB0
+feature = "ecc"
+
+[ETM]
+block = "etm_cm7"
+base = 0xE0041000
+feature = "etm"
+
+[CTI]
+block = "cti_v1"
+base = 0xE0042000
+feature = "cti"
+
+[PPB_ROM]
+block = "ppb_rom_cm7"
+base = 0xE00FF000

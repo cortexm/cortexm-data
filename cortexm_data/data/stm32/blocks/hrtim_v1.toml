@@ -1,0 +1,898 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# master timer, timers A to E and common registers are one peripheral, timers are
+# arrays, wrong names, reset values and access fixed, missing fields added,
+# constants and descriptions are ours.
+#
+# Registers and fields of timers are without the letter of the timer: CNTx of
+# CNTxR in the manual is CNT, SETx1 is SET1, TxREPU is TREPU.
+#
+# All timers have the same registers, only RSTxR differ. In TIMxCR, CPT1xCR and
+# CPT2xCR the bits of the own timer are reserved (TIMACR.TAU, CPT1ACR.TACMP1).
+#
+# The manual has two names of some fields, we have the one of its tables and of
+# SVD: TIMBCMP1 in RSTAR (also TBCMP1), STRTPW in CHPxR (also STRPW).
+#
+# Triggers of ADC are ADC1MC1, ADC2MC1, ... as in SVD files of newer series. The
+# manual has AD1MC1 and AD2MC1, but ADC3MC1 and ADC4MC1.
+#
+# Older F334 has a similar one with DLL and higher resolution, G4 has timer F.
+# They are not verified in manuals yet. SVD of H743 has DLL too, but the MCU
+# doesn't have it (RM0433 37.2), only the bit IER[16] can be written.
+#
+# Names, bits and constants are verified in RM0433 Rev 9. Events of timers
+# (TIMEVNTx, table 310), windows (table 314 and 315) and sources of events are
+# without names yet. Filters have no constants, only numbers.
+
+description = "High-resolution timer"
+ref = "RM0433 37.5"
+
+[[original]]
+svd = ["STM32H743"]
+missing = ["BDTBUPR", "BDTCUPR", "BDTDUPR", "BDTEUPR"]
+address_offset = { BDMADR = 0x3E0 }
+extra = ["DLLCR", "ISR.DLLRDY", "ICR.DLLRDYC", "IER.DLLRDYIE"]
+
+# the header has CMP1CxR as one field
+[[original]]
+header = ["stm32h743xx"]
+missing = ["CMP1C?R.*"]
+extra = ["CMP1C?R.CMP1CR"]
+
+[original.name]
+"RST?R" = "RSTXR"
+"*CR.CKPSC" = "CK_PSC"
+"MCR.SYNC*" = "SYNC_*"
+"MICR.*C" = "*"
+"MCNTR.MCNT" = "MCNTR"
+"MCMP1R.MCMP1" = "MCMP1R"
+"CNT?R.CNT" = "CNTR"
+"CMP??R.CMP?" = "CMP*R"
+"CPT??R.CPT?" = "CPT*R"
+"SET??R.EXTEVNT*" = "EXTVNT*"
+"RST??R.EXTEVNT*" = "EXTVNT*"
+"RST?R.UPDT" = "UPDATE"
+"CHP?R.STRTPW" = "STRPW"
+"CPT??CR.T?CMP?" = "TIM*CMP*"
+"OUT?R.IDLEM?" = "IDLM*"
+"CR1.AD?USRC" = "ADC*USRC"
+"IER.*IE" = "*"
+"BMCMPR.BMCMP" = "BMCMPR"
+"ADC?R.ADC*" = "AD*"
+
+[variants]
+h743 = []
+
+# Master timer
+
+[MCR]
+description = "Control of master timer"
+address_offset = 0x000
+CKPSC = { bits = { lsb = 0, width = 3 }, description = "Prescaler, only for stopped timer", original = [{ svd = ["STM32H743"], name = "CK_PSC" }], values = { DIV1 = 5, DIV2 = 6, DIV4 = 7 } }
+CONT = { bits = { lsb = 3 }, description = "Continuous mode, otherwise it stops after one period" }
+RETRIG = { bits = { lsb = 4 }, description = "Running single-shot timer can be reset" }
+HALF = { bits = { lsb = 5 }, description = "Compare 1 is set to a half of the written period" }
+SYNCIN = { bits = { lsb = 8, width = 2 }, description = "Synchronization input", original = [{ svd = ["STM32H743"], name = "SYNC_IN" }], values = { NONE = 0, INTERNAL = { value = 2, description = "Other timer, doesn't work in revisions Y and W (ES0392 2.2.16)" }, EXTERNAL = { value = 3, description = "Pin" } } }
+SYNCRSTM = { bits = { lsb = 10 }, description = "Synchronization resets master timer" }
+SYNCSTRTM = { bits = { lsb = 11 }, description = "Synchronization starts master timer" }
+SYNCOUT = { bits = { lsb = 12, width = 2 }, description = "Pulse on synchronization output", original = [{ svd = ["STM32H743"], name = "SYNC_OUT" }], values = { NONE = 0, POSITIVE = 2, NEGATIVE = 3 } }
+SYNCSRC = { bits = { lsb = 14, width = 2 }, description = "Source of synchronization output", original = [{ svd = ["STM32H743"], name = "SYNC_SRC" }], values = { MASTER_START = 0, MASTER_CMP1 = 1, TIMA_START = { value = 2, description = "Start or reset" }, TIMA_CMP1 = 3 } }
+MCEN = { bits = { lsb = 16 }, description = "Counter of master timer, can't be changed again in 8 clocks" }
+TxCEN = { bits = { lsb = 17, count = 5, first = "A" }, description = "Counter of timer, can't be changed again in 8 clocks" }
+DACSYNC = { bits = { lsb = 25, width = 2 }, description = "Trigger of DAC by update", values = { NONE = 0, TRG1 = 1, TRG2 = 2, TRG3 = 3 } }
+PREEN = { bits = { lsb = 27 }, description = "Preload of registers" }
+MREPU = { bits = { lsb = 29 }, description = "Update by repetition, not with BRSTDMA = ROLLOVER" }
+BRSTDMA = { bits = { lsb = 30, width = 2 }, description = "Update and burst DMA", values = { INDEPENDENT = 0, DMA_END = 1, ROLLOVER = { value = 2, description = "Roll-over after the end of DMA, only continuous mode" } } }
+
+[MISR]
+description = "Flags of master timer"
+address_offset = 0x004
+access = "read-only"
+MCMP = { bits = { lsb = 0, count = 4, first = 1 }, description = "Compare" }
+MREP = { bits = { lsb = 4 }, description = "Repetition" }
+SYNC = { bits = { lsb = 5 }, description = "Synchronization input" }
+MUPD = { bits = { lsb = 6 }, description = "Update" }
+
+[MICR]
+description = "Clear flags of master timer, by writing 1"
+address_offset = 0x008
+access = "write-only"
+MCMPxC = { bits = { lsb = 0, count = 4, first = 1 } }
+MREPC = { bits = { lsb = 4 } }
+SYNCC = { bits = { lsb = 5 } }
+MUPDC = { bits = { lsb = 6 } }
+
+[MDIER]
+description = "Interrupts and DMA requests of master timer"
+address_offset = 0x00C
+original = [{ svd = ["STM32H743"], name = "MDIER4" }]
+MCMPxIE = { bits = { lsb = 0, count = 4, first = 1 } }
+MREPIE = { bits = { lsb = 4 } }
+SYNCIE = { bits = { lsb = 5 } }
+MUPDIE = { bits = { lsb = 6 } }
+MCMPxDE = { bits = { lsb = 16, count = 4, first = 1 } }
+MREPDE = { bits = { lsb = 20 } }
+SYNCDE = { bits = { lsb = 21 } }
+MUPDDE = { bits = { lsb = 22 } }
+
+[MCNTR]
+description = "Counter of master timer, writable only when stopped"
+address_offset = 0x010
+MCNT = { bits = { lsb = 0, width = 16 } }
+
+[MPER]
+description = "Period of master timer"
+address_offset = 0x014
+reset_value = 0x0000FFDF
+original = [{ svd = ["STM32H743"], reset_value = 0x0000FFFF }]
+MPER = { bits = { lsb = 0, width = 16 }, description = "From 3 clocks of HRTIM to 0xFFDF" }
+
+[MREP]
+description = "Repetition of master timer"
+address_offset = 0x018
+MREP = { bits = { lsb = 0, width = 8 }, description = "Number of periods minus 1" }
+
+[MCMP1R]
+description = "Compare 1 of master timer"
+address_offset = 0x01C
+MCMP1 = { bits = { lsb = 0, width = 16 }, description = "At least 3 clocks of HRTIM" }
+
+[MCMPxR]
+description = "Compare 2 to 4 of master timer"
+address_offset = 0x024
+count = 3
+first = 2
+MCMP = { bits = { lsb = 0, width = 16 }, description = "At least 3 clocks of HRTIM", original = [{ svd = ["STM32H743"], name = "MCMPx" }, { ref = "RM0433 37.5.9", name = "MCMPx" }] }
+
+# Timers A to E
+
+[TIMxCR]
+description = "Control of timer"
+address_offset = 0x080
+count = 5
+step = 0x80
+first = "A"
+CKPSC = { bits = { lsb = 0, width = 3 }, description = "Prescaler, only for stopped timer", original = [{ svd = ["STM32H743"], name = "CK_PSCX" }], values = { DIV1 = 5, DIV2 = 6, DIV4 = 7 } }
+CONT = { bits = { lsb = 3 }, description = "Continuous mode, otherwise it stops after one period" }
+RETRIG = { bits = { lsb = 4 }, description = "Running single-shot timer can be reset" }
+HALF = { bits = { lsb = 5 }, description = "Compare 1 is set to a half of the written period" }
+PSHPLL = { bits = { lsb = 6 }, description = "Push-pull mode" }
+SYNCRST = { bits = { lsb = 10 }, description = "Synchronization resets the timer", original = [{ svd = ["STM32H743"], name = "SYNCRSTX" }] }
+SYNCSTRT = { bits = { lsb = 11 }, description = "Synchronization starts the timer", original = [{ svd = ["STM32H743"], name = "SYNCSTRTX" }] }
+DELCMP2 = { bits = { lsb = 12, width = 2 }, description = "Auto-delayed mode of compare 2", values = { DISABLED = 0, CPT1 = { value = 1, description = "Active after capture 1" }, CPT1_CMP1 = { value = 2, description = "After capture 1 or compare 1" }, CPT1_CMP3 = { value = 3, description = "After capture 1 or compare 3" } } }
+DELCMP4 = { bits = { lsb = 14, width = 2 }, description = "Auto-delayed mode of compare 4", values = { DISABLED = 0, CPT2 = { value = 1, description = "Active after capture 2" }, CPT2_CMP1 = { value = 2, description = "After capture 2 or compare 1" }, CPT2_CMP3 = { value = 3, description = "After capture 2 or compare 3" } } }
+TREPU = { bits = { lsb = 17 }, description = "Update by repetition", original = [{ svd = ["STM32H743"], name = "TXREPU" }] }
+TRSTU = { bits = { lsb = 18 }, description = "Update by reset or roll-over", original = [{ svd = ["STM32H743"], name = "TXRSTU" }] }
+TxU = { bits = { lsb = 19, count = 5, first = "A" }, description = "Update by update of other timer", original = [{ svd = ["STM32H743"], missing = true }] }
+MSTU = { bits = { lsb = 24 }, description = "Update by update of master timer" }
+DACSYNC = { bits = { lsb = 25, width = 2 }, description = "Trigger of DAC by update", values = { NONE = 0, TRG1 = 1, TRG2 = 2, TRG3 = 3 } }
+PREEN = { bits = { lsb = 27 }, description = "Preload of registers" }
+
+[TIMxCR.UPDGAT]
+bits = { lsb = 28, width = 4 }
+description = "When the update is done, must be 0 before a new value"
+
+[TIMxCR.UPDGAT.values]
+INDEPENDENT = { value = 0, description = "Doesn't wait for burst DMA" }
+DMA_END = 1
+DMA_END_UPDATE = { value = 2, description = "Update event after the end of burst DMA" }
+EN1 = { value = 3, description = "Rising edge of input hrtim_upd_en1" }
+EN2 = 4
+EN3 = 5
+EN1_UPDATE = { value = 6, description = "Update event after rising edge of hrtim_upd_en1" }
+EN2_UPDATE = 7
+EN3_UPDATE = 8
+
+[TIMxISR]
+description = "Flags and state of timer"
+address_offset = 0x084
+count = 5
+step = 0x80
+first = "A"
+access = "read-only"
+CMP = { bits = { lsb = 0, count = 4, first = 1 }, description = "Compare" }
+REP = { bits = { lsb = 4 }, description = "Repetition" }
+UPD = { bits = { lsb = 6 }, description = "Update" }
+CPT = { bits = { lsb = 7, count = 2, first = 1 }, description = "Capture" }
+SET1 = { bits = { lsb = 9 }, description = "Output 1 was set", original = [{ svd = ["STM32H743"], name = "SETX1" }] }
+RST1 = { bits = { lsb = 10 }, description = "Output 1 was reset", original = [{ svd = ["STM32H743"], name = "RSTX1" }] }
+SET2 = { bits = { lsb = 11 }, description = "Output 2 was set", original = [{ svd = ["STM32H743"], name = "SETX2" }] }
+RST2 = { bits = { lsb = 12 }, description = "Output 2 was reset", original = [{ svd = ["STM32H743"], name = "RSTX2" }] }
+RST = { bits = { lsb = 13 }, description = "Reset or roll-over of counter" }
+DLYPRT = { bits = { lsb = 14 }, description = "Delayed or balanced idle was entered" }
+CPPSTAT = { bits = { lsb = 16 }, description = "Output with signal in push-pull mode, the other one is inactive", values = { OUTPUT1 = 0, OUTPUT2 = 1 } }
+IPPSTAT = { bits = { lsb = 17 }, description = "Output which had the signal when the protection came", values = { OUTPUT1 = 0, OUTPUT2 = 1 } }
+OxSTAT = { bits = { lsb = 18, count = 2, first = 1 }, description = "State of output when delayed idle was entered" }
+OxCPY = { bits = { lsb = 20, count = 2, first = 1 }, description = "State of output before chopper and polarity", original = [{ svd = ["STM32H743"], missing = true }] }
+
+[TIMxICR]
+description = "Clear flags of timer, by writing 1"
+address_offset = 0x088
+count = 5
+step = 0x80
+first = "A"
+access = "write-only"
+CMPxC = { bits = { lsb = 0, count = 4, first = 1 } }
+REPC = { bits = { lsb = 4 } }
+UPDC = { bits = { lsb = 6 } }
+CPTxC = { bits = { lsb = 7, count = 2, first = 1 } }
+SET1C = { bits = { lsb = 9 }, original = [{ svd = ["STM32H743"], name = "SET1XC" }] }
+RST1C = { bits = { lsb = 10 }, original = [{ svd = ["STM32H743"], name = "RSTX1C" }] }
+SET2C = { bits = { lsb = 11 }, original = [{ svd = ["STM32H743"], name = "SET2XC" }] }
+RST2C = { bits = { lsb = 12 }, original = [{ svd = ["STM32H743"], name = "RSTX2C" }] }
+RSTC = { bits = { lsb = 13 } }
+DLYPRTC = { bits = { lsb = 14 } }
+
+[TIMxDIER]
+description = "Interrupts and DMA requests of timer"
+address_offset = 0x08C
+count = 5
+step = 0x80
+first = "A"
+original = [{ svd = ["STM32H743"], name = "TIMxDIER5" }]
+CMPxIE = { bits = { lsb = 0, count = 4, first = 1 } }
+REPIE = { bits = { lsb = 4 } }
+UPDIE = { bits = { lsb = 6 } }
+CPTxIE = { bits = { lsb = 7, count = 2, first = 1 } }
+SET1IE = { bits = { lsb = 9 }, original = [{ svd = ["STM32H743"], name = "SET1XIE" }] }
+RST1IE = { bits = { lsb = 10 }, original = [{ svd = ["STM32H743"], name = "RSTX1IE" }] }
+SET2IE = { bits = { lsb = 11 }, original = [{ svd = ["STM32H743"], name = "SETX2IE" }] }
+RST2IE = { bits = { lsb = 12 }, original = [{ svd = ["STM32H743"], name = "RSTX2IE" }] }
+RSTIE = { bits = { lsb = 13 } }
+DLYPRTIE = { bits = { lsb = 14 } }
+CMPxDE = { bits = { lsb = 16, count = 4, first = 1 } }
+REPDE = { bits = { lsb = 20 } }
+UPDDE = { bits = { lsb = 22 } }
+CPTxDE = { bits = { lsb = 23, count = 2, first = 1 } }
+SET1DE = { bits = { lsb = 25 }, original = [{ svd = ["STM32H743"], name = "SET1XDE" }] }
+RST1DE = { bits = { lsb = 26 }, original = [{ svd = ["STM32H743"], name = "RSTX1DE" }] }
+SET2DE = { bits = { lsb = 27 }, original = [{ svd = ["STM32H743"], name = "SETX2DE" }] }
+RST2DE = { bits = { lsb = 28 }, original = [{ svd = ["STM32H743"], name = "RSTX2DE" }] }
+RSTDE = { bits = { lsb = 29 } }
+DLYPRTDE = { bits = { lsb = 30 } }
+
+[CNTxR]
+description = "Counter of timer, writable only when stopped"
+address_offset = 0x090
+count = 5
+step = 0x80
+first = "A"
+original = [{ svd = ["STM32H743"], name = "CNTR" }]
+CNT = { bits = { lsb = 0, width = 16 }, original = [{ svd = ["STM32H743"], name = "CNTX" }] }
+
+[PERxR]
+description = "Period of timer"
+address_offset = 0x094
+count = 5
+step = 0x80
+first = "A"
+reset_value = 0x0000FFDF
+original = [{ svd = ["STM32H743"], reset_value = 0x0000FFFF }]
+PER = { bits = { lsb = 0, width = 16 }, description = "From 3 clocks of HRTIM to 0xFFDF", original = [{ svd = ["STM32H743"], name = "PERX" }] }
+
+[REPxR]
+description = "Repetition of timer"
+address_offset = 0x098
+count = 5
+step = 0x80
+first = "A"
+REP = { bits = { lsb = 0, width = 8 }, description = "Number of periods minus 1", original = [{ svd = ["STM32H743"], name = "REPX" }] }
+
+[CMP1xR]
+description = "Compare 1 of timer"
+address_offset = 0x09C
+count = 5
+step = 0x80
+first = "A"
+CMP1 = { bits = { lsb = 0, width = 16 }, description = "At least 3 clocks of HRTIM", original = [{ svd = ["STM32H743"], name = "CMP1X" }] }
+
+[CMP1CxR]
+description = "Compare 1 and repetition of timer in one register"
+address_offset = 0x0A0
+count = 5
+step = 0x80
+first = "A"
+CMP1 = { bits = { lsb = 0, width = 16 }, description = "The same as in CMP1xR", original = [{ svd = ["STM32H743"], name = "CMP1X" }] }
+REP = { bits = { lsb = 16, width = 8 }, description = "The same as in REPxR", original = [{ svd = ["STM32H743"], name = "REPX" }] }
+
+[CMP2xR]
+description = "Compare 2 of timer"
+address_offset = 0x0A4
+count = 5
+step = 0x80
+first = "A"
+CMP2 = { bits = { lsb = 0, width = 16 }, description = "At least 3 clocks of HRTIM", original = [{ svd = ["STM32H743"], name = "CMP2X" }] }
+
+[CMP3xR]
+description = "Compare 3 of timer"
+address_offset = 0x0A8
+count = 5
+step = 0x80
+first = "A"
+CMP3 = { bits = { lsb = 0, width = 16 }, description = "At least 3 clocks of HRTIM", original = [{ svd = ["STM32H743"], name = "CMP3X" }] }
+
+[CMP4xR]
+description = "Compare 4 of timer"
+address_offset = 0x0AC
+count = 5
+step = 0x80
+first = "A"
+CMP4 = { bits = { lsb = 0, width = 16 }, description = "At least 3 clocks of HRTIM", original = [{ svd = ["STM32H743"], name = "CMP4X" }] }
+
+[CPT1xR]
+description = "Capture 1 of timer"
+address_offset = 0x0B0
+count = 5
+step = 0x80
+first = "A"
+access = "read-only"
+CPT1 = { bits = { lsb = 0, width = 16 }, original = [{ svd = ["STM32H743"], name = "CPT1X" }] }
+
+[CPT2xR]
+description = "Capture 2 of timer"
+address_offset = 0x0B4
+count = 5
+step = 0x80
+first = "A"
+access = "read-only"
+CPT2 = { bits = { lsb = 0, width = 16 }, original = [{ svd = ["STM32H743"], name = "CPT2X" }] }
+
+[DTxR]
+description = "Deadtime of timer, locks can be written only once"
+address_offset = 0x0B8
+count = 5
+step = 0x80
+first = "A"
+DTR = { bits = { lsb = 0, width = 9 }, description = "Deadtime after rising edge", original = [{ svd = ["STM32H743"], name = "DTRX" }] }
+SDTR = { bits = { lsb = 9 }, description = "Sign of DTR", original = [{ svd = ["STM32H743"], name = "SDTRX" }], values = { POSITIVE = 0, NEGATIVE = { value = 1, description = "Signals overlap" } } }
+DTPRSC = { bits = { lsb = 10, width = 3 }, description = "Unit of deadtime, multiple of HRTIM clock period", values = { MUL1 = 3, MUL2 = 4, MUL4 = 5, MUL8 = 6, MUL16 = 7 } }
+DTRSLK = { bits = { lsb = 14 }, description = "Lock of SDTR", original = [{ svd = ["STM32H743"], name = "DTRSLKX" }] }
+DTRLK = { bits = { lsb = 15 }, description = "Lock of DTR and SDTR", original = [{ svd = ["STM32H743"], name = "DTRLKX" }] }
+DTF = { bits = { lsb = 16, width = 9 }, description = "Deadtime after falling edge", original = [{ svd = ["STM32H743"], name = "DTFX" }] }
+SDTF = { bits = { lsb = 25 }, description = "Sign of DTF", original = [{ svd = ["STM32H743"], name = "SDTFX" }], values = { POSITIVE = 0, NEGATIVE = { value = 1, description = "Signals overlap" } } }
+DTFSLK = { bits = { lsb = 30 }, description = "Lock of SDTF", original = [{ svd = ["STM32H743"], name = "DTFSLKX" }] }
+DTFLK = { bits = { lsb = 31 }, description = "Lock of DTF and SDTF", original = [{ svd = ["STM32H743"], name = "DTFLKX" }] }
+
+[SETx1R]
+description = "Events which set output 1"
+address_offset = 0x0BC
+count = 5
+step = 0x80
+first = "A"
+SST = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Set by software, cleared by hardware" }
+RESYNC = { bits = { lsb = 1 }, description = "Reset of the timer by software or synchronization" }
+PER = { bits = { lsb = 2 }, description = "Period" }
+CMP = { bits = { lsb = 3, count = 4, first = 1 }, description = "Compare" }
+MSTPER = { bits = { lsb = 7 }, description = "Period of master timer" }
+MSTCMP = { bits = { lsb = 8, count = 4, first = 1 }, description = "Compare of master timer" }
+TIMEVNT = { bits = { lsb = 12, count = 9, first = 1 }, description = "Events of other timers" }
+EXTEVNT = { bits = { lsb = 21, count = 10, first = 1 }, description = "External events" }
+UPDATE = { bits = { lsb = 31 }, description = "Update of registers" }
+
+[RSTx1R]
+description = "Events which reset output 1"
+address_offset = 0x0C0
+count = 5
+step = 0x80
+first = "A"
+SRT = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Reset by software, cleared by hardware" }
+RESYNC = { bits = { lsb = 1 }, description = "Reset of the timer by software or synchronization" }
+PER = { bits = { lsb = 2 }, description = "Period" }
+CMP = { bits = { lsb = 3, count = 4, first = 1 }, description = "Compare" }
+MSTPER = { bits = { lsb = 7 }, description = "Period of master timer" }
+MSTCMP = { bits = { lsb = 8, count = 4, first = 1 }, description = "Compare of master timer" }
+TIMEVNT = { bits = { lsb = 12, count = 9, first = 1 }, description = "Events of other timers" }
+EXTEVNT = { bits = { lsb = 21, count = 10, first = 1 }, description = "External events" }
+UPDATE = { bits = { lsb = 31 }, description = "Update of registers" }
+
+[SETx2R]
+description = "Events which set output 2"
+address_offset = 0x0C4
+count = 5
+step = 0x80
+first = "A"
+SST = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Set by software, cleared by hardware" }
+RESYNC = { bits = { lsb = 1 }, description = "Reset of the timer by software or synchronization" }
+PER = { bits = { lsb = 2 }, description = "Period" }
+CMP = { bits = { lsb = 3, count = 4, first = 1 }, description = "Compare" }
+MSTPER = { bits = { lsb = 7 }, description = "Period of master timer" }
+MSTCMP = { bits = { lsb = 8, count = 4, first = 1 }, description = "Compare of master timer" }
+TIMEVNT = { bits = { lsb = 12, count = 9, first = 1 }, description = "Events of other timers" }
+EXTEVNT = { bits = { lsb = 21, count = 10, first = 1 }, description = "External events" }
+UPDATE = { bits = { lsb = 31 }, description = "Update of registers" }
+
+[RSTx2R]
+description = "Events which reset output 2"
+address_offset = 0x0C8
+count = 5
+step = 0x80
+first = "A"
+SRT = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Reset by software, cleared by hardware" }
+RESYNC = { bits = { lsb = 1 }, description = "Reset of the timer by software or synchronization" }
+PER = { bits = { lsb = 2 }, description = "Period" }
+CMP = { bits = { lsb = 3, count = 4, first = 1 }, description = "Compare" }
+MSTPER = { bits = { lsb = 7 }, description = "Period of master timer" }
+MSTCMP = { bits = { lsb = 8, count = 4, first = 1 }, description = "Compare of master timer" }
+TIMEVNT = { bits = { lsb = 12, count = 9, first = 1 }, description = "Events of other timers" }
+EXTEVNT = { bits = { lsb = 21, count = 10, first = 1 }, description = "External events" }
+UPDATE = { bits = { lsb = 31 }, description = "Update of registers" }
+
+[EEFxR1]
+description = "Filters of external events 1 to 5 in timer"
+address_offset = 0x0CC
+count = 5
+step = 0x80
+first = "A"
+EExLTCH = { bits = { lsb = 0, count = 5, step = 6, first = 1 }, description = "Event is delayed to the end of blanking or window, otherwise ignored" }
+
+[EEFxR1.EExFLTR]
+bits = { lsb = 1, width = 4, count = 5, step = 6, first = 1 }
+description = "Blanking or window, compare values must not be 0"
+
+[EEFxR1.EExFLTR.values]
+NONE = 0
+BLANK_CMP1 = { value = 1, description = "From reset or roll-over to compare 1" }
+BLANK_CMP2 = 2
+BLANK_CMP3 = 3
+BLANK_CMP4 = 4
+BLANK_TIMFLTR1 = { value = 5, description = "From other timer, RM0433 table 314" }
+BLANK_TIMFLTR2 = 6
+BLANK_TIMFLTR3 = 7
+BLANK_TIMFLTR4 = 8
+BLANK_TIMFLTR5 = 9
+BLANK_TIMFLTR6 = 10
+BLANK_TIMFLTR7 = 11
+BLANK_TIMFLTR8 = 12
+WINDOW_CMP2 = { value = 13, description = "From reset or roll-over to compare 2" }
+WINDOW_CMP3 = 14
+WINDOW_TIMWIN = { value = 15, description = "From other timer, RM0433 table 315" }
+
+[EEFxR2]
+description = "Filters of external events 6 to 10 in timer"
+address_offset = 0x0D0
+count = 5
+step = 0x80
+first = "A"
+EExLTCH = { bits = { lsb = 0, count = 5, step = 6, first = 6 }, description = "Event is delayed to the end of blanking or window, otherwise ignored" }
+
+[EEFxR2.EExFLTR]
+bits = { lsb = 1, width = 4, count = 5, step = 6, first = 6 }
+description = "Blanking or window, compare values must not be 0"
+
+[EEFxR2.EExFLTR.values]
+NONE = 0
+BLANK_CMP1 = { value = 1, description = "From reset or roll-over to compare 1" }
+BLANK_CMP2 = 2
+BLANK_CMP3 = 3
+BLANK_CMP4 = 4
+BLANK_TIMFLTR1 = { value = 5, description = "From other timer, RM0433 table 314" }
+BLANK_TIMFLTR2 = 6
+BLANK_TIMFLTR3 = 7
+BLANK_TIMFLTR4 = 8
+BLANK_TIMFLTR5 = 9
+BLANK_TIMFLTR6 = 10
+BLANK_TIMFLTR7 = 11
+BLANK_TIMFLTR8 = 12
+WINDOW_CMP2 = { value = 13, description = "From reset or roll-over to compare 2" }
+WINDOW_CMP3 = 14
+WINDOW_TIMWIN = { value = 15, description = "From other timer, RM0433 table 315" }
+
+[RSTAR]
+description = "Events which reset counter of timer A"
+address_offset = 0x0D4
+UPDT = { bits = { lsb = 1 }, description = "Update" }
+CMP2 = { bits = { lsb = 2 }, description = "Compare 2" }
+CMP4 = { bits = { lsb = 3 }, description = "Compare 4" }
+MSTPER = { bits = { lsb = 4 }, description = "Period of master timer" }
+MSTCMP = { bits = { lsb = 5, count = 4, first = 1 }, description = "Compare of master timer" }
+EXTEVNT = { bits = { lsb = 9, count = 10, first = 1 }, description = "External events" }
+TIMBCMP1 = { bits = { lsb = 19 } }
+TIMBCMP2 = { bits = { lsb = 20 } }
+TIMBCMP4 = { bits = { lsb = 21 } }
+TIMCCMP1 = { bits = { lsb = 22 } }
+TIMCCMP2 = { bits = { lsb = 23 } }
+TIMCCMP4 = { bits = { lsb = 24 } }
+TIMDCMP1 = { bits = { lsb = 25 } }
+TIMDCMP2 = { bits = { lsb = 26 } }
+TIMDCMP4 = { bits = { lsb = 27 } }
+TIMECMP1 = { bits = { lsb = 28 } }
+TIMECMP2 = { bits = { lsb = 29 } }
+TIMECMP4 = { bits = { lsb = 30 } }
+
+[RSTBR]
+description = "Events which reset counter of timer B"
+address_offset = 0x154
+UPDT = { bits = { lsb = 1 }, description = "Update" }
+CMP2 = { bits = { lsb = 2 }, description = "Compare 2" }
+CMP4 = { bits = { lsb = 3 }, description = "Compare 4" }
+MSTPER = { bits = { lsb = 4 }, description = "Period of master timer" }
+MSTCMP = { bits = { lsb = 5, count = 4, first = 1 }, description = "Compare of master timer" }
+EXTEVNT = { bits = { lsb = 9, count = 10, first = 1 }, description = "External events" }
+TIMACMP1 = { bits = { lsb = 19 } }
+TIMACMP2 = { bits = { lsb = 20 } }
+TIMACMP4 = { bits = { lsb = 21 } }
+TIMCCMP1 = { bits = { lsb = 22 } }
+TIMCCMP2 = { bits = { lsb = 23 } }
+TIMCCMP4 = { bits = { lsb = 24 } }
+TIMDCMP1 = { bits = { lsb = 25 } }
+TIMDCMP2 = { bits = { lsb = 26 } }
+TIMDCMP4 = { bits = { lsb = 27 } }
+TIMECMP1 = { bits = { lsb = 28 } }
+TIMECMP2 = { bits = { lsb = 29 } }
+TIMECMP4 = { bits = { lsb = 30 } }
+
+[RSTCR]
+description = "Events which reset counter of timer C"
+address_offset = 0x1D4
+UPDT = { bits = { lsb = 1 }, description = "Update" }
+CMP2 = { bits = { lsb = 2 }, description = "Compare 2" }
+CMP4 = { bits = { lsb = 3 }, description = "Compare 4" }
+MSTPER = { bits = { lsb = 4 }, description = "Period of master timer" }
+MSTCMP = { bits = { lsb = 5, count = 4, first = 1 }, description = "Compare of master timer" }
+EXTEVNT = { bits = { lsb = 9, count = 10, first = 1 }, description = "External events" }
+TIMACMP1 = { bits = { lsb = 19 } }
+TIMACMP2 = { bits = { lsb = 20 } }
+TIMACMP4 = { bits = { lsb = 21 } }
+TIMBCMP1 = { bits = { lsb = 22 } }
+TIMBCMP2 = { bits = { lsb = 23 } }
+TIMBCMP4 = { bits = { lsb = 24 } }
+TIMDCMP1 = { bits = { lsb = 25 } }
+TIMDCMP2 = { bits = { lsb = 26 } }
+TIMDCMP4 = { bits = { lsb = 27 } }
+TIMECMP1 = { bits = { lsb = 28 } }
+TIMECMP2 = { bits = { lsb = 29 } }
+TIMECMP4 = { bits = { lsb = 30 } }
+
+[RSTDR]
+description = "Events which reset counter of timer D"
+address_offset = 0x254
+UPDT = { bits = { lsb = 1 }, description = "Update" }
+CMP2 = { bits = { lsb = 2 }, description = "Compare 2" }
+CMP4 = { bits = { lsb = 3 }, description = "Compare 4" }
+MSTPER = { bits = { lsb = 4 }, description = "Period of master timer" }
+MSTCMP = { bits = { lsb = 5, count = 4, first = 1 }, description = "Compare of master timer" }
+EXTEVNT = { bits = { lsb = 9, count = 10, first = 1 }, description = "External events" }
+TIMACMP1 = { bits = { lsb = 19 } }
+TIMACMP2 = { bits = { lsb = 20 } }
+TIMACMP4 = { bits = { lsb = 21 } }
+TIMBCMP1 = { bits = { lsb = 22 } }
+TIMBCMP2 = { bits = { lsb = 23 } }
+TIMBCMP4 = { bits = { lsb = 24 } }
+TIMCCMP1 = { bits = { lsb = 25 } }
+TIMCCMP2 = { bits = { lsb = 26 } }
+TIMCCMP4 = { bits = { lsb = 27 } }
+TIMECMP1 = { bits = { lsb = 28 } }
+TIMECMP2 = { bits = { lsb = 29 } }
+TIMECMP4 = { bits = { lsb = 30 } }
+
+[RSTER]
+description = "Events which reset counter of timer E"
+address_offset = 0x2D4
+UPDT = { bits = { lsb = 1 }, description = "Update" }
+CMP2 = { bits = { lsb = 2 }, description = "Compare 2" }
+CMP4 = { bits = { lsb = 3 }, description = "Compare 4" }
+MSTPER = { bits = { lsb = 4 }, description = "Period of master timer" }
+MSTCMP = { bits = { lsb = 5, count = 4, first = 1 }, description = "Compare of master timer" }
+EXTEVNT = { bits = { lsb = 9, count = 10, first = 1 }, description = "External events" }
+TIMACMP1 = { bits = { lsb = 19 } }
+TIMACMP2 = { bits = { lsb = 20 } }
+TIMACMP4 = { bits = { lsb = 21 } }
+TIMBCMP1 = { bits = { lsb = 22 } }
+TIMBCMP2 = { bits = { lsb = 23 } }
+TIMBCMP4 = { bits = { lsb = 24 } }
+TIMCCMP1 = { bits = { lsb = 25 } }
+TIMCCMP2 = { bits = { lsb = 26 } }
+TIMCCMP4 = { bits = { lsb = 27 } }
+TIMDCMP1 = { bits = { lsb = 28 } }
+TIMDCMP2 = { bits = { lsb = 29 } }
+TIMDCMP4 = { bits = { lsb = 30 } }
+
+[CHPxR]
+description = "Chopper of timer, only when CHP1 and CHP2 are 0"
+address_offset = 0x0D8
+count = 5
+step = 0x80
+first = "A"
+CARFRQ = { bits = { lsb = 0, width = 4 }, description = "Divider of HRTIM clock is 16 * (CARFRQ + 1)", original = [{ svd = ["STM32H743"], name = "CHPFRQ" }] }
+CARDTY = { bits = { lsb = 4, width = 3 }, description = "Duty cycle in eighths, 0 is only the first pulse", original = [{ svd = ["STM32H743"], name = "CHPDTY" }] }
+STRTPW = { bits = { lsb = 7, width = 4 }, description = "Length of the first pulse is 16 * (STRTPW + 1) HRTIM clocks", original = [{ ref = "RM0433 37.5.34", name = "STRPW" }] }
+
+[CPT1xCR]
+description = "Events which trigger capture 1"
+address_offset = 0x0DC
+count = 5
+step = 0x80
+first = "A"
+SWCPT = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Set by software, cleared by hardware" }
+UPDCPT = { bits = { lsb = 1 }, description = "Update", original = [{ svd = ["STM32H743"], name = "UDPCPT" }] }
+EXEVxCPT = { bits = { lsb = 2, count = 10, first = 1 }, description = "External events" }
+Tx1SET = { bits = { lsb = 12, count = 5, step = 4, first = "A" }, description = "Output 1 of other timer becomes active", original = [{ svd = ["STM32H743"], missing = true }] }
+Tx1RST = { bits = { lsb = 13, count = 5, step = 4, first = "A" }, description = "Output 1 of other timer becomes inactive", original = [{ svd = ["STM32H743"], missing = true }] }
+TxCMP1 = { bits = { lsb = 14, count = 5, step = 4, first = "A" }, description = "Compare 1 of other timer", original = [{ svd = ["STM32H743"], missing = true }] }
+TxCMP2 = { bits = { lsb = 15, count = 5, step = 4, first = "A" }, description = "Compare 2 of other timer", original = [{ svd = ["STM32H743"], missing = true }] }
+
+[CPT2xCR]
+description = "Events which trigger capture 2"
+address_offset = 0x0E0
+count = 5
+step = 0x80
+first = "A"
+SWCPT = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Set by software, cleared by hardware" }
+UPDCPT = { bits = { lsb = 1 }, description = "Update", original = [{ svd = ["STM32H743"], name = "UDPCPT" }] }
+EXEVxCPT = { bits = { lsb = 2, count = 10, first = 1 }, description = "External events" }
+Tx1SET = { bits = { lsb = 12, count = 5, step = 4, first = "A" }, description = "Output 1 of other timer becomes active", original = [{ svd = ["STM32H743"], missing = true }] }
+Tx1RST = { bits = { lsb = 13, count = 5, step = 4, first = "A" }, description = "Output 1 of other timer becomes inactive", original = [{ svd = ["STM32H743"], missing = true }] }
+TxCMP1 = { bits = { lsb = 14, count = 5, step = 4, first = "A" }, description = "Compare 1 of other timer", original = [{ svd = ["STM32H743"], missing = true }] }
+TxCMP2 = { bits = { lsb = 15, count = 5, step = 4, first = "A" }, description = "Compare 2 of other timer", original = [{ svd = ["STM32H743"], missing = true }] }
+
+[OUTxR]
+description = "Outputs of timer, most bits only when it is stopped"
+address_offset = 0x0E4
+count = 5
+step = 0x80
+first = "A"
+POL1 = { bits = { lsb = 1 }, description = "Polarity of output 1", values = { ACTIVE_HIGH = 0, ACTIVE_LOW = 1 } }
+IDLEM1 = { bits = { lsb = 2 }, description = "Output 1 is idle in burst mode" }
+IDLES1 = { bits = { lsb = 3 }, description = "Idle state of output 1", values = { INACTIVE = 0, ACTIVE = 1 } }
+FAULT1 = { bits = { lsb = 4, width = 2 }, description = "State of output 1 after fault", values = { NONE = { value = 0, description = "Fault is ignored" }, ACTIVE = 1, INACTIVE = 2, HIGH_Z = 3 } }
+CHP1 = { bits = { lsb = 6 }, description = "Chopper of output 1" }
+DIDL1 = { bits = { lsb = 7 }, description = "Deadtime of output 1 before idle state in burst mode" }
+DTEN = { bits = { lsb = 8 }, description = "Output 2 is made from output 1 with deadtime" }
+DLYPRTEN = { bits = { lsb = 9 }, description = "Delayed protection" }
+DLYPRT = { bits = { lsb = 10, width = 3 }, description = "Delayed protection, events 6 and 7 are for timers A to C, 8 and 9 for D and E", values = { OUTPUT1_EEV6_8 = 0, OUTPUT2_EEV6_8 = 1, BOTH_EEV6_8 = 2, BALANCED_EEV6_8 = 3, OUTPUT1_EEV7_9 = 4, OUTPUT2_EEV7_9 = 5, BOTH_EEV7_9 = 6, BALANCED_EEV7_9 = 7 } }
+POL2 = { bits = { lsb = 17 }, description = "Polarity of output 2", values = { ACTIVE_HIGH = 0, ACTIVE_LOW = 1 } }
+IDLEM2 = { bits = { lsb = 18 }, description = "Output 2 is idle in burst mode" }
+IDLES2 = { bits = { lsb = 19 }, description = "Idle state of output 2", values = { INACTIVE = 0, ACTIVE = 1 } }
+FAULT2 = { bits = { lsb = 20, width = 2 }, description = "State of output 2 after fault", values = { NONE = { value = 0, description = "Fault is ignored" }, ACTIVE = 1, INACTIVE = 2, HIGH_Z = 3 } }
+CHP2 = { bits = { lsb = 22 }, description = "Chopper of output 2" }
+DIDL2 = { bits = { lsb = 23 }, description = "Deadtime of output 2 before idle state in burst mode" }
+
+[FLTxR]
+description = "Faults of timer"
+address_offset = 0x0E8
+count = 5
+step = 0x80
+first = "A"
+FLTxEN = { bits = { lsb = 0, count = 5, first = 1 }, description = "Fault disables outputs" }
+FLTLCK = { bits = { lsb = 31 }, description = "Lock of the register, only once after reset" }
+
+# Common registers
+
+[CR1]
+description = "Common control 1"
+address_offset = 0x380
+MUDIS = { bits = { lsb = 0 }, description = "Update of master timer is disabled" }
+TxUDIS = { bits = { lsb = 1, count = 5, first = "A" }, description = "Update of timer is disabled" }
+ADxUSRC = { bits = { lsb = 16, width = 3, count = 4, first = 1 }, description = "Timer whose update also updates triggers of ADC", values = { MASTER = 0, TIMA = 1, TIMB = 2, TIMC = 3, TIMD = 4, TIME = 5 } }
+
+[CR2]
+description = "Software update and reset, bits are cleared by hardware"
+address_offset = 0x384
+MSWU = { bits = { lsb = 0 }, description = "Update of master timer" }
+TxSWU = { bits = { lsb = 1, count = 5, first = "A" }, description = "Update of timer" }
+MRST = { bits = { lsb = 8 }, description = "Reset of master counter" }
+TxRST = { bits = { lsb = 9, count = 5, first = "A" }, description = "Reset of counter" }
+
+[ISR]
+description = "Common flags"
+address_offset = 0x388
+access = "read-only"
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+FLT = { bits = { lsb = 0, count = 5, first = 1 }, description = "Fault" }
+SYSFLT = { bits = { lsb = 5 }, description = "System fault" }
+BMPER = { bits = { lsb = 17 }, description = "Period of burst mode" }
+
+[ICR]
+description = "Clear common flags, by writing 1"
+address_offset = 0x38C
+access = "write-only"
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+FLTxC = { bits = { lsb = 0, count = 5, first = 1 } }
+SYSFLTC = { bits = { lsb = 5 } }
+BMPERC = { bits = { lsb = 17 } }
+
+[IER]
+description = "Common interrupts"
+address_offset = 0x390
+FLTxIE = { bits = { lsb = 0, count = 5, first = 1 } }
+SYSFLTIE = { bits = { lsb = 5 }, original = [{ svd = ["STM32H743"], name = "SYSFLTE" }] }
+BMPERIE = { bits = { lsb = 17 } }
+
+[OENR]
+description = "Enable outputs, and their state"
+address_offset = 0x394
+write_action = "oneToSet"
+original = [{ svd = ["STM32H743"], access = "write-only" }]
+Tx1OEN = { bits = { lsb = 0, count = 5, step = 2, first = "A" }, description = "Output 1, cleared by ODISR or by fault" }
+Tx2OEN = { bits = { lsb = 1, count = 5, step = 2, first = "A" }, description = "Output 2, cleared by ODISR or by fault" }
+
+[ODISR]
+description = "Disable outputs, by writing 1"
+address_offset = 0x398
+access = "write-only"
+original = [{ svd = ["STM32H743"], name = "DISR", access = "read-write" }]
+Tx1ODIS = { bits = { lsb = 0, count = 5, step = 2, first = "A" } }
+Tx2ODIS = { bits = { lsb = 1, count = 5, step = 2, first = "A" } }
+
+[ODSR]
+description = "State of disabled outputs"
+address_offset = 0x39C
+access = "read-only"
+Tx1ODS = { bits = { lsb = 0, count = 5, step = 2, first = "A" }, values = { IDLE = 0, FAULT = 1 } }
+Tx2ODS = { bits = { lsb = 1, count = 5, step = 2, first = "A" }, values = { IDLE = 0, FAULT = 1 } }
+
+[BMCR]
+description = "Burst mode"
+address_offset = 0x3A0
+BME = { bits = { lsb = 0 }, description = "Enable, running burst ends when it is cleared" }
+BMOM = { bits = { lsb = 1 }, description = "Mode", values = { SINGLE = 0, CONTINUOUS = 1 } }
+BMCLK = { bits = { lsb = 2, width = 4 }, description = "Clock of burst counter", values = { MASTER = { value = 0, description = "Reset or roll-over of master timer" }, TIMA = 1, TIMB = 2, TIMC = 3, TIMD = 4, TIME = 5, EVENT1 = { value = 6, description = "On-chip event 1, RM0433 table 324" }, EVENT2 = 7, EVENT3 = 8, EVENT4 = 9, HRTIM = { value = 10, description = "Clock of HRTIM divided by BMPRSC" } } }
+BMPRSC = { bits = { lsb = 6, width = 4 }, description = "Prescaler", values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV8 = 3, DIV16 = 4, DIV32 = 5, DIV64 = 6, DIV128 = 7, DIV256 = 8, DIV512 = 9, DIV1024 = 10, DIV2048 = 11, DIV4096 = 12, DIV8192 = 13, DIV16384 = 14, DIV32768 = 15 } }
+BMPREN = { bits = { lsb = 10 }, description = "Preload of BMCMPR and BMPER" }
+MTBM = { bits = { lsb = 16 }, description = "Master counter is stopped and reset in burst mode" }
+TxBM = { bits = { lsb = 17, count = 5, first = "A" }, description = "Counter is stopped and reset in burst mode" }
+BMSTAT = { bits = { lsb = 31 }, write_action = "zeroToClear", description = "Burst is running, writing 0 ends it" }
+
+[BMTRGR]
+description = "Events which start burst mode"
+address_offset = 0x3A4
+original = [{ svd = ["STM32H743"], name = "BMTRG" }]
+SW = { bits = { lsb = 0 }, description = "Start by software, cleared by hardware" }
+MSTRST = { bits = { lsb = 1 }, description = "Reset or roll-over of master timer" }
+MSTREP = { bits = { lsb = 2 }, description = "Repetition of master timer" }
+MSTCMP = { bits = { lsb = 3, count = 4, first = 1 }, description = "Compare of master timer" }
+TxRST = { bits = { lsb = 7, count = 5, step = 4, first = "A" }, description = "Reset or roll-over of timer" }
+TxREP = { bits = { lsb = 8, count = 5, step = 4, first = "A" }, description = "Repetition of timer" }
+TxCMP1 = { bits = { lsb = 9, count = 5, step = 4, first = "A" }, description = "Compare 1 of timer" }
+TxCMP2 = { bits = { lsb = 10, count = 5, step = 4, first = "A" }, description = "Compare 2 of timer" }
+TAEEV7 = { bits = { lsb = 27 }, description = "Period of timer A after external event 7", original = [{ svd = ["STM32H743"], missing = true }] }
+TDEEV8 = { bits = { lsb = 28 }, description = "Period of timer D after external event 8", original = [{ svd = ["STM32H743"], missing = true }] }
+EEV7 = { bits = { lsb = 29 }, description = "External event 7 with filters of timer A", original = [{ svd = ["STM32H743"], missing = true }] }
+EEV8 = { bits = { lsb = 30 }, description = "External event 8 with filters of timer D", original = [{ svd = ["STM32H743"], missing = true }] }
+OCHPEV = { bits = { lsb = 31 }, description = "Rising edge of on-chip event" }
+
+[BMCMPR]
+description = "Idle time in burst mode"
+address_offset = 0x3A8
+original = [{ svd = ["STM32H743"], name = "BMCMPR6" }]
+BMCMP = { bits = { lsb = 0, width = 16 }, description = "Number of periods, not 0 with clock of HRTIM without prescaler" }
+
+[BMPER]
+description = "Period of burst mode"
+address_offset = 0x3AC
+BMPER = { bits = { lsb = 0, width = 16 }, description = "Not 0" }
+
+[EECR1]
+description = "External events 1 to 5"
+address_offset = 0x3B0
+EExSRC = { bits = { lsb = 0, width = 2, count = 5, step = 6, first = 1 }, description = "Source, before EExFAST", values = { SRC1 = { value = 0, description = "hrtim_evtx1" }, SRC2 = 1, SRC3 = 2, SRC4 = 3 } }
+EExPOL = { bits = { lsb = 2, count = 5, step = 6, first = 1 }, description = "Polarity, only for LEVEL", values = { ACTIVE_HIGH = 0, ACTIVE_LOW = 1 } }
+EExSNS = { bits = { lsb = 3, width = 2, count = 5, step = 6, first = 1 }, description = "Sensitivity", values = { LEVEL = 0, RISING = 1, FALLING = 2, BOTH = 3 } }
+EExFAST = { bits = { lsb = 5, count = 5, step = 6, first = 1 }, description = "Without synchronization to clock of HRTIM" }
+
+[EECR2]
+description = "External events 6 to 10"
+address_offset = 0x3B4
+EExSRC = { bits = { lsb = 0, width = 2, count = 5, step = 6, first = 6 }, description = "Source", values = { SRC1 = { value = 0, description = "hrtim_evtx1" }, SRC2 = 1, SRC3 = 2, SRC4 = 3 } }
+EExPOL = { bits = { lsb = 2, count = 5, step = 6, first = 6 }, description = "Polarity, only for LEVEL", values = { ACTIVE_HIGH = 0, ACTIVE_LOW = 1 } }
+EExSNS = { bits = { lsb = 3, width = 2, count = 5, step = 6, first = 6 }, description = "Sensitivity", values = { LEVEL = 0, RISING = 1, FALLING = 2, BOTH = 3 } }
+
+# SVD has a copy of EECR2 here
+[EECR3]
+description = "Digital filters of external events 6 to 10"
+address_offset = 0x3B8
+original = [{ svd = ["STM32H743"], extra = ["EECR3.EE*POL", "EECR3.EE*SNS"] }]
+EExF = { bits = { lsb = 0, width = 4, count = 5, step = 6, first = 6 }, description = "Filter, 0 is disabled", original = [{ svd = ["STM32H743"], name = "EExSRC", width = 2 }] }
+EEVSD = { bits = { lsb = 30, width = 2 }, description = "Divider of sampling clock", original = [{ svd = ["STM32H743"], missing = true }], values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV8 = 3 } }
+
+[ADC1R]
+description = "Events of trigger 1 for ADC"
+address_offset = 0x3BC
+ADC1MC = { bits = { lsb = 0, count = 4, first = 1 }, description = "Compare of master timer", original = [{ svd = ["STM32H743"], name = "AD1MC" }] }
+ADC1MPER = { bits = { lsb = 4 }, description = "Period of master timer", original = [{ svd = ["STM32H743"], name = "AD1MPER" }] }
+ADC1EEV = { bits = { lsb = 5, count = 5, first = 1 }, description = "External events", original = [{ svd = ["STM32H743"], name = "AD1EEV" }] }
+ADC1TxC2 = { bits = { lsb = [10, 15, 20, 24, 28], first = "A" }, description = "Compare 2 of timer", original = [{ svd = ["STM32H743"], name = "AD1TxC2" }] }
+ADC1TxC3 = { bits = { lsb = [11, 16, 21, 25, 29], first = "A" }, description = "Compare 3 of timer", original = [{ svd = ["STM32H743"], name = "AD1TxC3" }] }
+ADC1TxC4 = { bits = { lsb = [12, 17, 22, 26, 30], first = "A" }, description = "Compare 4 of timer", original = [{ svd = ["STM32H743"], name = "AD1TxC4" }] }
+ADC1TxPER = { bits = { lsb = [13, 18, 23, 27, 31], first = "A" }, description = "Period of timer", original = [{ svd = ["STM32H743"], name = "AD1TxPER" }] }
+ADC1TxRST = { bits = { lsb = [14, 19], first = "A" }, description = "Reset or roll-over of timer", original = [{ svd = ["STM32H743"], name = "AD1TxRST" }] }
+
+[ADC2R]
+description = "Events of trigger 2 for ADC"
+address_offset = 0x3C0
+ADC2MC = { bits = { lsb = 0, count = 4, first = 1 }, description = "Compare of master timer", original = [{ svd = ["STM32H743"], name = "AD2MC" }] }
+ADC2MPER = { bits = { lsb = 4 }, description = "Period of master timer", original = [{ svd = ["STM32H743"], name = "AD2MPER" }] }
+ADC2EEV = { bits = { lsb = 5, count = 5, first = 6 }, description = "External events", original = [{ svd = ["STM32H743"], name = "AD2EEV" }] }
+ADC2TxC2 = { bits = { lsb = [10, 14, 18, 23, 28], first = "A" }, description = "Compare 2 of timer", original = [{ svd = ["STM32H743"], name = "AD2TxC2" }] }
+ADC2TxC3 = { bits = { lsb = [11, 15, 19, 24, 29], first = "A" }, description = "Compare 3 of timer", original = [{ svd = ["STM32H743"], name = "AD2TxC3" }] }
+ADC2TxC4 = { bits = { lsb = [12, 16, 20, 25, 30], first = "A" }, description = "Compare 4 of timer", original = [{ svd = ["STM32H743"], name = "AD2TxC4" }] }
+ADC2TxPER = { bits = { lsb = [13, 17, 21, 26], first = "A" }, description = "Period of timer", original = [{ svd = ["STM32H743"], name = "AD2TxPER" }] }
+ADC2TxRST = { bits = { lsb = [22, 27, 31], first = "C" }, description = "Reset or roll-over of timer", original = [{ svd = ["STM32H743"], name = "AD2TxRST" }] }
+
+[ADC3R]
+description = "Events of trigger 3 for ADC"
+address_offset = 0x3C4
+ADC3MC = { bits = { lsb = 0, count = 4, first = 1 }, description = "Compare of master timer", original = [{ svd = ["STM32H743"], name = "AD1MC" }] }
+ADC3MPER = { bits = { lsb = 4 }, description = "Period of master timer", original = [{ svd = ["STM32H743"], name = "AD1MPER" }] }
+ADC3EEV = { bits = { lsb = 5, count = 5, first = 1 }, description = "External events", original = [{ svd = ["STM32H743"], name = "AD1EEV" }] }
+ADC3TxC2 = { bits = { lsb = [10, 15, 20, 24, 28], first = "A" }, description = "Compare 2 of timer", original = [{ svd = ["STM32H743"], name = "AD1TxC2" }] }
+ADC3TxC3 = { bits = { lsb = [11, 16, 21, 25, 29], first = "A" }, description = "Compare 3 of timer", original = [{ svd = ["STM32H743"], name = "AD1TxC3" }] }
+ADC3TxC4 = { bits = { lsb = [12, 17, 22, 26, 30], first = "A" }, description = "Compare 4 of timer", original = [{ svd = ["STM32H743"], name = "AD1TxC4" }] }
+ADC3TxPER = { bits = { lsb = [13, 18, 23, 27, 31], first = "A" }, description = "Period of timer", original = [{ svd = ["STM32H743"], name = "AD1TxPER" }] }
+ADC3TxRST = { bits = { lsb = [14, 19], first = "A" }, description = "Reset or roll-over of timer", original = [{ svd = ["STM32H743"], name = "AD1TxRST" }] }
+
+[ADC4R]
+description = "Events of trigger 4 for ADC"
+address_offset = 0x3C8
+ADC4MC = { bits = { lsb = 0, count = 4, first = 1 }, description = "Compare of master timer", original = [{ svd = ["STM32H743"], name = "AD2MC" }] }
+ADC4MPER = { bits = { lsb = 4 }, description = "Period of master timer", original = [{ svd = ["STM32H743"], name = "AD2MPER" }] }
+ADC4EEV = { bits = { lsb = 5, count = 5, first = 6 }, description = "External events", original = [{ svd = ["STM32H743"], name = "AD2EEV" }] }
+ADC4TxC2 = { bits = { lsb = [10, 14, 18, 23, 28], first = "A" }, description = "Compare 2 of timer", original = [{ svd = ["STM32H743"], name = "AD2TxC2" }] }
+ADC4TxC3 = { bits = { lsb = [11, 15, 19, 24, 29], first = "A" }, description = "Compare 3 of timer", original = [{ svd = ["STM32H743"], name = "AD2TxC3" }] }
+ADC4TxC4 = { bits = { lsb = [12, 16, 20, 25, 30], first = "A" }, description = "Compare 4 of timer", original = [{ svd = ["STM32H743"], name = "AD2TxC4" }] }
+ADC4TxPER = { bits = { lsb = [13, 17, 21, 26], first = "A" }, description = "Period of timer", original = [{ svd = ["STM32H743"], name = "AD2TxPER" }] }
+ADC4TxRST = { bits = { lsb = [22, 27, 31], first = "C" }, description = "Reset or roll-over of timer", original = [{ svd = ["STM32H743"], name = "AD2TxRST" }] }
+
+[FLTINR1]
+description = "Fault inputs 1 to 4, others than FLTxE only when it is 0"
+address_offset = 0x3D0
+FLTxE = { bits = { lsb = 0, count = 4, step = 8, first = 1 }, description = "Enable" }
+FLTxP = { bits = { lsb = 1, count = 4, step = 8, first = 1 }, description = "Polarity", values = { ACTIVE_LOW = 0, ACTIVE_HIGH = 1 } }
+FLTxSRC = { bits = { lsb = 2, count = 4, step = 8, first = 1 }, description = "Source", values = { PIN = 0, INTERNAL = 1 } }
+FLTxF = { bits = { lsb = 3, width = 4, count = 4, step = 8, first = 1 }, description = "Filter, 0 is asynchronous without filter" }
+FLTxLCK = { bits = { lsb = 7, count = 4, step = 8, first = 1 }, description = "Lock of the fault, only once after reset" }
+
+[FLTINR2]
+description = "Fault input 5 and clock of filters"
+address_offset = 0x3D4
+FLT5E = { bits = { lsb = 0 }, description = "Enable" }
+FLT5P = { bits = { lsb = 1 }, description = "Polarity", values = { ACTIVE_LOW = 0, ACTIVE_HIGH = 1 } }
+FLT5SRC = { bits = { lsb = 2 }, description = "Source", values = { PIN = 0, INTERNAL = 1 } }
+FLT5F = { bits = { lsb = 3, width = 4 }, description = "Filter, 0 is asynchronous without filter" }
+FLT5LCK = { bits = { lsb = 7 }, description = "Lock of the fault, only once after reset" }
+FLTSD = { bits = { lsb = 24, width = 2 }, description = "Divider of sampling clock, before any fault is enabled", values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV8 = 3 } }
+
+[BDMUPR]
+description = "Registers of master timer updated by burst DMA"
+address_offset = 0x3D8
+original = [{ svd = ["STM32H743"], name = "BDMUPDR" }]
+MCR = { bits = { lsb = 0 } }
+MICR = { bits = { lsb = 1 } }
+MDIER = { bits = { lsb = 2 } }
+MCNT = { bits = { lsb = 3 } }
+MPER = { bits = { lsb = 4 } }
+MREP = { bits = { lsb = 5 } }
+MCMP = { bits = { lsb = 6, count = 4, first = 1 } }
+
+[BDTxUPR]
+description = "Registers of timer updated by burst DMA"
+address_offset = 0x3DC
+count = 5
+first = "A"
+original = [{ svd = ["STM32H743"], name = "BDTXUPR" }]
+TIMCR = { bits = { lsb = 0 }, original = [{ svd = ["STM32H743"], name = "TIMXCR" }] }
+TIMICR = { bits = { lsb = 1 }, original = [{ svd = ["STM32H743"], name = "TIMXICR" }] }
+TIMDIER = { bits = { lsb = 2 }, original = [{ svd = ["STM32H743"], name = "TIMXDIER" }] }
+TIMCNT = { bits = { lsb = 3 }, original = [{ svd = ["STM32H743"], name = "TIMXCNT" }] }
+TIMPER = { bits = { lsb = 4 }, original = [{ svd = ["STM32H743"], name = "TIMXPER" }] }
+TIMREP = { bits = { lsb = 5 }, original = [{ svd = ["STM32H743"], name = "TIMXREP" }] }
+TIMCMP = { bits = { lsb = 6, count = 4, first = 1 }, original = [{ svd = ["STM32H743"], name = "TIMXCMP" }] }
+TIMDTR = { bits = { lsb = 10 }, original = [{ svd = ["STM32H743"], name = "TIMX_DTXR" }] }
+TIMSET1R = { bits = { lsb = 11 }, original = [{ svd = ["STM32H743"], name = "TIMXSET1R" }] }
+TIMRST1R = { bits = { lsb = 12 }, original = [{ svd = ["STM32H743"], name = "TIMXRST1R" }] }
+TIMSET2R = { bits = { lsb = 13 }, original = [{ svd = ["STM32H743"], name = "TIMXSET2R" }] }
+TIMRST2R = { bits = { lsb = 14 }, original = [{ svd = ["STM32H743"], name = "TIMXRST2R" }] }
+TIMEEFR1 = { bits = { lsb = 15 }, original = [{ svd = ["STM32H743"], name = "TIMXEEFR1" }] }
+TIMEEFR2 = { bits = { lsb = 16 }, original = [{ svd = ["STM32H743"], name = "TIMXEEFR2" }] }
+TIMRSTR = { bits = { lsb = 17 }, original = [{ svd = ["STM32H743"], name = "TIMXRSTR" }] }
+TIMCHPR = { bits = { lsb = 18 }, original = [{ svd = ["STM32H743"], name = "TIMXCHPR" }] }
+TIMOUTR = { bits = { lsb = 19 }, original = [{ svd = ["STM32H743"], name = "TIMXOUTR" }] }
+TIMFLTR = { bits = { lsb = 20 }, original = [{ svd = ["STM32H743"], name = "TIMXFLTR" }] }
+
+[BDMADR]
+description = "Data of burst DMA, written to the selected registers one by one"
+address_offset = 0x3F0
+access = "write-only"
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+BDMADR = { bits = { lsb = 0, width = 32 } }

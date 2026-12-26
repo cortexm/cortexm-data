@@ -1,0 +1,189 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# banks as arrays, access fixed, constants and descriptions are ours.
+#
+# By SVD files it is the same in the whole H7 (without H7R and H7S). F4, F7, G4,
+# L4 and others have a similar one, without BMAP and FMCEN, it is not verified
+# in manuals yet.
+#
+# Names, bits and constants are verified in RM0433 Rev 9.
+
+description = "Controller of external memories"
+features = []
+ref = "RM0433 22.7.6, 22.8.7, 22.9.5"
+
+# BCRx and BTRx are one array in the header (BTCR[0] is BCR1, BTCR[1] BTR1), and
+# in BWTR only each second item exists. H743 has no NAND bank 2 (PCR2, ...). MRD
+# has 14 bits (trial write, REV_ID 0x1003).
+[[original]]
+header = ["stm32h743xx"]
+missing = ["BCR?.CCLKEN", "BCR?.WFDIS", "BCR?.BMAP", "BCR?.FMCEN"]
+extra = ["PCR2", "SR2", "PMEM2", "PATT2", "ECCR2", "BWTR[135]"]
+bits = { "SDCMR.MRD" = { width = 13 } }
+name = { "BCR?" = "BTCR", "BTR?" = "BTCR", "ECCR.ECC" = "ECC3" }
+
+[variants]
+h743 = []
+
+[BCRx]
+description = "Control of SRAM and NOR bank"
+address_offset = 0x00
+count = 4
+first = 1
+step = 0x08
+reset_value = [0x000030DB, 0x000030D2, 0x000030D2, 0x000030D2]
+MBKEN = { bits = { lsb = 0 }, description = "Bank is enabled" }
+MUXEN = { bits = { lsb = 1 }, description = "Address is multiplexed with data" }
+MTYP = { bits = { lsb = 2, width = 2 }, description = "Type of memory", values = { SRAM = 0, PSRAM = 1, NOR = 2 } }
+MWID = { bits = { lsb = 4, width = 2 }, description = "Width of data bus", values = { BITS8 = 0, BITS16 = 1, BITS32 = 2 } }
+FACCEN = { bits = { lsb = 6 }, description = "Access to NOR flash" }
+BURSTEN = { bits = { lsb = 8 }, description = "Synchronous reads" }
+WAITPOL = { bits = { lsb = 9 }, description = "Active level of NWAIT", values = { LOW = 0, HIGH = 1 } }
+WAITCFG = { bits = { lsb = 11 }, description = "When NWAIT is active", values = { BEFORE = 0, DURING = 1 } }
+WREN = { bits = { lsb = 12 }, description = "Writes are enabled" }
+WAITEN = { bits = { lsb = 13 }, description = "NWAIT in synchronous mode" }
+EXTMOD = { bits = { lsb = 14 }, description = "Writes have their own timing in BWTR" }
+ASYNCWAIT = { bits = { lsb = 15 }, description = "NWAIT in asynchronous mode" }
+CPSIZE = { bits = { lsb = 16, width = 3 }, description = "Page of memory, bursts are split at its end", values = { NONE = 0, BYTES128 = 1, BYTES256 = 2, BYTES1024 = 4 } }
+CBURSTRW = { bits = { lsb = 19 }, description = "Synchronous writes" }
+# only bits of BCR1 have an effect
+CCLKEN = { bits = { lsb = 20 }, description = "Clock runs all the time, only in BCR1" }
+WFDIS = { bits = { lsb = 21 }, description = "Disable the write FIFO, only in BCR1" }
+BMAP = { bits = { lsb = 24, width = 2 }, description = "Mapping of banks, only in BCR1", values = { DEFAULT = 0, SWAPPED = 1, SDRAM2_REMAPPED = 2 } }
+FMCEN = { bits = { lsb = 31 }, description = "Enable the whole FMC, only in BCR1" }
+
+[BTRx]
+description = "Timing of SRAM and NOR bank, for writes only without EXTMOD"
+address_offset = 0x04
+count = 4
+first = 1
+step = 0x08
+reset_value = 0x0FFFFFFF
+ADDSET = { bits = { lsb = 0, width = 4 }, description = "Address setup in clock cycles" }
+ADDHLD = { bits = { lsb = 4, width = 4 }, description = "Address hold in clock cycles, not 0" }
+DATAST = { bits = { lsb = 8, width = 8 }, description = "Data phase in clock cycles, not 0" }
+BUSTURN = { bits = { lsb = 16, width = 4 }, description = "Bus turnaround in clock cycles" }
+CLKDIV = { bits = { lsb = 20, width = 4 }, description = "Divider of memory clock - 1, not 0" }
+DATLAT = { bits = { lsb = 24, width = 4 }, description = "Latency of synchronous access in memory clock cycles - 2" }
+ACCMOD = { bits = { lsb = 28, width = 2 }, description = "Access mode, only with EXTMOD", values = { A = 0, B = 1, C = 2, D = 3 } }
+
+[PCR]
+description = "Control of NAND bank"
+address_offset = 0x80
+reset_value = 0x00000018
+PWAITEN = { bits = { lsb = 1 }, description = "Wait signal" }
+PBKEN = { bits = { lsb = 2 }, description = "Bank is enabled" }
+PWID = { bits = { lsb = 4, width = 2 }, description = "Width of data bus", values = { BITS8 = 0, BITS16 = 1 } }
+ECCEN = { bits = { lsb = 6 }, description = "Computation of ECC, 0 clears ECCR" }
+TCLR = { bits = { lsb = 9, width = 4 }, description = "CLE to RE delay in clock cycles - 1" }
+TAR = { bits = { lsb = 13, width = 4 }, description = "ALE to RE delay in clock cycles - 1" }
+ECCPS = { bits = { lsb = 17, width = 3 }, description = "Size of page for ECC", values = { BYTES256 = 0, BYTES512 = 1, BYTES1024 = 2, BYTES2048 = 3, BYTES4096 = 4, BYTES8192 = 5 } }
+
+# Flags are cleared by writing them as 0, but writing 1 sets IRS and IFS (manual,
+# and trial writes on H743). No value is neutral, so they can't have
+# write_action.
+[SR]
+description = "Status of FIFO and interrupts of NAND bank"
+address_offset = 0x84
+reset_value = 0x00000040
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+IRS = { bits = { lsb = 0 }, description = "Rising edge" }
+ILS = { bits = { lsb = 1 }, description = "High level" }
+IFS = { bits = { lsb = 2 }, description = "Falling edge" }
+IREN = { bits = { lsb = 3 }, description = "Interrupt by IRS" }
+ILEN = { bits = { lsb = 4 }, description = "Interrupt by ILS" }
+IFEN = { bits = { lsb = 5 }, description = "Interrupt by IFS" }
+FEMPT = { bits = { lsb = 6 }, access = "read-only", description = "FIFO is empty" }
+
+[PMEM]
+description = "Timing of NAND, common memory space"
+address_offset = 0x88
+reset_value = 0xFCFCFCFC
+MEMSET = { bits = { lsb = 0, width = 8 }, description = "Address setup in clock cycles - 1" }
+MEMWAIT = { bits = { lsb = 8, width = 8 }, description = "Length of command in clock cycles - 1" }
+MEMHOLD = { bits = { lsb = 16, width = 8 }, description = "Hold after command in clock cycles" }
+MEMHIZ = { bits = { lsb = 24, width = 8 }, description = "Data bus is in high impedance at the start of write" }
+
+[PATT]
+description = "Timing of NAND, attribute memory space"
+address_offset = 0x8C
+reset_value = 0xFCFCFCFC
+ATTSET = { bits = { lsb = 0, width = 8 }, description = "Address setup in clock cycles - 1" }
+ATTWAIT = { bits = { lsb = 8, width = 8 }, description = "Length of command in clock cycles - 1" }
+ATTHOLD = { bits = { lsb = 16, width = 8 }, description = "Hold after command in clock cycles" }
+ATTHIZ = { bits = { lsb = 24, width = 8 }, description = "Data bus is in high impedance at the start of write" }
+
+[ECCR]
+description = "Computed ECC of NAND"
+address_offset = 0x94
+access = "read-only"
+ECC = { bits = { lsb = 0, width = 32 }, description = "Number of valid bits depends on ECCPS" }
+
+[BWTRx]
+description = "Timing of writes of SRAM and NOR bank, with EXTMOD"
+address_offset = 0x104
+count = 4
+first = 1
+step = 0x08
+reset_value = 0x0FFFFFFF
+ADDSET = { bits = { lsb = 0, width = 4 }, description = "Address setup in clock cycles" }
+ADDHLD = { bits = { lsb = 4, width = 4 }, description = "Address hold in clock cycles, not 0" }
+DATAST = { bits = { lsb = 8, width = 8 }, description = "Data phase in clock cycles, not 0" }
+BUSTURN = { bits = { lsb = 16, width = 4 }, description = "Bus turnaround in clock cycles" }
+ACCMOD = { bits = { lsb = 28, width = 2 }, description = "Access mode", values = { A = 0, B = 1, C = 2, D = 3 } }
+
+[SDCRx]
+description = "Control of SDRAM bank"
+address_offset = 0x140
+count = 2
+first = 1
+reset_value = 0x000002D0
+NC = { bits = { lsb = 0, width = 2 }, description = "Bits of column address", values = { BITS8 = 0, BITS9 = 1, BITS10 = 2, BITS11 = 3 } }
+NR = { bits = { lsb = 2, width = 2 }, description = "Bits of row address", values = { BITS11 = 0, BITS12 = 1, BITS13 = 2 } }
+MWID = { bits = { lsb = 4, width = 2 }, description = "Width of data bus", values = { BITS8 = 0, BITS16 = 1, BITS32 = 2 } }
+NB = { bits = { lsb = 6 }, description = "Internal banks", values = { BANKS2 = 0, BANKS4 = 1 } }
+CAS = { bits = { lsb = 7, width = 2 }, description = "CAS latency in memory clock cycles, not 0" }
+WP = { bits = { lsb = 9 }, description = "Write protection" }
+# common for both banks, in SDCR2 they are read-only
+SDCLK = { bits = { lsb = 10, width = 2 }, description = "Memory clock, only in SDCR1", values = { OFF = 0, DIV2 = 2, DIV3 = 3 } }
+RBURST = { bits = { lsb = 12 }, description = "Read ahead, only in SDCR1" }
+RPIPE = { bits = { lsb = 13, width = 2 }, description = "Delay of read data in clock cycles, 0 to 2, only in SDCR1" }
+
+[SDTRx]
+description = "Timing of SDRAM bank, in memory clock cycles"
+address_offset = 0x148
+count = 2
+first = 1
+reset_value = 0x0FFFFFFF
+TMRD = { bits = { lsb = 0, width = 4 }, description = "Load mode register to active - 1" }
+TXSR = { bits = { lsb = 4, width = 4 }, description = "Exit of self-refresh - 1" }
+TRAS = { bits = { lsb = 8, width = 4 }, description = "Minimum of self-refresh - 2" }
+TRC = { bits = { lsb = 12, width = 4 }, description = "Row cycle - 1, only in SDTR1" }
+TWR = { bits = { lsb = 16, width = 4 }, description = "Recovery of write - 1" }
+TRP = { bits = { lsb = 20, width = 4 }, description = "Row precharge - 1, only in SDTR1" }
+TRCD = { bits = { lsb = 24, width = 4 }, description = "Row to column - 1" }
+
+[SDCMR]
+description = "Command for SDRAM, sent by writing"
+address_offset = 0x150
+MODE = { bits = { lsb = 0, width = 3 }, access = "write-only", description = "Command", values = { NORMAL = 0, CLOCK_ENABLE = 1, PRECHARGE_ALL = 2, AUTO_REFRESH = 3, LOAD_MODE = 4, SELF_REFRESH = 5, POWER_DOWN = 6 }, original = [{ svd = ["STM32H743"], access = "read-write" }] }
+CTB2 = { bits = { lsb = 3 }, access = "write-only", description = "Send it to bank 2", original = [{ svd = ["STM32H743"], access = "read-write" }] }
+CTB1 = { bits = { lsb = 4 }, access = "write-only", description = "Send it to bank 1", original = [{ svd = ["STM32H743"], access = "read-write" }] }
+NRFS = { bits = { lsb = 5, width = 4 }, description = "Number of refreshes for AUTO_REFRESH - 1" }
+MRD = { bits = { lsb = 9, width = 14 }, description = "Value for LOAD_MODE" }
+
+[SDRTR]
+description = "Refresh of SDRAM"
+address_offset = 0x154
+CRE = { bits = { lsb = 0 }, access = "write-only", write_action = "oneToClear", description = "Clear SDSR.RE" }
+COUNT = { bits = { lsb = 1, width = 13 }, description = "Period in memory clock cycles - 1, 0 is off" }
+REIE = { bits = { lsb = 14 }, description = "Interrupt by SDSR.RE" }
+
+[SDSR]
+description = "Status of SDRAM"
+address_offset = 0x158
+access = "read-only"
+RE = { bits = { lsb = 0 }, description = "Refresh error" }
+MODES1 = { bits = { lsb = 1, width = 2 }, description = "Mode of bank 1", values = { NORMAL = 0, SELF_REFRESH = 1, POWER_DOWN = 2 } }
+MODES2 = { bits = { lsb = 3, width = 2 }, description = "Mode of bank 2", values = { NORMAL = 0, SELF_REFRESH = 1, POWER_DOWN = 2 } }

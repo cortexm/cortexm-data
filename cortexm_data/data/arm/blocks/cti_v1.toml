@@ -1,0 +1,163 @@
+# SPDX-License-Identifier: MIT
+#
+# By RM0433, core_cm7.h doesn't have it. Descriptions are ours.
+#
+# DDI0489F 10.3 has also registers for integration tests (0xEE4 to 0xF00).
+#
+# Only power on resets it, system reset and the NRST pin don't (STM32H743).
+#
+# Signals of the CTI in Cortex-M7 of STM32H7 (RM0433 tables 620 and 621):
+#   inputs: 0 core is halted, 1 to 3 comparators 0 to 2 of DWT, 4 and 5 ETM
+#   outputs: 0 halt request, 1 and 2 interrupts, 4 and 5 ETM, 7 restart request
+
+include = ["coresight_id"]
+description = "Cross trigger interface"
+ref = "RM0433 60.5.3"
+
+[variants]
+v1 = []
+
+[CONTROL]
+description = "Control"
+address_offset = 0x000
+GLBEN = { bits = { lsb = 0 }, description = "Enable cross triggering" }
+
+[INTACK]
+description = "Acknowledge of trigger outputs"
+address_offset = 0x010
+write_action = "oneToClear"
+INTACK = { bits = { lsb = 0, width = 8 }, description = "Clear the output, by writing 1" }
+
+[APPSET]
+description = "Set of channel events by software"
+address_offset = 0x014
+write_action = "oneToSet"
+APPSET = { bits = { lsb = 0, width = 4 }, description = "Set the event of the channel, reading gives active ones" }
+
+[APPCLEAR]
+description = "Clear of channel events by software"
+address_offset = 0x018
+access = "write-only"
+APPCLEAR = { bits = { lsb = 0, width = 4 }, description = "Clear the event of the channel, by writing 1" }
+
+[APPPULSE]
+description = "Pulse of channel events by software"
+address_offset = 0x01C
+access = "write-only"
+APPPULSE = { bits = { lsb = 0, width = 4 }, description = "Make a pulse at the channel, by writing 1" }
+
+[INENx]
+description = "Channels with an event by the trigger input"
+address_offset = 0x020
+count = 8
+TRIGINEN = { bits = { lsb = 0, width = 4 }, description = "Enable, one bit for each channel" }
+
+[OUTENx]
+description = "Channels which activate the trigger output"
+address_offset = 0x0A0
+count = 8
+TRIGOUTEN = { bits = { lsb = 0, width = 4 }, description = "Enable, one bit for each channel" }
+
+[TRGISTS]
+description = "State of trigger inputs"
+address_offset = 0x130
+access = "read-only"
+# depends on signals: input 0 is the halted core
+TRIGINSTATUS = { bits = { lsb = 0, width = 8 }, description = "Active inputs" }
+
+[TRGOSTS]
+description = "State of trigger outputs"
+address_offset = 0x134
+access = "read-only"
+TRIGOUTSTATUS = { bits = { lsb = 0, width = 8 }, description = "Active outputs" }
+
+[CHINSTS]
+description = "State of channel inputs"
+address_offset = 0x138
+access = "read-only"
+CHINSTATUS = { bits = { lsb = 0, width = 4 }, description = "Active inputs" }
+
+[CHOUTSTS]
+description = "State of channel outputs"
+address_offset = 0x13C
+access = "read-only"
+CHOUTSTATUS = { bits = { lsb = 0, width = 4 }, description = "Active outputs" }
+
+[GATE]
+description = "Gate of channels to other CTI"
+address_offset = 0x140
+reset_value = 0x0000000F
+GATEEN = { bits = { lsb = 0, width = 4 }, description = "Enable, one bit for each channel" }
+
+[CLAIMSET]
+description = "Set of claim tag"
+address_offset = 0xFA0
+reset_value = 0x0000000F
+write_action = "oneToSet"
+CLAIMSET = { bits = { lsb = 0, width = 4 }, description = "Set the bit, reading gives which bits exist" }
+
+[CLAIMCLR]
+description = "Clear of claim tag"
+address_offset = 0xFA4
+write_action = "oneToClear"
+CLAIMCLR = { bits = { lsb = 0, width = 4 }, description = "Clear the bit, reading gives the tag" }
+
+[LAR]
+description = "Lock access, software writes 0xC5ACCE55 to enable writing"
+address_offset = 0xFB0
+access = "write-only"
+ACCESS_W = { bits = { lsb = 0, width = 32 }, description = "Key" }
+
+[LSR]
+description = "Lock status, it is 0 for a debugger"
+address_offset = 0xFB4
+access = "read-only"
+reset_value = 0x00000003
+# it depends on who reads it
+reset_mask = 0
+LOCKEXIST = { bits = { lsb = 0 }, description = "Lock exists" }
+LOCKGRANT = { bits = { lsb = 1 }, description = "Writing is locked" }
+LOCKTYPE = { bits = { lsb = 2 }, description = "LAR has 8 bits" }
+
+[AUTHSTAT]
+description = "Authentication status"
+address_offset = 0xFB8
+access = "read-only"
+reset_value = 0x0000000A
+# depends on enabled debug
+reset_mask = 0xFFFFFFF0
+NSID = { bits = { lsb = 0, width = 2 }, description = "Invasive debug", values = { NONE = 0, DISABLED = 2, ENABLED = 3 } }
+NSNID = { bits = { lsb = 2, width = 2 }, description = "Non-invasive debug", values = { NONE = 0, DISABLED = 2, ENABLED = 3 } }
+SID = { bits = { lsb = 4, width = 2 }, description = "Secure invasive debug, not implemented" }
+SNID = { bits = { lsb = 6, width = 2 }, description = "Secure non-invasive debug, not implemented" }
+
+[DEVID]
+description = "Configuration"
+address_offset = 0xFC8
+access = "read-only"
+reset_value = 0x00040800
+EXTMUXNUM = { bits = { lsb = 0, width = 5 }, description = "Number of multiplexers of triggers" }
+NUMTRIG = { bits = { lsb = 8, width = 8 }, description = "Number of triggers" }
+NUMCH = { bits = { lsb = 16, width = 4 }, description = "Number of channels" }
+
+[DEVTYPE]
+description = "Type of the component"
+address_offset = 0xFCC
+access = "read-only"
+reset_value = 0x00000014
+MAJORTYPE = { bits = { lsb = 0, width = 4 }, description = "Major type, 4 is debug control" }
+SUBTYPE = { bits = { lsb = 4, width = 4 }, description = "Subtype, 1 is cross triggering" }
+
+[PIDR0]
+reset_value = 0x00000006
+
+[PIDR1]
+reset_value = 0x000000B9
+
+# DDI0489F 10.3, measured on STM32H743, too
+[PIDR2]
+reset_value = 0x0000004B
+original = [{ ref = "RM0433 60.5.3", reset_value = 0x0000005B }]
+
+[CIDR1]
+reset_value = 0x00000090

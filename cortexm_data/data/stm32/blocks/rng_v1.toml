@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# constants and descriptions are ours.
+#
+# RNG without configuration of conditioning (F2, F4, F7, L0, L4 without CED, G0,
+# G4, H7 with it). Newer series (H5, U5) have more fields in CR, and HTCR.
+#
+# Names and bits are verified in RM0433 Rev 9.
+
+description = "Random number generator"
+features = ["ced"]
+ref = "RM0433 34.7"
+
+[variants]
+h7 = ["ced"]
+
+[CR]
+description = "Control"
+address_offset = 0x00
+RNGEN = { bits = { lsb = 2 }, description = "Enable" }
+IE = { bits = { lsb = 3 }, description = "Interrupt by DRDY, SEIS and CEIS" }
+CED = { bits = { lsb = 5 }, feature = "ced", description = "Detection of clock error, 0 is on", values = { ENABLED = 0, DISABLED = 1 } }
+
+[SR]
+description = "Status"
+address_offset = 0x04
+DRDY = { bits = { lsb = 0 }, access = "read-only", description = "Data are ready" }
+CECS = { bits = { lsb = 1 }, access = "read-only", description = "Clock is too slow now" }
+SECS = { bits = { lsb = 2 }, access = "read-only", description = "Seed is wrong now" }
+CEIS = { bits = { lsb = 5 }, write_action = "zeroToClear", description = "Clock was too slow, cleared by writing 0" }
+SEIS = { bits = { lsb = 6 }, write_action = "zeroToClear", description = "Seed was wrong, cleared by writing 0" }
+
+[DR]
+description = "Data, reading takes them"
+address_offset = 0x08
+access = "read-only"
+read_action = "modify"
+RNDATA = { bits = { lsb = 0, width = 32 }, description = "Random number, 0 means an error" }

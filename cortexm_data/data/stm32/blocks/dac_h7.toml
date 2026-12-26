@@ -1,0 +1,152 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# arrays, width of TSEL fixed, constants and descriptions are ours.
+#
+# DAC with calibration and with sample and hold mode, with 2 channels. DAC of L4
+# is similar with TEN and 3 bits of TSEL one bit higher, the first generation
+# (F0 to F7, L1) has BOFF instead of MCR.
+#
+# Sources of triggers (TSEL) belong to the chip, they are not described yet.
+#
+# Names, bits and constants are verified in RM0433 Rev 9.
+
+description = "Digital to analog converter"
+features = []
+ref = "RM0433 26.7"
+original = [{ header = ["stm32h743xx"], name = { "SWTRGR" = "SWTRIGR" } }]
+
+[variants]
+h743 = []
+
+[CR]
+description = "Control"
+address_offset = 0x00
+EN = { bits = { lsb = 0, count = 2, step = 16, first = 1 }, description = "Enable" }
+TEN = { bits = { lsb = 1, count = 2, step = 16, first = 1 }, description = "Trigger" }
+TSEL = { bits = { lsb = 2, width = 4, count = 2, step = 16, first = 1 }, description = "Source of trigger, 0 is SWTRGR", original = [{ svd = ["STM32H743"], width = 3 }] }
+WAVE = { bits = { lsb = 6, width = 2, count = 2, step = 16, first = 1 }, description = "Generator of wave", values = { NONE = 0, NOISE = 1, TRIANGLE = 2 } }
+MAMP = { bits = { lsb = 8, width = 4, count = 2, step = 16, first = 1 }, description = "Number of bits of noise or triangle - 1, at most 11" }
+DMAEN = { bits = { lsb = 12, count = 2, step = 16, first = 1 }, description = "DMA requests" }
+DMAUDRIE = { bits = { lsb = 13, count = 2, step = 16, first = 1 }, description = "Interrupt by DMAUDR" }
+CEN = { bits = { lsb = 14, count = 2, step = 16, first = 1 }, description = "Calibration" }
+
+[SWTRGR]
+description = "Software trigger"
+address_offset = 0x04
+access = "write-only"
+SWTRIG = { bits = { lsb = 0, count = 2, first = 1 }, description = "Trigger, cleared by hardware" }
+
+[DHR12R1]
+description = "Data of channel 1, 12 bits right aligned"
+address_offset = 0x08
+DACC1DHR = { bits = { lsb = 0, width = 12 } }
+
+[DHR12L1]
+description = "Data of channel 1, 12 bits left aligned"
+address_offset = 0x0C
+DACC1DHR = { bits = { lsb = 4, width = 12 } }
+
+[DHR8R1]
+description = "Data of channel 1, 8 bits"
+address_offset = 0x10
+DACC1DHR = { bits = { lsb = 0, width = 8 } }
+
+[DHR12R2]
+description = "Data of channel 2, 12 bits right aligned"
+address_offset = 0x14
+DACC2DHR = { bits = { lsb = 0, width = 12 } }
+
+[DHR12L2]
+description = "Data of channel 2, 12 bits left aligned"
+address_offset = 0x18
+DACC2DHR = { bits = { lsb = 4, width = 12 } }
+
+[DHR8R2]
+description = "Data of channel 2, 8 bits"
+address_offset = 0x1C
+DACC2DHR = { bits = { lsb = 0, width = 8 } }
+
+[DHR12RD]
+description = "Data of both channels, 12 bits right aligned"
+address_offset = 0x20
+DACC1DHR = { bits = { lsb = 0, width = 12 } }
+DACC2DHR = { bits = { lsb = 16, width = 12 } }
+
+[DHR12LD]
+description = "Data of both channels, 12 bits left aligned"
+address_offset = 0x24
+DACC1DHR = { bits = { lsb = 4, width = 12 } }
+DACC2DHR = { bits = { lsb = 20, width = 12 } }
+
+[DHR8RD]
+description = "Data of both channels, 8 bits"
+address_offset = 0x28
+DACC1DHR = { bits = { lsb = 0, width = 8 } }
+DACC2DHR = { bits = { lsb = 8, width = 8 } }
+
+[DOR1]
+description = "Output of channel 1"
+address_offset = 0x2C
+access = "read-only"
+DACC1DOR = { bits = { lsb = 0, width = 12 } }
+
+[DOR2]
+description = "Output of channel 2"
+address_offset = 0x30
+access = "read-only"
+DACC2DOR = { bits = { lsb = 0, width = 12 } }
+
+[SR]
+description = "Status"
+address_offset = 0x34
+DMAUDR = { bits = { lsb = 13, count = 2, step = 16, first = 1 }, write_action = "oneToClear", description = "DMA underrun, cleared by writing 1" }
+CAL_FLAG = { bits = { lsb = 14, count = 2, step = 16, first = 1 }, access = "read-only", description = "Trimming value reached the offset" }
+BWST = { bits = { lsb = 15, count = 2, step = 16, first = 1 }, access = "read-only", description = "SHSR is being written" }
+
+[CCR]
+description = "Calibration"
+address_offset = 0x38
+# programmed in factory
+reset_mask = 0xFFE0FFE0
+OTRIM = { bits = { lsb = 0, width = 5, count = 2, step = 16, first = 1 }, description = "Trimming of offset" }
+
+[MCR]
+description = "Mode"
+address_offset = 0x3C
+
+[MCR.MODE]
+description = "Where the output is connected, with buffer or without it. HOLD is sample and hold mode"
+bits = { lsb = 0, width = 3, count = 2, step = 16, first = 1 }
+
+[MCR.MODE.values]
+PIN_BUFFER = 0
+PIN_INTERNAL_BUFFER = 1
+PIN = 2
+INTERNAL = 3
+HOLD_PIN_BUFFER = 4
+HOLD_PIN_INTERNAL_BUFFER = 5
+HOLD_PIN_INTERNAL = 6
+HOLD_INTERNAL = 7
+
+[SHSR1]
+description = "Sample time of channel 1"
+address_offset = 0x40
+TSAMPLE1 = { bits = { lsb = 0, width = 10 }, description = "Number of LSI clocks - 1" }
+
+[SHSR2]
+description = "Sample time of channel 2"
+address_offset = 0x44
+TSAMPLE2 = { bits = { lsb = 0, width = 10 }, description = "Number of LSI clocks - 1" }
+
+[SHHR]
+description = "Hold time"
+address_offset = 0x48
+reset_value = 0x00010001
+THOLD = { bits = { lsb = 0, width = 10, count = 2, step = 16, first = 1 }, description = "Number of LSI clocks" }
+
+[SHRR]
+description = "Refresh time"
+address_offset = 0x4C
+reset_value = 0x00010001
+TREFRESH = { bits = { lsb = 0, width = 8, count = 2, step = 16, first = 1 }, description = "Number of LSI clocks" }

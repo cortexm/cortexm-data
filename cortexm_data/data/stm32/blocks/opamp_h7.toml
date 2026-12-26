@@ -1,0 +1,97 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# VP_SEL of OPAMP2 added, names of trimming in high-speed mode, constants and
+# descriptions are ours.
+#
+# Both amplifiers are one peripheral, as in the manual. OPAMP_OR at 0x0C has only
+# reserved bits, so it is not here.
+#
+# Names, bits and constants are verified in RM0433 Rev 9. High-speed mode
+# (OPAHSM) doesn't work well in revision Y (ES0392 2.12.1).
+
+description = "Operational amplifiers"
+features = []
+ref = "RM0433 29.6"
+
+[[original]]
+header = ["stm32h743xx"]
+
+[original.name]
+"OPAMP?_CSR.FORCE_VP" = "FORCEVP"
+"OPAMP?_CSR.V?_SEL" = "V*SEL"
+"OPAMP?_CSR.PGA_GAIN" = "PGGAIN"
+
+[variants]
+h743 = []
+
+[OPAMPx_CSR]
+description = "Control and status"
+address_offset = 0x00
+count = 2
+step = 0x10
+first = 1
+OPAEN = { bits = { lsb = 0 }, description = "Enable" }
+FORCE_VP = { bits = { lsb = 1 }, description = "Calibration reference at the non-inverting input, for tests" }
+VP_SEL = { bits = { lsb = 2, width = 2 }, description = "Non-inverting input", values = { GPIO = 0, DAC = { value = 1, description = "Channel of DAC with the same number" } }, original = [{ svd = ["STM32H743"], missing = true }] }
+VM_SEL = { bits = { lsb = 5, width = 2 }, description = "Inverting input", values = { INM0 = 0, INM1 = 1, PGA = { value = 2, description = "Feedback resistor, by PGA_GAIN" }, FOLLOWER = { value = 3, description = "Output" } } }
+OPAHSM = { bits = { lsb = 8 }, description = "High-speed mode, changed only when disabled" }
+CALON = { bits = { lsb = 11 }, description = "Calibration mode" }
+CALSEL = { bits = { lsb = 12, width = 2 }, description = "Calibration reference, part of VDDA", values = { PERCENT_3_3 = 0, PERCENT_10 = { value = 1, description = "For PMOS" }, PERCENT_50 = 2, PERCENT_90 = { value = 3, description = "For NMOS" } } }
+
+[OPAMPx_CSR.PGA_GAIN]
+bits = { lsb = 14, width = 4 }
+description = "Gain, only with VM_SEL.PGA"
+
+[OPAMPx_CSR.PGA_GAIN.values]
+GAIN_2 = 0
+GAIN_4 = 1
+GAIN_8 = 2
+GAIN_16 = 3
+GAIN_2_FILTER_INM0 = { value = 4, description = "Filter at INM0" }
+GAIN_4_FILTER_INM0 = { value = 5, description = "Filter at INM0" }
+GAIN_8_FILTER_INM0 = { value = 6, description = "Filter at INM0" }
+GAIN_16_FILTER_INM0 = { value = 7, description = "Filter at INM0" }
+GAIN_2_INM0 = { value = 8, description = "INM0 is input or bias, gain of input is -1" }
+GAIN_4_INM0 = { value = 9, description = "INM0 is input or bias, gain of input is -3" }
+GAIN_8_INM0 = { value = 10, description = "INM0 is input or bias, gain of input is -7" }
+GAIN_16_INM0 = { value = 11, description = "INM0 is input or bias, gain of input is -15" }
+GAIN_2_INM0_FILTER_INM1 = { value = 12, description = "As GAIN_2_INM0, filter at INM1" }
+GAIN_4_INM0_FILTER_INM1 = { value = 13, description = "As GAIN_4_INM0, filter at INM1" }
+GAIN_8_INM0_FILTER_INM1 = { value = 14, description = "As GAIN_8_INM0, filter at INM1" }
+GAIN_16_INM0_FILTER_INM1 = { value = 15, description = "As GAIN_16_INM0, filter at INM1" }
+
+[OPAMPx_CSR.USERTRIM]
+bits = { lsb = 18 }
+description = "Used trimming"
+values = { FACTORY = 0, USER = { value = 1, description = "Values in OTR and HSOTR" } }
+
+[OPAMPx_CSR.TSTREF]
+bits = { lsb = 29 }
+description = "Output of the calibration reference, for tests"
+
+[OPAMPx_CSR.CALOUT]
+bits = { lsb = 30 }
+access = "read-only"
+description = "Result of comparison in calibration mode, 1 when the non-inverting input is higher"
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+
+[OPAMPx_OTR]
+description = "Trimming in normal mode, values after reset are from factory"
+address_offset = 0x04
+count = 2
+step = 0x10
+first = 1
+reset_mask = 0xFFFFE0E0
+TRIMOFFSETN = { bits = { lsb = 0, width = 5 }, description = "NMOS pair" }
+TRIMOFFSETP = { bits = { lsb = 8, width = 5 }, description = "PMOS pair" }
+
+[OPAMPx_HSOTR]
+description = "Trimming in high-speed mode, values after reset are from factory"
+address_offset = 0x08
+count = 2
+step = 0x10
+first = 1
+reset_mask = 0xFFFFE0E0
+TRIMHSOFFSETN = { bits = { lsb = 0, width = 5 }, description = "NMOS pair", original = [{ svd = ["STM32H743"], name = "TRIMLPOFFSETN" }] }
+TRIMHSOFFSETP = { bits = { lsb = 8, width = 5 }, description = "PMOS pair", original = [{ svd = ["STM32H743"], name = "TRIMLPOFFSETP" }] }

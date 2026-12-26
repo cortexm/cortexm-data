@@ -1,0 +1,142 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# streams as arrays, names and access fixed, constants and descriptions are
+# ours.
+#
+# DMA with 8 streams and FIFO (F2, F4, F7, H7). DMA with channels, which has
+# the same name in other series, is another block (BDMA of H7 is similar).
+#
+# Features:
+#   trbuff: bufferable transfers. MCUs with it have DMAMUX instead of CHSEL.
+#
+# Only what STM32H743 has. F2, F4 and F7 have CHSEL, its width is 3 or 4 bits.
+#
+# Names, bits and constants are verified in RM0433 Rev 9.
+
+description = "Direct memory access with streams"
+features = ["trbuff"]
+ref = "RM0433 15.5"
+original = [{ header = ["stm32h743xx"], name = { "S?PAR.PAR" = "PA" } }]
+
+[variants]
+h7 = ["trbuff"]
+
+[LISR]
+description = "Flags of streams 0 to 3"
+address_offset = 0x00
+access = "read-only"
+FEIF = { bits = { lsb = [0, 6, 16, 22] }, description = "FIFO error" }
+DMEIF = { bits = { lsb = [2, 8, 18, 24] }, description = "Direct mode error" }
+TEIF = { bits = { lsb = [3, 9, 19, 25] }, description = "Transfer error" }
+HTIF = { bits = { lsb = [4, 10, 20, 26] }, description = "Half of transfer" }
+TCIF = { bits = { lsb = [5, 11, 21, 27] }, description = "Transfer complete" }
+
+[HISR]
+description = "Flags of streams 4 to 7"
+address_offset = 0x04
+access = "read-only"
+FEIF = { bits = { lsb = [0, 6, 16, 22], first = 4 }, description = "FIFO error" }
+DMEIF = { bits = { lsb = [2, 8, 18, 24], first = 4 }, description = "Direct mode error" }
+TEIF = { bits = { lsb = [3, 9, 19, 25], first = 4 }, description = "Transfer error" }
+HTIF = { bits = { lsb = [4, 10, 20, 26], first = 4 }, description = "Half of transfer" }
+TCIF = { bits = { lsb = [5, 11, 21, 27], first = 4 }, description = "Transfer complete" }
+
+[LIFCR]
+description = "Clear flags of streams 0 to 3, by writing 1"
+address_offset = 0x08
+access = "write-only"
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+CFEIF = { bits = { lsb = [0, 6, 16, 22] } }
+CDMEIF = { bits = { lsb = [2, 8, 18, 24] } }
+CTEIF = { bits = { lsb = [3, 9, 19, 25] } }
+CHTIF = { bits = { lsb = [4, 10, 20, 26] } }
+CTCIF = { bits = { lsb = [5, 11, 21, 27] } }
+
+[HIFCR]
+description = "Clear flags of streams 4 to 7, by writing 1"
+address_offset = 0x0C
+access = "write-only"
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+CFEIF = { bits = { lsb = [0, 6, 16, 22], first = 4 } }
+CDMEIF = { bits = { lsb = [2, 8, 18, 24], first = 4 } }
+CTEIF = { bits = { lsb = [3, 9, 19, 25], first = 4 } }
+CHTIF = { bits = { lsb = [4, 10, 20, 26], first = 4 } }
+CTCIF = { bits = { lsb = [5, 11, 21, 27], first = 4 } }
+
+[SxCR]
+description = "Configuration of stream"
+address_offset = 0x10
+count = 8
+step = 0x18
+EN = { bits = { lsb = 0 }, description = "Enable, stream can be configured only when it reads 0" }
+DMEIE = { bits = { lsb = 1 }, description = "Interrupt by DMEIF" }
+TEIE = { bits = { lsb = 2 }, description = "Interrupt by TEIF" }
+HTIE = { bits = { lsb = 3 }, description = "Interrupt by HTIF" }
+TCIE = { bits = { lsb = 4 }, description = "Interrupt by TCIF" }
+PFCTRL = { bits = { lsb = 5 }, description = "Who knows the number of data", values = { DMA = 0, PERIPHERAL = 1 } }
+DIR = { bits = { lsb = 6, width = 2 }, description = "Direction", values = { PERIPHERAL_TO_MEMORY = 0, MEMORY_TO_PERIPHERAL = 1, MEMORY_TO_MEMORY = 2 } }
+CIRC = { bits = { lsb = 8 }, description = "Circular mode" }
+PINC = { bits = { lsb = 9 }, description = "Increment peripheral address" }
+MINC = { bits = { lsb = 10 }, description = "Increment memory address" }
+PSIZE = { bits = { lsb = 11, width = 2 }, description = "Size of peripheral data", values = { BITS8 = 0, BITS16 = 1, BITS32 = 2 } }
+MSIZE = { bits = { lsb = 13, width = 2 }, description = "Size of memory data", values = { BITS8 = 0, BITS16 = 1, BITS32 = 2 } }
+PINCOS = { bits = { lsb = 15 }, description = "Peripheral address is incremented always by 4" }
+PL = { bits = { lsb = 16, width = 2 }, description = "Priority", values = { LOW = 0, MEDIUM = 1, HIGH = 2, VERY_HIGH = 3 } }
+DBM = { bits = { lsb = 18 }, description = "Double buffer mode" }
+CT = { bits = { lsb = 19 }, description = "Current memory in double buffer mode", values = { MEMORY0 = 0, MEMORY1 = 1 } }
+PBURST = { bits = { lsb = 21, width = 2 }, description = "Burst of peripheral", values = { SINGLE = 0, INCR4 = 1, INCR8 = 2, INCR16 = 3 } }
+MBURST = { bits = { lsb = 23, width = 2 }, description = "Burst of memory", values = { SINGLE = 0, INCR4 = 1, INCR8 = 2, INCR16 = 3 } }
+
+[SxCR.TRBUFF]
+description = "Bufferable transfers, must be set for USART, UART and LPUART"
+bits = { lsb = 20 }
+feature = "trbuff"
+# SVD has it in S1CR to S7CR, but not in S0CR
+original = [
+    { svd = ["STM32H743"], name = "ACK" },
+    { svd = ["STM32H743"], missing = true }]
+
+[SxNDTR]
+description = "Number of data"
+address_offset = 0x14
+count = 8
+step = 0x18
+NDT = { bits = { lsb = 0, width = 16 }, description = "Remaining number when stream is enabled" }
+
+[SxPAR]
+description = "Peripheral address"
+address_offset = 0x18
+count = 8
+step = 0x18
+PAR = { bits = { lsb = 0, width = 32 }, original = [{ svd = ["STM32H743"], name = "PA" }] }
+
+[SxM0AR]
+description = "Memory address"
+address_offset = 0x1C
+count = 8
+step = 0x18
+M0A = { bits = { lsb = 0, width = 32 } }
+
+[SxM1AR]
+description = "The second memory address, for double buffer mode"
+address_offset = 0x20
+count = 8
+step = 0x18
+M1A = { bits = { lsb = 0, width = 32 } }
+
+[SxFCR]
+description = "FIFO of stream"
+address_offset = 0x24
+count = 8
+step = 0x18
+reset_value = 0x00000021
+FTH = { bits = { lsb = 0, width = 2 }, description = "Threshold", values = { QUARTER = 0, HALF = 1, THREE_QUARTERS = 2, FULL = 3 } }
+DMDIS = { bits = { lsb = 2 }, description = "Direct mode is disabled, FIFO is used" }
+FEIE = { bits = { lsb = 7 }, description = "Interrupt by FEIF" }
+
+[SxFCR.FS]
+description = "Filled part of FIFO"
+bits = { lsb = 3, width = 3 }
+access = "read-only"
+values = { BELOW_QUARTER = 0, BELOW_HALF = 1, BELOW_THREE_QUARTERS = 2, BELOW_FULL = 3, EMPTY = 4, FULL = 5 }

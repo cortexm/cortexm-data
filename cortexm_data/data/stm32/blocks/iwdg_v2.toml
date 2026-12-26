@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# constants and descriptions are ours.
+#
+# IWDG with window (F0, F3, F7, G0, G4, H7, L0, L4). The first generation (F1,
+# F2, F4, L1) has no WINR, the third one (H5, U5) has EWCR and 4 bits of PR.
+#
+# Names, bits and constants are verified in RM0433 Rev 9.
+
+description = "Independent watchdog"
+features = []
+ref = "RM0433 45.4"
+
+[variants]
+h7 = []
+
+[KR]
+description = "Key"
+address_offset = 0x00
+access = "write-only"
+KEY = { bits = { lsb = 0, width = 16 }, values = { UNLOCK = { value = 0x5555, description = "PR, RLR and WINR can be written" }, RELOAD = 0xAAAA, START = 0xCCCC } }
+
+[PR]
+description = "Prescaler"
+address_offset = 0x04
+PR = { bits = { lsb = 0, width = 3 }, description = "Divider of clock", values = { DIV4 = 0, DIV8 = 1, DIV16 = 2, DIV32 = 3, DIV64 = 4, DIV128 = 5, DIV256 = 6 } }
+
+[RLR]
+description = "Reload"
+address_offset = 0x08
+reset_value = 0x00000FFF
+RL = { bits = { lsb = 0, width = 12 }, description = "Value of counter after reload" }
+
+[SR]
+description = "Status"
+address_offset = 0x0C
+access = "read-only"
+PVU = { bits = { lsb = 0 }, description = "PR is being updated" }
+RVU = { bits = { lsb = 1 }, description = "RLR is being updated" }
+WVU = { bits = { lsb = 2 }, description = "WINR is being updated" }
+
+[WINR]
+description = "Window"
+address_offset = 0x10
+reset_value = 0x00000FFF
+WIN = { bits = { lsb = 0, width = 12 }, description = "Reload is allowed only when the counter is lower" }

@@ -1,0 +1,74 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# access and reset values fixed, constants and descriptions are ours.
+#
+# Calibration of FDCAN clock by received messages, only H7 has it.
+#
+# Names, bits and constants are verified in RM0433 Rev 9.
+
+description = "Clock calibration unit of FDCAN"
+features = []
+ref = "RM0433 56.7"
+
+[variants]
+h743 = []
+
+[CREL]
+description = "Release of the core"
+address_offset = 0x00
+access = "read-only"
+reset_value = 0x11141218
+original = [{ svd = ["STM32H743"], access = "read-write", reset_value = 0 }]
+DAY = { bits = { lsb = 0, width = 8 }, description = "Day, BCD" }
+MON = { bits = { lsb = 8, width = 8 }, description = "Month, BCD" }
+YEAR = { bits = { lsb = 16, width = 4 }, description = "Last digit of year" }
+SUBSTEP = { bits = { lsb = 20, width = 4 }, description = "Sub-step of release" }
+STEP = { bits = { lsb = 24, width = 4 }, description = "Step of release" }
+REL = { bits = { lsb = 28, width = 4 }, description = "Release" }
+
+[CCFG]
+description = "Configuration, writable only with CCCR.CCE and CCCR.INIT of FDCAN"
+address_offset = 0x04
+# measured. RM0433 56.7.2 has 0x00000004, but its text says that bypass (BCC) is
+# the default and that OCPM is 1.6 bit at 80 MHz and 1 Mbit/s (4 * 32 periods)
+reset_value = 0x00000444
+original = [
+    { svd = ["STM32H743"], reset_value = 0 },
+    { ref = "RM0433 56.7.2", reset_value = 0x00000004 },
+]
+TQBT = { bits = { lsb = 0, width = 5 }, description = "Time quanta in one bit, 4 to 25" }
+BCC = { bits = { lsb = 6 }, description = "Bypass, clock is divided by CDIV" }
+CFL = { bits = { lsb = 7 }, description = "Length of calibration field", values = { BITS32 = 0, BITS64 = 1 } }
+OCPM = { bits = { lsb = 8, width = 8 }, description = "Minimum of clock periods in 2 bits, multiple of 32" }
+CDIV = { bits = { lsb = 16, width = 4 }, description = "Divider of clock when it is bypassed", values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV6 = 3, DIV8 = 4, DIV10 = 5, DIV12 = 6, DIV14 = 7, DIV16 = 8, DIV18 = 9, DIV20 = 10, DIV22 = 11, DIV24 = 12, DIV26 = 13, DIV28 = 14, DIV30 = 15 } }
+SWR = { bits = { lsb = 31 }, description = "Reset of calibration, cleared by hardware" }
+
+[CSTAT]
+description = "Status"
+address_offset = 0x08
+access = "read-only"
+reset_value = 0x0203FFFF
+original = [{ svd = ["STM32H743"], access = "read-write", reset_value = 0 }]
+OCPC = { bits = { lsb = 0, width = 18 }, description = "Clock periods in calibration field" }
+TQC = { bits = { lsb = 18, width = 11 }, description = "Time quanta in calibration field" }
+CALS = { bits = { lsb = 30, width = 2 }, description = "State of calibration", values = { NOT_CALIBRATED = 0, BASIC = 1, PRECISION = 2 } }
+
+[CWD]
+description = "Watchdog of calibration"
+address_offset = 0x0C
+WDC = { bits = { lsb = 0, width = 16 }, description = "Start value, 0 is disabled" }
+WDV = { bits = { lsb = 16, width = 16 }, access = "read-only", description = "Counter", original = [{ svd = ["STM32H743"], access = "read-write" }] }
+
+[IR]
+description = "Flags, cleared by writing 1"
+address_offset = 0x10
+write_action = "oneToClear"
+CWE = { bits = { lsb = 0 }, description = "Watchdog" }
+CSC = { bits = { lsb = 1 }, description = "State of calibration changed" }
+
+[IE]
+description = "Interrupts by flags in IR"
+address_offset = 0x14
+CWEE = { bits = { lsb = 0 }, description = "Interrupt by CWE" }
+CSCE = { bits = { lsb = 1 }, description = "Interrupt by CSC" }

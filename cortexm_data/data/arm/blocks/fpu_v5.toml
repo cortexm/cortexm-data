@@ -1,0 +1,84 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm7.h of CMSIS 6.4.0 of ARM (Apache-2.0), changed: access
+# and reset values added, descriptions are ours.
+#
+# FPSCR isn't in memory, it is accessed by VMRS and VMSR. Access to FPU is
+# enabled by SCB.CPACR. MVFR registers are not in PM0253, names of their fields
+# are from core_cm7.h and values from DDI0489F and DDI0403E.
+#
+# Reset values are for double precision. FPU with only single precision has
+# 0x10110021 in MVFR0 and 0x11000011 in MVFR1, chips with it must override them.
+
+description = "Floating point unit FPv5"
+ref = "PM0253 4.7"
+
+[variants]
+v5 = []
+
+[FPCCR]
+description = "Context control"
+address_offset = 0x04
+reset_value = 0xC0000000
+LSPACT = { bits = { lsb = 0 }, description = "Lazy saving is active, place on the stack is allocated" }
+USER = { bits = { lsb = 1 }, description = "Software was unprivileged when the frame was allocated" }
+THREAD = { bits = { lsb = 3 }, description = "Thread mode when the frame was allocated" }
+HFRDY = { bits = { lsb = 4 }, description = "HardFault could be pending when the frame was allocated" }
+MMRDY = { bits = { lsb = 5 }, description = "MemManage could be pending when the frame was allocated" }
+BFRDY = { bits = { lsb = 6 }, description = "BusFault could be pending when the frame was allocated" }
+MONRDY = { bits = { lsb = 8 }, description = "DebugMonitor could be pending when the frame was allocated" }
+LSPEN = { bits = { lsb = 30 }, description = "Enable lazy saving of registers" }
+ASPEN = { bits = { lsb = 31 }, description = "Enable saving of registers by exceptions" }
+
+[FPCAR]
+description = "Place for registers in the frame of an exception"
+address_offset = 0x08
+# unknown after reset
+reset_mask = 0x00000007
+ADDRESS = { bits = { lsb = 3, width = 29 }, description = "Address, bits 31:3" }
+
+[FPDSCR]
+description = "Default values of FPSCR"
+address_offset = 0x0C
+FZ = { bits = { lsb = 24 }, description = "Flush to zero" }
+DN = { bits = { lsb = 25 }, description = "Default NaN" }
+AHP = { bits = { lsb = 26 }, description = "Alternative half precision" }
+
+[FPDSCR.RMODE]
+description = "Rounding"
+bits = { lsb = 22, width = 2 }
+values = { NEAREST = 0, PLUS_INFINITY = 1, MINUS_INFINITY = 2, ZERO = 3 }
+
+[MVFR0]
+description = "Features, 0"
+address_offset = 0x10
+access = "read-only"
+ref = "DDI0489F 8.3"
+reset_value = 0x10110221
+SIMDREG = { bits = { lsb = 0, width = 4 }, description = "Registers, 1 is 16 of 64 bits" }
+FPSP = { bits = { lsb = 4, width = 4 }, description = "Single precision, 0 is not supported" }
+FPDP = { bits = { lsb = 8, width = 4 }, description = "Double precision, 0 is not supported" }
+FPEXCEPTRAP = { bits = { lsb = 12, width = 4 }, description = "Trapping of exceptions, 0 is not supported" }
+FPDIVIDE = { bits = { lsb = 16, width = 4 }, description = "Division, 0 is not supported" }
+FPSQRT = { bits = { lsb = 20, width = 4 }, description = "Square root, 0 is not supported" }
+FPSHORTVEC = { bits = { lsb = 24, width = 4 }, description = "Short vectors, 0 is not supported" }
+FPROUND = { bits = { lsb = 28, width = 4 }, description = "Rounding modes, 1 is all of them" }
+
+[MVFR1]
+description = "Features, 1"
+address_offset = 0x14
+access = "read-only"
+ref = "DDI0489F 8.3"
+reset_value = 0x12000011
+FPFTZ = { bits = { lsb = 0, width = 4 }, description = "Denormalized numbers, 0 is only flush to zero" }
+FPDNAN = { bits = { lsb = 4, width = 4 }, description = "Propagation of NaN, 0 is only default NaN" }
+FPHP = { bits = { lsb = 24, width = 4 }, description = "Conversions of half precision" }
+FMAC = { bits = { lsb = 28, width = 4 }, description = "Fused multiply and accumulate, 0 is not supported" }
+
+[MVFR2]
+description = "Features, 2"
+address_offset = 0x18
+access = "read-only"
+ref = "DDI0489F 8.3"
+reset_value = 0x00000040
+FPMISC = { bits = { lsb = 4, width = 4 }, description = "Selection, conversion with rounding mode, minimum and maximum" }

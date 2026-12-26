@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# constants and descriptions are ours.
+#
+# CRC with programmable polynomial and 32 bit IDR. The first generation (F1, F2,
+# F4, L1) has a fixed polynomial, the second one (F0, F3, F7, L0, L4) has 8 bit
+# IDR.
+#
+# Names, bits and constants are verified in RM0433 Rev 9.
+
+description = "Cyclic redundancy check"
+features = []
+ref = "RM0433 21.4"
+original = [{ header = ["stm32h743xx"], name = { "INIT.CRC_INIT" = "INIT" } }]
+
+[variants]
+h7 = []
+
+[DR]
+description = "Data, writing adds to CRC and reading gives the result. Can be accessed also by 8 and 16 bits"
+address_offset = 0x00
+reset_value = 0xFFFFFFFF
+DR = { bits = { lsb = 0, width = 32 } }
+
+[IDR]
+description = "Free data, not changed by CR.RESET"
+address_offset = 0x04
+IDR = { bits = { lsb = 0, width = 32 } }
+
+[CR]
+description = "Control"
+address_offset = 0x08
+RESET = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Set DR to the initial value, cleared by hardware", original = [{ svd = ["STM32H743"], access = "write-only" }] }
+POLYSIZE = { bits = { lsb = 3, width = 2 }, description = "Size of polynomial", values = { BITS32 = 0, BITS16 = 1, BITS8 = 2, BITS7 = 3 } }
+REV_IN = { bits = { lsb = 5, width = 2 }, description = "Reverse order of bits in input data", values = { NONE = 0, BYTE = 1, HALF_WORD = 2, WORD = 3 } }
+REV_OUT = { bits = { lsb = 7 }, description = "Reverse order of bits in the result" }
+
+[INIT]
+description = "Initial value"
+address_offset = 0x10
+reset_value = 0xFFFFFFFF
+CRC_INIT = { bits = { lsb = 0, width = 32 } }
+
+[POL]
+description = "Polynomial"
+address_offset = 0x14
+reset_value = 0x04C11DB7
+POL = { bits = { lsb = 0, width = 32 } }

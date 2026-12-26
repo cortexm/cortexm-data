@@ -1,0 +1,127 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# missing bit and access fixed, constants and descriptions are ours.
+#
+# The same peripheral is in F4, F7, G4, L4 and WB, there with requests to DMA
+# (CR.DMAEN), H7 has triggers of MDMA instead. By their SVD files G4 and WB have
+# no DHHC, WB can't use two memories (DFM, FSEL) and the FIFO of G4 is smaller.
+# It is not verified in manuals yet.
+#
+# Names, bits and constants are verified in RM0433 Rev 9.
+
+description = "Quad-SPI memory interface"
+features = []
+ref = "RM0433 23.5"
+original = [{ header = ["stm32h743xx"], extra = ["CR.DMAEN"] }]
+
+[variants]
+h743 = []
+
+[CR]
+description = "Control"
+address_offset = 0x00
+# RM0433 23.5.1: bit 2 is reserved
+original = [{ svd = ["STM32H743"], extra = ["CR.DMAEN"] }]
+EN = { bits = { lsb = 0 }, description = "Enable" }
+ABORT = { bits = { lsb = 1 }, description = "Abort the command, cleared by hardware" }
+TCEN = { bits = { lsb = 3 }, description = "Timeout releases NCS in memory-mapped mode" }
+SSHIFT = { bits = { lsb = 4 }, description = "Data are sampled half a cycle later" }
+DFM = { bits = { lsb = 6 }, description = "Two memories at once" }
+FSEL = { bits = { lsb = 7 }, description = "Which memory is used without DFM", values = { FLASH1 = 0, FLASH2 = 1 } }
+FTHRES = { bits = { lsb = 8, width = 5 }, description = "Number of bytes which sets FTF - 1" }
+TEIE = { bits = { lsb = 16 }, description = "Interrupt by TEF" }
+TCIE = { bits = { lsb = 17 }, description = "Interrupt by TCF" }
+FTIE = { bits = { lsb = 18 }, description = "Interrupt by FTF" }
+SMIE = { bits = { lsb = 19 }, description = "Interrupt by SMF" }
+TOIE = { bits = { lsb = 20 }, description = "Interrupt by TOF" }
+APMS = { bits = { lsb = 22 }, description = "Polling stops after match" }
+PMM = { bits = { lsb = 23 }, description = "Which bits must match in polling", values = { AND = 0, OR = 1 } }
+PRESCALER = { bits = { lsb = 24, width = 8 }, description = "Divider of clock - 1" }
+
+[DCR]
+description = "Configuration of memory"
+address_offset = 0x04
+CKMODE = { bits = { lsb = 0 }, description = "Level of clock between commands", values = { MODE0 = 0, MODE3 = 1 } }
+CSHT = { bits = { lsb = 8, width = 3 }, description = "Clock cycles between commands - 1" }
+FSIZE = { bits = { lsb = 16, width = 5 }, description = "Number of address bits - 1" }
+
+[SR]
+description = "Status"
+address_offset = 0x08
+access = "read-only"
+TEF = { bits = { lsb = 0 }, description = "Invalid address" }
+TCF = { bits = { lsb = 1 }, description = "Transfer complete" }
+FTF = { bits = { lsb = 2 }, description = "FIFO reached threshold" }
+SMF = { bits = { lsb = 3 }, description = "Match in polling" }
+TOF = { bits = { lsb = 4 }, description = "Timeout" }
+BUSY = { bits = { lsb = 5 }, description = "Command is running" }
+FLEVEL = { bits = { lsb = 8, width = 6 }, description = "Number of bytes in FIFO" }
+
+[FCR]
+description = "Clear flags, by writing 1"
+address_offset = 0x0C
+access = "write-only"
+original = [{ svd = ["STM32H743"], access = "read-write" }]
+CTEF = { bits = { lsb = 0 } }
+CTCF = { bits = { lsb = 1 } }
+CSMF = { bits = { lsb = 3 } }
+CTOF = { bits = { lsb = 4 } }
+
+[DLR]
+description = "Length of data"
+address_offset = 0x10
+DL = { bits = { lsb = 0, width = 32 }, description = "Number of bytes - 1, all ones is until the end of memory" }
+
+[CCR]
+description = "Command, writing can start it"
+address_offset = 0x14
+INSTRUCTION = { bits = { lsb = 0, width = 8 }, description = "Instruction" }
+IMODE = { bits = { lsb = 8, width = 2 }, description = "Lines of instruction", values = { NONE = 0, SINGLE = 1, DUAL = 2, QUAD = 3 } }
+ADMODE = { bits = { lsb = 10, width = 2 }, description = "Lines of address", values = { NONE = 0, SINGLE = 1, DUAL = 2, QUAD = 3 } }
+ADSIZE = { bits = { lsb = 12, width = 2 }, description = "Length of address", values = { BIT8 = 0, BIT16 = 1, BIT24 = 2, BIT32 = 3 } }
+ABMODE = { bits = { lsb = 14, width = 2 }, description = "Lines of alternate bytes", values = { NONE = 0, SINGLE = 1, DUAL = 2, QUAD = 3 } }
+ABSIZE = { bits = { lsb = 16, width = 2 }, description = "Length of alternate bytes", values = { BIT8 = 0, BIT16 = 1, BIT24 = 2, BIT32 = 3 } }
+DCYC = { bits = { lsb = 18, width = 5 }, description = "Number of dummy cycles" }
+DMODE = { bits = { lsb = 24, width = 2 }, description = "Lines of data", values = { NONE = 0, SINGLE = 1, DUAL = 2, QUAD = 3 } }
+FMODE = { bits = { lsb = 26, width = 2 }, description = "Mode", values = { INDIRECT_WRITE = 0, INDIRECT_READ = 1, POLLING = 2, MEMORY_MAPPED = 3 } }
+SIOO = { bits = { lsb = 28 }, description = "Instruction is sent only once" }
+FRCM = { bits = { lsb = 29 }, description = "Free-running clock", original = [{ svd = ["STM32H743"], missing = true }] }
+DHHC = { bits = { lsb = 30 }, description = "Output is delayed by 1/4 of cycle in DDR" }
+DDRM = { bits = { lsb = 31 }, description = "DDR in address, alternate bytes and data" }
+
+[AR]
+description = "Address, writing can start the command"
+address_offset = 0x18
+ADDRESS = { bits = { lsb = 0, width = 32 } }
+
+[ABR]
+description = "Alternate bytes"
+address_offset = 0x1C
+ALTERNATE = { bits = { lsb = 0, width = 32 } }
+
+[DR]
+description = "Data, reading takes them from FIFO. Access can be also 8 and 16 bit"
+address_offset = 0x20
+read_action = "modify"
+DATA = { bits = { lsb = 0, width = 32 } }
+
+[PSMKR]
+description = "Mask of status in polling"
+address_offset = 0x24
+MASK = { bits = { lsb = 0, width = 32 }, description = "Which bits are compared" }
+
+[PSMAR]
+description = "Expected status in polling"
+address_offset = 0x28
+MATCH = { bits = { lsb = 0, width = 32 } }
+
+[PIR]
+description = "Interval of polling"
+address_offset = 0x2C
+INTERVAL = { bits = { lsb = 0, width = 16 }, description = "Clock cycles between reads" }
+
+[LPTR]
+description = "Timeout in memory-mapped mode"
+address_offset = 0x30
+TIMEOUT = { bits = { lsb = 0, width = 16 }, description = "Clock cycles before NCS is released" }

@@ -1,0 +1,76 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# channels as arrays, prefix of names removed, access fixed, constants and
+# descriptions are ours.
+#
+# DMAMUX1 of H7, channels 0 to 7 are for DMA1 and 8 to 15 for DMA2. DMAMUX2 is
+# in dmamux_h7_d3. Numbers of requests and signals (DMAREQ_ID, SYNC_ID, SIG_ID)
+# belong to the chip, they are not described yet.
+#
+# Names, bits and constants are verified in RM0433 Rev 9. RGSR and RGCFR have 16
+# bits there, but there are only 8 generators (RGxCR and the table in 17.3).
+
+description = "DMA request multiplexer"
+features = []
+ref = "RM0433 17.6"
+
+# only 7 bits can be written (trial write, REV_ID 0x1003)
+[[original]]
+header = ["stm32h743xx"]
+bits = { "C*CR.DMAREQ_ID" = { width = 8 } }
+
+[variants]
+h743 = []
+
+[CxCR]
+description = "Configuration of channel"
+address_offset = 0x00
+count = 16
+original = [{ svd = ["STM32H743"], name = "DMAMUX_CxCR" }]
+DMAREQ_ID = { bits = { lsb = 0, width = 7 }, description = "Number of DMA request, 0 is none" }
+SOIE = { bits = { lsb = 8 }, description = "Interrupt by SOF" }
+EGE = { bits = { lsb = 9 }, description = "Generate event after NBREQ requests" }
+SE = { bits = { lsb = 16 }, description = "Synchronization" }
+SPOL = { bits = { lsb = 17, width = 2 }, description = "Edge of synchronization signal", values = { NONE = 0, RISING = 1, FALLING = 2, BOTH = 3 } }
+NBREQ = { bits = { lsb = 19, width = 5 }, description = "Number of requests after synchronization - 1" }
+SYNC_ID = { bits = { lsb = 24, width = 3 }, description = "Number of synchronization signal" }
+
+[CSR]
+description = "Flags of channels"
+address_offset = 0x80
+access = "read-only"
+original = [{ svd = ["STM32H743"], name = "DMAMUX_CSR", access = "read-write" }]
+SOF = { bits = { lsb = 0, count = 16 }, description = "Overrun of synchronization" }
+
+[CFR]
+description = "Clear flags of channels, by writing 1"
+address_offset = 0x84
+access = "write-only"
+original = [{ svd = ["STM32H743"], name = "DMAMUX_CFR", access = "read-write" }]
+CSOF = { bits = { lsb = 0, count = 16 } }
+
+[RGxCR]
+description = "Configuration of request generator"
+address_offset = 0x100
+count = 8
+original = [{ svd = ["STM32H743"], name = "DMAMUX_RGxCR" }]
+SIG_ID = { bits = { lsb = 0, width = 3 }, description = "Number of trigger signal" }
+OIE = { bits = { lsb = 8 }, description = "Interrupt by OF" }
+GE = { bits = { lsb = 16 }, description = "Enable" }
+GPOL = { bits = { lsb = 17, width = 2 }, description = "Edge of trigger signal", values = { NONE = 0, RISING = 1, FALLING = 2, BOTH = 3 } }
+GNBREQ = { bits = { lsb = 19, width = 5 }, description = "Number of generated requests - 1" }
+
+[RGSR]
+description = "Flags of request generators"
+address_offset = 0x140
+access = "read-only"
+original = [{ svd = ["STM32H743"], name = "DMAMUX_RGSR", access = "read-write" }]
+OF = { bits = { lsb = 0, count = 8 }, description = "Overrun of trigger" }
+
+[RGCFR]
+description = "Clear flags of request generators, by writing 1"
+address_offset = 0x144
+access = "write-only"
+original = [{ svd = ["STM32H743"], name = "DMAMUX_RGCFR", access = "read-write" }]
+COF = { bits = { lsb = 0, count = 8 } }
