@@ -600,6 +600,16 @@ table of addresses alone isn't evidence that an MCU has it:
   33 files, although it has them for U356 and U385. It probably doesn't exist
   there (`unverified`).
 
+RM0432 (Rev 9, STM32L4+) has the same problem, its tables of addresses are shared
+by L4R and L4S (table 1) and by L4P5 and L4Q5 (table 2). Datasheets (DS12023,
+DS12024, DS12903, DS12902), CMSIS headers and `STM32_open_pin_data` agree:
+
+- AES is in both tables, but only L4S5, L4S7, L4S9 and L4Q5 have it.
+- HASH is in both tables, but L4R5, L4R7 and L4R9 don't have it.
+- PKA is only in L4Q5, although the title of chapter 36 says L4P5 and L4Q5.
+- DS12903 (L4P5) has AES and PKA in its table of current consumption, but not in the
+  one of features.
+
 ## Update from vendor
 
 1. Update the archive (`svd-stm32`) with new vendor files.
