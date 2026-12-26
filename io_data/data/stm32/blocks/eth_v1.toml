@@ -1,0 +1,561 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F407 of STMicroelectronics (Apache-2.0), changed:
+# one peripheral instead of four (MAC, MMC, PTP and DMA), missing registers and
+# fields added, wrong bits, names, access and reset values fixed, constants and
+# descriptions are ours.
+#
+# Ethernet of F4 (F107, F2 and F7 are not verified yet): MAC for 10 and 100 Mbit/s
+# with MII or RMII. Ethernet of H5 and H7 is another generation (eth_h7).
+#
+# Names, bits and constants are verified in RM0090 Rev 23. Descriptors in memory
+# are not described here.
+#
+# Some bits can be written, although the manual has them reserved (MACCR 20 and 8,
+# masks of other counters in MMCRIMR and MMCTIMR), so our data don't have them.
+
+# DMABMR.SR is 1 after reset and stays there until the MAC has a clock from PHY. By
+# trial writes with a clock at RMII: TSSTI and TSITE are cleared by hardware, flags
+# of PTPTSSR are at bits 0 and 1 and reading clears them.
+
+description = "Ethernet MAC with DMA"
+features = []
+ref = "RM0090 33.8"
+
+# MACDBGR is a copy of MMCCR in SVD, PTPPPSCR a copy of PTPTSSR
+[[original]]
+svd = ["STM32F407"]
+missing = [
+    "MACRWUFFR", "MACFFR.HPF", "MACDBGR.RFFL", "MACDBGR.MMTEA", "MACDBGR.MT*",
+    "MACDBGR.TF*", "MMCTIMR.TGFM"]
+extra = [
+    "MACFFR.SAIF", "MACDBGR.ROR", "MACDBGR.MCF", "MMCTIMR.TGFM",
+    "PTPPPSCR.TSTTR"]
+reset_value = { MACA0HR = 0x0010FFFF, DMABMR = 0x00002101 }
+
+[original.width]
+"MACFFR.PCF" = 1
+"MACDBGR.MSFRWCS" = 1
+"MACDBGR.RFRCS" = 1
+"MACA2LR.MACAL" = 31
+"PTPPPSCR.PPSFREQ" = 1
+
+[original.access]
+"MACPMTCSR.MPR" = "read-write"
+"MACPMTCSR.WFR" = "read-write"
+"MACSR" = "read-write"
+"MMCRIR" = "read-write"
+"PTPPPSCR" = "read-only"
+"DMAMFBOCR" = "read-write"
+
+[original.name]
+"MACFFR.PAM" = "RAM"
+"MACFFR.SAIF" = "SAF"
+"MACFFR.SAF" = "HPF"
+"MACMIIDR.MD" = "TD"
+"MACFCR.FCB_BPA" = "FCB"
+"MACDBGR.MMRPEA" = "CR"
+"MACDBGR.MSFRWCS" = "CSR"
+"MACDBGR.RFWRA" = "MCP"
+"MACDBGR.RFRCS" = "MCFHP"
+"MACA?LR.MACAL" = ["MACA0L", "MACA1LR", "MACA2L", "MBCA3L"]
+"MACA?HR.MACAH" = ["MACA1H", "MAC2AH", "MACA3H"]
+"MMCRFCECR.RFCEC" = "RFCFC"
+"PTPTSCR.TSARU" = "TTSARU"
+"PTPPPSCR.PPSFREQ" = "TSSO"
+"DMABMR.PM" = "RTPR"
+"DMASR.RWTS" = "PWTS"
+
+[[original]]
+header = ["stm32f407xx"]
+missing = ["PTPPPSCR", "MACA0HR.MO"]
+
+[original.bits]
+"PTPTSSR.TSSO" = { lsb = 4 }
+"PTPTSSR.TSTTR" = { lsb = 5 }
+
+[original.name]
+"MACFCR.FCB_BPA" = "FCBBPA"
+"MACRWUFFR.MACRWUFFR" = "D"
+"MACSR.MMCRS" = "MMMCRS"
+"MACA?LR.MACAL" = ["MACA0L", "MACA1L", "MACA2L", "MACA3L"]
+"MACA?HR.MACAH" = ["MACA1H", "MACA2H", "MACA3H"]
+"DMABMR.EDFE" = "EDE"
+"DMABMR.PM" = "RTPR"
+
+[variants]
+f4 = []
+
+# MAC
+
+[MACCR]
+description = "Operating mode"
+address_offset = 0x0000
+# bit 15 is reserved
+reset_value = 0x00008000
+RE = { bits = { lsb = 2 }, description = "Receiver" }
+TE = { bits = { lsb = 3 }, description = "Transmitter" }
+DC = { bits = { lsb = 4 }, description = "Abort frames deferred for too long, only half duplex" }
+BL = { bits = { lsb = 5, width = 2 }, description = "Limit of exponent of random delay after a collision, only half duplex", values = { MAX10 = 0, MAX8 = 1, MAX4 = 2, MAX1 = 3 } }
+APCS = { bits = { lsb = 7 }, description = "Remove padding and CRC of received frames with length up to 1500 bytes" }
+RD = { bits = { lsb = 9 }, description = "Don't repeat transmission after a collision, only half duplex" }
+IPCO = { bits = { lsb = 10 }, description = "Check checksums of received IPv4, TCP, UDP and ICMP" }
+DM = { bits = { lsb = 11 }, description = "Duplex", values = { HALF = 0, FULL = 1 } }
+LM = { bits = { lsb = 12 }, description = "Loopback at MII, needs the clock of receiver" }
+ROD = { bits = { lsb = 13 }, description = "Don't receive own frames, only half duplex" }
+FES = { bits = { lsb = 14 }, description = "Speed", values = { MBIT10 = 0, MBIT100 = 1 } }
+CSD = { bits = { lsb = 16 }, description = "Ignore carrier sense during transmission, only half duplex" }
+IFG = { bits = { lsb = 17, width = 3 }, description = "Minimum gap between transmitted frames in bit times", values = { BITS96 = 0, BITS88 = 1, BITS80 = 2, BITS72 = 3, BITS64 = 4, BITS56 = 5, BITS48 = 6, BITS40 = 7 } }
+JD = { bits = { lsb = 22 }, description = "Transmit frames up to 16 KB, otherwise they are cut at 2 KB" }
+WD = { bits = { lsb = 23 }, description = "Receive frames up to 16 KB, otherwise they are cut at 2 KB" }
+CSTF = { bits = { lsb = 25 }, description = "Remove CRC of received frames with type" }
+
+[MACFFR]
+description = "Filter of received frames"
+address_offset = 0x0004
+PM = { bits = { lsb = 0 }, description = "Promiscuous mode" }
+HU = { bits = { lsb = 1 }, description = "Unicast is filtered by the hash table" }
+HM = { bits = { lsb = 2 }, description = "Multicast is filtered by the hash table" }
+DAIF = { bits = { lsb = 3 }, description = "Inverse filter of destination address" }
+PAM = { bits = { lsb = 4 }, description = "Pass all multicast" }
+BFD = { bits = { lsb = 5 }, description = "Drop all broadcast" }
+# the manual has two different descriptions of value 1
+PCF = { bits = { lsb = 6, width = 2 }, description = "Control frames", values = { NONE = 0, WITHOUT_PAUSE = 1, ALL = 2, FILTERED = { value = 3, description = "Only the ones which pass the filter of address" } } }
+SAIF = { bits = { lsb = 8 }, description = "Inverse filter of source address" }
+SAF = { bits = { lsb = 9 }, description = "Drop frames which don't pass the filter of source address" }
+HPF = { bits = { lsb = 10 }, description = "Pass frames by the hash table or by exact address" }
+RA = { bits = { lsb = 31 }, description = "Receive all, result of the filter is only in the status" }
+
+[MACHTHR]
+description = "Hash table, higher part"
+address_offset = 0x0008
+HTH = { bits = { lsb = 0, width = 32 }, description = "Hash 32 to 63" }
+
+[MACHTLR]
+description = "Hash table, lower part"
+address_offset = 0x000C
+HTL = { bits = { lsb = 0, width = 32 }, description = "Hash 0 to 31" }
+
+[MACMIIAR]
+description = "MDIO address and command"
+address_offset = 0x0010
+# writing 1 starts the operation, it doesn't clear the bit
+MB = { bits = { lsb = 0 }, description = "Start the operation, 0 when it is done", original = [{ ref = "RM0090 33.8.1", write_action = "oneToClear" }] }
+MW = { bits = { lsb = 1 }, description = "Operation", values = { READ = 0, WRITE = 1 } }
+CR = { bits = { lsb = 2, width = 3 }, description = "Divider of HCLK for MDC", values = { DIV42 = 0, DIV62 = 1, DIV16 = 2, DIV26 = 3, DIV102 = 4 } }
+MR = { bits = { lsb = 6, width = 5 }, description = "Register of PHY" }
+PA = { bits = { lsb = 11, width = 5 }, description = "Address of PHY" }
+
+[MACMIIDR]
+description = "MDIO data"
+address_offset = 0x0014
+MD = { bits = { lsb = 0, width = 16 }, description = "Data read from PHY, or for write" }
+
+[MACFCR]
+description = "Flow control"
+address_offset = 0x0018
+# In full duplex writing 1 sends one frame, in half duplex it is only a level, so it
+# doesn't have write_action.
+FCB_BPA = { bits = { lsb = 0 }, description = "Send pause frame, or backpressure in half duplex", original = [{ ref = "RM0090 33.8.1", write_action = "oneToClear" }] }
+TFCE = { bits = { lsb = 1 }, description = "Flow control of transmission" }
+RFCE = { bits = { lsb = 2 }, description = "Received pause frames stop the transmitter" }
+UPFD = { bits = { lsb = 3 }, description = "Accept pause frames also with own unicast address" }
+PLT = { bits = { lsb = 4, width = 2 }, description = "Pause frame is repeated so many slot times before the end of the pause", values = { SLOTS4 = 0, SLOTS28 = 1, SLOTS144 = 2, SLOTS256 = 3 } }
+ZQPD = { bits = { lsb = 7 }, description = "Don't send pause frames with zero time" }
+PT = { bits = { lsb = 16, width = 16 }, description = "Pause time in slot times" }
+
+[MACVLANTR]
+description = "VLAN tag of received frames"
+address_offset = 0x001C
+VLANTI = { bits = { lsb = 0, width = 16 }, description = "Compared tag, 0: all frames with VLAN" }
+VLANTC = { bits = { lsb = 16 }, description = "Compared bits", values = { BITS16 = 0, BITS12 = 1 } }
+
+[MACRWUFFR]
+description = "Filter of wake-up frames, 8 registers at the same address"
+address_offset = 0x0028
+# each access moves to the next register
+read_action = "modify"
+MACRWUFFR = { bits = { lsb = 0, width = 32 }, description = "Next register, the first one after MACPMTCSR.WFFRPR" }
+
+[MACPMTCSR]
+description = "Power management, wake-up frames"
+address_offset = 0x002C
+read_action = "modify"
+PD = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Power down, cleared by a wake-up frame" }
+MPE = { bits = { lsb = 1 }, description = "Wake-up by magic packet" }
+WFE = { bits = { lsb = 2 }, description = "Wake-up by wake-up frame" }
+MPR = { bits = { lsb = 5 }, access = "read-only", description = "Magic packet received, cleared by reading" }
+WFR = { bits = { lsb = 6 }, access = "read-only", description = "Wake-up frame received, cleared by reading" }
+GU = { bits = { lsb = 9 }, description = "Any unicast frame is a wake-up frame" }
+WFFRPR = { bits = { lsb = 31 }, write_action = "oneToSet", description = "Move to the first register of MACRWUFFR" }
+
+[MACDBGR]
+description = "State of MAC and FIFOs"
+address_offset = 0x0034
+access = "read-only"
+MMRPEA = { bits = { lsb = 0 }, description = "Receiver of MII is active" }
+MSFRWCS = { bits = { lsb = 1, width = 2 }, description = "Read and write controllers of the small receive FIFO are active" }
+RFWRA = { bits = { lsb = 4 }, description = "Receive FIFO is written" }
+RFRCS = { bits = { lsb = 5, width = 2 }, description = "Reading of receive FIFO", values = { IDLE = 0, DATA = 1, STATUS = 2, FLUSH = 3 } }
+RFFL = { bits = { lsb = 8, width = 2 }, description = "Fill level of receive FIFO", values = { EMPTY = 0, BELOW = { value = 1, description = "Below the level where flow control is deactivated" }, ABOVE = { value = 2, description = "Above the level where flow control is activated" }, FULL = 3 } }
+MMTEA = { bits = { lsb = 16 }, description = "Transmitter of MII is active" }
+MTFCS = { bits = { lsb = 17, width = 2 }, description = "State of transmitter", values = { IDLE = 0, WAIT = { value = 1, description = "Waiting for status of the previous frame, or for the end of a gap" }, PAUSE = 2, FRAME = 3 } }
+MTP = { bits = { lsb = 19 }, description = "Transmitter is paused by flow control" }
+TFRS = { bits = { lsb = 20, width = 2 }, description = "Reading of transmit FIFO", values = { IDLE = 0, READ = 1, WAIT = { value = 2, description = "Waiting for status of the transmitter" }, STATUS = { value = 3, description = "Writing of status, or flush" } } }
+TFWA = { bits = { lsb = 22 }, description = "Transmit FIFO is written" }
+TFNE = { bits = { lsb = 24 }, description = "Transmit FIFO isn't empty" }
+TFF = { bits = { lsb = 25 }, description = "Transmit FIFO is full" }
+
+[MACSR]
+description = "Interrupt flags, cleared in registers which cause them"
+address_offset = 0x0038
+access = "read-only"
+PMTS = { bits = { lsb = 3 }, description = "Wake-up, see MACPMTCSR" }
+MMCS = { bits = { lsb = 4 }, description = "Any interrupt of counters" }
+MMCRS = { bits = { lsb = 5 }, description = "Interrupt of receive counters, see MMCRIR" }
+MMCTS = { bits = { lsb = 6 }, description = "Interrupt of transmit counters, see MMCTIR" }
+TSTS = { bits = { lsb = 9 }, description = "Target time reached, cleared by reading PTPTSSR" }
+
+[MACIMR]
+description = "Interrupts which are disabled"
+address_offset = 0x003C
+PMTIM = { bits = { lsb = 3 }, description = "Disable interrupt by PMTS" }
+TSTIM = { bits = { lsb = 9 }, description = "Disable interrupt by TSTS" }
+
+[MACA0HR]
+description = "MAC address 0, higher part"
+address_offset = 0x0040
+reset_value = 0x8000FFFF
+MACA0H = { bits = { lsb = 0, width = 16 }, description = "Bits 47 to 32" }
+MO = { bits = { lsb = 31 }, access = "read-only", description = "Always 1, the address is always enabled" }
+
+[MACAxLR]
+description = "MAC address, lower part"
+address_offset = 0x0044
+count = 4
+step = 8
+reset_value = 0xFFFFFFFF
+MACAL = { bits = { lsb = 0, width = 32 }, description = "Bits 31 to 0", original = [{ ref = "RM0090 33.8.1", name = "MACAxL" }] }
+
+[MACAxHR]
+description = "MAC address 1 to 3, higher part"
+address_offset = 0x0048
+count = 3
+step = 8
+first = 1
+reset_value = 0x0000FFFF
+MACAH = { bits = { lsb = 0, width = 16 }, description = "Bits 47 to 32", original = [{ ref = "RM0090 33.8.1", name = "MACAxH" }] }
+MBC = { bits = { lsb = 24, width = 6 }, description = "Bytes which are not compared, bit for each of them" }
+SA = { bits = { lsb = 30 }, description = "Compared address of frames", values = { DESTINATION = 0, SOURCE = 1 } }
+AE = { bits = { lsb = 31 }, description = "Enable" }
+
+# Counters, reading of a counter clears its interrupt flag
+
+[MMCCR]
+description = "Control of counters"
+address_offset = 0x0100
+CR = { bits = { lsb = 0 }, description = "Reset counters, cleared by hardware" }
+CSR = { bits = { lsb = 1 }, description = "Stop at maximum" }
+ROR = { bits = { lsb = 2 }, description = "Reset by reading" }
+MCF = { bits = { lsb = 3 }, description = "Freeze counters" }
+MCP = { bits = { lsb = 4 }, description = "Preset counters by MCFHP, cleared by hardware" }
+MCFHP = { bits = { lsb = 5 }, description = "Preset value", values = { ALMOST_HALF = 0, ALMOST_FULL = 1 } }
+
+[MMCRIR]
+description = "Receive counters which reached a half"
+address_offset = 0x0104
+access = "read-only"
+RFCES = { bits = { lsb = 5 }, description = "MMCRFCECR" }
+RFAES = { bits = { lsb = 6 }, description = "MMCRFAECR" }
+RGUFS = { bits = { lsb = 17 }, description = "MMCRGUFCR" }
+
+[MMCTIR]
+description = "Transmit counters which reached a half"
+address_offset = 0x0108
+access = "read-only"
+TGFSCS = { bits = { lsb = 14 }, description = "MMCTGFSCCR" }
+TGFMSCS = { bits = { lsb = 15 }, description = "MMCTGFMSCCR" }
+TGFS = { bits = { lsb = 21 }, description = "MMCTGFCR" }
+
+[MMCRIMR]
+description = "Interrupts of receive counters which are disabled"
+address_offset = 0x010C
+RFCEM = { bits = { lsb = 5 }, description = "MMCRFCECR" }
+RFAEM = { bits = { lsb = 6 }, description = "MMCRFAECR" }
+RGUFM = { bits = { lsb = 17 }, description = "MMCRGUFCR" }
+
+[MMCTIMR]
+description = "Interrupts of transmit counters which are disabled"
+address_offset = 0x0110
+TGFSCM = { bits = { lsb = 14 }, description = "MMCTGFSCCR" }
+TGFMSCM = { bits = { lsb = 15 }, description = "MMCTGFMSCCR" }
+TGFM = { bits = { lsb = 21 }, description = "MMCTGFCR" }
+
+[MMCTGFSCCR]
+description = "Good frames transmitted after one collision"
+address_offset = 0x014C
+access = "read-only"
+read_action = "modifyExternal"
+TGFSCC = { bits = { lsb = 0, width = 32 }, description = "Number of frames" }
+
+[MMCTGFMSCCR]
+description = "Good frames transmitted after more collisions"
+address_offset = 0x0150
+access = "read-only"
+read_action = "modifyExternal"
+TGFMSCC = { bits = { lsb = 0, width = 32 }, description = "Number of frames" }
+
+[MMCTGFCR]
+description = "Good frames transmitted"
+address_offset = 0x0168
+access = "read-only"
+read_action = "modifyExternal"
+TGFC = { bits = { lsb = 0, width = 32 }, description = "Number of frames" }
+
+[MMCRFCECR]
+description = "Frames received with CRC error"
+address_offset = 0x0194
+access = "read-only"
+read_action = "modifyExternal"
+RFCEC = { bits = { lsb = 0, width = 32 }, description = "Number of frames" }
+
+[MMCRFAECR]
+description = "Frames received with alignment error"
+address_offset = 0x0198
+access = "read-only"
+read_action = "modifyExternal"
+RFAEC = { bits = { lsb = 0, width = 32 }, description = "Number of frames" }
+
+[MMCRGUFCR]
+description = "Good unicast frames received"
+address_offset = 0x01C4
+access = "read-only"
+read_action = "modifyExternal"
+RGUFC = { bits = { lsb = 0, width = 32 }, description = "Number of frames" }
+
+# PTP
+
+[PTPTSCR]
+description = "Control of timestamps"
+address_offset = 0x0700
+reset_value = 0x00002000
+TSE = { bits = { lsb = 0 }, description = "Timestamps" }
+TSFCU = { bits = { lsb = 1 }, description = "Update of system time", values = { COARSE = 0, FINE = 1 } }
+TSSTI = { bits = { lsb = 2 }, description = "Set system time by PTPTSHUR and PTPTSLUR, cleared by hardware" }
+TSSTU = { bits = { lsb = 3 }, description = "Add PTPTSHUR and PTPTSLUR to system time, cleared by hardware" }
+TSITE = { bits = { lsb = 4 }, description = "Interrupt at target time, cleared by hardware" }
+TSARU = { bits = { lsb = 5 }, description = "Use new PTPTSAR, cleared by hardware", original = [{ ref = "RM0090 table 196", name = "TTSARU" }] }
+TSSARFE = { bits = { lsb = 8 }, description = "Timestamps of all received frames" }
+TSSSR = { bits = { lsb = 9 }, description = "Rollover of subseconds", values = { BINARY = 0, DIGITAL = 1 } }
+TSPTPPSV2E = { bits = { lsb = 10 }, description = "Format of PTP frames", values = { VERSION1 = 0, VERSION2 = 1 } }
+TSSPTPOEFE = { bits = { lsb = 11 }, description = "Timestamps of PTP directly over ethernet" }
+TSSIPV6FE = { bits = { lsb = 12 }, description = "Timestamps of PTP over IPv6" }
+TSSIPV4FE = { bits = { lsb = 13 }, description = "Timestamps of PTP over IPv4" }
+TSSEME = { bits = { lsb = 14 }, description = "Timestamps only of event messages" }
+TSSMRME = { bits = { lsb = 15 }, description = "Timestamps of messages for", values = { SLAVE = 0, MASTER = 1 } }
+TSCNT = { bits = { lsb = 16, width = 2 }, description = "Type of clock node", values = { ORDINARY = 0, BOUNDARY = 1, END_TO_END = { value = 2, description = "Transparent clock" }, PEER_TO_PEER = { value = 3, description = "Transparent clock" } } }
+TSPFFMAE = { bits = { lsb = 18 }, description = "Filter PTP over ethernet by MAC address" }
+
+[PTPSSIR]
+description = "Increment of subseconds"
+address_offset = 0x0704
+STSSI = { bits = { lsb = 0, width = 8 }, description = "Added to subseconds in each update" }
+
+[PTPTSHR]
+description = "System time, seconds"
+address_offset = 0x0708
+access = "read-only"
+STS = { bits = { lsb = 0, width = 32 }, description = "Seconds" }
+
+[PTPTSLR]
+description = "System time, subseconds"
+address_offset = 0x070C
+access = "read-only"
+STSS = { bits = { lsb = 0, width = 31 }, description = "Subseconds" }
+STPNS = { bits = { lsb = 31 }, description = "Time is negative" }
+
+[PTPTSHUR]
+description = "Update of system time, seconds"
+address_offset = 0x0710
+TSUS = { bits = { lsb = 0, width = 32 }, description = "Seconds" }
+
+[PTPTSLUR]
+description = "Update of system time, subseconds"
+address_offset = 0x0714
+TSUSS = { bits = { lsb = 0, width = 31 }, description = "Subseconds" }
+TSUPNS = { bits = { lsb = 31 }, description = "Subtract from system time instead of adding" }
+
+[PTPTSAR]
+description = "Addend for fine update"
+address_offset = 0x0718
+TSA = { bits = { lsb = 0, width = 32 }, description = "Added to the accumulator in each HCLK, its overflow updates system time" }
+
+[PTPTTHR]
+description = "Target time, seconds"
+address_offset = 0x071C
+TTSH = { bits = { lsb = 0, width = 32 }, description = "Seconds" }
+
+[PTPTTLR]
+description = "Target time, subseconds"
+address_offset = 0x0720
+# bit 31 can't be written (trial write)
+TTSL = { bits = { lsb = 0, width = 32 }, description = "Subseconds", original = [{ measured = "DEV_ID 0x413, REV_ID 0x1001", width = 31 }] }
+
+[PTPTSSR]
+description = "Status of timestamps"
+address_offset = 0x0728
+access = "read-only"
+read_action = "modify"
+TSSO = { bits = { lsb = 0 }, description = "Overflow of seconds" }
+TSTTR = { bits = { lsb = 1 }, description = "Target time reached, cleared by reading" }
+
+# read-only by the manual, but it can be written (trial write, REV_ID 0x1001)
+[PTPPPSCR]
+description = "Output of pulses per second"
+address_offset = 0x072C
+original = [{ ref = "RM0090 33.8.3", access = "read-only" }]
+PPSFREQ = { bits = { lsb = 0, width = 4 }, description = "Frequency is 2^PPSFREQ Hz, with digital rollover only 1 Hz is regular" }
+
+# DMA
+
+[DMABMR]
+description = "Bus mode"
+address_offset = 0x1000
+reset_value = 0x00020101
+SR = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Reset of all registers of MAC and DMA, cleared by hardware when all clocks run" }
+DA = { bits = { lsb = 1 }, description = "Arbitration of DMA", values = { ROUND_ROBIN = { value = 0, description = "Ratio by PM" }, RX_FIRST = 1 } }
+DSL = { bits = { lsb = 2, width = 5 }, description = "Words between two descriptors in ring mode" }
+EDFE = { bits = { lsb = 7 }, description = "Descriptors with 8 words, needed by timestamps and checksums" }
+PBL = { bits = { lsb = 8, width = 6 }, description = "Maximum burst: 1, 2, 4, 8, 16 or 32 beats, only of transmission when USP is set" }
+FB = { bits = { lsb = 16 }, description = "Fixed bursts of AHB" }
+RDP = { bits = { lsb = 17, width = 6 }, description = "Maximum burst of reception when USP is set, the same values as PBL" }
+USP = { bits = { lsb = 23 }, description = "Reception uses RDP instead of PBL" }
+FPM = { bits = { lsb = 24 }, description = "PBL and RDP are multiplied by 4" }
+AAB = { bits = { lsb = 25 }, description = "Bursts are aligned to the address" }
+MB = { bits = { lsb = 26 }, description = "Mixed burst: longer than 16 beats as INCR, when FB isn't set" }
+
+[DMABMR.PM]
+bits = { lsb = 14, width = 2 }
+description = "Priority ratio of reception to transmission"
+values = { RATIO1_1 = 0, RATIO2_1 = 1, RATIO3_1 = 2, RATIO4_1 = 3 }
+
+[DMATPDR]
+description = "Transmit poll demand"
+address_offset = 0x1004
+TPD = { bits = { lsb = 0, width = 32 }, description = "Any write resumes suspended transmission" }
+
+[DMARPDR]
+description = "Receive poll demand"
+address_offset = 0x1008
+RPD = { bits = { lsb = 0, width = 32 }, description = "Any write resumes suspended reception" }
+
+# two lowest bits are always 0 (trial write)
+[DMARDLAR]
+description = "Address of the list of receive descriptors"
+address_offset = 0x100C
+SRL = { bits = { lsb = 0, width = 32 }, description = "Address of the first descriptor, aligned to words" }
+
+[DMATDLAR]
+description = "Address of the list of transmit descriptors"
+address_offset = 0x1010
+STL = { bits = { lsb = 0, width = 32 }, description = "Address of the first descriptor, aligned to words" }
+
+[DMASR]
+description = "Status of DMA"
+address_offset = 0x1014
+write_action = "oneToClear"
+TS = { bits = { lsb = 0 }, description = "Frame transmitted" }
+TPSS = { bits = { lsb = 1 }, description = "Transmission stopped" }
+TBUS = { bits = { lsb = 2 }, description = "No transmit descriptor is available" }
+TJTS = { bits = { lsb = 3 }, description = "Transmitted frame was too long" }
+ROS = { bits = { lsb = 4 }, description = "Overflow of reception" }
+TUS = { bits = { lsb = 5 }, description = "Underflow of transmission" }
+RS = { bits = { lsb = 6 }, description = "Frame received" }
+RBUS = { bits = { lsb = 7 }, description = "No receive descriptor is available" }
+RPSS = { bits = { lsb = 8 }, description = "Reception stopped" }
+RWTS = { bits = { lsb = 9 }, description = "Received frame was longer than 2 KB" }
+ETS = { bits = { lsb = 10 }, description = "Frame is whole in the transmit FIFO" }
+FBES = { bits = { lsb = 13 }, description = "Bus error, see EBS" }
+ERS = { bits = { lsb = 14 }, description = "The first buffer of a frame is received" }
+AIS = { bits = { lsb = 15 }, description = "Any enabled interrupt of errors" }
+NIS = { bits = { lsb = 16 }, description = "Any enabled interrupt of TS, TBUS, RS and ERS" }
+RPS = { bits = { lsb = 17, width = 3 }, access = "read-only", description = "State of reception", values = { STOPPED = 0, FETCH = 1, WAIT = 3, SUSPENDED = 4, CLOSE = 5, TRANSFER = 7 } }
+TPS = { bits = { lsb = 20, width = 3 }, access = "read-only", description = "State of transmission", values = { STOPPED = 0, FETCH = 1, WAIT = 2, READ = 3, SUSPENDED = 6, CLOSE = 7 } }
+EBS = { bits = { lsb = 23, width = 3 }, access = "read-only", description = "Bus error, bits: transmission, read, access to a descriptor" }
+MMCS = { bits = { lsb = 27 }, access = "read-only", description = "Interrupt of counters" }
+PMTS = { bits = { lsb = 28 }, access = "read-only", description = "Interrupt of wake-up" }
+TSTS = { bits = { lsb = 29 }, access = "read-only", description = "Interrupt of timestamps" }
+
+[DMAOMR]
+description = "Operation mode"
+address_offset = 0x1018
+SR = { bits = { lsb = 1 }, description = "Start reception" }
+OSF = { bits = { lsb = 2 }, description = "Process the next frame before the status of the previous one" }
+RTC = { bits = { lsb = 3, width = 2 }, description = "Threshold of the receive FIFO", values = { BYTES64 = 0, BYTES32 = 1, BYTES96 = 2, BYTES128 = 3 } }
+FUGF = { bits = { lsb = 6 }, description = "Receive also good frames shorter than 64 bytes" }
+FEF = { bits = { lsb = 7 }, description = "Receive also frames with errors" }
+ST = { bits = { lsb = 13 }, description = "Start transmission" }
+TTC = { bits = { lsb = 14, width = 3 }, description = "Threshold of the transmit FIFO", values = { BYTES64 = 0, BYTES128 = 1, BYTES192 = 2, BYTES256 = 3, BYTES40 = 4, BYTES32 = 5, BYTES24 = 6, BYTES16 = 7 } }
+FTF = { bits = { lsb = 20 }, write_action = "oneToSet", description = "Flush the transmit FIFO, cleared by hardware" }
+TSF = { bits = { lsb = 21 }, description = "Transmit after the whole frame is in FIFO" }
+DFRF = { bits = { lsb = 24 }, description = "Don't flush received frames without a descriptor" }
+RSF = { bits = { lsb = 25 }, description = "Read the receive FIFO after the whole frame is there" }
+DTCEFD = { bits = { lsb = 26 }, description = "Don't drop frames with only an error of checksum" }
+
+[DMAIER]
+description = "Interrupts of DMA"
+address_offset = 0x101C
+TIE = { bits = { lsb = 0 }, description = "Interrupt by TS" }
+TPSIE = { bits = { lsb = 1 }, description = "Interrupt by TPSS" }
+TBUIE = { bits = { lsb = 2 }, description = "Interrupt by TBUS" }
+TJTIE = { bits = { lsb = 3 }, description = "Interrupt by TJTS" }
+ROIE = { bits = { lsb = 4 }, description = "Interrupt by ROS" }
+TUIE = { bits = { lsb = 5 }, description = "Interrupt by TUS" }
+RIE = { bits = { lsb = 6 }, description = "Interrupt by RS" }
+RBUIE = { bits = { lsb = 7 }, description = "Interrupt by RBUS" }
+RPSIE = { bits = { lsb = 8 }, description = "Interrupt by RPSS" }
+RWTIE = { bits = { lsb = 9 }, description = "Interrupt by RWTS" }
+ETIE = { bits = { lsb = 10 }, description = "Interrupt by ETS" }
+FBEIE = { bits = { lsb = 13 }, description = "Interrupt by FBES" }
+ERIE = { bits = { lsb = 14 }, description = "Interrupt by ERS" }
+AISE = { bits = { lsb = 15 }, description = "Interrupt by AIS" }
+NISE = { bits = { lsb = 16 }, description = "Interrupt by NIS" }
+
+[DMAMFBOCR]
+description = "Missed frames, cleared by reading"
+address_offset = 0x1020
+access = "read-only"
+read_action = "modify"
+MFC = { bits = { lsb = 0, width = 16 }, description = "Frames missed without a receive descriptor" }
+OMFC = { bits = { lsb = 16 }, description = "Overflow of MFC" }
+MFA = { bits = { lsb = 17, width = 11 }, description = "Frames missed by overflow of FIFO, and too short ones" }
+OFOC = { bits = { lsb = 28 }, description = "Overflow of MFA" }
+
+[DMARSWTR]
+description = "Delay of the receive interrupt"
+address_offset = 0x1024
+RSWTC = { bits = { lsb = 0, width = 8 }, description = "RS is set so many 256 HCLK after a frame which has it disabled in the descriptor" }
+
+[DMACHTDR]
+description = "Current transmit descriptor"
+address_offset = 0x1048
+access = "read-only"
+HTDAP = { bits = { lsb = 0, width = 32 }, description = "Address" }
+
+[DMACHRDR]
+description = "Current receive descriptor"
+address_offset = 0x104C
+access = "read-only"
+HRDAP = { bits = { lsb = 0, width = 32 }, description = "Address" }
+
+[DMACHTBAR]
+description = "Current transmit buffer"
+address_offset = 0x1050
+access = "read-only"
+HTBAP = { bits = { lsb = 0, width = 32 }, description = "Address" }
+
+[DMACHRBAR]
+description = "Current receive buffer"
+address_offset = 0x1054
+access = "read-only"
+HRBAP = { bits = { lsb = 0, width = 32 }, description = "Address" }

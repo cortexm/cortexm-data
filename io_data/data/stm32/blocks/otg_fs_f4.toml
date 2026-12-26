@@ -1,0 +1,267 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32F407 of STMicroelectronics
+# (Apache-2.0), changed: see otg_h7.
+#
+# The same core as otg_hs_f4, but only full speed, without DMA and ULPI: 8 channels
+# in host mode, 4 bidirectional endpoints in device mode, 1.25 KB of FIFO RAM.
+#
+# Names, bits and constants are verified in RM0090 Rev 23, reset values are
+# measured. Bits of the high speed version which the manual has reserved can be
+# often written (DOEPMSK 6 and 14, HCINTMSK 6), so our data don't have them.
+
+include = ["otg_hs_f4"]
+description = "USB on-the-go full speed, host and device"
+ref = "RM0090 34.16"
+
+HCSPLTx = false
+HCDMAx = false
+DTHRCTL = false
+DEACHINT = false
+DEACHINTMSK = false
+DIEPEACHMSK1 = false
+DOEPEACHMSK1 = false
+DIEPDMAx = false
+DOEPDMAx = false
+
+[variants]
+f4 = []
+
+[[original]]
+svd = ["STM32F407"]
+prefix = "FS_"
+missing = [
+    "GRXSTSP_*", "GCCFG.NOVBUSSENS", "HCTSIZ?.DOPNG", "DIEPMSK.NAKM",
+    "DOEPMSK.STSPHSRXM", "DOEPMSK.OUTPKTERRM", "DOEPMSK.BERRM",
+    "DOEPMSK.NAKMSK", "DIEPINT?.INEPNM", "DIEPINT?.PKTDRPSTS",
+    "DIEPINT?.NAK", "DOEPINT?.STSPHSRX", "DOEPINT?.OUTPKTERR",
+    "DOEPINT?.BERR", "DOEPINT?.NAK", "DFIFO?"]
+extra = ["GINTMSK.EPMISM", "GRXSTSR_HOST.FRMNUM", "HCINTMSK?.NYET", "DOEPINT?.B2BSTUP"]
+
+[original.access]
+"GUSBCFG.PHYSEL" = "write-only"
+"GINTMSK.PRTIM" = "read-only"
+"HPTXSTS" = "read-write"
+"DCTL.[CS]G?NAK" = "read-write"
+"DIEPCTL0.EP*" = "read-only"
+"PCGCCTL.PHYSUSP" = "read-write"
+
+[original.reset_value]
+"GOTGCTL" = 0x00000800
+"GUSBCFG" = 0x00000A00
+"GRSTCTL" = 0x20000000
+"HNPTXFSIZ" = 0x00000200
+"DIEPTXF0" = 0x00000200
+"CID" = 0x00001000
+"HPTXFSIZ" = 0x02000600
+"DIEPTXF[23]" = 0x02000400
+"DCFG" = 0x02200000
+"DIEPCTL0" = 0
+"DTXFSTS?" = 0
+"DOEPINT?" = 0x00000080
+
+[original.name]
+"HNPTXFSIZ" = "FS_GNPTXFSIZ_HOST"
+"DIEPTXF0" = "FS_GNPTXFSIZ_DEVICE"
+"HNPTXSTS" = "FS_GNPTXSTS"
+"GAHBCFG.GINTMSK" = "GINT"
+"GINTSTS.GONAKEFF" = "GOUTNAKEFF"
+"GINTSTS.IPXFR" = "IPXFR_INCOMPISOOUT"
+"GINTMSK.IPXFRM" = "IPXFRM_IISOOXFRM"
+"GRXSTSR_HOST.CHNUM" = "EPNUM"
+"DAINTMSK.OEPM" = "OEPINT"
+"DIEPCTL?.SODDFRM" = "SODDFRM_SD1PID"
+"DOEPCTL?.SD1PID_SODDFRM" = "SODDFRM"
+
+# the header is shared with OTG_HS and with other series, see otg_hs_f4
+[[original]]
+header = ["stm32f407xx"]
+missing = [
+    "DFIFO*", "GRXSTS*.FRMNUM", "DOEPCTL?.EONUM_DPID", "DOEPINT?.BERR"]
+extra = [
+    "HCSPLT*", "HCDMA*", "DTHRCTL", "DEACH*", "D*EP1MSK", "D?EPDMA*",
+    "DIEPTXF[3-9]", "DIEPTXF1[0-4]", "GAHBCFG.HBSTLEN", "GAHBCFG.DMAEN",
+    "GUSBCFG.PHYLPCS", "GUSBCFG.ULPI*", "GUSBCFG.TSDPS", "GUSBCFG.P?CI",
+    "GRSTCTL.DMAREQ", "GINTSTS.DATAFSUSP", "GINTMSK.EPMISM",
+    "GINTMSK.FSUSPM", "GCCFG.I2CPADEN", "HCINT*.AHBERR", "HCINT*.NYET",
+    "DCFG.XCVRDLY", "DCFG.ERRATIM", "DCFG.PERSCHIVL", "DIEPMSK.TXFURM",
+    "DOEPMSK.AHBERRM", "DOEPMSK.B2BSTUP", "DOEPMSK.BOIM", "DOEPMSK.NYETM",
+    "DIEPINT?.AHBERR", "DIEPINT?.TXFIFOUDRN", "DIEPINT?.BNA",
+    "DIEPINT?.BERR", "DOEPINT?.AHBERR", "DOEPINT?.B2BSTUP",
+    "DOEPINT?.NYET", "DOEPINT?.STPKTRX"]
+
+[original.name]
+"GAHBCFG.GINTMSK" = "GINT"
+"GINTSTS.GONAKEFF" = "BOUTNAKEFF"
+"GINTSTS.IPXFR" = "PXFR_INCOMPISOOUT"
+"GINTSTS.WKUPINT" = "WKUINT"
+"GINTMSK.IPXFRM" = "PXFRM_IISOOXFRM"
+"HPTXFSIZ.PTXFSIZ" = "PTXFD"
+"HCCHAR*.MCNT" = "MC"
+"HCTSIZ*.DOPNG" = "DOPING"
+"DOEPMSK.STSPHSRXM" = "OTEPSPRM"
+"DOEPMSK.OUTPKTERRM" = "OPEM"
+"DOEPMSK.NAKMSK" = "NAKM"
+"DIEPTSIZ?.MCNT" = "MULCNT"
+"DOEPCTL?.SD1PID_SODDFRM" = "SODDFRM"
+"DOEPINT?.STSPHSRX" = "OTEPSPR"
+"PCGCCTL.STPPCLK" = "STOPCLK"
+"PCGCCTL.GATEHCLK" = "GATECLK"
+
+[GAHBCFG]
+HBSTLEN = false
+DMAEN = false
+
+[GUSBCFG]
+reset_value = 0x00001440
+original = [{ ref = "RM0090 34.16.2", reset_value = 0x00000A40 }]
+TSDPS = false
+PHYLPC = false
+
+[GUSBCFG.PHYSEL]
+access = "read-only"
+description = "Internal PHY, always 1"
+values = { ULPI = false, INTERNAL = false }
+
+[GRSTCTL]
+DMAREQ = false
+
+[GINTSTS]
+DATAFSUSP = false
+
+[GINTMSK]
+FSUSPM = false
+
+[GRXSTSR_DEVICE]
+original = [{ ref = "RM0090 34.16.2", name = "GRXSTSR" }]
+
+[GRXSTSR_HOST]
+original = [{ ref = "RM0090 34.16.2", name = "GRXSTSR" }]
+
+[GRXSTSP_DEVICE]
+original = [{ ref = "RM0090 34.16.2", name = "GRXSTSP" }]
+
+[GRXSTSP_HOST]
+original = [{ ref = "RM0090 34.16.2", name = "GRXSTSP" }]
+
+[GRXFSIZ]
+reset_value = 0x00000200
+
+[HNPTXFSIZ]
+reset_value = 0x02000200
+original = []
+
+[DIEPTXF0]
+reset_value = 0x02000200
+original = []
+
+[HNPTXSTS]
+reset_value = 0x00080200
+original = []
+
+[GCCFG]
+I2CPADEN = false
+
+[CID]
+reset_value = 0x00001200
+
+# measured value is the one in device mode
+[HPTXFSIZ]
+reset_value = 0x02000400
+original = [{ measured = "DEV_ID 0x413, REV_ID 0x1001", reset_value = 0x02000000 }]
+PTXFSIZ = { original = [] }
+
+[DIEPTXFx]
+count = 3
+reset_value = [0x02000400, 0x02000600, 0x02000800]
+original = [{ ref = "RM0090 34.16.2", reset_value = 0x02000200 }]
+
+# Host mode, measured values are the ones in device mode, when they are undefined
+
+[HPTXSTS]
+original = [{ measured = "DEV_ID 0x413, REV_ID 0x1001", reset_value = 0x00080200 }]
+
+[HPRT.PSPD]
+values = { HIGH = false }
+
+[HCCHARx]
+count = 8
+MCNT = { original = [] }
+
+[HCINTx]
+count = 8
+AHBERR = false
+NYET = false
+
+[HCINTMSKx]
+count = 8
+AHBERRM = false
+NYET = false
+
+[HCTSIZx]
+count = 8
+DOPNG = { original = [{ ref = "RM0090 34.16.3", missing = true }] }
+
+# Device mode
+
+[DCFG]
+original = [{ ref = "RM0090 34.16.4", reset_value = 0x02200000 }]
+PERSCHIVL = false
+DSPD = { values = { HIGH = false, FULL_HS_PHY = false } }
+
+[DSTS]
+ENUMSPD = { values = { HIGH = false, FULL_HS_PHY = false } }
+
+[DIEPMSK]
+AHBERRM = false
+TXFURM = false
+
+[DOEPMSK]
+AHBERRM = false
+B2BSTUPM = false
+NYETMSK = false
+OUTPKTERRM = { original = [] }
+
+[DIEPCTL0]
+original = [{ ref = "RM0090 34.16.4", reset_value = 0 }]
+
+[DIEPCTLx]
+count = 3
+EONUM_DPID = { original = [{ ref = "RM0090 34.16.4", name = "EONUM" }] }
+SD0PID_SEVNFRM = { original = [{ ref = "RM0090 34.16.4", name = "SD0PID" }] }
+
+[DIEPINTx]
+count = 4
+AHBERR = false
+TXFIFOUDRN = false
+
+# MCNT is reserved in the description of the register, but RM0090 34.17 says to
+# write it, and it can be written (trial write, REV_ID 0x1001)
+[DIEPTSIZx]
+count = 3
+MCNT = { original = [{ ref = "RM0090 34.16.4", missing = true }] }
+
+[DTXFSTSx]
+count = 4
+reset_value = 0x00000200
+
+[DOEPCTLx]
+count = 3
+EONUM_DPID = { original = [{ ref = "RM0090 34.16.4", name = "EONUM" }] }
+SD0PID_SEVNFRM = { original = [{ ref = "RM0090 34.16.4", name = "SD0PID" }] }
+SD1PID_SODDFRM = { original = [{ ref = "RM0090 34.16.4", name = "SD1PID" }] }
+
+[DOEPINTx]
+count = 4
+original = [{ ref = "RM0090 34.16.4", reset_value = 0x00000080 }]
+AHBERR = false
+B2BSTUP = false
+NYET = false
+STSPHSRX = { bits = { lsb = 5 }, description = "Status phase of a control write received" }
+
+[DOEPTSIZx]
+count = 3
+RXDPID_STUPCNT = { original = [{ ref = "RM0090 34.16.4", name = "RXDPID" }] }
+
+[DFIFOx]
+count = 8

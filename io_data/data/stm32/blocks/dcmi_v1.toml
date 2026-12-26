@@ -1,26 +1,30 @@
 # SPDX-License-Identifier: Apache-2.0 AND MIT
 #
-# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
-# constants and descriptions are ours.
+# Derived from SVD files STM32H743 and STM32F407 of STMicroelectronics
+# (Apache-2.0), changed: constants and descriptions are ours.
 #
-# F2, F4, F7, L4, H5 and U5 have a similar one, it is not verified in manuals
-# yet.
+# Features:
+#   subsampling: capture of only some bytes and lines
 #
-# Names, bits and constants are verified in RM0433 Rev 9.
+# F2, F7, L4, H5 and U5 have a similar one, it is not verified in manuals yet.
+#
+# Names, bits and constants are verified in RM0433 Rev 9 and RM0090 Rev 23.
 
 description = "Digital camera interface"
-features = []
-ref = "RM0433 31.5"
+features = ["subsampling"]
+ref = "RM0433 31.5, RM0090 15.8"
 
-# CRE can be written (trial write, REV_ID 0x1003), but the manual has bit 12
-# reserved. FCRC and EDM are in the header only without _Pos and _Msk.
+# CRE can be written (trial write, H743 with REV_ID 0x1003 and F407 with REV_ID
+# 0x1001), but the manual has bit 12 reserved. FCRC and EDM are in the header only
+# without _Pos and _Msk.
 [[original]]
-header = ["stm32h743xx"]
+header = ["stm32h743xx", "stm32f407xx"]
 missing = ["CR.FCRC", "CR.EDM"]
 extra = ["CR.CRE"]
 
 [variants]
-h743 = []
+f407 = []
+h743 = ["subsampling"]
 
 [CR]
 description = "Control"
@@ -36,10 +40,10 @@ VSPOL = { bits = { lsb = 7 }, description = "Level of VSYNC when data are not va
 FCRC = { bits = { lsb = 8, width = 2 }, description = "Captured frames, only in continuous mode", values = { ALL = 0, HALF = 1, QUARTER = 2 } }
 EDM = { bits = { lsb = 10, width = 2 }, description = "Width of data", values = { BIT8 = 0, BIT10 = 1, BIT12 = 2, BIT14 = 3 } }
 ENABLE = { bits = { lsb = 14 }, description = "Enable" }
-BSM = { bits = { lsb = 16, width = 2 }, description = "Captured bytes, only with 8 bit data", values = { ALL = 0, HALF = 1, QUARTER = 2, TWO_OF_FOUR = 3 } }
-OEBS = { bits = { lsb = 18 }, description = "Which data are captured with BSM", values = { FIRST = 0, SECOND = 1 } }
-LSM = { bits = { lsb = 19 }, description = "Captured lines", values = { ALL = 0, HALF = 1 } }
-OELS = { bits = { lsb = 20 }, description = "Which line is captured with LSM", values = { FIRST = 0, SECOND = 1 } }
+BSM = { bits = { lsb = 16, width = 2 }, feature = "subsampling", description = "Captured bytes, only with 8 bit data", values = { ALL = 0, HALF = 1, QUARTER = 2, TWO_OF_FOUR = 3 } }
+OEBS = { bits = { lsb = 18 }, feature = "subsampling", description = "Which data are captured with BSM", values = { FIRST = 0, SECOND = 1 } }
+LSM = { bits = { lsb = 19 }, feature = "subsampling", description = "Captured lines", values = { ALL = 0, HALF = 1 } }
+OELS = { bits = { lsb = 20 }, feature = "subsampling", description = "Which line is captured with LSM", values = { FIRST = 0, SECOND = 1 } }
 
 [SR]
 description = "Status"

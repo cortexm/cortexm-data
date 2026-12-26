@@ -9,15 +9,15 @@
 # RM0351 has CED, but only STM32L49x and L4Ax have it, in STM32L476 it can't be
 # written (trial write, REV_ID 0x1007) and its CMSIS header doesn't have it.
 #
-# Names and bits are verified in RM0433 Rev 9 and RM0351 Rev 11.
+# Names and bits are verified in RM0433 Rev 9, RM0351 Rev 11 and RM0090 Rev 23.
 
 description = "Random number generator"
 features = ["ced"]
-ref = "RM0433 34.7, RM0351 27.7"
+ref = "RM0433 34.7, RM0351 27.7, RM0090 24.4"
 
 [variants]
 h7 = ["ced"]
-l4 = []
+f4_l4 = []
 
 [CR]
 description = "Control"

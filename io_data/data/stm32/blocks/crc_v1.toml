@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32F407 of STMicroelectronics
+# (Apache-2.0), changed: see crc_v3.
+#
+# The first generation (F1, F2, F4, L1): polynomial 0x04C11DB7 is fixed, DR can be
+# accessed only by 32 bits and IDR has 8 bits.
+#
+# Names and bits are verified in RM0090 Rev 23.
+
+include = ["crc_v3"]
+ref = "RM0090 4.4"
+original = [{ svd = ["STM32F407"], name = { "CR.RESET" = "CR" } }]
+INIT = false
+POL = false
+
+[variants]
+f4 = []
+
+[DR]
+description = "Data, writing adds to CRC and reading gives the result"
+
+[IDR.IDR]
+bits = { width = 8 }
+
+[CR]
+access = "write-only"
+POLYSIZE = false
+REV_IN = false
+REV_OUT = false

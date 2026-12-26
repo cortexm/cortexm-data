@@ -1,25 +1,42 @@
 # SPDX-License-Identifier: Apache-2.0 AND MIT
 #
-# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
-# streams as arrays, names and access fixed, constants and descriptions are
-# ours.
+# Derived from SVD files STM32H743 and STM32F407 of STMicroelectronics
+# (Apache-2.0), changed: streams as arrays, names and access fixed, constants and
+# descriptions are ours.
 #
 # DMA with 8 streams and FIFO (F2, F4, F7, H7). DMA with channels, which has
 # the same name in other series, is another block (BDMA of H7 is similar).
 #
 # Features:
 #   trbuff: bufferable transfers. MCUs with it have DMAMUX instead of CHSEL.
+#   chsel: selection of request, 3 bits. Some F4 and F7 have 4 bits, it will be
+#     another block.
 #
-# Only what STM32H743 has. F2, F4 and F7 have CHSEL, its width is 3 or 4 bits.
+# Only what STM32H743 and STM32F407 have. In F407 bit 20 (TRBUFF) can't be written
+# (trial write, REV_ID 0x1001), its SVD and header have there ACK.
 #
-# Names, bits and constants are verified in RM0433 Rev 9.
+# Names, bits and constants are verified in RM0433 Rev 9 and RM0090 Rev 23.
 
 description = "Direct memory access with streams"
-features = ["trbuff"]
-ref = "RM0433 15.5"
-original = [{ header = ["stm32h743xx"], name = { "S?PAR.PAR" = "PA" } }]
+features = ["trbuff", "chsel"]
+ref = "RM0433 15.5, RM0090 10.5"
+
+[[original]]
+header = ["stm32h743xx", "stm32f407xx"]
+name = { "S?PAR.PAR" = "PA" }
+
+[[original]]
+header = ["stm32f407xx"]
+extra = ["S?CR.ACK"]
+
+[[original]]
+svd = ["STM32F407"]
+extra = ["S[1-7]CR.ACK"]
+access = { "?IFCR" = "read-write" }
+name = { "S?PAR.PAR" = "PA" }
 
 [variants]
+f4 = ["chsel"]
 h7 = ["trbuff"]
 
 [LISR]
@@ -96,6 +113,11 @@ feature = "trbuff"
 original = [
     { svd = ["STM32H743"], name = "ACK" },
     { svd = ["STM32H743"], missing = true }]
+
+[SxCR.CHSEL]
+description = "Channel, it selects the request of a peripheral"
+bits = { lsb = 25, width = 3 }
+feature = "chsel"
 
 [SxNDTR]
 description = "Number of data"

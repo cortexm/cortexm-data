@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743, STM32L476 and STM32F407 of STMicroelectronics
+# (Apache-2.0), changed: see dac_h7.
+#
+# The first generation (F2, F4, ...): as dac_l4, but with BOFF instead of modes,
+# without calibration and sample and hold mode. Some MCUs have only channel 1.
+#
+# Names, bits and constants are verified in RM0090 Rev 23.
+
+include = ["dac_l4"]
+ref = "RM0090 14.5"
+original = []
+# another name
+SWTRGR = false
+CCR = false
+MCR = false
+SHSR1 = false
+SHSR2 = false
+SHHR = false
+SHRR = false
+
+[variants]
+f4 = []
+
+[CR]
+CEN = false
+BOFF = { bits = { lsb = 1, count = 2, step = 16, first = 1 }, description = "Output without buffer" }
+TSEL = { description = "Source of trigger, 7 is SWTRIGR" }
+
+[SWTRIGR]
+description = "Software trigger"
+address_offset = 0x04
+access = "write-only"
+SWTRIG = { bits = { lsb = 0, count = 2, first = 1 }, description = "Trigger, cleared by hardware" }
+
+[SR]
+CAL_FLAG = false
+BWST = false

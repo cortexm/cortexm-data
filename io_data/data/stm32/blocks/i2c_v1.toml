@@ -1,0 +1,119 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F407 of STMicroelectronics (Apache-2.0), changed:
+# constants and descriptions are ours.
+#
+# The first generation of I2C, with CCR and TRISE (F1, F2, F4, L1). Newer series
+# have i2c_v2. F42x and F43x have also filters (FLTR), in STM32F407 it can't be
+# written (trial write, REV_ID 0x1001).
+#
+# Names, bits and constants are verified in RM0090 Rev 23.
+
+description = "Inter-integrated circuit"
+features = []
+ref = "RM0090 27.6"
+
+# each bit of the address has its own macro
+[[original]]
+header = ["stm32f407xx"]
+missing = ["OAR1.ADD10"]
+extra = ["OAR1.ADD[1-689]"]
+bits = { "OAR1.ADD7" = { lsb = 7, width = 1 } }
+name = { "CCR.F_S" = "FS" }
+
+[variants]
+f407 = []
+
+# STOP, START and PEC can't be written again before hardware clears them
+[CR1]
+description = "Control register 1"
+address_offset = 0x00
+PE = { bits = { lsb = 0 }, description = "Enable" }
+SMBUS = { bits = { lsb = 1 }, description = "SMBus mode" }
+SMBTYPE = { bits = { lsb = 3 }, description = "Type of SMBus", values = { DEVICE = 0, HOST = 1 } }
+ENARP = { bits = { lsb = 4 }, description = "Address resolution protocol" }
+ENPEC = { bits = { lsb = 5 }, description = "Compute PEC" }
+ENGC = { bits = { lsb = 6 }, description = "Acknowledge general call" }
+NOSTRETCH = { bits = { lsb = 7 }, description = "Slave doesn't stretch the clock" }
+START = { bits = { lsb = 8 }, description = "Generate start, cleared by hardware" }
+STOP = { bits = { lsb = 9 }, description = "Generate stop, cleared by hardware. Slave releases the bus" }
+ACK = { bits = { lsb = 10 }, description = "Acknowledge received bytes and address" }
+POS = { bits = { lsb = 11 }, description = "Which byte is controlled by ACK and PEC", values = { CURRENT = 0, NEXT = 1 } }
+PEC = { bits = { lsb = 12 }, description = "Transfer PEC, cleared by hardware" }
+ALERT = { bits = { lsb = 13 }, description = "Drive SMBA pin low" }
+SWRST = { bits = { lsb = 15 }, description = "The peripheral is in reset" }
+
+[CR2]
+description = "Control register 2"
+address_offset = 0x04
+FREQ = { bits = { lsb = 0, width = 6 }, description = "Frequency of APB clock in MHz, 2 to 50" }
+ITERREN = { bits = { lsb = 8 }, description = "Interrupt by errors, bits 15:8 of SR1" }
+ITEVTEN = { bits = { lsb = 9 }, description = "Interrupt by events, SB, ADDR, ADD10, STOPF and BTF" }
+ITBUFEN = { bits = { lsb = 10 }, description = "Interrupt also by TXE and RXNE" }
+DMAEN = { bits = { lsb = 11 }, description = "DMA requests by TXE and RXNE" }
+LAST = { bits = { lsb = 12 }, description = "The end of DMA is the last byte, it isn't acknowledged" }
+
+[OAR1]
+description = "Own address 1. Software should keep bit 14 at 1"
+address_offset = 0x08
+ADD0 = { bits = { lsb = 0 }, description = "Bit 0 of address, only with 10 bits" }
+ADD7 = { bits = { lsb = 1, width = 7 }, description = "Bits 7:1 of address" }
+ADD10 = { bits = { lsb = 8, width = 2 }, description = "Bits 9:8 of address, only with 10 bits" }
+ADDMODE = { bits = { lsb = 15 }, description = "Length of address", values = { BIT7 = 0, BIT10 = 1 } }
+
+[OAR2]
+description = "Own address 2"
+address_offset = 0x0C
+ENDUAL = { bits = { lsb = 0 }, description = "Enable the second address" }
+ADD2 = { bits = { lsb = 1, width = 7 }, description = "Bits 7:1 of address" }
+
+[DR]
+description = "Received data when it is read, data to transmit when it is written"
+address_offset = 0x10
+read_action = "modify"
+DR = { bits = { lsb = 0, width = 8 } }
+
+[SR1]
+description = "Status 1"
+address_offset = 0x14
+SB = { bits = { lsb = 0 }, access = "read-only", description = "Start was sent, cleared by reading SR1 and writing DR" }
+ADDR = { bits = { lsb = 1 }, access = "read-only", description = "Address was sent or matched, cleared by reading SR1 and SR2" }
+BTF = { bits = { lsb = 2 }, access = "read-only", description = "Byte was transferred and DR wasn't accessed" }
+ADD10 = { bits = { lsb = 3 }, access = "read-only", description = "The first byte of 10 bit address was sent" }
+STOPF = { bits = { lsb = 4 }, access = "read-only", description = "Slave detected stop, cleared by reading SR1 and writing CR1" }
+RXNE = { bits = { lsb = 6 }, access = "read-only", description = "Received data are in DR" }
+TXE = { bits = { lsb = 7 }, access = "read-only", description = "DR can be written" }
+BERR = { bits = { lsb = 8 }, write_action = "zeroToClear", description = "Start or stop at a wrong place" }
+ARLO = { bits = { lsb = 9 }, write_action = "zeroToClear", description = "Arbitration was lost" }
+AF = { bits = { lsb = 10 }, write_action = "zeroToClear", description = "No acknowledge" }
+OVR = { bits = { lsb = 11 }, write_action = "zeroToClear", description = "Overrun or underrun of slave with NOSTRETCH" }
+PECERR = { bits = { lsb = 12 }, write_action = "zeroToClear", description = "Wrong received PEC" }
+TIMEOUT = { bits = { lsb = 14 }, write_action = "zeroToClear", description = "Timeout of SMBus" }
+SMBALERT = { bits = { lsb = 15 }, write_action = "zeroToClear", description = "SMBus alert" }
+
+[SR2]
+description = "Status 2, reading it after SR1 clears SR1.ADDR"
+address_offset = 0x18
+access = "read-only"
+read_action = "modifyExternal"
+MSL = { bits = { lsb = 0 }, description = "Mode", values = { SLAVE = 0, MASTER = 1 } }
+BUSY = { bits = { lsb = 1 }, description = "Communication on the bus" }
+TRA = { bits = { lsb = 2 }, description = "Direction", values = { RECEIVER = 0, TRANSMITTER = 1 } }
+GENCALL = { bits = { lsb = 4 }, description = "General call was received" }
+SMBDEFAULT = { bits = { lsb = 5 }, description = "Default address of SMBus device was received" }
+SMBHOST = { bits = { lsb = 6 }, description = "Address of SMBus host was received" }
+DUALF = { bits = { lsb = 7 }, description = "Matched address", values = { OAR1 = 0, OAR2 = 1 } }
+PEC = { bits = { lsb = 8, width = 8 }, description = "Computed PEC" }
+
+[CCR]
+description = "Clock of master, only when PE is 0"
+address_offset = 0x1C
+CCR = { bits = { lsb = 0, width = 12 }, description = "Divider of clock, at least 4, or 1 in fast mode with DUTY" }
+DUTY = { bits = { lsb = 14 }, description = "Ratio of low and high in fast mode", values = { RATIO_2 = 0, RATIO_16_9 = 1 } }
+F_S = { bits = { lsb = 15 }, description = "Mode", values = { STANDARD = 0, FAST = 1 }, original = [{ ref = "RM0090 27.6.8", name = "F/S" }] }
+
+[TRISE]
+description = "Maximum rise time, only when PE is 0"
+address_offset = 0x20
+reset_value = 0x00000002
+TRISE = { bits = { lsb = 0, width = 6 }, description = "In periods of APB clock + 1" }

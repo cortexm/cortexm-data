@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F407 of STMicroelectronics (Apache-2.0), changed:
+# missing VOS added, access and reset value fixed, constants and descriptions are
+# ours.
+#
+# PWR of STM32F405, F407, F415 and F417. F42x and F43x have 2 bits of VOS and
+# also over-drive and under-drive modes, it will be another block.
+#
+# Names, bits and constants are verified in RM0090 Rev 23.
+
+description = "Power control"
+features = []
+ref = "RM0090 5.4"
+
+[variants]
+f407 = []
+
+[CR]
+description = "Control"
+address_offset = 0x00
+reset_value = 0x00004000
+# bit 15 is reserved in the manual, but it is 1 and it can be written
+original = [
+    { svd = ["STM32F407"], reset_value = 0 },
+    { measured = "DEV_ID 0x413, REV_ID 0x1001", reset_value = 0x0000C000 },
+]
+LPDS = { bits = { lsb = 0 }, description = "Low-power regulator in Stop mode" }
+PDDS = { bits = { lsb = 1 }, description = "Mode after WFI or WFE with SLEEPDEEP", values = { STOP = 0, STANDBY = 1 } }
+CWUF = { bits = { lsb = 2 }, access = "write-only", write_action = "oneToClear", description = "Clear CSR.WUF", original = [{ svd = ["STM32F407"], access = "read-write" }] }
+CSBF = { bits = { lsb = 3 }, access = "write-only", write_action = "oneToClear", description = "Clear CSR.SBF", original = [{ svd = ["STM32F407"], access = "read-write" }] }
+PVDE = { bits = { lsb = 4 }, description = "Monitoring of VDD (PVD)" }
+PLS = { bits = { lsb = 5, width = 3 }, description = "Level of PVD", values = { MV2000 = 0, MV2100 = 1, MV2300 = 2, MV2500 = 3, MV2600 = 4, MV2700 = 5, MV2800 = 6, MV2900 = 7 } }
+DBP = { bits = { lsb = 8 }, description = "Registers of backup domain can be written" }
+FPDS = { bits = { lsb = 9 }, description = "Flash is powered down in Stop mode" }
+VOS = { bits = { lsb = 14 }, description = "Voltage of core", values = { SCALE2 = { value = 0, description = "At most 144 MHz" }, SCALE1 = { value = 1, description = "At most 168 MHz" } }, original = [{ svd = ["STM32F407"], missing = true }] }
+
+[CSR]
+description = "Status and wake up"
+address_offset = 0x04
+# VOSRDY and BRR are set after some time, SBF and WUF aren't changed by leaving
+# Standby mode
+reset_mask = 0xFFFFBFF4
+WUF = { bits = { lsb = 0 }, access = "read-only", description = "Wake up by pin WKUP or RTC" }
+SBF = { bits = { lsb = 1 }, access = "read-only", description = "MCU was in Standby mode" }
+PVDO = { bits = { lsb = 2 }, access = "read-only", description = "VDD is below the level of PVD" }
+BRR = { bits = { lsb = 3 }, access = "read-only", description = "Backup regulator is ready" }
+EWUP = { bits = { lsb = 8 }, description = "Pin WKUP wakes up from Standby mode" }
+BRE = { bits = { lsb = 9 }, description = "Backup regulator keeps the backup SRAM in Standby and VBAT modes" }
+VOSRDY = { bits = { lsb = 14 }, access = "read-only", description = "Selected voltage is ready", original = [{ svd = ["STM32F407"], access = "read-write" }] }

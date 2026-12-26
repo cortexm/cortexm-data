@@ -1,0 +1,92 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F407 of STMicroelectronics (Apache-2.0), changed:
+# names, access and reset values fixed, constants and descriptions are ours.
+#
+# Flash of STM32F405, F407, F415 and F417: one bank with sectors of 16, 64 and
+# 128 KB. F42x and F43x have two banks, 4 bits of LATENCY and OPTCR1, it will be
+# another block.
+#
+# Names, bits and constants are verified in RM0090 Rev 23.
+
+description = "Embedded flash memory"
+features = []
+ref = "RM0090 3.9"
+
+[[original]]
+svd = ["STM32F407"]
+access = { "ACR.ICRST" = "write-only" }
+name = { "KEYR.FKEYR" = "KEY", "OPTKEYR.OPTKEYR" = "OPTKEY" }
+reset_value = { OPTCR = 0x00000014 }
+
+# OPTCR1 is in F42x and F43x. BYTEx_ADDRESS are addresses, not bits of ACR.
+[[original]]
+header = ["stm32f407xx"]
+extra = ["OPTCR1", "ACR.BYTE?_ADDRESS*"]
+name = { "KEYR.FKEYR" = "KEY", "OPTKEYR.OPTKEYR" = "OPTKEY" }
+
+[variants]
+f407 = []
+
+[ACR]
+description = "Access control"
+address_offset = 0x00
+LATENCY = { bits = { lsb = 0, width = 3 }, description = "Number of wait states, 0 to 7" }
+PRFTEN = { bits = { lsb = 8 }, description = "Prefetch" }
+ICEN = { bits = { lsb = 9 }, description = "Instruction cache" }
+DCEN = { bits = { lsb = 10 }, description = "Data cache" }
+ICRST = { bits = { lsb = 11 }, description = "Clear instruction cache, only when it is disabled" }
+DCRST = { bits = { lsb = 12 }, description = "Clear data cache, only when it is disabled" }
+
+[KEYR]
+description = "Unlock CR, by 0x45670123 and 0xCDEF89AB. After a wrong one it is locked until reset"
+address_offset = 0x04
+access = "write-only"
+FKEYR = { bits = { lsb = 0, width = 32 } }
+
+[OPTKEYR]
+description = "Unlock OPTCR, by 0x08192A3B and 0x4C5D6E7F"
+address_offset = 0x08
+access = "write-only"
+OPTKEYR = { bits = { lsb = 0, width = 32 } }
+
+[SR]
+description = "Status"
+address_offset = 0x0C
+write_action = "oneToClear"
+EOP = { bits = { lsb = 0 }, description = "Operation finished, only with EOPIE" }
+OPERR = { bits = { lsb = 1 }, description = "Operation failed, only with ERRIE" }
+WRPERR = { bits = { lsb = 4 }, description = "Protected from writing" }
+PGAERR = { bits = { lsb = 5 }, description = "Programmed data cross a row of 128 bits" }
+PGPERR = { bits = { lsb = 6 }, description = "Size of programmed data is not PSIZE" }
+PGSERR = { bits = { lsb = 7 }, description = "Programming without the right configuration of CR" }
+BSY = { bits = { lsb = 16 }, access = "read-only", description = "Operation is running" }
+
+[CR]
+description = "Control, locked"
+address_offset = 0x10
+reset_value = 0x80000000
+PG = { bits = { lsb = 0 }, description = "Programming" }
+SER = { bits = { lsb = 1 }, description = "Erase of sector" }
+MER = { bits = { lsb = 2 }, description = "Erase of all sectors" }
+SNB = { bits = { lsb = 3, width = 4 }, description = "Number of erased sector, 0 to 11" }
+PSIZE = { bits = { lsb = 8, width = 2 }, description = "Size of programmed data, limited by VDD", values = { BITS8 = 0, BITS16 = 1, BITS32 = 2, BITS64 = { value = 3, description = "Needs external VPP" } } }
+STRT = { bits = { lsb = 16 }, write_action = "oneToSet", description = "Start erase, cleared by hardware" }
+EOPIE = { bits = { lsb = 24 }, description = "Interrupt by EOP" }
+ERRIE = { bits = { lsb = 25 }, description = "Interrupt by OPERR" }
+LOCK = { bits = { lsb = 31 }, write_action = "oneToSet", description = "CR is locked, unlocked by KEYR" }
+
+# Loaded from the option area of flash after reset, reset value is the one of
+# options from factory.
+[OPTCR]
+description = "Options, locked"
+address_offset = 0x14
+reset_value = 0x0FFFAAED
+OPTLOCK = { bits = { lsb = 0 }, write_action = "oneToSet", description = "OPTCR is locked, unlocked by OPTKEYR" }
+OPTSTRT = { bits = { lsb = 1 }, write_action = "oneToSet", description = "Start programming of options, cleared by hardware" }
+BOR_LEV = { bits = { lsb = 2, width = 2 }, description = "Level of brownout reset", values = { LEVEL3 = { value = 0, description = "The highest" }, LEVEL2 = 1, LEVEL1 = 2, OFF = 3 } }
+WDG_SW = { bits = { lsb = 5 }, description = "IWDG is started by", values = { HARDWARE = 0, SOFTWARE = 1 } }
+NRST_STOP = { bits = { lsb = 6 }, description = "Entering Stop mode", values = { RESET = 0, NO_RESET = 1 } }
+NRST_STDBY = { bits = { lsb = 7 }, description = "Entering Standby mode", values = { RESET = 0, NO_RESET = 1 } }
+RDP = { bits = { lsb = 8, width = 8 }, description = "Read protection, others are level 1", values = { LEVEL0 = { value = 0xAA, description = "None" }, LEVEL2 = { value = 0xCC, description = "Permanent, without debug" } } }
+NWRP = { bits = { lsb = 16, width = 12 }, description = "Sectors which can be written, 0 is protected" }

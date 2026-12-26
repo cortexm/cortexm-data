@@ -1,0 +1,400 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32F407 of STMicroelectronics
+# (Apache-2.0), changed: see otg_h7.
+#
+# USB OTG high speed of F405, F407, F415 and F417 (F2, F42x and others are not
+# verified yet): older core than otg_h7, without LPM, battery charging, ADP and
+# DMA with descriptors. It has 12 channels in host mode, 6 bidirectional endpoints
+# in device mode and 4 KB of FIFO RAM.
+#
+# Names, bits and constants are verified in RM0090 Rev 23. Reset values are
+# measured, the ones of FIFO sizes in the manual don't agree with each other.
+# Registers of host mode are not measured, GUSBCFG.FHMOD alone doesn't change the
+# mode (tried with 48 MHz clock from PLL).
+#
+# Bits which the manual has, but they can't be written (trial write, REV_ID 0x1001)
+# have `measured`.
+
+include = ["otg_h7"]
+description = "USB on-the-go high speed, host and device"
+features = ["ulpi"]
+ref = "RM0090 35.12"
+
+GLPMCFG = false
+GDFIFOCFG = false
+HFLBADDR = false
+HCTSIZSGx = false
+HCDMASGx = false
+HCDMABx = false
+
+[variants]
+f4 = ["ulpi"]
+
+# SVD has some of channels 12 to 15 and endpoints 6 and 7, which don't exist
+[[original]]
+svd = ["STM32F407"]
+prefix = "OTG_HS_"
+missing = [
+    "GRXSTS?_DEVICE.FRMNUM", "HCINT*.AHBERR", "HCINT*.NYET", "HCTSIZ*.DOPNG",
+    "DIEPMSK.AHBERRM", "DIEPMSK.NAKM", "DOEPMSK.AHBERRM",
+    "DOEPMSK.STSPHSRXM", "DOEPMSK.BERRM", "DOEPMSK.NAKMSK",
+    "DOEPMSK.NYETMSK", "DIEPEACHMSK1.AHBERRM", "DOEPEACHMSK1.AHBERRM",
+    "DIEPINT?.AHBERR", "DIEPINT?.INEPNM", "DIEPDMA5", "DOEPCTL[45]",
+    "DOEPINT?.AHBERR", "DOEPINT?.OUTPKTERR", "DOEPINT?.BERR",
+    "DOEPINT?.NAK", "DOEPTSIZ5", "DOEPDMA?", "DFIFO*"]
+extra = [
+    "OTG_HS_HC*1[2-5]", "OTG_HS_D?EP*[67]", "GINTMSK.EPMISM",
+    "HFIR.RLDCTRL", "DIEPMSK.BIM", "DOEPMSK.BOIM", "DOEPEACHMSK1.INEPNMM",
+    "DIEPCTL0.EONUM_DPID", "DIEPCTL0.SD0PID_SEVNFRM", "DIEPCTL0.SODDFRM",
+    "DIEPINT?.BNA", "DIEPINT?.BERR"]
+address_offset = { DIEPTXF3 = 0x11C, DIEPTXF4 = 0x120, DIEPTXF5 = 0x124 }
+width = { "DIEPCTL0.MPSIZ" = 11 }
+
+[original.access]
+"GUSBCFG.PHYSEL" = "write-only"
+"GINTMSK.PRTIM" = "read-only"
+"HPTXSTS" = "read-write"
+"DEACHINT" = "read-write"
+"DIEPCTL0.USBAEP" = "read-write"
+"DIEPCTL0.EPTYP" = "read-write"
+"PCGCCTL.PHYSUSP" = "read-write"
+
+# the ones of DIEPINTx and DOEPINTx are of endpoints 1 to 5 and 0
+[original.reset_value]
+"GOTGCTL" = 0x00000800
+"GUSBCFG" = 0x00000A00
+"GRSTCTL" = 0x20000000
+"GRXFSIZ" = 0x00000200
+"HNPTXFSIZ" = 0x00000200
+"DIEPTXF0" = 0x00000200
+"HNPTXSTS" = 0x00080200
+"CID" = 0x00001200
+"HPTXFSIZ" = 0x02000600
+"DIEPTXF[1-5]" = 0x02000400
+"DCFG" = 0x02200000
+"DTHRCTL" = 0
+"DIEPCTL0" = 0
+"DIEPINT[1-5]" = 0
+"DTXFSTS?" = 0
+"DOEPINT0" = 0x00000080
+
+[original.name]
+"GAHBCFG.GINTMSK" = "GINT"
+"GUSBCFG.PHYLPC" = "PHYLPCS"
+"GINTSTS.GONAKEFF" = "BOUTNAKEFF"
+"GINTSTS.IPXFR" = "PXFR_INCOMPISOOUT"
+"GINTSTS.WKUPINT" = "WKUINT"
+"GINTMSK.IPXFRM" = "PXFRM_IISOOXFRM"
+"GRXSTS?_DEVICE" = "OTG_HS_GRXSTS*_PERIPHERAL"
+"HNPTXFSIZ" = "OTG_HS_GNPTXFSIZ_HOST"
+"DIEPTXF0" = "OTG_HS_TX0FSIZ_PERIPHERAL"
+"HNPTXSTS" = "OTG_HS_GNPTXSTS"
+"HPTXFSIZ.PTXFSIZ" = "PTXFD"
+"DOEPMSK.B2BSTUPM" = "B2BSTUP"
+"DOEPMSK.OUTPKTERRM" = "OPEM"
+"DIEPEACHMSK1.BNAM" = "BIM"
+"DOEPEACHMSK1.STUPM" = "TOM"
+"DOEPEACHMSK1.OTEPDM" = "ITTXFEMSK"
+"DOEPEACHMSK1.B2BSTUPM" = "INEPNEM"
+"DOEPEACHMSK1.OUTPKTERRM" = "TXFURM"
+"DOEPEACHMSK1.BNAM" = "BIM"
+"DOEPEACHMSK1.N*MSK" = "N*M"
+"DIEPDMA[0-4]" = [
+    "OTG_HS_DIEPDMA1", "OTG_HS_DIEPDMA2", "OTG_HS_DIEPDMA3",
+    "OTG_HS_DIEPDMA4", "OTG_HS_DIEPDMA5"]
+"DOEPCTL[1-3].SD1PID_SODDFRM" = "SODDFRM"
+"PCGCCTL" = "OTG_HS_PCGCR"
+
+# The header is shared with other series and with OTG_FS: more FIFOs of IN
+# endpoints, bits of newer cores. HAL accesses FIFOs only by their address.
+[[original]]
+header = ["stm32f407xx"]
+missing = [
+    "DFIFO*", "GRXSTS*.FRMNUM", "DIEPMSK.AHBERRM", "D?EPEACHMSK1.AHBERRM",
+    "DOEPCTL?.EONUM_DPID", "DOEPINT?.BERR"]
+extra = [
+    "DIEPTXF[5-9]", "DIEPTXF1[0-4]", "GINTMSK.EPMISM", "DCFG.XCVRDLY",
+    "DCFG.ERRATIM", "DOEPMSK.BOIM", "DOEPEACHMSK1.INEPNMM", "DIEPINT?.BNA",
+    "DIEPINT?.BERR", "DOEPINT?.STPKTRX", "DOEPINT?.OTEPSPR"]
+
+[original.name]
+"DEACHINTMSK" = "DEACHMSK"
+"DIEPEACHMSK1" = "DINEP1MSK"
+"DOEPEACHMSK1" = "DOUTEP1MSK"
+"GAHBCFG.GINTMSK" = "GINT"
+"GUSBCFG.PHYLPC" = "PHYLPCS"
+"GINTSTS.GONAKEFF" = "BOUTNAKEFF"
+"GINTSTS.IPXFR" = "PXFR_INCOMPISOOUT"
+"GINTSTS.WKUPINT" = "WKUINT"
+"GINTMSK.IPXFRM" = "PXFRM_IISOOXFRM"
+"HPTXFSIZ.PTXFSIZ" = "PTXFD"
+"HCCHAR*.MCNT" = "MC"
+"HCINTMSK*.AHBERRM" = "AHBERR"
+"HCTSIZ*.DOPNG" = "DOPING"
+"DOEPMSK.STSPHSRXM" = "OTEPSPRM"
+"DOEPMSK.B2BSTUPM" = "B2BSTUP"
+"DOEPMSK.OUTPKTERRM" = "OPEM"
+"DOEP*MSK*.N*MSK" = "N*M"
+"D?EPEACHMSK1.BNAM" = "BIM"
+"DOEPEACHMSK1.STUPM" = "TOM"
+"DOEPEACHMSK1.OTEPDM" = "ITTXFEMSK"
+"DOEPEACHMSK1.B2BSTUPM" = "INEPNEM"
+"DOEPEACHMSK1.OUTPKTERRM" = "TXFURM"
+"DIEPTSIZ?.MCNT" = "MULCNT"
+"DOEPCTL?.SD1PID_SODDFRM" = "SODDFRM"
+"PCGCCTL.STPPCLK" = "STOPCLK"
+"PCGCCTL.GATEHCLK" = "GATECLK"
+
+[GOTGCTL]
+VBVALOEN = false
+VBVALOVAL = false
+AVALOEN = false
+AVALOVAL = false
+BVALOEN = false
+BVALOVAL = false
+EHEN = false
+OTGVER = false
+CURMOD = false
+
+[GOTGINT]
+MULTVALCHG = false
+
+[GUSBCFG]
+original = [{ ref = "RM0090 35.12.2", reset_value = 0x00001440 }]
+PHYLPC = { original = [{ ref = "RM0090 35.12.2", name = "PHYLPCS" }] }
+CTXPKT = { bits = { lsb = 31 }, description = "Corrupt transmitted packets, only for debugging" }
+
+[GRSTCTL]
+PSRST = false
+HSRST = { bits = { lsb = 1 }, write_action = "oneToSet", description = "Reset of the logic in HCLK domain, cleared by hardware" }
+
+[GINTSTS]
+RSTDET = false
+LPMINT = false
+
+[GINTMSK]
+RSTDETM = false
+LPMINTM = false
+
+[GRXSTSR_DEVICE]
+original = [{ ref = "RM0090 35.12.2", name = "GRXSTSR" }]
+STSPHST = false
+
+[GRXSTSR_HOST]
+original = [{ ref = "RM0090 35.12.2", name = "GRXSTSR" }]
+
+[GRXSTSP_DEVICE]
+original = [{ ref = "RM0090 35.12.2", name = "GRXSTSP" }]
+STSPHST = false
+
+[GRXSTSP_HOST]
+original = [{ ref = "RM0090 35.12.2", name = "GRXSTSP" }]
+
+[HNPTXFSIZ]
+original = [{ ref = "RM0090 35.12.2", name = "GNPTXFSIZ" }]
+
+[DIEPTXF0]
+original = [{ ref = "RM0090 35.12.2", name = "TX0FSIZ" }]
+
+[HNPTXSTS]
+original = [{ ref = "RM0090 35.12.2", name = "GNPTXSTS" }]
+
+[GCCFG]
+DCDET = false
+PDET = false
+SDET = false
+PS2DET = false
+BCDEN = false
+DCDEN = false
+PDEN = false
+SDEN = false
+VBDEN = false
+I2CPADEN = { bits = { lsb = 17 }, description = "I2C for external full speed PHY" }
+VBUSASEN = { bits = { lsb = 18 }, description = "VBUS sensing as A device" }
+VBUSBSEN = { bits = { lsb = 19 }, description = "VBUS sensing as B device" }
+SOFOUTEN = { bits = { lsb = 20 }, description = "Pulse at SOF pin" }
+NOVBUSSENS = { bits = { lsb = 21 }, description = "VBUS is always valid, without sensing" }
+
+[CID]
+reset_value = 0x00001100
+original = []
+
+# measured value is the one in device mode
+[HPTXFSIZ]
+original = [{ ref = "RM0090 35.12.2", reset_value = 0x02000800 }, { measured = "DEV_ID 0x413, REV_ID 0x1001", reset_value = 0x04000000 }]
+PTXFSIZ = { original = [{ ref = "RM0090 35.12.2", name = "PTXFD" }] }
+
+[DIEPTXFx]
+count = 5
+reset_value = [0x04000800, 0x04000C00, 0x04001000, 0x04001400, 0x04001800]
+original = [{ ref = "RM0090 35.12.2", reset_value = 0x02000400 }]
+
+# Host mode, measured values are the ones in device mode, when they are undefined
+
+[HCFG]
+original = [{ measured = "DEV_ID 0x413, REV_ID 0x1001", reset_value = 0x00200000 }]
+DESCDMA = false
+FRLSTEN = false
+PERSSCHEDENA = false
+
+[HFIR]
+original = [{ measured = "DEV_ID 0x413, REV_ID 0x1001", reset_value = 0x000017D7 }]
+RLDCTRL = false
+
+[HFNUM]
+original = [{ measured = "DEV_ID 0x413, REV_ID 0x1001", reset_value = 0 }]
+
+[HPTXSTS]
+original = [{ measured = "DEV_ID 0x413, REV_ID 0x1001", reset_value = 0x00080400 }]
+
+[HCCHARx]
+count = 12
+MCNT = { original = [{ ref = "RM0090 35.12.3", name = "MC" }] }
+
+[HCSPLTx]
+count = 12
+
+[HCINTx]
+count = 12
+BNA = false
+XCSXACTERR = false
+DESCLSTROLL = false
+
+[HCINTMSKx]
+count = 12
+BNAMSK = false
+DESCLSTROLLMSK = false
+
+[HCTSIZx]
+count = 12
+DOPNG = { original = [{ ref = "RM0090 35.12.3", name = "DOPING" }] }
+
+[HCDMAx]
+count = 12
+
+# Device mode
+
+[DCFG]
+reset_value = 0x00200200
+original = [{ ref = "RM0090 35.12.4", reset_value = 0x02200000 }]
+PERSCHIVL = { original = [{ measured = "DEV_ID 0x413, REV_ID 0x1001", missing = true }] }
+XCVRDLY = false
+ERRATIM = false
+DESCDMA = false
+
+[DCTL]
+reset_value = 0
+original = []
+ENCONTONBNA = false
+DSBESLRJCT = false
+
+# speed is undefined without a host
+[DSTS]
+original = [{ measured = "DEV_ID 0x413, REV_ID 0x1001", reset_value = 0x00000002 }]
+DEVLNSTS = false
+
+[DIEPMSK]
+BNAM = false
+
+[DOEPMSK]
+BNAM = false
+STSPHSRXM = { original = [{ measured = "DEV_ID 0x413, REV_ID 0x1001", missing = true }] }
+B2BSTUPM = { original = [{ ref = "RM0090 35.12.4", name = "B2BSTUP" }] }
+OUTPKTERRM = { original = [{ ref = "RM0090 35.12.4", name = "OPEM" }] }
+
+[DVBUSPULSE]
+DVBUSP = { original = [] }
+
+[DTHRCTL]
+reset_value = 0x0C100020
+original = [{ ref = "RM0090 35.12.4", reset_value = 0 }]
+
+[DIEPEACHMSK1]
+original = []
+INEPNMM = { bits = { lsb = 5 }, description = "Interrupt by DIEPINT1.INEPNM" }
+BNAM = { original = [{ ref = "RM0090 35.12.4", name = "BIM" }, { measured = "DEV_ID 0x413, REV_ID 0x1001", missing = true }] }
+
+# Text of the manual has bits 3, 4 and 6 reserved, but its figure has them with
+# names from DIEPEACHMSK1. They can be written.
+[DOEPEACHMSK1]
+original = []
+STUPM = { original = [{ ref = "RM0090 35.12.4", missing = true }] }
+OTEPDM = { original = [{ ref = "RM0090 35.12.4", missing = true }] }
+B2BSTUPM = { original = [{ ref = "RM0090 35.12.4", missing = true }] }
+OUTPKTERRM = { original = [{ ref = "RM0090 35.12.4", name = "OPEM" }] }
+BNAM = { original = [{ ref = "RM0090 35.12.4", name = "BIM" }, { measured = "DEV_ID 0x413, REV_ID 0x1001", missing = true }] }
+NAKMSK = { original = [{ ref = "RM0090 35.12.4", name = "NAKM" }] }
+NYETMSK = { original = [{ ref = "RM0090 35.12.4", name = "NYETM" }] }
+
+# endpoint 0 is always active, it is measured
+[DIEPCTL0]
+description = "Control of IN endpoint 0"
+address_offset = 0x900
+reset_value = 0x00008000
+original = [{ ref = "RM0090 35.12.4", reset_value = 0 }]
+MPSIZ = { bits = { lsb = 0, width = 2 }, description = "Maximum packet size, the same as in DOEPCTL0", values = { BYTES64 = 0, BYTES32 = 1, BYTES16 = 2, BYTES8 = 3 } }
+USBAEP = { bits = { lsb = 15 }, access = "read-only", description = "Endpoint is active, always 1" }
+NAKSTS = { bits = { lsb = 17 }, access = "read-only", description = "Endpoint responds by NAK" }
+EPTYP = { bits = { lsb = 18, width = 2 }, access = "read-only", description = "Type of endpoint, always control" }
+STALL = { bits = { lsb = 21 }, write_action = "oneToSet", description = "Response by STALL, cleared by SETUP" }
+TXFNUM = { bits = { lsb = 22, width = 4 }, description = "Number of transmit FIFO" }
+CNAK = { bits = { lsb = 26 }, access = "write-only", description = "Clear NAK" }
+SNAK = { bits = { lsb = 27 }, access = "write-only", description = "Set NAK" }
+EPDIS = { bits = { lsb = 30 }, write_action = "oneToSet", description = "Disable the endpoint, cleared by hardware" }
+EPENA = { bits = { lsb = 31 }, write_action = "oneToSet", description = "Enable the endpoint, cleared by hardware" }
+
+[DIEPCTLx]
+address_offset = 0x920
+count = 5
+first = 1
+reset_value = 0
+original = []
+EONUM_DPID = { original = [{ ref = "RM0090 35.12.4", name = "EONUM" }] }
+SD0PID_SEVNFRM = { original = [{ ref = "RM0090 35.12.4", name = "SD0PID" }] }
+
+[DIEPINTx]
+count = 6
+original = []
+BNA = false
+
+[DIEPTSIZx]
+count = 5
+
+[DIEPDMAx]
+count = 6
+original = []
+
+[DTXFSTSx]
+count = 6
+original = []
+
+[DOEPCTLx]
+count = 5
+EONUM_DPID = { original = [{ ref = "RM0090 35.12.4", name = "EONUM" }] }
+SD0PID_SEVNFRM = { original = [{ ref = "RM0090 35.12.4", name = "SD0PID" }] }
+SD1PID_SODDFRM = { original = [{ ref = "RM0090 35.12.4", name = "SODDFRM" }] }
+
+[DOEPINTx]
+count = 6
+original = [{ ref = "RM0090 35.12.4", reset_value = 0x00000080 }]
+STSPHSRX = false
+BNA = false
+STPKTRX = false
+
+[DOEPTSIZx]
+count = 5
+RXDPID_STUPCNT = { original = [{ ref = "RM0090 35.12.4", name = "RXDPID" }] }
+
+[DOEPDMAx]
+count = 6
+
+[PCGCCTL]
+reset_value = 0
+original = []
+ENL1GTG = false
+PHYSLEEP = false
+SUSP = false
+
+[DFIFOx]
+count = 12

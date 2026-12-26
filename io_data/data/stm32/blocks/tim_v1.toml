@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32F407 of STMicroelectronics
+# (Apache-2.0), changed: see tim_v2.
+#
+# The first generation of timers (F4, probably also F1, F2 and L1): tim_v2 without
+# UIFREMAP, without the highest bits of SMS and OCxM, and with at most 4 channels
+# and one break. This block is the 16 bit general purpose timer (TIM3, TIM4),
+# other kinds include it:
+#   tim_v1_32b        TIM2, TIM5
+#   tim_v1_advanced   TIM1, TIM8
+#   tim_v1_basic      TIM6, TIM7
+#   tim_v1_1ch        TIM10, TIM11, TIM13, TIM14
+#   tim_v1_2ch        TIM9, TIM12
+#
+# Features ch56, bkf, break2, af, tisel, ts5, occs and or of tim_v2 are never
+# used here.
+#
+# Names, bits and constants are verified in RM0090 Rev 23, which timer has what
+# also by trial writes (REV_ID 0x1001).
+
+include = ["tim_v2"]
+ref = "RM0090 17.4, 18.4, 19.4, 19.5, 20.4"
+OR1 = false
+OR2 = false
+OR3 = false
+
+# CR2 is about TIM9 and TIM12, OPM about timers with one channel
+[[original]]
+svd = ["STM32F407"]
+missing = ["CR1.OPM", "CCER.CC4NP"]
+extra = ["CR2", "CNT.CNT_H", "ARR.ARR_H", "CCR?.CCR?_H"]
+reset_value = { ARR = 0 }
+
+[original.width]
+"CCMR1_INPUT.IC?F" = 3
+"CNT.CNT" = 16
+"ARR.ARR" = 16
+"CCR?.CCR?" = 16
+"DMAR.DMAB" = 16
+
+[original.name]
+"CNT.CNT" = "CNT_L"
+"ARR.ARR" = "ARR_L"
+"CCR?.CCR?" = "CCR*_L"
+"OR.TI4_RMP" = "IT4_RMP"
+"OR.TI1_RMP" = "RMP"
+
+[variants]
+f4 = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2"]
+
+[CR1]
+UIFREMAP = false
+
+[SMCR]
+SMS_3 = false
+TS_4_3 = false
+
+[CCMR1_OUTPUT]
+OC1M_3 = false
+OC2M_3 = false
+
+[CCMR2_OUTPUT]
+OC3M_3 = false
+OC4M_3 = false
+
+[CNT]
+UIFCPY = false

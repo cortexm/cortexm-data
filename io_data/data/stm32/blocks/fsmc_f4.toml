@@ -1,0 +1,134 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32F407 of STMicroelectronics
+# (Apache-2.0), changed: see fmc_h7.
+#
+# FSMC of STM32F405, F407, F415 and F417 (F1 and F2 are not verified yet): banks of
+# SRAM and NOR are the same as in fmc_h7, but without 32 bit bus, common clock and
+# write FIFO. It has two banks of NAND and one of PC Card, and no SDRAM: SVD has
+# its registers, but they can't be written (trial write, REV_ID 0x1001).
+#
+# Names, bits and constants are verified in RM0090 Rev 23.
+
+include = ["fmc_h7"]
+description = "Controller of external static memories"
+ref = "RM0090 36.5.6, 36.6.8"
+PCR = false
+SR = false
+PMEM = false
+PATT = false
+ECCR = false
+SDCRx = false
+SDTRx = false
+SDCMR = false
+SDRTR = false
+SDSR = false
+
+# SVD has BWTR3 and BWTR4 at wrong addresses
+[[original]]
+svd = ["STM32F407"]
+address_offset = { BWTR3 = 0x104, BWTR4 = 0x10C }
+extra = ["SDCR[12]", "SDTR[12]", "SDCMR", "SDRTR", "SDSR"]
+reset_value = { "BCR?" = 0x000030D0, "BTR?" = 0xFFFFFFFF }
+name = { "PMEM?.*" = "*X", "PATT?.*" = "*X", "PIO4.*" = "*X", "ECCR?.ECC" = "ECCX" }
+
+# BCRx and BTRx are one array in the header (BTCR[0] is BCR1, BTCR[1] BTR1), and
+# in BWTR only each second item exists
+[[original]]
+header = ["stm32f407xx"]
+extra = ["BWTR[135]"]
+
+[original.name]
+"BCR?" = "BTCR"
+"BTR?" = "BTCR"
+"PMEM?.*" = ["*2", "*3", "*4"]
+"PATT?.*" = ["*2", "*3", "*4"]
+"ECCR?.*" = ["*2", "*3"]
+"PIO4.*" = "*4"
+
+[variants]
+f407 = []
+
+[BCRx]
+CCLKEN = false
+WFDIS = false
+BMAP = false
+FMCEN = false
+WRAPMOD = { bits = { lsb = 10 }, description = "Bursts of AHB are wrapped, not split" }
+
+[BCRx.MWID.values]
+BITS32 = false
+
+[PCRx]
+description = "Control of NAND banks 2 and 3 and of PC Card bank 4"
+address_offset = 0x60
+count = 3
+first = 2
+step = 0x20
+reset_value = 0x00000018
+PWAITEN = { bits = { lsb = 1 }, description = "Wait signal" }
+PBKEN = { bits = { lsb = 2 }, description = "Bank is enabled" }
+PTYP = { bits = { lsb = 3 }, description = "Type of memory", values = { PC_CARD = 0, NAND = 1 } }
+PWID = { bits = { lsb = 4, width = 2 }, description = "Width of data bus, PC Card needs 16 bits", values = { BITS8 = 0, BITS16 = 1 } }
+ECCEN = { bits = { lsb = 6 }, description = "Computation of ECC, 0 clears ECCRx" }
+TCLR = { bits = { lsb = 9, width = 4 }, description = "CLE to RE delay in clock cycles - 1" }
+TAR = { bits = { lsb = 13, width = 4 }, description = "ALE to RE delay in clock cycles - 1" }
+ECCPS = { bits = { lsb = 17, width = 3 }, description = "Size of page for ECC", values = { BYTES256 = 0, BYTES512 = 1, BYTES1024 = 2, BYTES2048 = 3, BYTES4096 = 4, BYTES8192 = 5 } }
+
+# writing 1 sets flags, see SR in fmc_h7
+[SRx]
+description = "Status of FIFO and interrupts of bank"
+address_offset = 0x64
+count = 3
+first = 2
+step = 0x20
+reset_value = 0x00000040
+IRS = { bits = { lsb = 0 }, description = "Rising edge" }
+ILS = { bits = { lsb = 1 }, description = "High level" }
+IFS = { bits = { lsb = 2 }, description = "Falling edge" }
+IREN = { bits = { lsb = 3 }, description = "Interrupt by IRS" }
+ILEN = { bits = { lsb = 4 }, description = "Interrupt by ILS" }
+IFEN = { bits = { lsb = 5 }, description = "Interrupt by IFS" }
+FEMPT = { bits = { lsb = 6 }, access = "read-only", description = "FIFO is empty" }
+
+[PMEMx]
+description = "Timing of common memory space"
+address_offset = 0x68
+count = 3
+first = 2
+step = 0x20
+reset_value = 0xFCFCFCFC
+MEMSET = { bits = { lsb = 0, width = 8 }, description = "Address setup in clock cycles - 1" }
+MEMWAIT = { bits = { lsb = 8, width = 8 }, description = "Length of command in clock cycles - 1" }
+MEMHOLD = { bits = { lsb = 16, width = 8 }, description = "Hold after command in clock cycles" }
+MEMHIZ = { bits = { lsb = 24, width = 8 }, description = "Data bus is in high impedance at the start of write" }
+
+[PATTx]
+description = "Timing of attribute memory space"
+address_offset = 0x6C
+count = 3
+first = 2
+step = 0x20
+reset_value = 0xFCFCFCFC
+ATTSET = { bits = { lsb = 0, width = 8 }, description = "Address setup in clock cycles - 1" }
+ATTWAIT = { bits = { lsb = 8, width = 8 }, description = "Length of command in clock cycles - 1" }
+ATTHOLD = { bits = { lsb = 16, width = 8 }, description = "Hold after command in clock cycles" }
+ATTHIZ = { bits = { lsb = 24, width = 8 }, description = "Data bus is in high impedance at the start of write" }
+
+[ECCRx]
+description = "Computed ECC of NAND"
+address_offset = 0x74
+count = 2
+first = 2
+step = 0x20
+access = "read-only"
+ECC = { bits = { lsb = 0, width = 32 }, description = "Number of valid bits depends on ECCPS" }
+
+[PIO4]
+description = "Timing of I/O space of PC Card"
+address_offset = 0xB0
+reset_value = 0xFCFCFCFC
+IOSET = { bits = { lsb = 0, width = 8 }, description = "Address setup in clock cycles - 1" }
+IOWAIT = { bits = { lsb = 8, width = 8 }, description = "Length of command in clock cycles - 1" }
+IOHOLD = { bits = { lsb = 16, width = 8 }, description = "Hold after command in clock cycles" }
+IOHIZ = { bits = { lsb = 24, width = 8 }, description = "Data bus is in high impedance at the start of write" }

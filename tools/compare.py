@@ -124,7 +124,11 @@ def _compare_registers(ours, vendor, peripheral):
                     # with prefix, and also suffix of one of alternatives
                     (item for item in vendor_items
                         if f'_{name}' in item[0]['name']),
-                    vendor_items[0]))
+                    # other name: the one with most of the same fields
+                    max(vendor_items, key=lambda item: sum(
+                        key in item[1]
+                        and item[1][key]['name'] == field['name']
+                        for key, field in our_fields.items()))))
             vendor_items.remove(match)
             yield from _compare_attributes(
                 our_attributes, match[0], peripheral, name, None)

@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F407 of STMicroelectronics (Apache-2.0), changed:
+# name and access fixed, constants and descriptions are ours.
+#
+# SYSCFG of STM32F405, F407, F415 and F417. F42x and F43x have also ports J and
+# K, mapping of FMC banks and PMC.ADCxDC2.
+#
+# Bits 31:16 of PMC can be written (trial write, REV_ID 0x1001), but the manual
+# has only bit 23.
+#
+# Names, bits and constants are verified in RM0090 Rev 23.
+
+description = "System configuration"
+features = []
+ref = "RM0090 9.2"
+original = [{ svd = ["STM32F407"], name = { "MEMRMP" = "MEMRM" }, access = { "CMPCR" = "read-only" } }]
+
+[variants]
+f407 = []
+
+[MEMRMP]
+description = "Memory at address 0"
+address_offset = 0x00
+# MEM_MODE is selected by BOOT pins
+reset_mask = 0xFFFFFFFC
+MEM_MODE = { bits = { lsb = 0, width = 2 }, description = "What is mapped at address 0", values = { FLASH = 0, SYSTEM = 1, FSMC = 2, SRAM1 = 3 } }
+
+[PMC]
+description = "Peripheral mode"
+address_offset = 0x04
+MII_RMII_SEL = { bits = { lsb = 23 }, description = "Interface to PHY of Ethernet, changed only when ETH is in reset", values = { MII = 0, RMII = 1 } }
+
+[EXTICR1]
+description = "Port of EXTI lines 0 to 3"
+address_offset = 0x08
+EXTI = { bits = { lsb = 0, width = 4, count = 4 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5, PG = 6, PH = 7, PI = 8 } }
+
+[EXTICR2]
+description = "Port of EXTI lines 4 to 7"
+address_offset = 0x0C
+EXTI = { bits = { lsb = 0, width = 4, count = 4, first = 4 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5, PG = 6, PH = 7, PI = 8 } }
+
+[EXTICR3]
+description = "Port of EXTI lines 8 to 11"
+address_offset = 0x10
+EXTI = { bits = { lsb = 0, width = 4, count = 4, first = 8 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5, PG = 6, PH = 7, PI = 8 } }
+
+[EXTICR4]
+description = "Port of EXTI lines 12 to 15"
+address_offset = 0x14
+EXTI = { bits = { lsb = 0, width = 4, count = 4, first = 12 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5, PG = 6, PH = 7 } }
+
+[CMPCR]
+description = "Compensation cell of fast I/O"
+address_offset = 0x20
+CMP_PD = { bits = { lsb = 0 }, description = "Enable, in spite of its name" }
+READY = { bits = { lsb = 8 }, access = "read-only", description = "Compensation cell is ready" }

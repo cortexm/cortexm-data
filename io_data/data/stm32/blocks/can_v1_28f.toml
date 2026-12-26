@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L476 and STM32F407 of STMicroelectronics
+# (Apache-2.0), changed: see can_v1.
+#
+# bxCAN for MCUs with two of them (F2, F4, F7 and others are not verified yet),
+# which share 28 filter banks. Features:
+#   filters: registers of filters, only CAN1 has them
+#
+# Registers of filters can be read also in CAN2, but they can't be written there
+# (trial write, REV_ID 0x1001). The manual has them only in CAN1, SVD in both.
+#
+# Names, bits and constants are verified in RM0090 Rev 23.
+
+include = ["can_v1"]
+description = "Controller area network, with 28 filters for two of them"
+features = ["filters"]
+ref = "RM0090 32.9"
+
+[[original]]
+svd = ["STM32F407"]
+extra = ["FMR", "FM1R", "FS1R", "FFA1R", "FA1R", "F?R?", "F??R?"]
+reset_value = { BTR = 0 }
+
+[[original]]
+header = ["stm32f407xx"]
+
+[variants]
+f4 = ["filters"]
+
+# RX is 0 when no pin is connected to CAN. With a pull-up at PB8 and WKUI cleared it
+# is 0xC02 as in the manual.
+[MSR]
+original = [{ measured = "DEV_ID 0x413, REV_ID 0x1001", reset_value = 0x0000040A }]
+
+[FMR]
+feature = "filters"
+CAN2SB = { bits = { lsb = 8, width = 6 }, description = "The first filter bank of CAN2, 0 to 28" }
+
+[FM1R]
+feature = "filters"
+FBM = { bits = { count = 28 } }
+
+[FS1R]
+feature = "filters"
+FSC = { bits = { count = 28 } }
+
+[FFA1R]
+feature = "filters"
+FFA = { bits = { count = 28 } }
+
+[FA1R]
+feature = "filters"
+FACT = { bits = { count = 28 } }
+
+[FxR1]
+feature = "filters"
+count = 28
+
+[FxR2]
+feature = "filters"
+count = 28

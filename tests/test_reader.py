@@ -563,6 +563,27 @@ P2RST = { bits = { lsb = 2 }, peripheral = "P2" }
             unknown(('TEIF1', 'TC'), ('TEIF1', 'TC1')),
             [('C0ISR', 'TEIF1'), ('C1ISR', 'TC1')])
 
+    def test_compare_alternatives_with_other_names(self):
+        """Registers at one address are paired by their fields"""
+        self._write('blocks/test_v1', BLOCK + (
+            '[AR]\naddress_offset = 0x40\n'
+            'A = { bits = { lsb = 0 } }\n'
+            '[BR]\naddress_offset = 0x40\nalternative = "AR"\n'
+            'B = { bits = { lsb = 0 } }\n'))
+        ours = _export.export(self._chip())
+        vendor = _svd.loads(_svd.dumps(ours))
+        registers = vendor.peripherals()[0].find('registers')
+        first, second = registers.findall('register')[-2:]
+        first.find('name').text = 'FIRST'
+        second.find('name').text = 'SECOND'
+        registers.remove(first)
+        registers.append(first)
+        self.assertEqual(
+            [(item.register, item.attribute, item.vendor)
+                for item in _compare.compare(ours, vendor)
+                if item.peripheral == 'P1'],
+            [('AR', 'name', 'FIRST'), ('BR', 'name', 'SECOND')])
+
     def test_compare(self):
         chip = self._chip()
         ours = _export.export(chip)

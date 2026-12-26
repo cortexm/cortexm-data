@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L476 and STM32F407 of STMicroelectronics
+# (Apache-2.0), changed: see sdmmc_v1.
+#
+# SDIO of F2 and F4 (F1 and L1 are not verified yet): the same as sdmmc_v1, but
+# with CE-ATA and with detection of start bit.
+#
+# Names, bits and constants are verified in RM0090 Rev 23.
+
+include = ["sdmmc_v1"]
+ref = "RM0090 31.9"
+
+[[original]]
+svd = ["STM32F407"]
+missing = ["FIFO?*"]
+name = { "FIFO0" = "FIFO", "RESP?.CARDSTATUS" = ["CARDSTATUS1", "CARDSTATUS2", "CARDSTATUS3", "CARDSTATUS4"] }
+
+[[original]]
+header = ["stm32f407xx"]
+missing = ["FIFO?*"]
+name = { "CMD.CE_ATACMD" = "CEATACMD", "RESP?.CARDSTATUS" = ["CARDSTATUS1", "CARDSTATUS2", "CARDSTATUS3", "CARDSTATUS4"] }
+
+[variants]
+f4 = []
+
+[CMD]
+ENCMDCOMPL = { bits = { lsb = 12 }, description = "CE-ATA: command completion signal is enabled" }
+NIEN = { bits = { lsb = 13 }, description = "CE-ATA: interrupts of the device are disabled" }
+CE_ATACMD = { bits = { lsb = 14 }, description = "CE-ATA: the command is CMD61", original = [{ ref = "RM0090 31.9.4", name = "ATACMD" }] }
+
+[STA]
+STBITERR = { bits = { lsb = 9 }, description = "Start bit isn't at all data signals" }
+CEATAEND = { bits = { lsb = 23 }, description = "CE-ATA: command completion signal received" }
+
+[ICR]
+STBITERRC = { bits = { lsb = 9 } }
+CEATAENDC = { bits = { lsb = 23 } }
+
+[MASK]
+STBITERRIE = { bits = { lsb = 9 }, description = "Interrupt by STBITERR" }
+CEATAENDIE = { bits = { lsb = 23 }, description = "Interrupt by CEATAEND" }

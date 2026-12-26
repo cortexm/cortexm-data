@@ -1,0 +1,118 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F407 of STMicroelectronics (Apache-2.0), changed:
+# USART and UART described once, reset value fixed, constants and descriptions
+# are ours.
+#
+# The first generation, with SR and DR (F2, F4, L1). F1 has a similar one without
+# OVER8 and ONEBIT, it is not verified yet. Newer ones are usart_v2 and usart_v3.
+#
+# Features, UART4 and UART5 don't have them:
+#   sync: synchronous mode
+#   smartcard: smartcard mode
+#   flow: hardware flow control (CTS and RTS)
+# Their bits can be written also in UART4 and UART5 (trial write, REV_ID 0x1001).
+#
+# Names, bits and constants are verified in RM0090 Rev 23.
+
+description = "Universal synchronous and asynchronous receiver and transmitter"
+features = ["sync", "smartcard", "flow"]
+ref = "RM0090 30.6"
+
+# the manual has 0x00C000C0. UART4 and UART5 have no GTPR in SVD, but IrDA needs
+# its PSC and it can be written (trial write).
+[[original]]
+svd = ["STM32F407"]
+reset_value = { SR = 0x00C00000 }
+missing = ["GTPR"]
+
+[[original]]
+header = ["stm32f407xx"]
+name = { "SR.NF" = "NE" }
+
+[variants]
+f4 = ["sync", "smartcard", "flow"]
+
+# PE, FE, NF, ORE and IDLE are cleared by reading SR and then DR
+[SR]
+description = "Status"
+address_offset = 0x00
+reset_value = 0x000000C0
+PE = { bits = { lsb = 0 }, access = "read-only", description = "Parity error" }
+FE = { bits = { lsb = 1 }, access = "read-only", description = "Framing error" }
+NF = { bits = { lsb = 2 }, access = "read-only", description = "Noise in received data" }
+ORE = { bits = { lsb = 3 }, access = "read-only", description = "Overrun, the last received data are lost" }
+IDLE = { bits = { lsb = 4 }, access = "read-only", description = "Idle line" }
+RXNE = { bits = { lsb = 5 }, write_action = "zeroToClear", description = "Received data are in DR" }
+TC = { bits = { lsb = 6 }, write_action = "zeroToClear", description = "Transmission is complete" }
+TXE = { bits = { lsb = 7 }, access = "read-only", description = "DR can be written" }
+LBD = { bits = { lsb = 8 }, write_action = "zeroToClear", description = "LIN break" }
+CTS = { bits = { lsb = 9 }, write_action = "zeroToClear", feature = "flow", description = "Change of CTS" }
+
+[DR]
+description = "Received data when it is read, data to transmit when it is written"
+address_offset = 0x04
+read_action = "modify"
+# undefined by the manual
+reset_mask = 0
+DR = { bits = { lsb = 0, width = 9 } }
+
+[BRR]
+description = "Divider of clock, in 1/16, or in 1/8 with OVER8"
+address_offset = 0x08
+DIV_FRACTION = { bits = { lsb = 0, width = 4 }, description = "Fraction, with OVER8 only 3 bits" }
+DIV_MANTISSA = { bits = { lsb = 4, width = 12 }, description = "Integer part" }
+
+[CR1]
+description = "Control register 1"
+address_offset = 0x0C
+SBK = { bits = { lsb = 0 }, description = "Send break, cleared by hardware" }
+RWU = { bits = { lsb = 1 }, description = "Mute mode, cleared by hardware" }
+RE = { bits = { lsb = 2 }, description = "Receiver" }
+TE = { bits = { lsb = 3 }, description = "Transmitter" }
+IDLEIE = { bits = { lsb = 4 }, description = "Interrupt by IDLE" }
+RXNEIE = { bits = { lsb = 5 }, description = "Interrupt by RXNE or ORE" }
+TCIE = { bits = { lsb = 6 }, description = "Interrupt by TC" }
+TXEIE = { bits = { lsb = 7 }, description = "Interrupt by TXE" }
+PEIE = { bits = { lsb = 8 }, description = "Interrupt by PE" }
+PS = { bits = { lsb = 9 }, description = "Parity", values = { EVEN = 0, ODD = 1 } }
+PCE = { bits = { lsb = 10 }, description = "Parity bit, it is the highest bit of data" }
+WAKE = { bits = { lsb = 11 }, description = "What ends mute mode", values = { IDLE = 0, ADDRESS = 1 } }
+M = { bits = { lsb = 12 }, description = "Length of data with parity", values = { BIT8 = 0, BIT9 = 1 } }
+UE = { bits = { lsb = 13 }, description = "Enable" }
+OVER8 = { bits = { lsb = 15 }, description = "Oversampling by 8, not by 16" }
+
+[CR2]
+description = "Control register 2"
+address_offset = 0x10
+ADD = { bits = { lsb = 0, width = 4 }, description = "Address which ends mute mode" }
+LBDL = { bits = { lsb = 5 }, description = "Length of detected LIN break", values = { BITS10 = 0, BITS11 = 1 } }
+LBDIE = { bits = { lsb = 6 }, description = "Interrupt by LBD" }
+LBCL = { bits = { lsb = 8 }, feature = "sync", description = "Clock pulse also for the last data bit" }
+CPHA = { bits = { lsb = 9 }, feature = "sync", description = "Clock phase", values = { FIRST_EDGE = 0, SECOND_EDGE = 1 } }
+CPOL = { bits = { lsb = 10 }, feature = "sync", description = "Clock polarity", values = { IDLE_LOW = 0, IDLE_HIGH = 1 } }
+CLKEN = { bits = { lsb = 11 }, feature = "sync", description = "Clock on CK pin, used also by smartcard" }
+STOP = { bits = { lsb = 12, width = 2 }, description = "Stop bits", values = { ONE = 0, HALF = { value = 1, feature = "smartcard" }, TWO = 2, ONE_AND_HALF = { value = 3, feature = "smartcard" } } }
+LINEN = { bits = { lsb = 14 }, description = "LIN mode" }
+
+[CR3]
+description = "Control register 3"
+address_offset = 0x14
+EIE = { bits = { lsb = 0 }, description = "Interrupt by FE, ORE or NF, only with DMAR" }
+IREN = { bits = { lsb = 1 }, description = "IrDA mode" }
+IRLP = { bits = { lsb = 2 }, description = "Low-power IrDA mode" }
+HDSEL = { bits = { lsb = 3 }, description = "Half duplex, one wire" }
+NACK = { bits = { lsb = 4 }, feature = "smartcard", description = "Response to parity error" }
+SCEN = { bits = { lsb = 5 }, feature = "smartcard", description = "Smartcard mode" }
+DMAR = { bits = { lsb = 6 }, description = "DMA of receiver" }
+DMAT = { bits = { lsb = 7 }, description = "DMA of transmitter" }
+RTSE = { bits = { lsb = 8 }, feature = "flow", description = "RTS output" }
+CTSE = { bits = { lsb = 9 }, feature = "flow", description = "Data are sent only with active CTS" }
+CTSIE = { bits = { lsb = 10 }, feature = "flow", description = "Interrupt by SR.CTS" }
+ONEBIT = { bits = { lsb = 11 }, description = "One sample of each bit instead of three" }
+
+[GTPR]
+description = "Prescaler and guard time"
+address_offset = 0x18
+PSC = { bits = { lsb = 0, width = 8 }, description = "Divider of clock, in smartcard mode only 5 bits, / 2" }
+GT = { bits = { lsb = 8, width = 8 }, feature = "smartcard", description = "Guard time in bits" }

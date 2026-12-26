@@ -6,8 +6,8 @@ are just an input for import and a reference for comparison.
 
 Status (2026-12-26): pilot of the format is in progress on STM32F407 and
 STM32L476 (real MCUs are available for measuring). All peripherals of STM32H743
-(RAMECC is only by the manual) and STM32L476 are done and measured, on STM32F407
-only GPIO and SPI. All cores of MCUs in the archive `svd-stm32` are done: M0, M3,
+(RAMECC is only by the manual), STM32L476 and STM32F407 are done and measured. All
+cores of MCUs in the archive `svd-stm32` are done: M0, M3,
 M4 and M7 are measured, M0+, M33 and M55 are only by manuals and headers of ARM.
 Headers for io are missing, see [Next step](#next-step).
 
@@ -553,9 +553,9 @@ CMSIS headers against our reviewed data of H743:
 - It found 3 errors of ours, two of them are errors of RM0433: `FDCAN.XIDFC.LSE`
   has 7 bits and `OTG.DVBUSPULSE.DVBUSP` 12 bits (trial writes), and interrupt
   149 (`WKUP`) had no peripheral.
-- F407 and L476 (GPIO, SPI): only other names, and `CHSIDE` and `UDR` in SPI of
-  L476, which doesn't have I2S.
-- All differences have notes: 1 069 of H743 (773 are only names), 1 of F407 and
+- Header of F407 has a wrong position of `ETH.PTPTSSR.TSSO` and `TSTTR` (bits 4
+  and 5, they are at 0 and 1), and no `PTPPPSCR`.
+- All differences have notes: 1 069 of H743 (773 are only names), 195 of F407 and
   575 of L476. Most names follow a few rules (`MR*` is `IM*`, no number of the
   bank in FLASH), so notes at blocks and at the chip are enough for all of them.
 
@@ -858,6 +858,23 @@ verifies the format before other peripherals are imported.
      pin RX.
    - Registers of option bytes and FIREWALL were only read, writing them could
      lock the MCU. `VREFBUF.CSR.ENVR` was not tried, it would drive the VREF+ pin.
+7. All peripherals of STM32F407 are done and measured (REV_ID 0x1001), verified in
+   RM0090, all differences from SVD and from the CMSIS header have notes. Blocks with
+   suffix `_f4` are for this MCU, other F4 were not verified yet.
+   - Measured by `... -m tools.measure STM32F407 '.*' --under-reset`. Only `WWDG.CR`
+     and `WWDG.SR` differ, the counter runs. `CAN.MSR` depends on the pin RX, with a
+     pull-up it is as in the manual.
+   - RM0090 is for F42x and F43x, too. CRYP and HASH are only in F415 and F417.
+   - SVD has Ethernet and both USB OTG as 4 peripherals each, `MACDBGR` with fields of
+     `MMCCR` and `PTPPPSCR` with fields of `PTPTSSR`, shifted bits of `MACFFR`, wrong
+     addresses of `DIEPTXF3` to `DIEPTXF5` of OTG_HS and of `BWTR3` and `BWTR4` of
+     FSMC, channels and endpoints which OTG_HS doesn't have, old reset values of OTG,
+     and interrupt of FPU at RNG.
+   - `DMABMR.SR` of Ethernet stays 1 until the MAC has a clock from PHY. Flags of
+     `PTPTSSR` were found with a clock made by the pull of PA1 (RMII reference
+     clock), so Ethernet can be tested without PHY.
+   - Don't write `HPRE` of `RCC.CFGR` in trials, ST-Link lost the connection. It was
+     recovered with `--under-reset`.
 
 The hardest will be TIM, ADC and RCC (RCC is different on almost every series).
 

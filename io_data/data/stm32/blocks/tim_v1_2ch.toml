@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32F407 of STMicroelectronics
+# (Apache-2.0), changed: see tim_v2.
+#
+# The same as tim_v1, but with two channels, without DMA. Bits 7:4 of CR2 (MMS and
+# TI1S) can be written (trial write, REV_ID 0x1001) and SVD has MMS, but the
+# manual doesn't have CR2 at all.
+
+include = ["tim_v1"]
+description = "Timer, two channels"
+CR2 = false
+
+[variants]
+f4 = ["ch1", "ch2", "slave"]

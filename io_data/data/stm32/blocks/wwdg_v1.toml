@@ -5,13 +5,14 @@
 #
 # The same as wwdg_v2, but with 2 bits of WDGTB at 8:7.
 #
-# Names, bits and constants are verified in RM0351 Rev 11.
+# Names, bits and constants are verified in RM0351 Rev 11 and RM0090 Rev 23.
 
 include = ["wwdg_v2"]
-ref = "RM0351 37.5"
+ref = "RM0351 37.5, RM0090 22.6"
+original = [{ svd = ["STM32F407"], extra = ["CFR.WDGTB1"], width = { "CFR.WDGTB" = 1 }, name = { "CFR.WDGTB" = "WDGTB0" } }]
 
 [variants]
-l4 = []
+f4_l4 = []
 
 [CFR.WDGTB]
 bits = { lsb = 7, width = 2 }

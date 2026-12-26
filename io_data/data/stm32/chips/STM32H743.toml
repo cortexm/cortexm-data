@@ -810,6 +810,7 @@ measured = "DEV_ID 0x450, REV_ID 0x1003"
 [DCMI]
 block = "dcmi_v1"
 base = 0x48020000
+features = ["subsampling"]
 irq = { DCMI = 78 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 

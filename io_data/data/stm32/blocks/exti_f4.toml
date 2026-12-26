@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F407 of STMicroelectronics (Apache-2.0), changed:
+# lines as arrays, descriptions are ours.
+#
+# EXTI with one set of registers and 23 lines, all of them with selectable edge.
+# Lines 0 to 15 are pins (SYSCFG.EXTICRx), others:
+#   16  PVD                      20  wake up of OTG_HS
+#   17  alarms of RTC            21  tamper and timestamp of RTC
+#   18  wake up of OTG_FS        22  wake up timer of RTC
+#   19  wake up of ETH
+#
+# Names and bits are verified in RM0090 Rev 23.
+
+description = "Extended interrupts and events controller"
+features = []
+ref = "RM0090 12.3"
+original = [{ header = ["stm32f407xx"], extra = ["IMR.IM"] }]
+
+[variants]
+f4 = []
+
+[IMR]
+description = "Interrupts of lines"
+address_offset = 0x00
+MR = { bits = { lsb = 0, count = 23 } }
+
+[EMR]
+description = "Events of lines"
+address_offset = 0x04
+MR = { bits = { lsb = 0, count = 23 } }
+
+[RTSR]
+description = "Rising edge of lines"
+address_offset = 0x08
+TR = { bits = { lsb = 0, count = 23 } }
+
+[FTSR]
+description = "Falling edge of lines"
+address_offset = 0x0C
+TR = { bits = { lsb = 0, count = 23 } }
+
+[SWIER]
+description = "Software trigger of lines, by writing 1, cleared together with PR"
+address_offset = 0x10
+SWIER = { bits = { lsb = 0, count = 23 } }
+
+# undefined after reset by the manual, measured value is 0
+[PR]
+description = "Pending lines, cleared by writing 1"
+address_offset = 0x14
+write_action = "oneToClear"
+PR = { bits = { lsb = 0, count = 23 } }

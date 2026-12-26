@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F407 of STMicroelectronics (Apache-2.0), changed:
+# name fixed, constants and descriptions are ours.
+#
+# Registers common for all three ADC of F4 (adc_f4). In dual mode ADC1 and ADC2
+# work together, in triple mode all of them.
+#
+# Names, bits and constants are verified in RM0090 Rev 23.
+
+description = "Common registers of analog to digital converters"
+features = []
+ref = "RM0090 13.13.15"
+
+[variants]
+f4 = []
+
+[CSR]
+description = "Copy of SR of all ADC"
+address_offset = 0x00
+access = "read-only"
+AWD = { bits = { lsb = 0, count = 3, step = 8, first = 1 }, description = "Analog watchdog" }
+EOC = { bits = { lsb = 1, count = 3, step = 8, first = 1 }, description = "End of regular conversion or sequence" }
+JEOC = { bits = { lsb = 2, count = 3, step = 8, first = 1 }, description = "End of injected sequence" }
+JSTRT = { bits = { lsb = 3, count = 3, step = 8, first = 1 }, description = "Injected conversion started" }
+STRT = { bits = { lsb = 4, count = 3, step = 8, first = 1 }, description = "Regular conversion started" }
+OVR = { bits = { lsb = 5, count = 3, step = 8, first = 1 }, description = "Overrun" }
+
+[CCR]
+description = "Common control"
+address_offset = 0x04
+DELAY = { bits = { lsb = 8, width = 4 }, description = "Delay between sampling in interleaved mode, in clocks - 5" }
+DDS = { bits = { lsb = 13 }, description = "DMA requests also after the last transfer of DMA, in multi mode" }
+DMA = { bits = { lsb = 14, width = 2 }, description = "DMA in multi mode", values = { DISABLED = 0, MODE1 = { value = 1, description = "Half words one by one" }, MODE2 = { value = 2, description = "Pairs of half words" }, MODE3 = { value = 3, description = "Pairs of bytes" } } }
+ADCPRE = { bits = { lsb = 16, width = 2 }, description = "Divider of APB2 clock", values = { DIV2 = 0, DIV4 = 1, DIV6 = 2, DIV8 = 3 } }
+VBATE = { bits = { lsb = 22 }, description = "VBAT channel" }
+TSVREFE = { bits = { lsb = 23 }, description = "Temperature sensor and internal reference channels" }
+
+[CCR.MULTI]
+description = "Dual or triple mode"
+bits = { lsb = 0, width = 5 }
+original = [{ svd = ["STM32F407"], name = "MULT" }]
+
+[CCR.MULTI.values]
+INDEPENDENT = 0
+DUAL_REGULAR_AND_INJECTED = { value = 1, description = "Both simultaneous" }
+DUAL_REGULAR_AND_ALTERNATE = { value = 2, description = "Regular simultaneous and alternate trigger" }
+DUAL_INJECTED = { value = 5, description = "Injected simultaneous" }
+DUAL_REGULAR = { value = 6, description = "Regular simultaneous" }
+DUAL_INTERLEAVED = 7
+DUAL_ALTERNATE = { value = 9, description = "Alternate trigger" }
+TRIPLE_REGULAR_AND_INJECTED = { value = 17, description = "Both simultaneous" }
+TRIPLE_REGULAR_AND_ALTERNATE = { value = 18, description = "Regular simultaneous and alternate trigger" }
+TRIPLE_INJECTED = { value = 21, description = "Injected simultaneous" }
+TRIPLE_REGULAR = { value = 22, description = "Regular simultaneous" }
+TRIPLE_INTERLEAVED = 23
+TRIPLE_ALTERNATE = { value = 25, description = "Alternate trigger" }
+
+# reading takes data from all ADC
+[CDR]
+description = "Regular data in multi mode"
+address_offset = 0x08
+access = "read-only"
+read_action = "modifyExternal"
+DATA = { bits = { lsb = 0, width = 16, count = 2, first = 1 }, description = "The first and the second data of a pair" }
