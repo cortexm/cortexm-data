@@ -669,27 +669,41 @@ How `tools/importer.py` does it:
 5. Interrupts, number of priority bits, FPU and MPU are from the header, DEV_ID and
    ports of GPIO from `STM32_open_pin_data`. Reset values, DMA requests and triggers
    are the ones of the reference, the last two only in the same series and without
-   peripherals which the MCU doesn't have. Reset values in SVD are not used, most of
-   the ones which differ were errors.
+   peripherals which the MCU doesn't have. Reset values are of the peripheral with the
+   same name, when the reference doesn't have it (GPIOJ), the most common ones of the
+   block there. Reset values in SVD are not used, most of the ones which differ were
+   errors.
 6. A combination of features without a variant is an error of the reader, such chip
    isn't written. The variant is added by hand, with a comment that it is only in
    imported chips. A whole block can be added in the same way: its name must start with
    the one of the reference (`rtc_v2_l1_cat1` for `rtc_v2_l1`), and it is used only in
    the same series, when the header has all its differences. What sources have wrong is
-   in `_BLOCKS_BY_MANUAL` and `_FEATURES_BY_MANUAL` of the tool, old SVD files which are
-   replaced by the one of the same silicon in `_NEWER_SVD`.
+   in `_BLOCKS_BY_MANUAL`, `_FEATURES_BY_MANUAL`, `_RESET_VALUES_BY_MANUAL` and
+   `_DEV_ID_BY_MANUAL` of the tool, old SVD files which are replaced by the one of the
+   same silicon in `_NEWER_SVD`.
 7. Another series is used only when the own one doesn't have a similar peripheral.
 8. Registers and fields which the block has, but only the header of the reference has
    them, are in a comment at the peripheral: `# not in the header: ...`. The MCU probably
    doesn't have them (274 peripherals in 38 blocks, mostly lines of EXTI, groups of TSC
    and channels of DFSDM). It is a list of what to review, not a proof.
-9. Memories and vendor values are not imported yet.
+9. Chip with the same DEV_ID as another imported one includes it and has only what
+   differs, when it is at most a half of the whole table. The smallest one of the group is
+   the base. The tool always makes the whole table first and verifies that the reader gets
+   the same chip from the short one, otherwise it writes the whole one. All chips of the
+   group are imported together.
+   - `description`, `imported`, `incomplete` and `svd` are always written, so a review of
+     the base says nothing about the others.
+   - Change by hand in a base is valid also for the chips which include it, until they are
+     imported again: then they have what the tool says, as a difference from the base.
+   - Chips described by hand are never the base, their memories, vendor values and
+     `measured` would be taken over, too.
+10. Memories and vendor values are not imported yet.
 
 The result of `--check` (2026-12-26, 10 chips, each hidden from the others): for 321
 peripherals which block is in another chip, the block is right for 94 % and also its
 features for 76 %. When two sources agree and none is against it (`is_sure`), 94 % of
 173 are right. Wrong ones are mostly what only the manual says (`AFRL` of a port, SMBus
-of I2C2, `TRGO` of TIM6). 31 peripherals have a wrong reset value and 35 wrong
+of I2C2, `TRGO` of TIM6). 19 peripherals have a wrong reset value and 35 wrong
 interrupts.
 
 MCUs with the same silicon (F318 and F301, F328 and F303x8, L443 and L433, ...) must have

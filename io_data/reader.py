@@ -1057,6 +1057,11 @@ class Data:
             raise DataError(f"{name}: chip is in more vendors")
         return vendors[0]
 
+    def includes(self, name):
+        """Names of tables which the chip includes directly"""
+        path = self._files('chips')[self._vendor(name), name]
+        return self._load(path).get('include', [])
+
     def chip_table(self, name):
         """Content of the chip table with all included ones merged"""
         return self._table(self._vendor(name), 'chips', name)

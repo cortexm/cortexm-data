@@ -185,7 +185,8 @@ block = "opamp_f3"
 base = 0x40010038
 
 # as STM32F303xC.EXTI, differences: 6 in header
-# not in the header: IMR1.MR18 EMR1.MR18 RTSR1.TR18 FTSR1.TR18 SWIER1.SWIER18 PR1.PR18
+# not in the header: IMR1.MR18 EMR1.MR18 RTSR1.TR18 FTSR1.TR18 SWIER1.SWIER18
+#     PR1.PR18
 [EXTI]
 block = "exti_f3"
 base = 0x40010400

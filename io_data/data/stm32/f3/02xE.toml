@@ -193,8 +193,8 @@ base = 0x40010038
 
 # as STM32F303xC.EXTI, differences: 24 in header
 # not in the header: IMR1.MR29 IMR1.MR31 EMR1.MR29 EMR1.MR31 RTSR1.TR29 RTSR1.TR31
-#     FTSR1.TR29 FTSR1.TR31 SWIER1.SWIER29 SWIER1.SWIER31 PR1.PR29 PR1.PR31 IMR2.MR33
-#     EMR2.MR33 RTSR2.TR33 FTSR2.TR33 SWIER2.SWIER33 PR2.PR33
+#     FTSR1.TR29 FTSR1.TR31 SWIER1.SWIER29 SWIER1.SWIER31 PR1.PR29 PR1.PR31
+#     IMR2.MR33 EMR2.MR33 RTSR2.TR33 FTSR2.TR33 SWIER2.SWIER33 PR2.PR33
 [EXTI]
 block = "exti_f3"
 base = 0x40010400
@@ -379,14 +379,12 @@ features = ["brr", "lckr", "afr"]
 block = "gpio_v2_f0"
 base = 0x48001800
 features = ["brr", "lckr", "afr"]
-reset_value = { MODER = 0xA8000000, OSPEEDR = 0x0C000000, PUPDR = 0x64000000 }
 
 # as STM32F303xC.GPIOA
 [GPIOH]
 block = "gpio_v2_f0"
 base = 0x48001C00
 features = ["brr", "lckr", "afr"]
-reset_value = { MODER = 0xA8000000, OSPEEDR = 0x0C000000, PUPDR = 0x64000000 }
 
 # as STM32F303xC.ADC1, differences: 4 in SVD
 [ADC1]

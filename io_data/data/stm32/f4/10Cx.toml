@@ -14,64 +14,17 @@
 #     SYSCFG at 0x40013800: syscfg_f4 differs in 5 of SVD and 7 of header
 #     RCC at 0x40023800: rcc_f4 differs in 138 of SVD and 141 of header
 #     DBGMCU at 0xE0042000: dbgmcu_f4 differs in 14 of SVD and 11 of header
+#
+# Only what differs from STM32F410Tx is here, both have the same DEV_ID.
+#
+# Included, but with other notes:
+#     TIM11: as STM32F407.TIM11, differences: 1 in header
 
+include = ["STM32F410Tx"]
 description = "STM32F410x8, STM32F410xB"
 imported = true
 incomplete = true
 svd = "STM32F410"
-
-[core]
-block = "cm4"
-features = ["fpu", "mpu", "etm"]
-priority_bits = 4
-interrupts = 98
-
-[core.SCNSCB]
-reset_value = { ICTR = 0x00000003 }
-
-[core.SYSTICK]
-reset_value = { CALIB = 0x4000493E }
-
-[core.FPU]
-irq = { FPU = 81 }
-
-# as STM32F407.TIM5, differences: 1 in header
-[TIM5]
-block = "tim_v1_32b"
-base = 0x40000C00
-features = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "or", "ti4_rmp"]
-irq = { TIM5 = 50 }
-
-# as STM32F407.TIM6, differences: 1 in header
-[TIM6]
-block = "tim_v1_basic"
-base = 0x40001000
-features = ["trgo", "dma"]
-irq = { TIM6_DAC = 54 }
-
-# as STM32L476.LPTIM1, differences: 2 in SVD
-[LPTIM1]
-block = "lptim_v1"
-base = 0x40002400
-features = ["encoder", "or"]
-irq = { LPTIM1 = 97 }
-
-# as STM32F407.RTC, differences: 15 in SVD
-[RTC]
-block = "rtc_v2_f4"
-base = 0x40002800
-irq = { TAMP_STAMP = 2, RTC_WKUP = 3, RTC_ALARM = 41 }
-
-# as STM32F407.WWDG
-[WWDG]
-block = "wwdg_v1"
-base = 0x40002C00
-irq = { WWDG = 0 }
-
-# as STM32F407.IWDG
-[IWDG]
-block = "iwdg_v1"
-base = 0x40003000
 
 # as STM32F407.SPI2
 [SPI2]
@@ -80,86 +33,12 @@ base = 0x40003800
 features = ["i2s"]
 irq = { SPI2 = 36 }
 
-# as STM32F407.USART2
-[USART2]
-block = "usart_v1"
-base = 0x40004400
-features = ["sync", "smartcard", "flow"]
-irq = { USART2 = 38 }
-
-# as STM32F407.I2C1, differences: 3 in header
-[I2C1]
-block = "i2c_v1"
-base = 0x40005400
-irq = { I2C1_EV = 31, I2C1_ER = 32 }
-
-# as STM32F407.I2C2, differences: 3 in header
-[I2C2]
-block = "i2c_v1"
-base = 0x40005800
-irq = { I2C2_EV = 33, I2C2_ER = 34 }
-
-# as STM32F407.DAC
-[DAC]
-block = "dac_v1"
-base = 0x40007400
-irq = { TIM6_DAC = 54 }
-
-[DAC.values]
-"CR.TSEL" = { TIM6_TRGO = 0, TIM5_TRGO = 3, EXTI9 = 6, SOFTWARE = 7 }
-
-# as STM32F407.TIM1, differences: 1 in header
-[TIM1]
-block = "tim_v1_advanced"
-base = 0x40010000
-features = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break"]
-irq = { TIM1_BRK_TIM9 = 24, TIM1_UP = 25, TIM1_TRG_COM_TIM11 = 26, TIM1_CC = 27 }
-
-# as STM32F407.USART1
-[USART1]
-block = "usart_v1"
-base = 0x40011000
-features = ["sync", "smartcard", "flow"]
-irq = { USART1 = 37 }
-
 # as STM32F407.USART6
 [USART6]
 block = "usart_v1"
 base = 0x40011400
 features = ["sync", "smartcard", "flow"]
 irq = { USART6 = 71 }
-
-# as STM32F407.ADC1, differences: 12 in header
-[ADC1]
-block = "adc_f4"
-base = 0x40012000
-irq = { ADC = 18 }
-
-# as STM32F407.SPI1
-[SPI1]
-block = "spi_v1"
-base = 0x40013000
-irq = { SPI1 = 35 }
-
-# as STM32F407.EXTI, differences: 8 in header
-[EXTI]
-block = "exti_f4"
-base = 0x40013C00
-irq = { EXTI0 = 6, EXTI1 = 7, EXTI2 = 8, EXTI3 = 9, EXTI4 = 10, EXTI9_5 = 23, EXTI15_10 = 40 }
-
-# as STM32F407.TIM9, differences: 1 in header
-[TIM9]
-block = "tim_v1_2ch"
-base = 0x40014000
-features = ["ch1", "ch2", "slave"]
-irq = { TIM1_BRK_TIM9 = 24 }
-
-# as STM32F407.TIM11, differences: 1 in header
-[TIM11]
-block = "tim_v1_1ch"
-base = 0x40014800
-features = ["ch1", "ti1_rmp"]
-irq = { TIM1_TRG_COM_TIM11 = 26 }
 
 # as STM32F407.I2S2EXT
 [SPI5]
@@ -168,94 +47,12 @@ base = 0x40015000
 features = ["i2s"]
 irq = { SPI5 = 85 }
 
-# as STM32F407.GPIOA
-[GPIOA]
-block = "gpio_v2"
-base = 0x40020000
-features = ["lckr", "afr"]
-reset_value = { MODER = 0xA8000000, OSPEEDR = 0x0C000000, PUPDR = 0x64000000 }
-
-# as STM32F407.GPIOB
-[GPIOB]
-block = "gpio_v2"
-base = 0x40020400
-features = ["lckr", "afr"]
-reset_value = { MODER = 0x00000280, OSPEEDR = 0x000000C0, PUPDR = 0x00000100 }
-
-# as STM32F407.GPIOC
-[GPIOC]
-block = "gpio_v2"
-base = 0x40020800
-features = ["lckr", "afr"]
-
-# as STM32F407.GPIOH
-[GPIOH]
-block = "gpio_v2"
-base = 0x40021C00
-features = ["lckr", "afr"]
-
-# as STM32F407.CRC
-[CRC]
-block = "crc_v1"
-base = 0x40023000
-
-# as STM32F407.FLASH, differences: 3 in SVD, 3 in header
-[FLASH]
-block = "flash_f4"
-base = 0x40023C00
-irq = { FLASH = 4 }
-
 # as STM32F407.DMA1
-[DMA1]
-block = "dma_v1"
-base = 0x40026000
-features = ["chsel"]
-irq = { DMA1_STREAM0 = 11, DMA1_STREAM1 = 12, DMA1_STREAM2 = 13, DMA1_STREAM3 = 14, DMA1_STREAM4 = 15, DMA1_STREAM5 = 16, DMA1_STREAM6 = 17, DMA1_STREAM7 = 47 }
-
 [DMA1.requests]
 SPI2_RX = { 3 = 0 }
 SPI2_TX = { 4 = 0 }
-I2C1_RX = { 0 = 1, 5 = 1 }
-I2C1_TX = { 6 = 1, 7 = 1 }
-I2C2_RX = { 2 = 7, 3 = 7 }
-I2C2_TX = { 7 = 7 }
-USART2_RX = { 5 = 4 }
-USART2_TX = { 6 = 4 }
-DAC_CH1 = { 5 = 7 }
-DAC_CH2 = { 6 = 7 }
-TIM5_CH1 = { 2 = 6 }
-TIM5_CH2 = { 4 = 6 }
-TIM5_CH3 = { 0 = 6 }
-TIM5_CH4 = { 1 = 6, 3 = 6 }
-TIM5_UP = { 0 = 6, 6 = 6 }
-TIM5_TRIG = { 1 = 6, 3 = 6 }
-TIM6_UP = { 1 = 7 }
 
 # as STM32F407.DMA2
-[DMA2]
-block = "dma_v1"
-base = 0x40026400
-features = ["chsel"]
-irq = { DMA2_STREAM0 = 56, DMA2_STREAM1 = 57, DMA2_STREAM2 = 58, DMA2_STREAM3 = 59, DMA2_STREAM4 = 60, DMA2_STREAM5 = 68, DMA2_STREAM6 = 69, DMA2_STREAM7 = 70 }
-
 [DMA2.requests]
-ADC1 = { 0 = 0, 4 = 0 }
-SPI1_RX = { 0 = 3, 2 = 3 }
-SPI1_TX = { 3 = 3, 5 = 3 }
-USART1_RX = { 2 = 4, 5 = 4 }
-USART1_TX = { 7 = 4 }
 USART6_RX = { 1 = 5, 2 = 5 }
 USART6_TX = { 6 = 5, 7 = 5 }
-TIM1_CH1 = { 1 = 6, 3 = 6, 6 = 0 }
-TIM1_CH2 = { 2 = 6, 6 = 0 }
-TIM1_CH3 = { 6 = [0, 6] }
-TIM1_CH4 = { 4 = 6 }
-TIM1_UP = { 5 = 6 }
-TIM1_TRIG = { 0 = 6, 4 = 6 }
-TIM1_COM = { 4 = 6 }
-
-# as STM32F407.RNG
-[RNG]
-block = "rng_v1"
-base = 0x40080000
-irq = { RNG = 80 }

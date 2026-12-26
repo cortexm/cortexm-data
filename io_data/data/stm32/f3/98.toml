@@ -192,7 +192,8 @@ block = "opamp_f3"
 base = 0x40010038
 
 # as STM32F303xC.EXTI, differences: 8 in header
-# not in the header: IMR1.MR18 EMR1.MR18 RTSR1.TR18 FTSR1.TR18 SWIER1.SWIER18 PR1.PR18
+# not in the header: IMR1.MR18 EMR1.MR18 RTSR1.TR18 FTSR1.TR18 SWIER1.SWIER18
+#     PR1.PR18
 [EXTI]
 block = "exti_f3"
 base = 0x40010400
@@ -398,7 +399,6 @@ features = ["brr", "lckr", "afr"]
 block = "gpio_v2_f0"
 base = 0x48001400
 features = ["brr", "lckr", "afr"]
-reset_value = { MODER = 0xA8000000, OSPEEDR = 0x0C000000, PUPDR = 0x64000000 }
 
 # as STM32F303xC.ADC1
 [ADC1]

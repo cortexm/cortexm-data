@@ -52,6 +52,89 @@ class TestToml(unittest.TestCase):
             importer._toml({'CR': 0x83}, True), '{ CR = 0x00000083 }')
 
 
+class TestInclude(unittest.TestCase):
+    """Chip written as a difference from another one"""
+
+    BASE = {
+        'core': {'block': 'cm4', 'interrupts': 80},
+        'P1': {
+            'block': 'a_v1', 'base': 0x1000, 'features': ['x'],
+            'irq': {'P1': 1, 'P1_ERR': 2}, 'reset_value': {'CR': 1},
+            'values': {'CR.SEL': {'A': 0, 'B': 1}}},
+        'P2': {'block': 'a_v1', 'base': 0x2000, 'values': 'P1'},
+        'DMA1': {
+            'block': 'dma_v1', 'base': 0x3000,
+            'requests': {'P1': {'1': 1, '2': 1}, 'P2': {'3': True}}}}
+
+    def _included(self, table):
+        """Tuple (difference, table which the reader makes of it)"""
+        difference = importer._difference(self.BASE, table)
+        text = importer._table_text(['Comment'], difference, {'P1': ['note']})
+        return difference, _reader._without_removed(
+            _reader._merge(self.BASE, tomllib.loads(text)))
+
+    def test_same(self):
+        """Nothing is written when nothing differs"""
+        self.assertEqual(importer._difference(self.BASE, self.BASE), {})
+
+    def test_text(self):
+        """Whole table can be read back"""
+        text = importer._table_text(['Comment'], self.BASE, {'P1': ['note']})
+        self.assertEqual(tomllib.loads(text), self.BASE)
+        self.assertIn('\n# note\n[P1]\n', text)
+        self.assertIn('base = 0x00001000\n', text)
+
+    def test_difference(self):
+        """Added, changed and removed items"""
+        for name, item in (
+                ('P3', {'block': 'b_v1', 'base': 0x4000}),
+                ('P1', {**self.BASE['P1'], 'irq': {'P1': 1}}),
+                ('P1', {**self.BASE['P1'], 'block': 'a_v2'}),
+                ('P1', {**self.BASE['P1'], 'values': {
+                    'CR.SEL': {'A': 0, 'C': 1}}}),
+                ('P2', {**self.BASE['P2'], 'values': {'CR.SEL': {'D': 0}}}),
+                ('DMA1', {**self.BASE['DMA1'], 'requests': {
+                    'P1': {'1': 1}, 'P3': {'3': True}}}),
+                ('core', {'block': 'cm4', 'interrupts': 82})):
+            with self.subTest(name=name, item=item):
+                table = {**self.BASE, name: item}
+                difference, result = self._included(table)
+                self.assertEqual(result, table)
+                self.assertEqual(difference.keys(), {name})
+
+    def test_removed(self):
+        """Peripheral, and lists which are then empty"""
+        table = {key: item for key, item in self.BASE.items() if key != 'P2'}
+        self.assertEqual(self._included(table), ({'P2': False}, table))
+        table = {**self.BASE, 'P1': {
+            key: item for key, item in self.BASE['P1'].items()
+            if key not in ('features', 'irq')}}
+        difference, result = self._included(table)
+        self.assertEqual(difference, {'P1': {
+            'features': [], 'irq': {'P1': False, 'P1_ERR': False}}})
+        self.assertEqual(
+            result['P1'], {**table['P1'], 'features': [], 'irq': {}})
+
+    def test_own_attributes(self):
+        """Who the chip is and who reviewed it is always written"""
+        base = importer.Result('STM32X1', None, (), [], table={
+            **self.BASE, 'description': 'X1', 'imported': 'changed',
+            'incomplete': True, 'svd': 'STM32X'}, notes={'P1': ['a']})
+        chip = importer.Result('STM32X2', None, (), [], table={
+            **self.BASE, 'description': 'X2', 'imported': True},
+            notes={
+                'P1': ['as X.P1, differences: 1 in SVD'], 'P2': ['as X.P2'],
+                'DMA1': ['as X.DMA1', 'not in the header: CR']})
+        text = chip.text(base)
+        self.assertEqual(tomllib.loads(text), {
+            'include': ['STM32X1'], 'description': 'X2', 'imported': True,
+            'incomplete': False, 'svd': 'STM32X2'})
+        # notes aren't included, so the ones which differ are in the comment
+        self.assertIn(
+            '#     P1: as X.P1, differences: 1 in SVD\n#     DMA1: as X.DMA1\n'
+            '#     not in the header: CR\n', text)
+
+
 class TestFeatures(unittest.TestCase):
     """Features of the reference changed by the sources"""
 
@@ -187,6 +270,43 @@ class TestProposal(unittest.TestCase):
                 proposal = self._proposal(
                     svd=svd, header=header, version=version)
                 self.assertEqual(proposal.is_sure, expected)
+
+
+class TestResetValues(unittest.TestCase):
+    """Reset values which are taken over from the reference"""
+
+    @staticmethod
+    def _register(value):
+        element = types.SimpleNamespace(name='MODER', reset_value=value)
+        return types.SimpleNamespace(elements=lambda: [element])
+
+    def _values(self, name, model, ports):
+        """Reset values of a port, default of the block is 0"""
+        block = types.SimpleNamespace(
+            name='gpio', select=lambda features: [self._register(0)])
+        chip = types.SimpleNamespace(peripherals={
+            port: types.SimpleNamespace(
+                name=port, block=block, registers=[self._register(value)])
+            for port, value in ports.items()})
+        return importer._reset_values(
+            types.SimpleNamespace(name='CHIP', dev_id=None), importer.Proposal(
+                importer.Instance(name, 0, 0x400, 'GPIO', [name]),
+                types.SimpleNamespace(chip=chip), model, block))
+
+    def test_same_name(self):
+        """The same port is better than the most similar one"""
+        self.assertEqual(
+            self._values('GPIOH', 'GPIOA', {'GPIOA': 0xA8, 'GPIOH': 0xF}),
+            {'MODER': 0xF})
+
+    def test_most_common(self):
+        """Port which the reference doesn't have isn't as GPIOA"""
+        for value, expected in ((0xFF, {'MODER': 0xFF}), (0, {})):
+            with self.subTest(value=value):
+                self.assertEqual(
+                    self._values('GPIOI', 'GPIOA', {
+                        'GPIOA': 0xA8, 'GPIOC': value, 'GPIOD': value}),
+                    expected)
 
 
 class TestNames(unittest.TestCase):

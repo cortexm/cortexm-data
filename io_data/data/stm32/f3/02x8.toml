@@ -9,111 +9,25 @@
 #
 # Not described, no block is similar enough:
 #     SYSCFG at 0x40010000: syscfg_f3 differs in 18 of header
+#
+# Only what differs from STM32F301 is here, both have the same DEV_ID.
+#
+# Included, but with other notes:
+#     EXTI: as STM32F303xC.EXTI, differences: 36 in header
+#     not in the header: IMR1.MR21 IMR1.MR26 IMR1.MR28 IMR1.MR29 IMR1.MR31 EMR1.MR21
+#         EMR1.MR26 EMR1.MR28 EMR1.MR29 EMR1.MR31 RTSR1.TR21 RTSR1.TR29 RTSR1.TR31
+#         FTSR1.TR21 FTSR1.TR29 FTSR1.TR31 SWIER1.SWIER21 SWIER1.SWIER29 SWIER1.SWIER31
+#         PR1.PR21 PR1.PR29 PR1.PR31 IMR2.MR33 IMR2.MR34 IMR2.MR35 EMR2.MR33 EMR2.MR34
+#         EMR2.MR35 RTSR2.TR33 FTSR2.TR33 SWIER2.SWIER33 PR2.PR33
+#     DBGMCU: as STM32F303xC.DBGMCU, differences: 5 in header
+#     not in the header: APB1_FZ.DBG_TIM3_STOP APB1_FZ.DBG_TIM4_STOP
+#         APB1_FZ.DBG_TIM7_STOP APB2_FZ.DBG_TIM8_STOP
 
+include = ["STM32F301"]
 description = "STM32F302x6, STM32F302x8"
 imported = true
 incomplete = true
 svd = "STM32F302"
-
-[core]
-block = "cm4"
-features = ["fpu", "etm"]
-priority_bits = 4
-interrupts = 82
-
-[core.SCNSCB]
-reset_value = { ICTR = 0x00000002 }
-
-[core.SYSTICK]
-reset_value = { CALIB = 0x40002328 }
-
-[core.FPU]
-irq = { FPU = 81 }
-
-# as STM32F303xC.TIM2
-[TIM2]
-block = "tim_v2_32b"
-base = 0x40000000
-features = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "occs"]
-irq = { TIM2 = 28 }
-
-# as STM32F303xC.TIM6
-[TIM6]
-block = "tim_v2_basic"
-base = 0x40001000
-features = ["trgo", "dma"]
-irq = { TIM6_DAC = 54 }
-
-# as STM32F303xC.RTC, differences: 30 in header
-[RTC]
-block = "rtc_v2_f3_bkp5"
-base = 0x40002800
-irq = { TAMP_STAMP = 2, RTC_WKUP = 3, RTC_ALARM = 41 }
-
-# as STM32F303xC.WWDG
-[WWDG]
-block = "wwdg_v1"
-base = 0x40002C00
-irq = { WWDG = 0 }
-
-# as STM32F303xC.IWDG
-[IWDG]
-block = "iwdg_v2"
-base = 0x40003000
-
-# as STM32F303xC.I2S2EXT
-[I2S2EXT]
-block = "spi_v2"
-base = 0x40003400
-features = ["i2s"]
-
-# as STM32F303xC.SPI2
-[SPI2]
-block = "spi_v2"
-base = 0x40003800
-features = ["i2s"]
-irq = { SPI2 = 36 }
-
-# as STM32F303xC.SPI3
-[SPI3]
-block = "spi_v2"
-base = 0x40003C00
-features = ["i2s"]
-irq = { SPI3 = 51 }
-
-# as STM32F303xC.I2S3EXT
-[I2S3EXT]
-block = "spi_v2"
-base = 0x40004000
-features = ["i2s"]
-
-# as STM32F303xC.USART2, differences: 1 in header
-[USART2]
-block = "usart_v2_f3"
-base = 0x40004400
-features = ["uart", "sync", "smartcard"]
-irq = { USART2 = 38 }
-
-# as STM32F303xC.USART3, differences: 1 in header
-[USART3]
-block = "usart_v2_f3"
-base = 0x40004800
-features = ["uart", "sync", "smartcard"]
-irq = { USART3 = 39 }
-
-# as STM32F303xC.I2C1
-[I2C1]
-block = "i2c_v2"
-base = 0x40005400
-features = ["wakeup", "smbus"]
-irq = { I2C1_EV = 31, I2C1_ER = 32 }
-
-# as STM32F303xC.I2C2
-[I2C2]
-block = "i2c_v2"
-base = 0x40005800
-features = ["wakeup", "smbus"]
-irq = { I2C2_EV = 33, I2C2_ER = 34 }
 
 # as STM32F303xC.USB, differences: 1 in header
 [USB]
@@ -127,128 +41,9 @@ block = "can_v1"
 base = 0x40006400
 irq = { USB_HP_CAN_TX = 19, USB_LP_CAN_RX0 = 20, CAN_RX1 = 21, CAN_SCE = 22 }
 
-# as STM32F303xC.PWR
-[PWR]
-block = "pwr_f3"
-base = 0x40007000
-irq = { PVD = 1 }
-
-# as STM32F303xC.DAC1, differences: 6 in header
-[DAC1]
-block = "dac_v1_1ch"
-base = 0x40007400
-irq = { TIM6_DAC = 54 }
-
-[DAC1.values]
-"CR.TSEL" = { TIM6_TRGO = 0, TIM15_TRGO = 3, TIM2_TRGO = 4, EXTI9 = 6, SOFTWARE = 7 }
-
-# as STM32F303xC.I2C1
-[I2C3]
-block = "i2c_v2"
-base = 0x40007800
-features = ["wakeup", "smbus"]
-irq = { I2C3_EV = 72, I2C3_ER = 73 }
-
-# as STM32F303xC.COMP, differences: 52 in SVD, 8 in header
-# not in the header: COMP1_CSR.MODE COMP1_CSR.HYST COMP2_CSR COMP4_CSR COMP6_CSR
-#     COMP7_CSR
-[COMP]
-block = "comp_f3"
-base = 0x40010020
-irq = { COMP2 = 64, COMP4_6 = 65 }
-
-# as STM32F303xC.OPAMP, differences: 80 in SVD, 3 in header
-# not in the header: OPAMP2_CSR OPAMP3_CSR OPAMP4_CSR
-[OPAMP]
-block = "opamp_f3"
-base = 0x4001003C
-
-# as STM32F303xC.EXTI, differences: 36 in header
-# not in the header: IMR1.MR21 IMR1.MR26 IMR1.MR28 IMR1.MR29 IMR1.MR31 EMR1.MR21
-#     EMR1.MR26 EMR1.MR28 EMR1.MR29 EMR1.MR31 RTSR1.TR21 RTSR1.TR29 RTSR1.TR31
-#     FTSR1.TR21 FTSR1.TR29 FTSR1.TR31 SWIER1.SWIER21 SWIER1.SWIER29 SWIER1.SWIER31
-#     PR1.PR21 PR1.PR29 PR1.PR31 IMR2.MR33 IMR2.MR34 IMR2.MR35 EMR2.MR33 EMR2.MR34
-#     EMR2.MR35 RTSR2.TR33 FTSR2.TR33 SWIER2.SWIER33 PR2.PR33
-[EXTI]
-block = "exti_f3"
-base = 0x40010400
-irq = { EXTI0 = 6, EXTI1 = 7, EXTI2_TSC = 8, EXTI3 = 9, EXTI4 = 10, EXTI9_5 = 23, EXTI15_10 = 40 }
-
-# as STM32F303xC.TIM1
-[TIM1]
-block = "tim_v2_advanced"
-base = 0x40012C00
-features = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "bkf", "break2", "occs", "or_f3"]
-irq = { TIM1_BRK_TIM15 = 24, TIM1_UP_TIM16 = 25, TIM1_TRG_COM_TIM17 = 26, TIM1_CC = 27 }
-
-[TIM1.values]
-"OR.ETR_ADC1_RMP" = { NONE = 0, ADC1_AWD1 = 1, ADC1_AWD2 = 2, ADC1_AWD3 = 3 }
-"OR.ETR_ADC4_RMP" = { NONE = 0 }
-
-# as STM32F303xC.USART1, differences: 1 in header
-[USART1]
-block = "usart_v2_f3"
-base = 0x40013800
-features = ["uart", "sync", "smartcard"]
-irq = { USART1 = 37 }
-
-# as STM32F303xC.TIM15
-[TIM15]
-block = "tim_v2_2ch_break"
-base = 0x40014000
-features = ["ch1", "ch2", "slave", "trgo", "dma", "break", "occe"]
-irq = { TIM1_BRK_TIM15 = 24 }
-
-# as STM32F303xC.TIM16
-[TIM16]
-block = "tim_v2_1ch_break"
-base = 0x40014400
-features = ["ch1", "dma", "break", "occe", "or_f3"]
-irq = { TIM1_UP_TIM16 = 25 }
-
 # as STM32F303xC.TIM17
 [TIM17]
-block = "tim_v2_1ch_break"
-base = 0x40014800
 features = ["ch1", "dma", "break", "occe"]
-irq = { TIM1_TRG_COM_TIM17 = 26 }
-
-# as STM32F303xC.DMA1
-[DMA1]
-block = "bdma_v1"
-base = 0x40020000
-irq = { DMA1_CH1 = 11, DMA1_CH2 = 12, DMA1_CH3 = 13, DMA1_CH4 = 14, DMA1_CH5 = 15, DMA1_CH6 = 16, DMA1_CH7 = 17 }
-
-[DMA1.requests]
-ADC1 = { 1 = true }
-SPI2_RX = { 4 = true }
-SPI2_TX = { 5 = true }
-USART1_RX = { 5 = true }
-USART1_TX = { 4 = true }
-USART2_RX = { 6 = true }
-USART2_TX = { 7 = true }
-USART3_RX = { 3 = true }
-USART3_TX = { 2 = true }
-I2C1_RX = { 7 = true }
-I2C1_TX = { 6 = true }
-I2C2_RX = { 5 = true }
-I2C2_TX = { 4 = true }
-TIM1_CH1 = { 2 = true }
-TIM1_CH2 = { 3 = true }
-TIM1_CH3 = { 6 = true }
-TIM1_CH4 = { 4 = true }
-TIM1_UP = { 5 = true }
-TIM1_TRIG = { 4 = true }
-TIM1_COM = { 4 = true }
-TIM2_CH1 = { 5 = true }
-TIM2_CH2 = { 7 = true }
-TIM2_CH3 = { 1 = true }
-TIM2_CH4 = { 7 = true }
-TIM2_UP = { 2 = true }
-TIM15_CH1 = { 5 = true }
-TIM15_UP = { 5 = true }
-TIM15_TRIG = { 5 = true }
-TIM15_COM = { 5 = true }
 
 # as STM32F303xC.RCC, differences: 15 in SVD, 38 in header
 # not in the header: CFGR2.ADC34PRES
@@ -257,74 +52,6 @@ block = "rcc_f3"
 base = 0x40021000
 irq = { RCC = 5 }
 
-# as STM32F303xC.FLASH
-[FLASH]
-block = "flash_f3"
-base = 0x40022000
-irq = { FLASH = 4 }
-
-# as STM32F303xC.CRC
-[CRC]
-block = "crc_v2"
-base = 0x40023000
-
-# as STM32F303xC.TSC
-[TSC]
-block = "tsc_v1"
-base = 0x40024000
-irq = { EXTI2_TSC = 8 }
-
-# as STM32F303xC.GPIOA
-[GPIOA]
-block = "gpio_v2_f0"
-base = 0x48000000
-features = ["brr", "lckr", "afr"]
-reset_value = { MODER = 0xA8000000, OSPEEDR = 0x0C000000, PUPDR = 0x64000000 }
-
-# as STM32F303xC.GPIOB
-[GPIOB]
-block = "gpio_v2_f0"
-base = 0x48000400
-features = ["brr", "lckr", "afr"]
-reset_value = { MODER = 0x00000280, OSPEEDR = 0x000000C0, PUPDR = 0x00000100 }
-
-# as STM32F303xC.GPIOC
-[GPIOC]
-block = "gpio_v2_f0"
-base = 0x48000800
-features = ["brr", "lckr", "afr"]
-
-# as STM32F303xC.GPIOD
-[GPIOD]
-block = "gpio_v2_f0"
-base = 0x48000C00
-features = ["brr", "lckr", "afr"]
-
-# as STM32F303xC.GPIOF
-[GPIOF]
-block = "gpio_v2_f0"
-base = 0x48001400
-features = ["brr", "lckr", "afr"]
-
 # as STM32F303xC.ADC1, differences: 4 in SVD
 [ADC1]
-block = "adc_f3"
-base = 0x50000000
-irq = { ADC1_2 = 18 }
-
-[ADC1.values]
-"CFGR.EXTSEL" = { TIM1_CC1 = 0, TIM1_CC2 = 1, TIM1_CC3 = 2, TIM2_CC2 = 3, EXTI11 = 6, TIM1_TRGO = 9, TIM1_TRGO2 = 10, TIM2_TRGO = 11, TIM6_TRGO = 13, TIM15_TRGO = 14 }
-"JSQR.JEXTSEL" = { TIM1_TRGO = 0, TIM1_CC4 = 1, TIM2_TRGO = 2, TIM2_CC1 = 3, EXTI15 = 6, TIM1_TRGO2 = 8, TIM6_TRGO = 14, TIM15_TRGO = 15 }
-
-# as STM32F303xC.ADC12_COMMON
-[ADC_COMMON]
-block = "adc_common_f3"
-base = 0x50000300
-
-# as STM32F303xC.DBGMCU, differences: 5 in header
-# not in the header: APB1_FZ.DBG_TIM3_STOP APB1_FZ.DBG_TIM4_STOP APB1_FZ.DBG_TIM7_STOP
-#     APB2_FZ.DBG_TIM8_STOP
-[DBGMCU]
-block = "dbgmcu_f3"
-base = 0xE0042000
-reset_value = { IDCODE = 0x00000439 }
+irq = { ADC1_2 = 18, ADC1 = false }

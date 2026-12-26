@@ -408,14 +408,12 @@ features = ["lckr", "afr"]
 block = "gpio_v2"
 base = 0x40022400
 features = ["lckr", "afr"]
-reset_value = { MODER = 0xA8000000, OSPEEDR = 0x0C000000, PUPDR = 0x64000000 }
 
 # as STM32F407.GPIOA
 [GPIOK]
 block = "gpio_v2"
 base = 0x40022800
 features = ["lckr", "afr"]
-reset_value = { MODER = 0xA8000000, OSPEEDR = 0x0C000000, PUPDR = 0x64000000 }
 
 # as STM32F407.CRC
 [CRC]
@@ -513,8 +511,9 @@ TIM8_TRIG = { 7 = 7 }
 TIM8_COM = { 7 = 7 }
 
 # as STM32H743.DMA2D, differences: 7 in SVD, 27 in header
-# not in the header: CR.LOM FGPFCCR.CSS FGPFCCR.AI FGPFCCR.RBS BGPFCCR.AI BGPFCCR.RBS
-#     OPFCCR.SB OPFCCR.AI OPFCCR.RBS OCOLR.BLUE OCOLR.GREEN OCOLR.RED OCOLR.ALPHA
+# not in the header: CR.LOM FGPFCCR.CSS FGPFCCR.AI FGPFCCR.RBS BGPFCCR.AI
+#     BGPFCCR.RBS OPFCCR.SB OPFCCR.AI OPFCCR.RBS OCOLR.BLUE OCOLR.GREEN OCOLR.RED
+#     OCOLR.ALPHA
 [DMA2D]
 block = "dma2d_h7"
 base = 0x4002B000

@@ -93,6 +93,8 @@ _MISSING_PART = 4
 _OTHER_NAME = 4
 # number of interrupts of NVIC which can't be selected by the vendor
 _FIXED_INTERRUPTS = {'cm0': 32, 'cm0plus': 32}
+# chip includes another one when its table is then at most this part of the full one
+_MAX_INCLUDED_PART = 0.5
 # how our data say that the chip was imported, the second one was changed by hand
 _IMPORTED = True
 # what sources have wrong: {(chip, peripheral): block}
@@ -124,6 +126,20 @@ _FEATURES_BY_MANUAL = {
        for name in ('TIM10', 'TIM11')},
     # the same header and DEV_ID as STM32F410Rx
     ('STM32F410Tx', 'TIM11'): {'ti1_rmp'},
+}
+# reset values which the reference has different: {(chip, peripheral): values}
+_RESET_VALUES_BY_MANUAL = {
+    # RM0351 8.5.1, L476 has only two pins of port H and no port I
+    (chip, port): {'MODER': value}
+    for chip in ('STM32L496', 'STM32L4A6')
+    for port, value in (('GPIOH', 0xFFFFFFFF), ('GPIOI', 0x00FFFFFF))
+}
+# Pins of these MCUs are for two of them: Cat.3 has 0x427 (RM0038 30.6.1), only the
+# ones with suffix A or with more than 100 pins 0x436, they have own headers (xCA)
+_DEV_ID_BY_MANUAL = {
+    'STM32L151xC': 0x427,
+    'STM32L152xC': 0x427,
+    'STM32L162xC': 0x427,
 }
 # The same silicon with a newer SVD file: STM32F3x8 and STM32F0x1 are old, and the
 # first one is shared by different MCUs. All pairs have the same DEV_ID.
@@ -306,6 +322,8 @@ class Mcu:
         dies = {
             die.text for tree in self._pin_trees
             for die in tree.iter(f'{_XMLNS}Die')}
+        if self.name in _DEV_ID_BY_MANUAL:
+            return _DEV_ID_BY_MANUAL[self.name]
         return int(dies.pop()[3:], 16) if len(dies) == 1 else None
 
 
@@ -798,13 +816,25 @@ def _reset_values(mcu, proposal):
         element.name: element.reset_value
         for register in proposal.block.select(proposal.features)
         for element in register.elements()}
-    peripheral = proposal.reference.chip.peripherals[proposal.model]
-    result = {
-        element.name: element.reset_value
-        for register in peripheral.registers
-        for element in register.elements()
-        if defaults.get(element.name, element.reset_value)
-        != element.reset_value}
+    peripherals = proposal.reference.chip.peripherals
+    block = peripherals[proposal.model].block.name
+    # the one with the same name is better than the most similar one, without it
+    # the most common value: only GPIOA has pins of the debugger, not GPIOJ
+    same = peripherals.get(proposal.instance.name)
+    models = [same] if same and same.block.name == block else [
+        item for item in peripherals.values() if item.block.name == block]
+    values = collections.defaultdict(collections.Counter)
+    for item in models:
+        for register in item.registers:
+            for element in register.elements():
+                values[element.name][element.reset_value] += 1
+    result = {}
+    for name, counts in values.items():
+        value = counts.most_common(1)[0][0]
+        if defaults.get(name, value) != value:
+            result[name] = value
+    result.update(_RESET_VALUES_BY_MANUAL.get(
+        (mcu.name, proposal.instance.name), {}))
     if proposal.instance.name == 'DBGMCU' and mcu.dev_id is not None:
         for name in {'IDCODE', 'IDC'} & defaults.keys():
             result.pop(name, None)
@@ -964,7 +994,79 @@ def _toml(value, is_hexadecimal=False):
     return f"[{', '.join(_toml(item, is_hexadecimal) for item in value)}]"
 
 
-def _core_lines(mcu, reference):
+def _table_lines(name, table, notes=()):
+    """Lines of the core or of one peripheral, notes are its comments
+
+    Tables of the core, constants and requests have own headers.
+    """
+    inner = {
+        key: value for key, value in table.items()
+        if isinstance(value, dict)
+        and (name == 'core' or key in ('values', 'requests'))}
+    lines = [
+        f"{key} = {_toml(value, key in ('base', 'reset_value'))}"
+        for key, value in table.items() if key not in inner]
+    result = ['', *(f'# {note}' for note in notes)]
+    if lines:
+        result += [f'[{name}]', *lines]
+    for key, items in inner.items():
+        if lines or key != next(iter(inner)):
+            result.append('')
+        result.append(f'[{name}.{key}]')
+        result += [
+            f"{_toml(item) if '.' in item else item} ="
+            f" {_toml(value, item == 'reset_value')}"
+            for item, value in items.items()]
+    return result
+
+
+def _table_text(comment, table, notes):
+    """Chip table in TOML, notes are {peripheral: its comments}"""
+    lines = [f'# {line}'.rstrip() for line in comment] + ['']
+    lines += [
+        f'{key} = {_toml(value)}' for key, value in table.items()
+        if not isinstance(value, dict)]
+    for name, item in table.items():
+        if isinstance(item, dict):
+            lines += _table_lines(name, item, notes.get(name, ()))
+    return '\n'.join(lines) + '\n'
+
+
+def _difference(base, table):
+    """What must be in a table which includes the base to get this one
+
+    It is the opposite of merging in the reader. Not everything can be removed
+    there, so the result must be verified.
+    """
+    result = {}
+    for key, value in table.items():
+        old = base.get(key)
+        if key not in base or not isinstance(value, dict) or not isinstance(
+                old, dict):
+            if key not in base or old != value:
+                result[key] = value
+        elif key == 'requests':
+            # channels of one request are replaced as a whole
+            result[key] = {
+                name: item for name, item in value.items()
+                if old.get(name) != item}
+            result[key].update(
+                (name, False) for name in old if name not in value)
+        else:
+            result[key] = _difference(old, value)
+        if result.get(key) == {}:
+            del result[key]
+    for key, old in base.items():
+        if key in table:
+            continue
+        if isinstance(old, dict) and not key.isupper():
+            result[key] = dict.fromkeys(old, False)
+        else:
+            result[key] = [] if isinstance(old, list) else False
+    return result
+
+
+def _core_table(mcu, reference):
     """Core as in the most similar MCU of the series, changed by the header"""
     core = _reader.Data().chip_table(reference.chip.name)['core']
     count = _FIXED_INTERRUPTS.get(
@@ -972,12 +1074,11 @@ def _core_lines(mcu, reference):
     features = [
         name for name in core.get('features', [])
         if mcu.header.value(f'__{name.upper()}_PRESENT') != 0]
-    yield '[core]'
-    yield f"block = {_toml(core['block'])}"
+    result = {'block': core['block']}
     if features:
-        yield f'features = {_toml(features)}'
-    yield f"priority_bits = {mcu.header.value('__NVIC_PRIO_BITS')}"
-    yield f'interrupts = {count}'
+        result['features'] = features
+    result['priority_bits'] = mcu.header.value('__NVIC_PRIO_BITS')
+    result['interrupts'] = count
     for name, table in core.items():
         if not isinstance(table, dict):
             continue
@@ -991,10 +1092,8 @@ def _core_lines(mcu, reference):
         if name == 'SCNSCB':
             # number of registers for interrupts
             table = {'reset_value': {'ICTR': (count - 1) // 32}}
-        yield ''
-        yield f'[core.{name}]'
-        for key, value in table.items():
-            yield f"{key} = {_toml(value, key == 'reset_value')}"
+        result[name] = table
+    return result
 
 
 def _owner(name, peripherals):
@@ -1050,55 +1149,45 @@ def _requests(table, proposal, names, remaps):
     return result
 
 
-def _peripheral_lines(proposal, table, names, remaps, done):
-    """Lines of one peripheral, done are {name: constants} of previous ones"""
+def _notes(proposal):
+    """Comments of one peripheral: where it is from and what is doubtful"""
     source = f'{proposal.reference.chip.name}.{proposal.model}'
     differences = [
         f'{count} in {name}'
         for name, count in (('SVD', proposal.svd), ('header', proposal.header))
         if count]
-    yield f'# as {source}' + (
-        f", differences: {', '.join(differences)}" if differences else '')
+    result = [f'as {source}' + (
+        f", differences: {', '.join(differences)}" if differences else '')]
     if proposal.extra:
-        yield from textwrap.wrap(
-            f"not in the header: {' '.join(proposal.extra)}", 88,
-            initial_indent='# ', subsequent_indent='#     ',
-            break_long_words=False, break_on_hyphens=False)
-    yield f'[{proposal.instance.name}]'
-    yield f'block = {_toml(proposal.block.name)}'
-    yield f'base = {_toml(proposal.instance.base, True)}'
-    if proposal.features:
-        yield f'features = {_toml(proposal.features)}'
-    if proposal.irq:
-        yield f'irq = {_toml(proposal.irq)}'
-    if proposal.reset_value:
-        yield f'reset_value = {_toml(proposal.reset_value, True)}'
+        result += textwrap.wrap(
+            f"not in the header: {' '.join(proposal.extra)}", 82,
+            subsequent_indent='    ', break_long_words=False,
+            break_on_hyphens=False)
+    return result
+
+
+def _peripheral_table(proposal, table, names, remaps, done):
+    """Table of one peripheral, done are {name: constants} of previous ones"""
+    result = {
+        'block': proposal.block.name, 'base': proposal.instance.base,
+        'features': list(proposal.features), 'irq': proposal.irq,
+        'reset_value': proposal.reset_value}
     values = _values(table, proposal, names)
-    same = next((name for name, item in done.items() if item == values), None)
-    if values and same:
-        yield f'values = {_toml(same)}'
-    outputs = table[proposal.model].get('outputs')
-    requests = _requests(table, proposal, names, remaps)
-    if outputs and requests:
-        yield f'outputs = {_toml(outputs)}'
-    if values and not same:
+    result['values'] = next(
+        (name for name, item in done.items() if item == values), values)
+    if values and result['values'] is values:
         done[proposal.instance.name] = values
-        yield ''
-        yield f'[{proposal.instance.name}.values]'
-        for key, items in values.items():
-            yield f'{_toml(key)} = {_toml(items)}'
+    requests = _requests(table, proposal, names, remaps)
     if requests:
-        yield ''
-        yield f'[{proposal.instance.name}.requests]'
-        for name, item in requests.items():
-            yield f'{name} = {_toml(item)}'
+        result['outputs'] = table[proposal.model].get('outputs')
+        result['requests'] = requests
+    return {key: value for key, value in result.items() if value or value == 0}
 
 
-def chip_text(mcu, proposals, unknown, references):
-    """Chip table in TOML"""
+def chip_table(mcu, proposals, references):
+    """Table of the chip, as the reader has it"""
     data = _reader.Data()
     usable = [item for item in proposals if item.is_usable]
-    missing = [item for item in proposals if not item.is_usable]
     names = {item.instance.name for item in proposals}
     nearest = max(
         (item for item in references if item.mcu.series == mcu.series),
@@ -1110,6 +1199,24 @@ def chip_text(mcu, proposals, unknown, references):
     codes = sorted(
         {_DEVICE.fullmatch(device)[3] for device in mcu.devices},
         key=_FLASH_CODES.index)
+    description = ', '.join(f'STM32{mcu.line}x{code}' for code in codes)
+    result = {'description': description or mcu.name, 'imported': True}
+    if len(usable) < len(proposals):
+        result['incomplete'] = True
+    if mcu.svd_name and mcu.svd_name != mcu.name:
+        result['svd'] = mcu.svd_name
+    result['core'] = _core_table(mcu, nearest)
+    done = {}
+    for item in usable:
+        result[item.instance.name] = _peripheral_table(
+            item, data.chip_table(item.reference.chip.name), names, remaps,
+            done)
+    return result
+
+
+def _comment(mcu, proposals, unknown):
+    """Lines of the comment at the beginning of a chip table"""
+    missing = [item for item in proposals if not item.is_usable]
     comment = [
         "SPDX-License-Identifier: Apache-2.0 AND BSD-3-Clause AND MIT", "",
         f"Derived from {f'SVD file {mcu.svd_name}, ' if mcu.svd_name else ''}"
@@ -1132,29 +1239,169 @@ def chip_text(mcu, proposals, unknown, references):
             for item in missing]
     if unknown:
         comment += ["", f"Interrupts without a peripheral: {' '.join(unknown)}"]
-    lines = [f'# {line}'.rstrip() for line in comment]
-    description = ', '.join(f'STM32{mcu.line}x{code}' for code in codes)
-    lines += [
-        '', f'description = {_toml(description or mcu.name)}',
-        'imported = true']
-    if missing:
-        lines.append('incomplete = true')
-    if mcu.svd_name and mcu.svd_name != mcu.name:
-        lines.append(f'svd = {_toml(mcu.svd_name)}')
-    lines += ['', *_core_lines(mcu, nearest)]
-    done = {}
-    for item in usable:
-        lines += ['', *_peripheral_lines(
-            item, data.chip_table(item.reference.chip.name), names, remaps,
-            done)]
-    return '\n'.join(lines) + '\n'
+    return comment
+
+
+@dataclasses.dataclass
+class Result:
+    """One imported chip, before it is written
+
+    Group are MCUs which can include each other: the same series and DEV_ID.
+    Table is None when nothing should be written.
+    """
+    name: str
+    path: pathlib.Path
+    group: tuple
+    report: list
+    comment: list = dataclasses.field(default_factory=list)
+    table: dict | None = None
+    notes: dict = dataclasses.field(default_factory=dict)
+
+    def text(self, base=None):
+        """Text of the chip table, with a base only what differs from it"""
+        if base is None:
+            return _table_text(self.comment, self.table, self.notes)
+        # what says who the chip is and who reviewed it is never taken over
+        own = {
+            'description': self.table['description'],
+            'imported': _IMPORTED,
+            'incomplete': self.table.get('incomplete', False),
+            'svd': self.table.get('svd', self.name)}
+        table = {'include': [base.name], **own, **_difference(
+            {key: value for key, value in base.table.items()
+             if key not in own},
+            {key: value for key, value in self.table.items()
+             if key not in own})}
+        comment = [
+            *self.comment, "",
+            f"Only what differs from {base.name} is here, both have the same"
+            " DEV_ID."]
+        other = [
+            f"    {name}: {note}" if not index else f"    {note}"
+            for name, notes in self.notes.items()
+            if name not in table and notes != base.notes.get(name)
+            # only where it is from isn't interesting
+            and (len(notes) > 1 or ', differences: ' in notes[0])
+            for index, note in enumerate(notes)]
+        if other:
+            comment += ["", "Included, but with other notes:", *other]
+        return _table_text(comment, table, self.notes)
+
+
+def _content(text):
+    """Number of lines of a table without comments and empty ones"""
+    return sum(
+        bool(line) and not line.startswith('#') for line in text.splitlines())
+
+
+def _comparable(chip):
+    """Chip where the order of DMA routes doesn't matter"""
+    return dataclasses.replace(
+        chip, routes=tuple(sorted(chip.routes, key=repr)))
+
+
+def _write_group(results, bases, fixed):
+    """Write chips of one group, return lines of the report
+
+    Bases are chips of the group which somebody has changed, so they aren't
+    written, but the others can include them. Fixed are names of chips which
+    changed chips include, they must stay complete. Chip which the reader
+    refuses isn't kept, it needs new blocks first.
+    """
+    report = []
+    chips = {}
+    for item in results:
+        item.path.parent.mkdir(exist_ok=True)
+        item.path.write_text(item.text())
+    data = _reader.Data()
+    for item in results:
+        try:
+            chips[item.name] = _comparable(data.chip(item.name))
+        except _reader.DataError as error:
+            item.path.unlink()
+            report.append(f"{item.name}: error: not imported, {error}")
+    bases = list(bases)
+    # the smallest one is the first, so others only add something to it
+    for item in sorted(
+            (item for item in results if item.name in chips),
+            key=lambda item: (len(item.table), item.name)):
+        full = item.text()
+        limit = _MAX_INCLUDED_PART * _content(full)
+        texts = sorted(
+            (item.text(base) for base in bases), key=_content)
+        for text in texts if item.name not in fixed else ():
+            if _content(text) > limit:
+                continue
+            item.path.write_text(text)
+            try:
+                if _comparable(_reader.Data().chip(item.name)) == chips[
+                        item.name]:
+                    break
+            except _reader.DataError:
+                pass
+        else:
+            item.path.write_text(full)
+            bases.append(item)
+    return report
+
+
+def _write(results, pool):
+    """Write all imported chips, return lines of the report"""
+    data = _reader.Data()
+    names = {item.name for item in results}
+    # chips changed by hand, an included one could change them
+    others = {
+        name: data.chip_table(name) for name in data.chip_names()
+        if name not in names}
+    bases = collections.defaultdict(list)
+    fixed = set()
+    for name, table in others.items():
+        includes = data.includes(name)
+        fixed.update(includes)
+        if table.get('imported') and not includes:
+            mcu = find_mcu(name)
+            bases[mcu.series, mcu.dev_id].append(Result(
+                name, chip_path(name, mcu.series), (mcu.series, mcu.dev_id),
+                [], table=table))
+    groups = collections.defaultdict(list)
+    for item in results:
+        # without DEV_ID each one is alone
+        groups[
+            item.group if item.group[1] is not None else item.name
+        ].append(item)
+    reports = pool.map(
+        _write_group, groups.values(),
+        [bases.get(key, []) for key in groups], [fixed] * len(groups))
+    report = [line for lines in reports for line in lines]
+    data = _reader.Data()
+    for name, table in others.items():
+        try:
+            is_same = data.chip_table(name) == table
+        except _reader.DataError:
+            is_same = False
+        if not is_same:
+            report.append(
+                f"{name}: error: it includes an imported chip which is"
+                " different now")
+    return report
+
+
+def _with_group(names):
+    """Names and all other imported chips which can include them"""
+    data = _reader.Data()
+    groups = {(mcu.series, mcu.dev_id) for mcu in map(find_mcu, names)}
+    others = []
+    for name in data.chip_names():
+        if (name not in names
+                and data.chip_table(name).get('imported') is _IMPORTED):
+            mcu = find_mcu(name)
+            if mcu.dev_id is not None and (mcu.series, mcu.dev_id) in groups:
+                others.append(name)
+    return [*names, *others]
 
 
 def _import(name, is_dry_run):
-    """Import one chip, return lines of the report
-
-    Chip which the reader refuses isn't kept, it needs new blocks first.
-    """
+    """Import one chip, return its Result, nothing is written yet"""
     mcu = find_mcu(name)
     references = load_references()
     proposals, unknown = propose(mcu, references)
@@ -1164,19 +1411,19 @@ def _import(name, is_dry_run):
         f" peripherals, {sum(item.is_sure for item in proposals)} sure"
         + (f", missing {' '.join(missing)}" if missing else '')
         + (f", unknown interrupts {' '.join(unknown)}" if unknown else '')]
+    result = Result(
+        name, chip_path(name, mcu.series), (mcu.series, mcu.dev_id), report)
     if is_dry_run:
-        return report + [
+        report += [
             f"  {item.instance.name}: {_describe(item)}" for item in proposals
             if not item.is_sure]
-    path = chip_path(name, mcu.series)
-    path.parent.mkdir(exist_ok=True)
-    path.write_text(chip_text(mcu, proposals, unknown, references))
-    try:
-        _reader.Data().chip(name)
-    except _reader.DataError as error:
-        path.unlink()
-        report.append(f"  error: not imported, {error}")
-    return report
+    else:
+        result.comment = _comment(mcu, proposals, unknown)
+        result.table = chip_table(mcu, proposals, references)
+        result.notes = {
+            item.instance.name: _notes(item) for item in proposals
+            if item.is_usable}
+    return result
 
 
 def _selected(patterns):
@@ -1299,11 +1546,17 @@ def main():
         if not args.chips:
             parser.error("which chips?")
         names = _selected(args.chips)
+        if not args.dry_run:
+            names = _with_group(names)
         with futures.ProcessPoolExecutor(6) as pool:
-            reports = list(pool.map(
+            results = list(pool.map(
                 _import, names, [args.dry_run] * len(names), chunksize=4))
-        print('\n'.join(line for lines in reports for line in lines))
-        return any('  error: ' in line for lines in reports for line in lines)
+            print('\n'.join(
+                line for result in results for line in result.report))
+            errors = [] if args.dry_run else _write(results, pool)
+        if errors:
+            print('\n'.join(errors))
+        return bool(errors)
     total = collections.Counter()
     with futures.ProcessPoolExecutor(6) as pool:
         for count, lines in pool.map(
