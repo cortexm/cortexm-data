@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 and CMSIS header stm32l496xx of STMicroelectronics
+# (Apache-2.0), changed: see syscfg_l4.
+#
+# SYSCFG of STM32L49x and L4Ax: syscfg_l4 with fast mode plus of I2C4, all pins of port H,
+# port I and with protection of the other half of SRAM2.
+#
+# By RM0351 Rev 11, not measured.
+
+include = ["syscfg_l4"]
+ref = "RM0351 9.2"
+original = []
+
+[variants]
+# only in imported chips
+l49x = []
+
+[CFGR1]
+I2C4_FMP = { bits = { lsb = 23 }, description = "Fast mode plus of pins of I2C4" }
+
+[EXTICR1]
+EXTI = { bits = { width = 4 }, values = { PH = { value = 7, description = "Lines 0 to 3" }, PI = 8 } }
+
+[EXTICR2]
+EXTI = { bits = { width = 4 }, values = { PH = 7, PI = 8 } }
+
+[EXTICR3]
+EXTI = { bits = { width = 4 }, values = { PH = 7, PI = 8 } }
+
+[EXTICR4]
+EXTI = { bits = { width = 4 }, values = { PH = 7 } }
+
+[SWPR2]
+description = "Protection of SRAM2 from writing, only reset disables it"
+address_offset = 0x28
+write_action = "oneToSet"
+PxWP = { bits = { lsb = 0, count = 32, first = 32 }, description = "Page of 1 KB" }

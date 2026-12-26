@@ -7,10 +7,6 @@
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
 #
-# Not described, no block is similar enough:
-#     ADC1_COMMON at 0x40012700: adc_common_l1 differs in 5 of header
-#     AES at 0x50060000
-#
 # Only what differs from STM32L100xC is here, both have the same DEV_ID.
 #
 # Included, but with other notes:
@@ -19,7 +15,7 @@
 include = ["STM32L100xC"]
 description = "STM32L162xC"
 imported = true
-incomplete = true
+incomplete = false
 svd = "STM32L162"
 
 # as STM32L152xE.TIM5
@@ -57,3 +53,9 @@ TIM5_CH3 = { 2 = true }
 TIM5_CH4 = { 1 = true }
 TIM5_UP = { 2 = true }
 TIM5_TRIG = { 1 = true }
+
+# by the manual, no described chip has it
+[AES]
+block = "aes_l1"
+base = 0x50060000
+irq = { AES = 55 }

@@ -6,13 +6,9 @@
 #
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
-#
-# Not described, no block is similar enough:
-#     ADC1_COMMON at 0x40012700: adc_common_l1 differs in 5 of header
 
 description = "STM32L100xC"
 imported = true
-incomplete = true
 svd = "STM32L100"
 
 [core]
@@ -206,6 +202,11 @@ irq = { TIM11 = 27 }
 block = "adc_l1"
 base = 0x40012400
 irq = { ADC1 = 18 }
+
+# as STM32L152xE.ADC1_COMMON, differences: 5 in header
+[ADC1_COMMON]
+block = "adc_common_l1"
+base = 0x40012700
 
 # as STM32L152xE.SPI1
 [SPI1]

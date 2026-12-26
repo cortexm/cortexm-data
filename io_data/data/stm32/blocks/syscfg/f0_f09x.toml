@@ -1,0 +1,249 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F0x2 and CMSIS header stm32f091xc of STMicroelectronics
+# (Apache-2.0), changed: see syscfg_f0.
+#
+# SYSCFG of STM32F091 and F098: syscfg_f0 without remaps of DMA requests (they are in CSELR
+# of DMA), with the source of infrared modulation and with registers which show pending
+# interrupts of each line of NVIC.
+#
+# By RM0091 Rev 10, not measured. The header has another order of bits in ITLINE2, ITLINE4,
+# ITLINE8, ITLINE13, ITLINE17 and ITLINE30 than the manual, where the text, the pictures and
+# the register map agree. These bits are unverified, they are to be tested on a board.
+
+include = ["syscfg_f0"]
+ref = "RM0091 9.1"
+original = []
+
+[variants]
+# only in imported chips
+f09x = []
+
+[CFGR1]
+ADC_DMA_RMP = false
+USART1_TX_DMA_RMP = false
+USART1_RX_DMA_RMP = false
+TIM16_DMA_RMP = false
+TIM17_DMA_RMP = false
+TIM16_DMA_RMP2 = false
+TIM17_DMA_RMP2 = false
+SPI2_DMA_RMP = false
+USART2_DMA_RMP = false
+USART3_DMA_RMP = false
+I2C1_DMA_RMP = false
+TIM1_DMA_RMP = false
+TIM2_DMA_RMP = false
+TIM3_DMA_RMP = false
+IR_MOD = { bits = { lsb = 6, width = 2 }, description = "Source of modulation envelope of infrared", values = { TIM16 = 0, USART1 = 1, USART4 = 2 } }
+I2C_PA9_FMP = { bits = { lsb = 22 }, description = "Fast mode plus of pin PA9" }
+I2C_PA10_FMP = { bits = { lsb = 23 }, description = "Fast mode plus of pin PA10" }
+
+# they are cleared by clearing the flags in peripherals
+
+[ITLINE0]
+description = "Pending interrupts of line 0"
+address_offset = 0x80
+access = "read-only"
+WWDG = { bits = { lsb = 0 } }
+
+[ITLINE1]
+description = "Pending interrupts of line 1"
+address_offset = 0x84
+access = "read-only"
+PVDOUT = { bits = { lsb = 0 }, description = "PVD, line 16 of EXTI, only in F091" }
+VDDIO2 = { bits = { lsb = 1 }, description = "Monitor of VDDIO2, line 31 of EXTI" }
+
+[ITLINE2]
+description = "Pending interrupts of line 2"
+address_offset = 0x88
+access = "read-only"
+RTC_WAKEUP = { bits = { lsb = 0 }, unverified = true, description = "Line 20 of EXTI" }
+RTC_TSTAMP = { bits = { lsb = 1 }, description = "Timestamp and tampers, line 19 of EXTI" }
+RTC_ALRA = { bits = { lsb = 2 }, unverified = true, description = "Line 17 of EXTI" }
+
+[ITLINE3]
+description = "Pending interrupts of line 3"
+address_offset = 0x8C
+access = "read-only"
+FLASH_ITF = { bits = { lsb = 0 } }
+
+[ITLINE4]
+description = "Pending interrupts of line 4"
+address_offset = 0x90
+access = "read-only"
+RCC = { bits = { lsb = 0 }, unverified = true }
+CRS = { bits = { lsb = 1 }, unverified = true }
+
+[ITLINE5]
+description = "Pending interrupts of line 5"
+address_offset = 0x94
+access = "read-only"
+EXTI = { bits = { lsb = 0, count = 2 } }
+
+[ITLINE6]
+description = "Pending interrupts of line 6"
+address_offset = 0x98
+access = "read-only"
+EXTI = { bits = { lsb = 0, count = 2, first = 2 } }
+
+[ITLINE7]
+description = "Pending interrupts of line 7"
+address_offset = 0x9C
+access = "read-only"
+EXTI = { bits = { lsb = 0, count = 12, first = 4 } }
+
+[ITLINE8]
+description = "Pending interrupts of line 8"
+address_offset = 0xA0
+access = "read-only"
+original = [{ ref = "RM0091 9.1.15", name = "TCS_*" }]
+TSC_MCE = { bits = { lsb = 0 }, unverified = true, description = "Max count error" }
+TSC_EOA = { bits = { lsb = 1 }, unverified = true, description = "End of acquisition" }
+
+[ITLINE9]
+description = "Pending interrupts of line 9"
+address_offset = 0xA4
+access = "read-only"
+DMA1_CH1 = { bits = { lsb = 0 } }
+
+[ITLINE10]
+description = "Pending interrupts of line 10"
+address_offset = 0xA8
+access = "read-only"
+DMA1_CH2 = { bits = { lsb = 0 } }
+DMA1_CH3 = { bits = { lsb = 1 } }
+DMA2_CH1 = { bits = { lsb = 2 } }
+DMA2_CH2 = { bits = { lsb = 3 } }
+
+[ITLINE11]
+description = "Pending interrupts of line 11"
+address_offset = 0xAC
+access = "read-only"
+DMA1_CH4 = { bits = { lsb = 0 } }
+DMA1_CH5 = { bits = { lsb = 1 } }
+DMA1_CH6 = { bits = { lsb = 2 } }
+DMA1_CH7 = { bits = { lsb = 3 } }
+DMA2_CH3 = { bits = { lsb = 4 } }
+DMA2_CH4 = { bits = { lsb = 5 } }
+DMA2_CH5 = { bits = { lsb = 6 } }
+
+[ITLINE12]
+description = "Pending interrupts of line 12"
+address_offset = 0xB0
+access = "read-only"
+ADC = { bits = { lsb = 0 } }
+COMP1 = { bits = { lsb = 1 }, description = "Line 21 of EXTI" }
+COMP2 = { bits = { lsb = 2 }, description = "Line 22 of EXTI" }
+
+[ITLINE13]
+description = "Pending interrupts of line 13"
+address_offset = 0xB4
+access = "read-only"
+TIM1_CCU = { bits = { lsb = 0 }, unverified = true, description = "Commutation" }
+TIM1_TRG = { bits = { lsb = 1 }, unverified = true, description = "Trigger" }
+TIM1_UPD = { bits = { lsb = 2 }, unverified = true, description = "Update" }
+TIM1_BRK = { bits = { lsb = 3 }, unverified = true, description = "Break" }
+
+[ITLINE14]
+description = "Pending interrupts of line 14"
+address_offset = 0xB8
+access = "read-only"
+TIM1_CC = { bits = { lsb = 0 } }
+
+[ITLINE15]
+description = "Pending interrupts of line 15"
+address_offset = 0xBC
+access = "read-only"
+TIM2 = { bits = { lsb = 0 } }
+
+[ITLINE16]
+description = "Pending interrupts of line 16"
+address_offset = 0xC0
+access = "read-only"
+TIM3 = { bits = { lsb = 0 } }
+
+[ITLINE17]
+description = "Pending interrupts of line 17"
+address_offset = 0xC4
+access = "read-only"
+TIM6 = { bits = { lsb = 0 }, unverified = true }
+DAC = { bits = { lsb = 1 }, unverified = true, description = "Underrun" }
+
+[ITLINE18]
+description = "Pending interrupts of line 18"
+address_offset = 0xC8
+access = "read-only"
+TIM7 = { bits = { lsb = 0 } }
+
+[ITLINE19]
+description = "Pending interrupts of line 19"
+address_offset = 0xCC
+access = "read-only"
+TIM14 = { bits = { lsb = 0 } }
+
+[ITLINE20]
+description = "Pending interrupts of line 20"
+address_offset = 0xD0
+access = "read-only"
+TIM15 = { bits = { lsb = 0 } }
+
+[ITLINE21]
+description = "Pending interrupts of line 21"
+address_offset = 0xD4
+access = "read-only"
+TIM16 = { bits = { lsb = 0 } }
+
+[ITLINE22]
+description = "Pending interrupts of line 22"
+address_offset = 0xD8
+access = "read-only"
+TIM17 = { bits = { lsb = 0 } }
+
+[ITLINE23]
+description = "Pending interrupts of line 23"
+address_offset = 0xDC
+access = "read-only"
+I2C1 = { bits = { lsb = 0 }, description = "Also line 23 of EXTI" }
+
+[ITLINE24]
+description = "Pending interrupts of line 24"
+address_offset = 0xE0
+access = "read-only"
+I2C2 = { bits = { lsb = 0 } }
+
+[ITLINE25]
+description = "Pending interrupts of line 25"
+address_offset = 0xE4
+access = "read-only"
+SPI1 = { bits = { lsb = 0 } }
+
+[ITLINE26]
+description = "Pending interrupts of line 26"
+address_offset = 0xE8
+access = "read-only"
+SPI2 = { bits = { lsb = 0 } }
+
+[ITLINE27]
+description = "Pending interrupts of line 27"
+address_offset = 0xEC
+access = "read-only"
+USART1 = { bits = { lsb = 0 }, description = "Also line 25 of EXTI" }
+
+[ITLINE28]
+description = "Pending interrupts of line 28"
+address_offset = 0xF0
+access = "read-only"
+USART2 = { bits = { lsb = 0 }, description = "Also line 26 of EXTI" }
+
+[ITLINE29]
+description = "Pending interrupts of line 29"
+address_offset = 0xF4
+access = "read-only"
+USART = { bits = { lsb = 0, count = 6, first = 3 }, description = "USART3 also by line 28 of EXTI" }
+
+[ITLINE30]
+description = "Pending interrupts of line 30"
+address_offset = 0xF8
+access = "read-only"
+CEC = { bits = { lsb = 0 }, unverified = true, description = "Also line 27 of EXTI" }
+CAN = { bits = { lsb = 1 }, unverified = true }

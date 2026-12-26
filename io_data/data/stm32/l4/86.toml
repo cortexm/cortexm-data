@@ -7,15 +7,12 @@
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
 #
-# Not described, no block is similar enough:
-#     AES at 0x50060000
-#
 # Only what differs from STM32L475 is here, both have the same DEV_ID.
 
 include = ["STM32L475"]
 description = "STM32L486xG"
 imported = true
-incomplete = true
+incomplete = false
 svd = "STM32L486"
 
 # as STM32L476.LCD
@@ -38,3 +35,9 @@ block = "gpio_v2"
 base = 0x48001800
 features = ["brr", "ascr", "lckr", "afr"]
 reset_value = { MODER = 0xFFFFFFFF }
+
+# by the manual, no described chip has it
+[AES]
+block = "aes_f4"
+base = 0x50060000
+irq = { AES = 79 }

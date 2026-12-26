@@ -7,21 +7,19 @@
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
 #
-# Not described, no block is similar enough:
-#     SYSCFG at 0x40010000: syscfg_f0 differs in 89 of header
-#     COMP at 0x4001001C: comp_f0 differs in 32 of header
-#
 # Only what differs from STM32F091 is here, both have the same DEV_ID.
 #
 # Included, but with other notes:
 #     RTC: as STM32F072.RTC, differences: 10 in SVD
+#     SYSCFG: as STM32F072.SYSCFG, differences: 173 in header
+#     not in the header: CFGR2.PVD_LOCK
 #     RCC: as STM32F030xC.RCC, differences: 14 in SVD, 22 in header
 #     not in the header: CSR.V18PWRRSTF
 
 include = ["STM32F091"]
 description = "STM32F098xC"
 imported = true
-incomplete = true
+incomplete = false
 svd = "STM32F0x8"
 
 # as STM32F072.PWR, differences: 3 in header

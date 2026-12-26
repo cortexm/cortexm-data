@@ -7,11 +7,6 @@
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
 #
-# Not described, no block is similar enough:
-#     COMP at 0x40007C00: comp_l1 differs in 7 of header
-#     RI at 0x40007C04: ri_l1 differs in 48 of header
-#     ADC1_COMMON at 0x40012700: adc_common_l1 differs in 7 of header
-#
 # Only what differs from STM32L100xBA is here, both have the same DEV_ID.
 #
 # Included, but with other notes:
@@ -20,7 +15,7 @@
 include = ["STM32L100xBA"]
 description = "STM32L152x6, STM32L152x8, STM32L152xB"
 imported = true
-incomplete = true
+incomplete = false
 svd = "STM32L152"
 
 # as STM32L152xE.RTC, differences: 30 in header

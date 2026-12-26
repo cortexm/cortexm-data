@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L152 of STMicroelectronics (Apache-2.0), changed: see ri_l1.
+#
+# Routing interface of STM32L1 of Cat.1 and Cat.2 (x6, x8 and xB): ri_l1 without ports F and
+# G, channels 27 to 31, switches in bits 28:16 of ASCR2 and channel acquisition.
+#
+# By RM0038 Rev 18, not measured. The header has some of the bits 28:16 of ASCR2.
+
+include = ["ri_l1"]
+ref = "RM0038 8.4"
+original = []
+HYSCR4 = false
+ASMR1 = false
+CMR1 = false
+CICR1 = false
+ASMR2 = false
+CMR2 = false
+CICR2 = false
+ASMR3 = false
+CMR3 = false
+CICR3 = false
+ASMR4 = false
+CMR4 = false
+CICR4 = false
+ASMR5 = false
+CMR5 = false
+CICR5 = false
+
+[variants]
+# only in imported chips
+cat1 = []
+
+[ASCR1]
+CH = { bits = { lsb = 0, count = 26, skip = [16, 17] } }
+CH31 = false
+
+[ASCR2]
+GR3_3 = false
+GR3_4 = false
+GR3_5 = false
+GR9_3 = false
+GR9_4 = false
+GR2_3 = false
+GR2_4 = false
+GR2_5 = false
+GR7_5 = false
+GR7_6 = false
+GR7_7 = false
+GR6_3 = false
+GR6_4 = false
+
+[HYSCR3]
+description = "Disable hysteresis of port E, each bit is one pin"
+PF = false

@@ -12,7 +12,7 @@ headers, they will be measured when a board is available. All cores of MCUs in t
 `svd-stm32` are done: M0, M3, M4 and M7 are measured, M0+, M33 and M55 are only by manuals
 and headers of ARM. All these chips have also memories, DMA requests and names of triggers, by
 manuals and datasheets (not measured). Other 82 MCUs of F0, F3, F4, L1 and L4 are imported
-automatically by `tools/importer.py`, not reviewed, 41 of them are incomplete.
+automatically by `tools/importer.py`, not reviewed, 21 of them are incomplete.
 Headers for io are missing, see [Next step](#next-step).
 
 ## Why
@@ -718,14 +718,13 @@ the same blocks. In 54 compared pairs of such or closely related MCUs, blocks an
 of peripherals which both have differ only in 14 cases: no PVD in 1.8 V versions, backup
 registers of L100, PCROP and banks of L1, 7 bits of data in USART1 of F070x6.
 
-The first wave (F0, F3, F4, L1 and L4 with SVD, 82 MCUs): 3 892 of 4 034 peripherals have
-a block, 41 chips are complete, all F4 are among them. L4+ needs SVD first. Missing are
-blocks of:
+The first wave (F0, F3, F4, L1 and L4 with SVD, 82 MCUs): 3 930 of 4 034 peripherals have
+a block, 61 chips are complete: all F0, F4, L1, and L47x to L4Ax. L4+ needs SVD first.
+Missing are blocks of:
 
-- SYSCFG and COMP of F091 and F098
-- RCC, PWR, DBGMCU, SYSCFG and FLASH of L41x to L46x, ADC of L43x to L46x
-- crypto (AES, HASH) of L4, SDADC of F37x
-- SYSCFG, COMP and OPAMP of other F3, and RI, COMP and ADC common registers of small L1
+- RCC, PWR, DBGMCU, SYSCFG, AES and FLASH of L41x to L46x, common registers of ADC of L43x
+  to L46x, RTC, TAMP, USB, LPTIM and TSC of L41x, DAC of L45x and L46x
+- SYSCFG and COMP of other F3, RCC of F301, F334 and F37x, FMC of F303xE, SDADC of F37x
 
 New blocks are drafted by `tools/draft.py`, then the importer is run again.
 

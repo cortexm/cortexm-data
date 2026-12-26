@@ -6,15 +6,9 @@
 #
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
-#
-# Not described, no block is similar enough:
-#     COMP at 0x40007C00: comp_l1 differs in 7 of header
-#     RI at 0x40007C04: ri_l1 differs in 48 of header
-#     ADC1_COMMON at 0x40012700: adc_common_l1 differs in 7 of header
 
 description = "STM32L100x6, STM32L100x8, STM32L100xB"
 imported = true
-incomplete = true
 svd = "STM32L100"
 
 [core]
@@ -144,6 +138,17 @@ irq = { DAC = 21 }
 [DAC.values]
 "CR.TSEL" = { TIM6_TRGO = 0, TIM7_TRGO = 2, TIM9_TRGO = 3, TIM2_TRGO = 4, TIM4_TRGO = 5, EXTI9 = 6, SOFTWARE = 7 }
 
+# as STM32L152xE.COMP, differences: 2 in header
+[COMP]
+block = "comp_l1_cat1"
+base = 0x40007C00
+irq = { COMP = 22 }
+
+# as STM32L152xE.RI, differences: 11 in header
+[RI]
+block = "ri_l1_cat1"
+base = 0x40007C04
+
 # as STM32L152xE.SYSCFG, differences: 1 in SVD
 [SYSCFG]
 block = "syscfg_l1"
@@ -189,6 +194,11 @@ irq = { TIM11 = 27 }
 block = "adc_l1"
 base = 0x40012400
 irq = { ADC1 = 18 }
+
+# as STM32L152xE.ADC1_COMMON, differences: 7 in header
+[ADC1_COMMON]
+block = "adc_common_l1"
+base = 0x40012700
 
 # as STM32L152xE.SPI2, differences: 1 in header
 # not in the header: CR2.FRF

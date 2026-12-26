@@ -6,13 +6,9 @@
 #
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
-#
-# Not described, no block is similar enough:
-#     SYSCFG at 0x40010000: syscfg_l4 differs in 58 of header
 
 description = "STM32L496xE, STM32L496xG"
 imported = true
-incomplete = true
 
 [core]
 block = "cm4"
@@ -237,6 +233,11 @@ base = 0x40009400
 features = ["or"]
 irq = { LPTIM2 = 66 }
 values = "LPTIM1"
+
+# as STM32L476.SYSCFG, differences: 56 in header
+[SYSCFG]
+block = "syscfg_l4_l49x"
+base = 0x40010000
 
 # as STM32L476.VREFBUF
 [VREFBUF]

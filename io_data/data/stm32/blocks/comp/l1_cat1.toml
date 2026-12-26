@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L152 of STMicroelectronics (Apache-2.0), changed: see comp_l1.
+#
+# Comparators of STM32L1 of Cat.1 and Cat.2 (x6, x8 and xB): comp_l1 without fast channels
+# of ADC and channel acquisition. They have no OPAMP.
+#
+# By RM0038 Rev 18, not measured.
+
+include = ["comp_l1"]
+ref = "RM0038 14.9"
+original = []
+
+[variants]
+# only in imported chips
+cat1 = []
+
+[CSR]
+FCH3 = false
+FCH8 = false
+CAIE = false
+CAIF = false
+TSUSP = false

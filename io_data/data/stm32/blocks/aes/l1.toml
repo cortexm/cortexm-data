@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS headers stm32f423xx and stm32l162xe of STMicroelectronics (Apache-2.0),
+# changed: see aes_f4.
+#
+# AES of STM32L162, an older version than aes_f4: only keys of 128 bits, and no GCM and CCM.
+#
+# By RM0038 Rev 18, not measured. Its description of SR.CCF has values 0 and 1 swapped, the
+# rest of its text says that 1 is a finished computation.
+
+include = ["aes_f4"]
+ref = "RM0038 23.12"
+KEYR4 = false
+KEYR5 = false
+KEYR6 = false
+KEYR7 = false
+SUSPxR = false
+
+[variants]
+# only in imported chips
+l1 = []
+
+[CR]
+GCMPH = false
+CHMOD_2 = false
+KEYSIZE = false
+
+[CR.CHMOD]
+description = "Chaining mode"
+
+[CR.CHMOD.values]
+GCM = false
+
+[SR]
+BUSY = false
+
+[KEYRx]
+description = "Key, from the lowest word, changed only when AES is disabled"

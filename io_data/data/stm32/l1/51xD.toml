@@ -7,15 +7,12 @@
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
 #
-# Not described, no block is similar enough:
-#     FSMC at 0xA0000000: fsmc_f4 differs in 163 of SVD and 225 of header
-#
 # Only what differs from STM32L151xCA is here, both have the same DEV_ID.
 
 include = ["STM32L151xCA"]
 description = "STM32L151xD"
 imported = true
-incomplete = true
+incomplete = false
 svd = "STM32L151"
 
 # as STM32L152xE.UART4
@@ -62,3 +59,8 @@ UART4_RX = { 3 = true }
 UART4_TX = { 5 = true }
 UART5_RX = { 2 = true }
 UART5_TX = { 1 = true }
+
+# by the manual, no described chip has it
+[FSMC]
+block = "fsmc_l1"
+base = 0xA0000000

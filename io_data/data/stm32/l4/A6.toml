@@ -7,11 +7,6 @@
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
 #
-# Not described, no block is similar enough:
-#     SYSCFG at 0x40010000: syscfg_l4 differs in 58 of header
-#     AES at 0x50060000
-#     HASH at 0x50060400
-#
 # Only what differs from STM32L496 is here, both have the same DEV_ID.
 #
 # Included, but with other notes:
@@ -23,8 +18,20 @@
 include = ["STM32L496"]
 description = "STM32L4A6xG"
 imported = true
-incomplete = true
+incomplete = false
 svd = "STM32L4A6"
+
+# by the manual, no described chip has it
+[AES]
+block = "aes_f4"
+base = 0x50060000
+irq = { AES = 79 }
+
+# by the manual, no described chip has it
+[HASH]
+block = "hash_f4"
+base = 0x50060400
+features = ["sha2"]
 
 # as STM32L476.RNG
 [RNG]

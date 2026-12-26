@@ -140,6 +140,23 @@ _BLOCKS_BY_MANUAL = {
            '12Zx', '13', '23')},
     **{(f'STM32F4{chip}', 'FSMC'): 'fsmc_f4_f412'
        for chip in ('12Rx', '12Vx', '12Zx', '13', '23')},
+    # RM0091 9.1 and 15.5, the header has two types for COMP
+    **{(chip, name): block
+       for chip in ('STM32F091', 'STM32F098')
+       for name, block in (('SYSCFG', 'syscfg_f0_f09x'), ('COMP', 'comp_f0'))},
+    # RM0038 8.4 and 14.9: ports F and G and channel acquisition are only in Cat.3 to
+    # Cat.6
+    **{(f'STM32L1{chip}', name): block
+       for chip in ('00xB', '00xBA', '51xB', '51xBA', '52xB', '52xBA')
+       for name, block in (('RI', 'ri_l1_cat1'), ('COMP', 'comp_l1_cat1'))},
+    # RM0038 12.15, all L1 have the same registers, old headers only other names
+    **{(f'STM32L1{chip}', 'ADC1_COMMON'): 'adc_common_l1'
+       for chip in (
+           '00xB', '00xBA', '00xC', '51xB', '51xBA', '52xB', '52xBA', '52xC',
+           '62xC')},
+    # RM0351 9.2
+    ('STM32L496', 'SYSCFG'): 'syscfg_l4_l49x',
+    ('STM32L4A6', 'SYSCFG'): 'syscfg_l4_l49x',
 }
 # Blocks of peripherals which no described chip has: {(chip, peripheral): (block,
 # features)}. Sources can't be compared with a reference, so it is by the manual.
@@ -175,8 +192,17 @@ _BLOCKS_WITHOUT_REFERENCE = {
     # RM0402 14.8 and RM0430 15.8, L476 is the nearest one, but from another series
     **{(f'STM32F4{chip}', 'DFSDM1'): ('dfsdm_v1_f4', ())
        for chip in ('12Cx', '12Rx', '12Vx', '12Zx', '13', '23')},
-    # RM0430 24.7
-    ('STM32F423', 'AES'): ('aes_f4', ()),
+    # RM0430 24.7, RM0351 28.7
+    **{(chip, 'AES'): ('aes_f4', ())
+       for chip in ('STM32F423', 'STM32L486', 'STM32L4A6')},
+    # RM0038 23.12
+    **{(f'STM32L162{chip}', 'AES'): ('aes_l1', ())
+       for chip in ('xC', 'xCA', 'xD', 'xDx', 'xE')},
+    # RM0038 25.5.6, only Cat.4 has it
+    **{(chip, 'FSMC'): ('fsmc_l1', ())
+       for chip in ('STM32L151xD', 'STM32L152xD', 'STM32L162xD')},
+    # RM0351 29.6
+    ('STM32L4A6', 'HASH'): ('hash_f4', ('sha2',)),
 }
 # features which the SVD file doesn't have: {(chip, peripheral): features}
 _FEATURES_BY_MANUAL = {

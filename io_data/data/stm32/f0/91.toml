@@ -6,14 +6,9 @@
 #
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
-#
-# Not described, no block is similar enough:
-#     SYSCFG at 0x40010000: syscfg_f0 differs in 89 of header
-#     COMP at 0x4001001C: comp_f0 differs in 32 of header
 
 description = "STM32F091xB, STM32F091xC"
 imported = true
-incomplete = true
 svd = "STM32F0x1"
 
 [core]
@@ -156,6 +151,17 @@ irq = { TIM6_DAC = 17 }
 block = "cec_v2"
 base = 0x40007800
 irq = { CEC_CAN = 30 }
+
+# as STM32F072.SYSCFG, differences: 173 in header
+[SYSCFG]
+block = "syscfg_f0_f09x"
+base = 0x40010000
+
+# as STM32F072.COMP, differences: 32 in header
+[COMP]
+block = "comp_f0"
+base = 0x4001001C
+irq = { ADC_COMP = 12 }
 
 # as STM32F072.EXTI, differences: 4 in SVD, 6 in header
 # not in the header: IMR.IM18 EMR.EM18

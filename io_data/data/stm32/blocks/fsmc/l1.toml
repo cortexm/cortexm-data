@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32F407 of STMicroelectronics
+# (Apache-2.0), changed: see fmc_h7.
+#
+# FSMC of STM32L1 of Cat.4 (xD): only banks of SRAM and NOR, they are the same as in
+# fsmc_f4.
+#
+# By RM0038 Rev 18, not measured.
+
+include = ["fsmc_f4"]
+ref = "RM0038 25.5.6"
+original = []
+PCRx = false
+SRx = false
+PMEMx = false
+PATTx = false
+ECCRx = false
+PIO4 = false
+
+[variants]
+# only in imported chips
+l1 = []

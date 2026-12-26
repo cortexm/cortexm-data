@@ -12,6 +12,7 @@
 # Included, but with other notes:
 #     SYSCFG: as STM32L152xE.SYSCFG, differences: 1 in header
 #     not in the header: PMC.LCD_CAPA
+#     ADC1_COMMON: as STM32L152xE.ADC1_COMMON, differences: 2 in header
 #     RCC: as STM32L152xE.RCC, differences: 5 in SVD, 15 in header
 
 include = ["STM32L100xC"]
@@ -36,11 +37,6 @@ block = "rtc_v2_l1"
 [OPAMP]
 block = "opamp_l1"
 base = 0x40007C5C
-
-# as STM32L152xE.ADC1_COMMON, differences: 2 in header
-[ADC1_COMMON]
-block = "adc_common_l1"
-base = 0x40012700
 
 # as STM32L152xE.GPIOE, differences: 1 in header
 # not in the header: BRR
