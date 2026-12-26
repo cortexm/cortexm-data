@@ -73,6 +73,20 @@ class TestRam(unittest.TestCase):
         self.assertEqual(
             matrix.pack_ram(pdsc), {'STM32L476RG': 128, 'STM32L496RG': 320})
 
+    def test_pack_ram_alias(self):
+        """CCM of G4 is also a part of RAM, only not in G414"""
+        for name, size, expected in (
+                ('STM32G474RE', '0x20000', 128),
+                ('STM32G414RC', '0xA000', 72)):
+            with self.subTest(name):
+                pdsc = ET.fromstring(
+                    f'<package><family><device Dname="{name}">'
+                    '<memory name="CCMSRAM" access="rwx" start="0x10000000"'
+                    ' size="0x8000"/>'
+                    '<memory name="RAM" access="rwx" start="0x20000000"'
+                    f' size="{size}"/></device></family></package>')
+                self.assertEqual(matrix.pack_ram(pdsc), {name: expected})
+
     def test_compare_ram(self):
         """Different size in the other source is doubtful"""
         ram = matrix.compare_ram(

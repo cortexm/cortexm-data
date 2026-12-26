@@ -128,8 +128,11 @@ _RAM_BY_MANUAL = {
 }
 # Memories which are also a part of another one (pattern of device and name).
 # SRAM2 of L47x and L48x is only at 0x10000000, others have it also behind
-# SRAM1 (RM0351 2.4: L49x has 320 KB with it).
-_RAM_ALIAS = re.compile(r'STM32G5\S+ CCM_SRAM1|STM32L4[^78]\S+ SRAM2')
+# SRAM1 (RM0351 2.4: L49x has 320 KB with it). CCM of G4 is also behind SRAM2
+# (RM0440 2.4: 32, 112 or 128 KB with it), only G414 has it separated in the
+# pack: 40 + 20 KB, the same as in its CMSIS header.
+_RAM_ALIAS = re.compile(
+    r'STM32G5\S+ CCM_SRAM1|STM32G4(?!14)\S+ CCMSRAM|STM32L4[^78]\S+ SRAM2')
 
 # column: names of peripherals, the first matching column is used
 _KINDS = {
@@ -498,8 +501,9 @@ def stm32_data_ram(chips_dir):
         result[chip['name']] = total_size(
             item for name, item in memories.items()
             # the same memory at another address
-            if name.removesuffix('_ICODE') == name
-            or name.removesuffix('_ICODE') not in memories)
+            if not name.endswith('_ICODE')
+            or not {name.removesuffix('_ICODE'),
+                name.replace('_ICODE', '_DCODE')} & memories.keys())
     return result
 
 
