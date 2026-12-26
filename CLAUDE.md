@@ -589,6 +589,10 @@ table of addresses alone isn't evidence that an MCU has it:
   both have HASH and RNG, only U345 has AES, and none of them has SAES, CCB or
   PKA. Their sizes of RAM and FLASH are also only from these two sources, so all
   of it is to be verified when the manual is available.
+- The only peripheral of U335 and U345 in which both sources differ is `OPAMP2`:
+  the headers have it, `STM32_open_pin_data` has neither it nor its pins in any of
+  33 files, although it has them for U356 and U385. It probably doesn't exist
+  there (`unverified`).
 
 ## Update from vendor
 
