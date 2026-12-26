@@ -267,7 +267,11 @@ class TestProposal(unittest.TestCase):
         data = _reader.Data()
         for (chip, name), values in importer._VALUES_BY_MANUAL.items():
             with self.subTest(chip=chip, name=name):
-                table = data.chip_table(chip)[name]['values']
+                chip_table = data.chip_table(chip)
+                table = chip_table[name]['values']
+                if isinstance(table, str):
+                    # the same ones as at another peripheral
+                    table = chip_table[table]['values']
                 for field, constants in values.items():
                     self.assertEqual(table[field], constants)
 

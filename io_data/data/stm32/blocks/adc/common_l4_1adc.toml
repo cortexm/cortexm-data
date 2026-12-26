@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 of STMicroelectronics (Apache-2.0), changed: see
+# adc_common_l4.
+#
+# Common registers of STM32L43x to L46x, which have only ADC1: adc_common_l4 without dual
+# mode.
+#
+# By RM0394 Rev 5 and CMSIS headers, not measured.
+
+include = ["adc_common_l4"]
+description = "Common registers of analog to digital converter"
+ref = "RM0394 16.8"
+original = []
+CSR = false
+CDR = false
+
+[variants]
+# only in imported chips
+l4_1adc = []
+
+[CCR]
+DUAL = false
+DELAY = false
+DMACFG = false
+MDMA = false

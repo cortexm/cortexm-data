@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 and CMSIS headers stm32l4[1-4]?xx of STMicroelectronics
+# (Apache-2.0), changed: see syscfg_l4.
+#
+# SYSCFG of STM32L41x to L44x: syscfg_l4 with one bank of flash, without FMC and ports F
+# and G, with pin PH3 and with protection of 16 KB of SRAM2.
+#
+# Features:
+#   i2c2: fast mode plus of I2C2 and of pins PB8 and PB9, L432 and L442 don't have it by
+#     their headers
+#   port_e: only L431, L433 and L443
+#
+# By RM0394 Rev 5, not measured.
+
+include = ["syscfg_l4"]
+features = ["i2c2", "port_e"]
+ref = "RM0394 9.2"
+original = []
+
+[variants]
+# only in imported chips
+l43x = ["i2c2", "port_e"]
+l432 = []
+l41x = ["i2c2"]
+
+[MEMRMP]
+MEM_MODE = { values = { FMC = false } }
+FB_MODE = false
+
+[CFGR1]
+I2C_PB8_FMP = { feature = "i2c2" }
+I2C_PB9_FMP = { feature = "i2c2" }
+I2C2_FMP = { feature = "i2c2" }
+
+[EXTICR1]
+EXTI = { values = { PE = { value = 4, feature = "port_e" }, PF = false, PG = false, PH = { value = 7, description = "Only lines 0, 1 and 3" } } }
+
+[EXTICR2]
+EXTI = { values = { PE = { value = 4, feature = "port_e" }, PF = false, PG = false } }
+
+[EXTICR3]
+EXTI = { values = { PE = { value = 4, feature = "port_e" }, PF = false, PG = false } }
+
+[EXTICR4]
+EXTI = { values = { PE = { value = 4, feature = "port_e" }, PF = false, PG = false } }
+
+[SWPR]
+PxWP = { bits = { count = 16 } }

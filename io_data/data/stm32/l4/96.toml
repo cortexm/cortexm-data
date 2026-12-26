@@ -178,9 +178,9 @@ block = "can_v1"
 base = 0x40006800
 irq = { CAN2_TX = 86, CAN2_RX0 = 87, CAN2_RX1 = 88, CAN2_SCE = 89 }
 
-# as STM32L476.PWR, differences: 56 in header
+# as STM32L476.PWR, differences: 2 in header
 [PWR]
-block = "pwr_l4"
+block = "pwr_l4_l49x"
 base = 0x40007000
 
 # as STM32L476.DAC1
@@ -476,15 +476,15 @@ TIM8_UP = { 1 = 7 }
 TIM8_TRIG = { 2 = 7 }
 TIM8_COM = { 2 = 7 }
 
-# as STM32L476.RCC, differences: 36 in header
+# as STM32L476.RCC, differences: 18 in header
 [RCC]
-block = "rcc_l4"
+block = "rcc_l4_l49x"
 base = 0x40021000
 irq = { RCC = 5 }
 
-# as STM32L476.FLASH, differences: 2 in header
+# as STM32L476.FLASH
 [FLASH]
-block = "flash_l4"
+block = "flash_l4_l49x"
 base = 0x40022000
 irq = { FLASH = 4 }
 
@@ -576,27 +576,30 @@ block = "otg_fs_l4"
 base = 0x50000000
 irq = { OTG_FS = 67 }
 
-# as STM32L476.ADC1, differences: 2 in header
+# as STM32L476.ADC1
 [ADC1]
-block = "adc_l4"
+block = "adc_l4_l49x"
 base = 0x50040000
+features = ["dfsdm"]
 irq = { ADC1_2 = 18 }
 
 [ADC1.values]
 "CFGR.EXTSEL" = { TIM1_CC1 = 0, TIM1_CC2 = 1, TIM1_CC3 = 2, TIM2_CC2 = 3, TIM3_TRGO = 4, TIM4_CC4 = 5, EXTI11 = 6, TIM8_TRGO = 7, TIM8_TRGO2 = 8, TIM1_TRGO = 9, TIM1_TRGO2 = 10, TIM2_TRGO = 11, TIM4_TRGO = 12, TIM6_TRGO = 13, TIM15_TRGO = 14, TIM3_CC4 = 15 }
 "JSQR.JEXTSEL" = { TIM1_TRGO = 0, TIM1_CC4 = 1, TIM2_TRGO = 2, TIM2_CC1 = 3, TIM3_CC4 = 4, TIM4_TRGO = 5, EXTI15 = 6, TIM8_CC4 = 7, TIM1_TRGO2 = 8, TIM8_TRGO = 9, TIM8_TRGO2 = 10, TIM3_CC3 = 11, TIM3_TRGO = 12, TIM3_CC1 = 13, TIM6_TRGO = 14, TIM15_TRGO = 15 }
 
-# as STM32L476.ADC2, differences: 2 in header
+# as STM32L476.ADC2
 [ADC2]
-block = "adc_l4"
+block = "adc_l4_l49x"
 base = 0x50040100
+features = ["dfsdm"]
 irq = { ADC1_2 = 18 }
 values = "ADC1"
 
-# as STM32L476.ADC3, differences: 2 in header
+# as STM32L476.ADC3
 [ADC3]
-block = "adc_l4"
+block = "adc_l4_l49x"
 base = 0x50040200
+features = ["dfsdm"]
 irq = { ADC3 = 47 }
 values = "ADC1"
 
@@ -630,8 +633,8 @@ block = "quadspi_v1_l4"
 base = 0xA0001000
 irq = { QUADSPI = 71 }
 
-# as STM32L476.DBGMCU, differences: 2 in header
+# as STM32L476.DBGMCU
 [DBGMCU]
-block = "dbgmcu_l4"
+block = "dbgmcu_l4_l49x"
 base = 0xE0042000
 reset_value = { IDCODE = 0x00000461 }

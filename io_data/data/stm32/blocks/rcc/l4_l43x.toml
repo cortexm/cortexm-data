@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 and CMSIS headers stm32l43?xx and stm32l44?xx of
+# STMicroelectronics (Apache-2.0), changed: see rcc_l4.
+#
+# RCC of STM32L431, L432, L433, L442 and L443: rcc_l4_l49x without PLLSAI2, with 5 bits of
+# HSITRIM and with the USB device instead of CAN2.
+#
+# SVD files have reset values of L476, these are by the manual. The text of RM0394 6.4.26
+# has 0x02357C01 as the reset value of APB2SMENR, it doesn't agree with its bits, so our
+# value is by its register map (table 32), without DFSDM1. AHB1SMENR has a value only
+# there. APB1SMENR1 has the one of the text, which doesn't count with UART4 and TIM3 of
+# L45x.
+#
+# By RM0394 Rev 5, not measured.
+
+include = ["rcc_l4_l49x"]
+ref = "RM0394 6.4"
+PLLSAI2CFGR = false
+# only I2C4 is there
+CCIPR2 = false
+
+[variants]
+# only in imported chips
+l43x = []
+
+[CR]
+PLLSAI2ON = false
+PLLSAI2RDY = false
+
+[ICSCR]
+# HSITRIM is 16
+reset_value = 0x10000000
+HSITRIM = { bits = { width = 5 } }
+
+[CIER]
+PLLSAI2RDYIE = false
+
+[CIFR]
+PLLSAI2RDYF = false
+
+[CICR]
+PLLSAI2RDYC = false
+
+[APB1RSTR1]
+CAN2RST = false
+USBFSRST = { bits = { lsb = 26 }, peripheral = "USB" }
+
+[APB1ENR1]
+CAN2EN = false
+USBFSEN = { bits = { lsb = 26 }, peripheral = "USB" }
+
+[AHB1SMENR]
+reset_value = 0x00011303
+
+[AHB2SMENR]
+reset_value = 0x0005229F
+
+[AHB3SMENR]
+reset_value = 0x00000100
+
+[APB1SMENR1]
+reset_value = 0xF7E6CE31
+CAN2SMEN = false
+USBFSSMEN = { bits = { lsb = 26 }, peripheral = "USB" }
+
+[APB1SMENR2]
+reset_value = 0x00000025
+
+[APB2SMENR]
+reset_value = 0x00235C01
+
+[CCIPR]
+SAI1SEL = { values = { PLLSAI2_P = false } }
+ADCSEL = { values = { PLLSAI2_R = false } }

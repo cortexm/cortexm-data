@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32L412 and CMSIS header stm32l412xx of
+# STMicroelectronics (Apache-2.0), changed: see lptim_v1.
+#
+# LPTIM of STM32L412 and L422: lptim_v1 with the repetition counter. RSTARE can be read
+# back, H743 has it write-only.
+#
+# RM0394 has CFGR2 at 0x24 instead of OR, the header has only OR at 0x20 and HAL uses it,
+# SVD has both.
+#
+# By RM0394 Rev 5, not measured.
+
+include = ["lptim_v1"]
+ref = "RM0394 31.7"
+original = [
+    { svd = ["STM32L412"], extra = ["CFGR2"] },
+    { ref = "RM0394 31.7.9", missing = ["OR"], extra = ["CFGR2"] },
+]
+
+[variants]
+# only in imported chips
+l41x = ["encoder", "rst", "or"]
+
+[ISR]
+UE = { bits = { lsb = 7 }, description = "Update event, by the repetition counter" }
+REPOK = { bits = { lsb = 8 }, description = "Write to RCR is finished" }
+
+[ICR]
+UECF = { bits = { lsb = 7 } }
+REPOKCF = { bits = { lsb = 8 } }
+
+[IER]
+UEIE = { bits = { lsb = 7 }, description = "Interrupt by UE" }
+REPOKIE = { bits = { lsb = 8 }, description = "Interrupt by REPOK" }
+
+[CR]
+RSTARE = { access = "read-write", description = "Reading of CNT resets it", original = [] }
+
+[RCR]
+description = "Repetition, can be changed only when the timer is enabled"
+address_offset = 0x28
+REP = { bits = { lsb = 0, width = 8 }, description = "Number of periods between update events - 1" }

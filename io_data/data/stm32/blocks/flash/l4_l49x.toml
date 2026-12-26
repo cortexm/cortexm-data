@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 and CMSIS header stm32l496xx of STMicroelectronics
+# (Apache-2.0), changed: see flash_l4.
+#
+# FLASH of STM32L49x and L4Ax: flash_l4 with options NBOOT0 and NSWBOOT0.
+#
+# By RM0351 Rev 11, not measured.
+
+include = ["flash_l4"]
+ref = "RM0351 3.7"
+original = []
+
+[variants]
+# only in imported chips
+l49x = []
+
+[OPTR]
+original = []
+NSWBOOT0 = { bits = { lsb = 26 }, description = "Source of BOOT0", values = { OPTION = { value = 0, description = "NBOOT0" }, PIN = { value = 1, description = "PH3" } } }
+NBOOT0 = { bits = { lsb = 27 }, description = "Inverted BOOT0, used when NSWBOOT0 is OPTION" }

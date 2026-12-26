@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 and CMSIS header stm32l496xx of STMicroelectronics
+# (Apache-2.0), changed: see dbgmcu_l4.
+#
+# DBGMCU of STM32L49x and L4Ax: dbgmcu_l4 with CAN2 and I2C4.
+#
+# By RM0351 Rev 11, not measured.
+
+include = ["dbgmcu_l4"]
+ref = "RM0351 48.16"
+original = []
+
+[variants]
+# only in imported chips
+l49x = []
+
+[APB1FZR1]
+DBG_CAN2_STOP = { bits = { lsb = 26 }, description = "Only receive registers" }
+
+[APB1FZR2]
+DBG_I2C4_STOP = { bits = { lsb = 1 }, description = "Only SMBus timeout" }

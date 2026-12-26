@@ -11,7 +11,8 @@
 # table. What is connected to channels is not described yet.
 #
 # L49x and L4Ax have also CFGR.DFSDMCFG and SMPR1.SMPPLUS (RM0351 table 106), in
-# STM32L476 they can't be written (trial write, REV_ID 0x1007).
+# STM32L476 they can't be written (trial write, REV_ID 0x1007). They, L41x, L45x and
+# L46x have adc_l4_l49x.
 #
 # Names, bits and constants are verified in RM0351 Rev 11.
 

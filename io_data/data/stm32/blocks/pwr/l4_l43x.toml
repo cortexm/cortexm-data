@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 and CMSIS headers stm32l4[356]?xx of STMicroelectronics
+# (Apache-2.0), changed: see pwr_l4.
+#
+# PWR of STM32L43x, L44x, L45x and L46x: pwr_l4 without VDDIO2 and ports F and G, and
+# with pin PH3. L432 and L442 have pwr_l4_l432. Headers of L45x and L46x don't have PH3,
+# the manual has it for all of them.
+#
+# Features:
+#   usb: monitoring of VDDUSB, L431 and L451 don't have it
+#
+# By RM0394 Rev 5, not measured.
+
+include = ["pwr_l4"]
+features = ["usb"]
+ref = "RM0394 5.4"
+original = []
+
+[variants]
+# only in imported chips
+l43x = ["usb"]
+l431 = []
+
+[CR2]
+PVME1 = { feature = "usb" }
+PVME2 = false
+IOSV = false
+USV = { feature = "usb" }
+
+[SR2]
+PVMO1 = { bits = { lsb = 12 }, feature = "usb", description = "Voltage is below the level of PVME1" }
+PVMO = { bits = { lsb = 14, count = 2, first = 3 } }
+
+[PUCRx]
+description = "Pull-ups of ports B to E, used when CR3.APC is set. PDCRx has priority"
+count = 4
+
+[PDCRx]
+description = "Pull-downs of ports C to E, used when CR3.APC is set"
+count = 3
+
+[PUCRH]
+PU = { bits = { count = 4, skip = [2] } }
+
+[PDCRH]
+PD = { bits = { count = 4, skip = [2] } }

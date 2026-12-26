@@ -5,7 +5,8 @@
 # descriptions are ours.
 #
 # PWR of STM32L47x and L48x. L49x and L4Ax have also PUCRI and PDCRI and all bits
-# of port H, L471 has no USV, PVME1 and PVMO1.
+# of port H (pwr_l4_l49x), L471 has no USV, PVME1 and PVMO1. L43x to L46x have
+# pwr_l4_l43x, L432 and L442 pwr_l4_l432, L41x pwr_l4_l41x.
 #
 # Names, bits and constants are verified in RM0351 Rev 11.
 

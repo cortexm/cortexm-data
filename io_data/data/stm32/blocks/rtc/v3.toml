@@ -1,0 +1,238 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L412 of STMicroelectronics (Apache-2.0), changed: arrays,
+# access, constants and descriptions are ours.
+#
+# The third generation of RTC, with ICSR, SR and SCR instead of ISR. Tamper and backup
+# registers are in another peripheral (tamp_v1). G0, G4 and L5 are probably similar, only
+# what STM32L412 and L422 have is here.
+#
+# All registers are in the backup domain, system reset doesn't change them, only
+# shadow registers TR, DR and SSR, and INIT, INITF and RSF. Most of them are
+# protected by WPR and by PWR.CR1.DBP.
+#
+# ICSR.ALRAWF and ALRBWF are only in SVD, the manual and the header have them reserved.
+#
+# By RM0394 Rev 5, not measured.
+
+description = "Real-time clock"
+features = []
+ref = "RM0394 35.6"
+# SVD has LPCAL at bit 21
+original = [{ svd = ["STM32L412"], missing = ["CALR.LPCAL"], extra = ["CALR.LPCAL", "ICSR.ALRAWF", "ICSR.ALRBWF"] }]
+
+[variants]
+# only in imported chips
+l41x = []
+
+[TR]
+description = "Time in BCD, reading locks DR until it is read"
+address_offset = 0x00
+read_action = "modifyExternal"
+SU = { bits = { lsb = 0, width = 4 }, description = "Units of seconds" }
+ST = { bits = { lsb = 4, width = 3 }, description = "Tens of seconds" }
+MNU = { bits = { lsb = 8, width = 4 }, description = "Units of minutes" }
+MNT = { bits = { lsb = 12, width = 3 }, description = "Tens of minutes" }
+HU = { bits = { lsb = 16, width = 4 }, description = "Units of hours" }
+HT = { bits = { lsb = 20, width = 2 }, description = "Tens of hours" }
+PM = { bits = { lsb = 22 }, description = "Afternoon in 12 hour format" }
+
+[DR]
+description = "Date in BCD"
+address_offset = 0x04
+reset_value = 0x00002101
+DU = { bits = { lsb = 0, width = 4 }, description = "Units of day" }
+DT = { bits = { lsb = 4, width = 2 }, description = "Tens of day" }
+MU = { bits = { lsb = 8, width = 4 }, description = "Units of month" }
+MT = { bits = { lsb = 12 }, description = "Tens of month" }
+WDU = { bits = { lsb = 13, width = 3 }, description = "Day of week, 1 is Monday" }
+YU = { bits = { lsb = 16, width = 4 }, description = "Units of year" }
+YT = { bits = { lsb = 20, width = 4 }, description = "Tens of year" }
+
+[SSR]
+description = "Sub second, reading locks TR and DR until DR is read"
+address_offset = 0x08
+access = "read-only"
+read_action = "modifyExternal"
+SS = { bits = { lsb = 0, width = 16 }, description = "Counter of synchronous prescaler, counts down" }
+
+[ICSR]
+description = "Initialization and status"
+address_offset = 0x0C
+reset_value = 0x00000007
+WUTWF = { bits = { lsb = 2 }, access = "read-only", description = "Wake-up timer can be written" }
+SHPF = { bits = { lsb = 3 }, access = "read-only", description = "Shift is pending", original = [{ svd = ["STM32L412"], access = "read-write" }] }
+INITS = { bits = { lsb = 4 }, access = "read-only", description = "Calendar was set, year is not 0" }
+RSF = { bits = { lsb = 5 }, write_action = "zeroToClear", description = "Shadow registers are synchronized" }
+INITF = { bits = { lsb = 6 }, access = "read-only", description = "Calendar can be written" }
+INIT = { bits = { lsb = 7 }, description = "Initialization mode, calendar is stopped" }
+RECALPF = { bits = { lsb = 16 }, access = "read-only", description = "Recalibration is pending" }
+
+[PRER]
+description = "Prescalers"
+address_offset = 0x10
+reset_value = 0x007F00FF
+PREDIV_S = { bits = { lsb = 0, width = 15 }, description = "Synchronous divider - 1" }
+PREDIV_A = { bits = { lsb = 16, width = 7 }, description = "Asynchronous divider - 1" }
+
+[WUTR]
+description = "Wake-up timer"
+address_offset = 0x14
+reset_value = 0x0000FFFF
+WUT = { bits = { lsb = 0, width = 16 }, description = "Period - 1" }
+WUTOCLR = { bits = { lsb = 16, width = 16 }, description = "Value of the timer when SR.WUTF is cleared by hardware, 0 is never" }
+
+[CR]
+description = "Control"
+address_offset = 0x18
+WUCKSEL = { bits = { lsb = 0, width = 3 }, description = "Clock of wake-up timer", values = { DIV16 = 0, DIV8 = 1, DIV4 = 2, DIV2 = 3, SPRE = 4, SPRE_LONG = { value = 6, description = "0x10000 is added to WUT" } } }
+TSEDGE = { bits = { lsb = 3 }, description = "Edge of timestamp input", values = { RISING = 0, FALLING = 1 } }
+REFCKON = { bits = { lsb = 4 }, description = "Reference clock 50 or 60 Hz" }
+BYPSHAD = { bits = { lsb = 5 }, description = "Read calendar without shadow registers" }
+FMT = { bits = { lsb = 6 }, description = "Format of hours", values = { HOURS24 = 0, HOURS12 = 1 } }
+ALRAE = { bits = { lsb = 8 }, description = "Alarm A" }
+ALRBE = { bits = { lsb = 9 }, description = "Alarm B" }
+WUTE = { bits = { lsb = 10 }, description = "Wake-up timer" }
+TSE = { bits = { lsb = 11 }, description = "Timestamp" }
+ALRAIE = { bits = { lsb = 12 }, description = "Interrupt by ALRAF" }
+ALRBIE = { bits = { lsb = 13 }, description = "Interrupt by ALRBF" }
+WUTIE = { bits = { lsb = 14 }, description = "Interrupt by WUTF" }
+TSIE = { bits = { lsb = 15 }, description = "Interrupt by TSF" }
+ADD1H = { bits = { lsb = 16 }, access = "write-only", description = "Add 1 hour" }
+SUB1H = { bits = { lsb = 17 }, access = "write-only", description = "Subtract 1 hour" }
+BKP = { bits = { lsb = 18 }, description = "Free bit, to remember change of summer time" }
+COSEL = { bits = { lsb = 19 }, description = "Frequency of calibration output", values = { HZ512 = 0, HZ1 = 1 } }
+POL = { bits = { lsb = 20 }, description = "Active level of output TAMPALRM", values = { HIGH = 0, LOW = 1 } }
+OSEL = { bits = { lsb = 21, width = 2 }, description = "Flag on output TAMPALRM", values = { NONE = 0, ALARM_A = 1, ALARM_B = 2, WAKE_UP = 3 } }
+COE = { bits = { lsb = 23 }, description = "Calibration output" }
+ITSE = { bits = { lsb = 24 }, description = "Timestamp by internal event" }
+TAMPTS = { bits = { lsb = 25 }, description = "Timestamp by tamper, also without TSE" }
+TAMPOE = { bits = { lsb = 26 }, description = "Tamper flag is on output TAMPALRM, too" }
+TAMPALRM_PU = { bits = { lsb = 29 }, description = "Pull-up of output TAMPALRM" }
+TAMPALRM_TYPE = { bits = { lsb = 30 }, description = "Type of output TAMPALRM", values = { PUSH_PULL = 0, OPEN_DRAIN = 1 } }
+OUT2EN = { bits = { lsb = 31 }, description = "Use pin RTC_OUT2, for calibration when both outputs are used" }
+
+[WPR]
+description = "Write protection"
+address_offset = 0x24
+access = "write-only"
+KEY = { bits = { lsb = 0, width = 8 }, description = "Unlocked by KEY1 and KEY2, any other value locks", values = { KEY1 = 0xCA, KEY2 = 0x53 } }
+
+[CALR]
+description = "Smooth calibration"
+address_offset = 0x28
+CALM = { bits = { lsb = 0, width = 9 }, description = "Number of masked clocks in a cycle" }
+LPCAL = { bits = { lsb = 12 }, description = "Cycle is counted from the asynchronous prescaler, for low power" }
+CALW16 = { bits = { lsb = 13 }, description = "Cycle is 16 seconds" }
+CALW8 = { bits = { lsb = 14 }, description = "Cycle is 8 seconds" }
+CALP = { bits = { lsb = 15 }, description = "Add 512 clocks in a cycle of 32 seconds" }
+
+[SHIFTR]
+description = "Shift of time"
+address_offset = 0x2C
+access = "write-only"
+SUBFS = { bits = { lsb = 0, width = 15 }, description = "Delay by a fraction of second" }
+ADD1S = { bits = { lsb = 31 }, description = "Add 1 second" }
+
+[TSTR]
+description = "Time of timestamp in BCD"
+address_offset = 0x30
+access = "read-only"
+SU = { bits = { lsb = 0, width = 4 }, description = "Units of seconds" }
+ST = { bits = { lsb = 4, width = 3 }, description = "Tens of seconds" }
+MNU = { bits = { lsb = 8, width = 4 }, description = "Units of minutes" }
+MNT = { bits = { lsb = 12, width = 3 }, description = "Tens of minutes" }
+HU = { bits = { lsb = 16, width = 4 }, description = "Units of hours" }
+HT = { bits = { lsb = 20, width = 2 }, description = "Tens of hours" }
+PM = { bits = { lsb = 22 }, description = "Afternoon in 12 hour format" }
+
+[TSDR]
+description = "Date of timestamp in BCD"
+address_offset = 0x34
+access = "read-only"
+DU = { bits = { lsb = 0, width = 4 }, description = "Units of day" }
+DT = { bits = { lsb = 4, width = 2 }, description = "Tens of day" }
+MU = { bits = { lsb = 8, width = 4 }, description = "Units of month" }
+MT = { bits = { lsb = 12 }, description = "Tens of month" }
+WDU = { bits = { lsb = 13, width = 3 }, description = "Day of week, 1 is Monday" }
+
+[TSSSR]
+description = "Sub second of timestamp"
+address_offset = 0x38
+access = "read-only"
+SS = { bits = { lsb = 0, width = 16 }, description = "Counter of synchronous prescaler" }
+
+[ALRMAR]
+description = "Alarm A in BCD"
+address_offset = 0x40
+SU = { bits = { lsb = 0, width = 4 }, description = "Units of seconds" }
+ST = { bits = { lsb = 4, width = 3 }, description = "Tens of seconds" }
+MNU = { bits = { lsb = 8, width = 4 }, description = "Units of minutes" }
+MNT = { bits = { lsb = 12, width = 3 }, description = "Tens of minutes" }
+HU = { bits = { lsb = 16, width = 4 }, description = "Units of hours" }
+HT = { bits = { lsb = 20, width = 2 }, description = "Tens of hours" }
+PM = { bits = { lsb = 22 }, description = "Afternoon in 12 hour format" }
+DU = { bits = { lsb = 24, width = 4 }, description = "Units of day, or day of week" }
+DT = { bits = { lsb = 28, width = 2 }, description = "Tens of day" }
+WDSEL = { bits = { lsb = 30 }, description = "Meaning of DU", values = { DATE = 0, WEEK_DAY = 1 } }
+MSK = { bits = { lsb = 7, count = 4, step = 8, first = 1 }, description = "Ignore seconds, minutes, hours, day" }
+
+[ALRMASSR]
+description = "Sub second of alarm A"
+address_offset = 0x44
+SS = { bits = { lsb = 0, width = 15 }, description = "Value" }
+MASKSS = { bits = { lsb = 24, width = 4 }, description = "Number of compared bits, 0 is none" }
+
+[ALRMBR]
+description = "Alarm B in BCD"
+address_offset = 0x48
+SU = { bits = { lsb = 0, width = 4 }, description = "Units of seconds" }
+ST = { bits = { lsb = 4, width = 3 }, description = "Tens of seconds" }
+MNU = { bits = { lsb = 8, width = 4 }, description = "Units of minutes" }
+MNT = { bits = { lsb = 12, width = 3 }, description = "Tens of minutes" }
+HU = { bits = { lsb = 16, width = 4 }, description = "Units of hours" }
+HT = { bits = { lsb = 20, width = 2 }, description = "Tens of hours" }
+PM = { bits = { lsb = 22 }, description = "Afternoon in 12 hour format" }
+DU = { bits = { lsb = 24, width = 4 }, description = "Units of day, or day of week" }
+DT = { bits = { lsb = 28, width = 2 }, description = "Tens of day" }
+WDSEL = { bits = { lsb = 30 }, description = "Meaning of DU", values = { DATE = 0, WEEK_DAY = 1 } }
+MSK = { bits = { lsb = 7, count = 4, step = 8, first = 1 }, description = "Ignore seconds, minutes, hours, day" }
+
+[ALRMBSSR]
+description = "Sub second of alarm B"
+address_offset = 0x4C
+SS = { bits = { lsb = 0, width = 15 }, description = "Value" }
+MASKSS = { bits = { lsb = 24, width = 4 }, description = "Number of compared bits, 0 is none" }
+
+[SR]
+description = "Flags"
+address_offset = 0x50
+access = "read-only"
+ALRAF = { bits = { lsb = 0 }, description = "Alarm A" }
+ALRBF = { bits = { lsb = 1 }, description = "Alarm B" }
+WUTF = { bits = { lsb = 2 }, description = "Wake-up timer" }
+TSF = { bits = { lsb = 3 }, description = "Timestamp" }
+TSOVF = { bits = { lsb = 4 }, description = "Overflow of timestamp" }
+ITSF = { bits = { lsb = 5 }, description = "Timestamp by internal event" }
+
+[MISR]
+description = "Flags with enabled interrupt"
+address_offset = 0x54
+access = "read-only"
+ALRAMF = { bits = { lsb = 0 }, description = "Alarm A" }
+ALRBMF = { bits = { lsb = 1 }, description = "Alarm B" }
+WUTMF = { bits = { lsb = 2 }, description = "Wake-up timer" }
+TSMF = { bits = { lsb = 3 }, description = "Timestamp" }
+TSOVMF = { bits = { lsb = 4 }, description = "Overflow of timestamp" }
+ITSMF = { bits = { lsb = 5 }, description = "Timestamp by internal event" }
+
+[SCR]
+description = "Clear flags, by writing 1"
+address_offset = 0x5C
+access = "write-only"
+CALRAF = { bits = { lsb = 0 } }
+CALRBF = { bits = { lsb = 1 } }
+CWUTF = { bits = { lsb = 2 } }
+CTSF = { bits = { lsb = 3 } }
+CTSOVF = { bits = { lsb = 4 } }
+CITSF = { bits = { lsb = 5 } }

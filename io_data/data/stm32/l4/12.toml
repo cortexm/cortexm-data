@@ -6,22 +6,9 @@
 #
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
-#
-# Not described, no block is similar enough:
-#     RTC at 0x40002800: rtc_v2 differs in 223 of SVD and 226 of header
-#     TAMP at 0x40003400
-#     USB at 0x40006800: usb_v1 differs in 75 of SVD and 48 of header
-#     PWR at 0x40007000: pwr_l4 differs in 81 of SVD and 108 of header
-#     LPTIM1 at 0x40007C00: lptim_v1 differs in 14 of SVD and 8 of header
-#     LPTIM2 at 0x40009400: lptim_v1 differs in 14 of SVD and 8 of header
-#     RCC at 0x40021000: rcc_l4 differs in 128 of SVD and 120 of header
-#     FLASH at 0x40022000: flash_l4 differs in 12 of SVD and 32 of header
-#     TSC at 0x40024000: tsc_v1 differs in 18 of SVD and 73 of header
-#     DBGMCU at 0xE0042000: dbgmcu_l4 differs in 7 of SVD and 7 of header
 
 description = "STM32L412x8, STM32L412xB"
 imported = true
-incomplete = true
 
 [core]
 block = "cm4"
@@ -56,6 +43,12 @@ base = 0x40001000
 features = ["trgo", "dma"]
 irq = { TIM6 = 54 }
 
+# by the manual, no described chip has it
+[RTC]
+block = "rtc_v3"
+base = 0x40002800
+irq = { TAMP_STAMP = 2, RTC_WKUP = 3, RTC_ALARM = 41 }
+
 # as STM32L476.WWDG
 [WWDG]
 block = "wwdg_v1"
@@ -66,6 +59,11 @@ irq = { WWDG = 0 }
 [IWDG]
 block = "iwdg_v2"
 base = 0x40003000
+
+# by the manual, no described chip has it
+[TAMP]
+block = "tamp_v1"
+base = 0x40003400
 
 # as STM32L476.SPI2
 [SPI2]
@@ -114,11 +112,34 @@ block = "crs_f0"
 base = 0x40006000
 irq = { CRS = 82 }
 
+# by the manual, no described chip has it
+[USB]
+block = "usb_v1"
+base = 0x40006800
+features = ["lpm", "bcd"]
+irq = { USB = 67 }
+
+# as STM32L476.PWR, differences: 5 in SVD, 9 in header
+[PWR]
+block = "pwr_l4_l41x"
+base = 0x40007000
+features = ["usb"]
+
 # as STM32L476.OPAMP, differences: 3 in header
 # not in the header: OPAMP2_CSR OPAMP2_OTR OPAMP2_LPOTR
 [OPAMP]
 block = "opamp_l4"
 base = 0x40007800
+
+# as STM32L476.LPTIM1, differences: 6 in SVD
+[LPTIM1]
+block = "lptim_v1_l41x"
+base = 0x40007C00
+features = ["encoder", "rst", "or"]
+irq = { LPTIM1 = 65 }
+
+[LPTIM1.values]
+"CFGR.TRIGSEL" = { GPIO = 0, RTC_ALARMA = 1, RTC_ALARMB = 2, RTC_TAMP1 = 3, RTC_TAMP2 = 4, COMP1_OUT = 6 }
 
 # as STM32L476.LPUART1, differences: 1 in SVD, 3 in header
 [LPUART1]
@@ -126,13 +147,19 @@ block = "lpuart_v2"
 base = 0x40008000
 irq = { LPUART1 = 70 }
 
-# as STM32L476.SYSCFG, differences: 2 in SVD, 17 in header
-# not in the header: MEMRMP.FB_MODE SWPR.P16WP SWPR.P17WP SWPR.P18WP SWPR.P19WP
-#     SWPR.P20WP SWPR.P21WP SWPR.P22WP SWPR.P23WP SWPR.P24WP SWPR.P25WP SWPR.P26WP
-#     SWPR.P27WP SWPR.P28WP SWPR.P29WP SWPR.P30WP SWPR.P31WP
+# as STM32L476.LPTIM2, differences: 6 in SVD
+[LPTIM2]
+block = "lptim_v1_l41x"
+base = 0x40009400
+features = ["rst", "or"]
+irq = { LPTIM2 = 66 }
+values = "LPTIM1"
+
+# as STM32L476.SYSCFG, differences: 1 in SVD, 3 in header
 [SYSCFG]
-block = "syscfg_l4"
+block = "syscfg_l4_l43x"
 base = 0x40010000
+features = ["i2c2"]
 
 # as STM32L476.COMP, differences: 5 in header
 # not in the header: COMP2_CSR
@@ -269,10 +296,28 @@ LPUART1_TX = { 6 = 4 }
 I2C1_RX = { 6 = 5 }
 I2C1_TX = { 7 = 5 }
 
+# as STM32L476.RCC, differences: 98 in SVD, 78 in header
+[RCC]
+block = "rcc_l4_l41x"
+base = 0x40021000
+irq = { RCC = 5 }
+
+# as STM32L476.FLASH, differences: 15 in header
+[FLASH]
+block = "flash_l4_l43x"
+base = 0x40022000
+irq = { FLASH = 4 }
+
 # as STM32L476.CRC
 [CRC]
 block = "crc_v2"
 base = 0x40023000
+
+# as STM32L476.TSC, differences: 7 in header
+[TSC]
+block = "tsc_v1_4g"
+base = 0x40024000
+irq = { TSC = 77 }
 
 # as STM32L476.GPIOA
 [GPIOA]
@@ -309,9 +354,9 @@ base = 0x48001C00
 features = ["lckr", "afr"]
 reset_value = { MODER = 0x0000000F }
 
-# as STM32L476.ADC1, differences: 9 in SVD, 1 in header
+# as STM32L476.ADC1, differences: 9 in SVD
 [ADC1]
-block = "adc_l4"
+block = "adc_l4_l49x"
 base = 0x50040000
 irq = { ADC1_2 = 18 }
 
@@ -319,9 +364,9 @@ irq = { ADC1_2 = 18 }
 "CFGR.EXTSEL" = { TIM1_CC1 = 0, TIM1_CC2 = 1, TIM1_CC3 = 2, TIM2_CC2 = 3, EXTI11 = 6, TIM1_TRGO = 9, TIM1_TRGO2 = 10, TIM2_TRGO = 11, TIM6_TRGO = 13, TIM15_TRGO = 14 }
 "JSQR.JEXTSEL" = { TIM1_TRGO = 0, TIM1_CC4 = 1, TIM2_TRGO = 2, TIM2_CC1 = 3, EXTI15 = 6, TIM1_TRGO2 = 8, TIM6_TRGO = 14, TIM15_TRGO = 15 }
 
-# as STM32L476.ADC2, differences: 9 in SVD, 1 in header
+# as STM32L476.ADC2, differences: 9 in SVD
 [ADC2]
-block = "adc_l4"
+block = "adc_l4_l49x"
 base = 0x50040100
 irq = { ADC1_2 = 18 }
 values = "ADC1"
@@ -342,3 +387,10 @@ irq = { RNG = 80 }
 block = "quadspi_v1_l4"
 base = 0xA0001000
 irq = { QUADSPI = 71 }
+
+# as STM32L476.DBGMCU, differences: 2 in SVD, 1 in header
+[DBGMCU]
+block = "dbgmcu_l4_l43x"
+base = 0xE0042000
+features = ["i2c2"]
+reset_value = { IDCODE = 0x00000464 }

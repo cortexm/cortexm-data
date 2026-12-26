@@ -7,7 +7,8 @@
 # by `peripheral`, so each chip has only the ones of its own peripherals. Links
 # of peripherals which only L49x and L4Ax have are here too, but these MCUs have
 # also HSI48 (CRRCR, CFGR.MCOSEL, CIxR), PLLxPDIV, RTCAPBEN, 7 bits of HSITRIM
-# and other reset values of AHBxSMENR and APBxSMENR, it will be another block.
+# and other reset values of AHBxSMENR and APBxSMENR, they have rcc_l4_l49x. Common
+# registers of ADC of the small L4 (ADC1_COMMON, ADC12_COMMON) are in links, too.
 #
 # SVD describes them for L476, too, but the manual says they are reserved there.
 #
@@ -191,7 +192,7 @@ GPIOGRST = { bits = { lsb = 6 }, peripheral = "GPIOG" }
 GPIOHRST = { bits = { lsb = 7 }, peripheral = "GPIOH" }
 GPIOIRST = { bits = { lsb = 8 }, peripheral = "GPIOI" }
 OTGFSRST = { bits = { lsb = 12 }, peripheral = "OTG_FS" }
-ADCRST = { bits = { lsb = 13 }, peripheral = ["ADC1", "ADC2", "ADC3", "ADC123_COMMON"] }
+ADCRST = { bits = { lsb = 13 }, peripheral = ["ADC1", "ADC2", "ADC3", "ADC1_COMMON", "ADC12_COMMON", "ADC123_COMMON"] }
 DCMIRST = { bits = { lsb = 14 }, peripheral = "DCMI" }
 AESRST = { bits = { lsb = 16 }, peripheral = "AES" }
 HASHRST = { bits = { lsb = 17 }, peripheral = "HASH" }
@@ -284,7 +285,7 @@ GPIOGEN = { bits = { lsb = 6 }, peripheral = "GPIOG" }
 GPIOHEN = { bits = { lsb = 7 }, peripheral = "GPIOH" }
 GPIOIEN = { bits = { lsb = 8 }, peripheral = "GPIOI" }
 OTGFSEN = { bits = { lsb = 12 }, peripheral = "OTG_FS" }
-ADCEN = { bits = { lsb = 13 }, peripheral = ["ADC1", "ADC2", "ADC3", "ADC123_COMMON"] }
+ADCEN = { bits = { lsb = 13 }, peripheral = ["ADC1", "ADC2", "ADC3", "ADC1_COMMON", "ADC12_COMMON", "ADC123_COMMON"] }
 DCMIEN = { bits = { lsb = 14 }, peripheral = "DCMI" }
 AESEN = { bits = { lsb = 16 }, peripheral = "AES" }
 HASHEN = { bits = { lsb = 17 }, peripheral = "HASH" }
@@ -382,7 +383,7 @@ GPIOHSMEN = { bits = { lsb = 7 }, peripheral = "GPIOH" }
 GPIOISMEN = { bits = { lsb = 8 }, peripheral = "GPIOI" }
 SRAM2SMEN = { bits = { lsb = 9 } }
 OTGFSSMEN = { bits = { lsb = 12 }, peripheral = "OTG_FS" }
-ADCSMEN = { bits = { lsb = 13 }, peripheral = ["ADC1", "ADC2", "ADC3", "ADC123_COMMON"], original = [{ svd = ["STM32L476"], name = "ADCFSSMEN" }] }
+ADCSMEN = { bits = { lsb = 13 }, peripheral = ["ADC1", "ADC2", "ADC3", "ADC1_COMMON", "ADC12_COMMON", "ADC123_COMMON"], original = [{ svd = ["STM32L476"], name = "ADCFSSMEN" }] }
 DCMISMEN = { bits = { lsb = 14 }, peripheral = "DCMI" }
 AESSMEN = { bits = { lsb = 16 }, peripheral = "AES" }
 HASHSMEN = { bits = { lsb = 17 }, peripheral = "HASH" }
@@ -466,8 +467,8 @@ LPTIM1SEL = { bits = { lsb = 18, width = 2 }, peripheral = "LPTIM1", values = { 
 LPTIM2SEL = { bits = { lsb = 20, width = 2 }, peripheral = "LPTIM2", values = { PCLK = 0, LSI = 1, HSI = 2, LSE = 3 } }
 SAI1SEL = { bits = { lsb = 22, width = 2 }, peripheral = "SAI1", values = { PLLSAI1_P = 0, PLLSAI2_P = 1, PLL_P = 2, EXTCLK = 3 } }
 SAI2SEL = { bits = { lsb = 24, width = 2 }, peripheral = "SAI2", values = { PLLSAI1_P = 0, PLLSAI2_P = 1, PLL_P = 2, EXTCLK = 3 } }
-CLK48SEL = { bits = { lsb = 26, width = 2 }, peripheral = ["OTG_FS", "RNG", "SDMMC1"], values = { NONE = 0, PLLSAI1_Q = 1, PLL_Q = 2, MSI = 3 } }
-ADCSEL = { bits = { lsb = 28, width = 2 }, peripheral = ["ADC1", "ADC2", "ADC3", "ADC123_COMMON"], values = { NONE = 0, PLLSAI1_R = 1, PLLSAI2_R = 2, SYSCLK = 3 } }
+CLK48SEL = { bits = { lsb = 26, width = 2 }, peripheral = ["OTG_FS", "USB", "RNG", "SDMMC1"], values = { NONE = 0, PLLSAI1_Q = 1, PLL_Q = 2, MSI = 3 } }
+ADCSEL = { bits = { lsb = 28, width = 2 }, peripheral = ["ADC1", "ADC2", "ADC3", "ADC1_COMMON", "ADC123_COMMON"], values = { NONE = 0, PLLSAI1_R = 1, PLLSAI2_R = 2, SYSCLK = 3 } }
 SWPMI1SEL = { bits = { lsb = 30 }, peripheral = "SWPMI1", values = { PCLK = 0, HSI = 1 } }
 DFSDM1SEL = { bits = { lsb = 31 }, peripheral = "DFSDM1", values = { PCLK = 0, SYSCLK = 1 } }
 

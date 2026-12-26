@@ -1,0 +1,80 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 and CMSIS header stm32l496xx of STMicroelectronics
+# (Apache-2.0), changed: see rcc_l4.
+#
+# RCC of STM32L49x and L4Ax: rcc_l4 with HSI48, dividers 2 to 31 of the outputs P of PLL,
+# clock of registers of RTC and 7 bits of HSITRIM.
+#
+# SVD file STM32L496 has reset values of L476, these are by the manual.
+#
+# By RM0351 Rev 11, not measured.
+
+include = ["rcc_l4"]
+ref = "RM0351 6.4"
+original = []
+
+[variants]
+# only in imported chips
+l49x = []
+
+[ICSCR]
+# HSITRIM is 64
+reset_value = 0x40000000
+HSITRIM = { bits = { width = 7 } }
+
+[CFGR]
+MCOSEL = { bits = { width = 4 }, values = { HSI48 = 8 } }
+
+[PLLCFGR]
+PLLPDIV = { bits = { lsb = 27, width = 5 }, description = "Divider of output P, 2 to 31, 0 is by PLLP" }
+
+[PLLSAI1CFGR]
+PLLSAI1PDIV = { bits = { lsb = 27, width = 5 }, description = "Divider of output P, 2 to 31, 0 is by PLLSAI1P" }
+
+[PLLSAI2CFGR]
+PLLSAI2PDIV = { bits = { lsb = 27, width = 5 }, description = "Divider of output P, 2 to 31, 0 is by PLLSAI2P" }
+
+[CIER]
+HSI48RDYIE = { bits = { lsb = 10 } }
+
+[CIFR]
+HSI48RDYF = { bits = { lsb = 10 } }
+
+[CICR]
+HSI48RDYC = { bits = { lsb = 10 } }
+
+[APB1ENR1]
+reset_value = 0x00000400
+RTCAPBEN = { bits = { lsb = 10 }, peripheral = ["RTC", "TAMP"], description = "Clock of registers of RTC" }
+
+[AHB1SMENR]
+reset_value = 0x00031303
+original = []
+
+[AHB2SMENR]
+reset_value = 0x000773FF
+
+[APB1SMENR1]
+reset_value = 0xF7FECE3F
+RTCAPBSMEN = { bits = { lsb = 10 }, peripheral = ["RTC", "TAMP"] }
+
+[APB1SMENR2]
+reset_value = 0x00000027
+
+[CCIPR]
+CLK48SEL = { values = { NONE = false, HSI48 = 0 } }
+
+[CRRCR]
+description = "Internal oscillator 48 MHz"
+address_offset = 0x98
+# HSI48CAL is programmed in factory
+reset_mask = 0xFFFF007F
+HSI48ON = { bits = { lsb = 0 } }
+HSI48RDY = { bits = { lsb = 1 }, access = "read-only" }
+HSI48CAL = { bits = { lsb = 7, width = 9 }, access = "read-only", description = "Calibration of HSI48" }
+
+[CCIPR2]
+description = "Kernel clocks of peripherals, the second part"
+address_offset = 0x9C
+I2C4SEL = { bits = { lsb = 0, width = 2 }, peripheral = "I2C4", values = { PCLK = 0, SYSCLK = 1, HSI = 2 } }

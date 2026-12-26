@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 and CMSIS header stm32l496xx of STMicroelectronics
+# (Apache-2.0), changed: see pwr_l4.
+#
+# PWR of STM32L49x and L4Ax: pwr_l4 with all pins of port H and with port I.
+#
+# By RM0351 Rev 11, not measured.
+
+include = ["pwr_l4"]
+ref = "RM0351 5.4"
+original = []
+
+[variants]
+# only in imported chips
+l49x = []
+
+[PUCRH]
+PU = { bits = { count = 16 } }
+
+[PDCRH]
+PD = { bits = { count = 16 } }
+
+[PUCRI]
+description = "Pull-ups of port I, used when CR3.APC is set. PDCRI has priority"
+address_offset = 0x60
+PU = { bits = { lsb = 0, count = 12 } }
+
+[PDCRI]
+description = "Pull-downs of port I, used when CR3.APC is set"
+address_offset = 0x64
+PD = { bits = { lsb = 0, count = 12 } }

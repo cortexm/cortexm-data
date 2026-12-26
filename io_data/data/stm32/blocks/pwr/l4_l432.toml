@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 and CMSIS headers stm32l432xx and stm32l442xx of
+# STMicroelectronics (Apache-2.0), changed: see pwr_l4.
+#
+# PWR of STM32L432 and L442, which have only 32 pins: pwr_l4_l43x without ports D and E
+# and without pins which don't exist. Pins of ports B, C and H are by headers, the manual
+# has a note only at ports D and E.
+#
+# By RM0394 Rev 5, not measured.
+
+include = ["pwr_l4_l43x"]
+ref = "RM0394 5.4"
+PUCRx = false
+PDCRx = false
+
+[variants]
+# only in imported chips
+l432 = ["usb"]
+
+[PUCRB]
+description = "Pull-ups of port B, used when CR3.APC is set. PDCRB has priority"
+address_offset = 0x28
+PU = { bits = { lsb = 0, count = 8, skip = [2] } }
+
+[PDCRB]
+PD = { bits = { count = 8, skip = [2, 4] } }
+
+[PUCRC]
+description = "Pull-ups of port C, used when CR3.APC is set. PDCRC has priority"
+address_offset = 0x30
+PU = { bits = { lsb = 14, count = 2, first = 14 } }
+
+[PDCRC]
+description = "Pull-downs of port C, used when CR3.APC is set"
+address_offset = 0x34
+PD = { bits = { lsb = 14, count = 2, first = 14 } }
+
+[PUCRH]
+PU = false
+PU3 = { bits = { lsb = 3 } }
+
+[PDCRH]
+PD = false
+PD3 = { bits = { lsb = 3 } }

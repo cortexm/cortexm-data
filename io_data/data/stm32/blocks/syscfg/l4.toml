@@ -5,7 +5,8 @@
 # ours.
 #
 # SYSCFG of STM32L47x and L48x. L49x and L4Ax have also CFGR1.I2C4_FMP, port I in
-# EXTICRx and SWPR2 for the other half of SRAM2.
+# EXTICRx and SWPR2 for the other half of SRAM2 (syscfg_l4_l49x). L41x to L44x have
+# syscfg_l4_l43x, L45x and L46x syscfg_l4_l45x.
 #
 # Names, bits and constants are verified in RM0351 Rev 11.
 

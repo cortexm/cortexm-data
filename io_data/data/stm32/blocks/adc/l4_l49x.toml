@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 and CMSIS headers stm32l412xx, stm32l452xx and
+# stm32l496xx of STMicroelectronics (Apache-2.0), changed: see adc_l4.
+#
+# ADC of STM32L41x, L45x, L46x, L49x and L4Ax: adc_l4 with SMPR1.SMPPLUS.
+#
+# Features:
+#   dfsdm: data go to DFSDM, L41x doesn't have it
+#
+# By RM0351 Rev 11 and RM0394 Rev 5, not measured.
+
+include = ["adc_l4"]
+features = ["dfsdm"]
+ref = "RM0351 18.7, RM0394 16.7"
+original = []
+
+[variants]
+# only in imported chips
+l49x = ["dfsdm"]
+l41x = []
+
+[CFGR]
+DFSDMCFG = { bits = { lsb = 2 }, feature = "dfsdm", description = "Data go to DFSDM, only without DMAEN" }
+
+[SMPR1]
+SMPPLUS = { bits = { lsb = 31 }, description = "Sampling time of 2.5 clocks is 3.5 clocks, for all channels" }

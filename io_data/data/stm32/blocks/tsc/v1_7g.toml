@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 of STMicroelectronics (Apache-2.0), changed: see
+# tsc_v1.
+#
+# TSC of STM32L43x to L46x: tsc_v1 with seven groups.
+#
+# By RM0394 Rev 5, not measured.
+
+include = ["tsc_v1"]
+ref = "RM0394 23.6"
+original = []
+
+[variants]
+# only in imported chips
+l43x = []
+
+[IOHCR]
+Gx_IO1 = { bits = { count = 7 } }
+Gx_IO2 = { bits = { count = 7 } }
+Gx_IO3 = { bits = { count = 7 } }
+Gx_IO4 = { bits = { count = 7 } }
+
+[IOASCR]
+Gx_IO1 = { bits = { count = 7 } }
+Gx_IO2 = { bits = { count = 7 } }
+Gx_IO3 = { bits = { count = 7 } }
+Gx_IO4 = { bits = { count = 7 } }
+
+[IOSCR]
+Gx_IO1 = { bits = { count = 7 } }
+Gx_IO2 = { bits = { count = 7 } }
+Gx_IO3 = { bits = { count = 7 } }
+Gx_IO4 = { bits = { count = 7 } }
+
+[IOCCR]
+Gx_IO1 = { bits = { count = 7 } }
+Gx_IO2 = { bits = { count = 7 } }
+Gx_IO3 = { bits = { count = 7 } }
+Gx_IO4 = { bits = { count = 7 } }
+
+[IOGCSR]
+GxE = { bits = { count = 7 } }
+GxS = { bits = { count = 7 } }
+
+[IOGxCR]
+count = 7

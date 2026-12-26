@@ -4,7 +4,8 @@
 # names by the manual, width of DEV_ID, constants and descriptions are ours.
 #
 # Registers are reset only by power on, not by a system reset. L49x and L4Ax have
-# also bits of CAN2 and I2C4.
+# also bits of CAN2 and I2C4 (dbgmcu_l4_l49x), L41x to L46x have less timers
+# (dbgmcu_l4_l43x).
 #
 # Names, bits and constants are verified in RM0351 Rev 11.
 

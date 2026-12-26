@@ -154,9 +154,38 @@ _BLOCKS_BY_MANUAL = {
        for chip in (
            '00xB', '00xBA', '00xC', '51xB', '51xBA', '52xB', '52xBA', '52xC',
            '62xC')},
-    # RM0351 9.2
-    ('STM32L496', 'SYSCFG'): 'syscfg_l4_l49x',
-    ('STM32L4A6', 'SYSCFG'): 'syscfg_l4_l49x',
+    # RM0351 3.7, 5.4, 6.4, 9.2, 18.7 and 48.16
+    **{(chip, name): f'{block}_l4_l49x'
+       for chip in ('STM32L496', 'STM32L4A6')
+       for name, block in (
+           ('RCC', 'rcc'), ('PWR', 'pwr'), ('FLASH', 'flash'),
+           ('SYSCFG', 'syscfg'), ('DBGMCU', 'dbgmcu'), ('ADC1', 'adc'),
+           ('ADC2', 'adc'), ('ADC3', 'adc'))},
+    # RM0394 and headers, L476 is the only described L4
+    **{(f'STM32L4{chip}', name): block
+       for chips, rcc, pwr, syscfg in (
+           (('12', '22'), 'l41x', 'l41x', 'l43x'),
+           (('31', '33', '43'), 'l43x', 'l43x', 'l43x'),
+           (('32', '42'), 'l43x', 'l432', 'l43x'),
+           (('51', '52', '62'), 'l45x', 'l43x', 'l45x'))
+       for chip in chips
+       for name, block in (
+           ('RCC', f'rcc_l4_{rcc}'), ('PWR', f'pwr_l4_{pwr}'),
+           ('SYSCFG', f'syscfg_l4_{syscfg}'), ('FLASH', 'flash_l4_l43x'),
+           ('DBGMCU', 'dbgmcu_l4_l43x'))},
+    **{(f'STM32L4{chip}', name): block
+       for chip in ('31', '32', '33', '42', '43', '51', '52', '62')
+       for name, block in (
+           ('ADC1_COMMON', 'adc_common_l4_1adc'), ('TSC', 'tsc_v1_7g'))},
+    **{(f'STM32L4{chip}', name): block
+       for chip in ('51', '52', '62')
+       for name, block in (('ADC1', 'adc_l4_l49x'), ('DAC1', 'dac_l4_1ch'))},
+    **{(f'STM32L4{chip}', name): block
+       for chip in ('12', '22')
+       for name, block in (
+           ('ADC1', 'adc_l4_l49x'), ('ADC2', 'adc_l4_l49x'),
+           ('LPTIM1', 'lptim_v1_l41x'), ('LPTIM2', 'lptim_v1_l41x'),
+           ('TSC', 'tsc_v1_4g'))},
     # Compared in the manuals named in these blocks, F303xC is the only described F3
     **{(f'STM32F3{chip}', name): f'{name.lower()}_f3_{suffix}'
        for chips, suffixes in (
@@ -212,9 +241,18 @@ _BLOCKS_WITHOUT_REFERENCE = {
     # RM0402 14.8 and RM0430 15.8, L476 is the nearest one, but from another series
     **{(f'STM32F4{chip}', 'DFSDM1'): ('dfsdm_v1_f4', ())
        for chip in ('12Cx', '12Rx', '12Vx', '12Zx', '13', '23')},
-    # RM0430 24.7, RM0351 28.7
+    # RM0430 24.7, RM0351 28.7, RM0394 25.7
     **{(chip, 'AES'): ('aes_f4', ())
-       for chip in ('STM32F423', 'STM32L486', 'STM32L4A6')},
+       for chip in (
+           'STM32F423', 'STM32L422', 'STM32L442', 'STM32L443', 'STM32L462',
+           'STM32L486', 'STM32L4A6')},
+    # RM0394 35.6 and 36.6, L476 has an older RTC. USB is the same as in L43x, which is
+    # compared with other series, but its registers have other names in SVD
+    **{(chip, name): (block, features)
+       for chip in ('STM32L412', 'STM32L422')
+       for name, block, features in (
+           ('RTC', 'rtc_v3', ()), ('TAMP', 'tamp_v1', ()),
+           ('USB', 'usb_v1', ('lpm', 'bcd')))},
     # RM0038 23.12
     **{(f'STM32L162{chip}', 'AES'): ('aes_l1', ())
        for chip in ('xC', 'xCA', 'xD', 'xDx', 'xE')},
@@ -253,6 +291,30 @@ _FEATURES_BY_MANUAL = {
            ('03x8', {'dac2', 'tim3'}), ('18', {'inp_dac'}),
            ('28', {'dac2', 'tim3'}), ('34', {'dac2', 'tim3'}))},
     ('STM32F373', 'PWR'): {'pvd'},
+    # RM0351 18.7.4
+    **{(chip, name): {'dfsdm'}
+       for chip in ('STM32L496', 'STM32L4A6')
+       for name in ('ADC1', 'ADC2', 'ADC3')},
+    # manual and headers named in the blocks
+    **{(f'STM32L4{chip}', name): features
+       for chips, names in (
+           (('12', '22'), {
+               'PWR': {'usb'}, 'SYSCFG': {'i2c2'}, 'DBGMCU': {'i2c2'},
+               'LPTIM1': {'encoder', 'rst', 'or'}, 'LPTIM2': {'rst', 'or'}}),
+           (('31',), {
+               'SYSCFG': {'i2c2', 'port_e'}, 'DBGMCU': {'tim7', 'i2c2', 'can'}}),
+           (('33', '43'), {
+               'PWR': {'usb'}, 'SYSCFG': {'i2c2', 'port_e'},
+               'DBGMCU': {'tim7', 'i2c2', 'can'}}),
+           (('32', '42'), {'PWR': {'usb'}, 'DBGMCU': {'tim7', 'can'}}),
+           (('51',), {
+               'SYSCFG': {'i2c2', 'port_e'}, 'ADC1': {'dfsdm'},
+               'DBGMCU': {'tim3', 'i2c2', 'i2c4', 'can'}}),
+           (('52', '62'), {
+               'PWR': {'usb'}, 'SYSCFG': {'i2c2', 'port_e'}, 'ADC1': {'dfsdm'},
+               'DBGMCU': {'tim3', 'i2c2', 'i2c4', 'can'}}))
+       for chip in chips
+       for name, features in names.items()},
 }
 # reset values which the reference has different: {(chip, peripheral): values}
 _RESET_VALUES_BY_MANUAL = {
@@ -282,6 +344,13 @@ _VALUES_BY_MANUAL = {
         'TIM2_TRGO': 4, 'TIM4_TRGO': 5, 'EXTI9': 6, 'SOFTWARE': 7}}
     for chip in ('STM32F373', 'STM32F378')
     for name, source in (('DAC1', 'TIM5_TRGO'), ('DAC2', 'TIM18_TRGO'))
+} | {
+    # RM0394 31.4.3, two inputs of tamper and one comparator
+    (chip, name): {'CFGR.TRIGSEL': {
+        'GPIO': 0, 'RTC_ALARMA': 1, 'RTC_ALARMB': 2, 'RTC_TAMP1': 3,
+        'RTC_TAMP2': 4, 'COMP1_OUT': 6}}
+    for chip in ('STM32L412', 'STM32L422')
+    for name in ('LPTIM1', 'LPTIM2')
 }
 # Pins of these MCUs are for two of them: Cat.3 has 0x427 (RM0038 30.6.1), only the
 # ones with suffix A or with more than 100 pins 0x436, they have own headers (xCA)

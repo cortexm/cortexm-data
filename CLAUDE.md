@@ -12,7 +12,7 @@ headers, they will be measured when a board is available. All cores of MCUs in t
 `svd-stm32` are done: M0, M3, M4 and M7 are measured, M0+, M33 and M55 are only by manuals
 and headers of ARM. All these chips have also memories, DMA requests and names of triggers, by
 manuals and datasheets (not measured). Other 82 MCUs of F0, F3, F4, L1 and L4 are imported
-automatically by `tools/importer.py`, not reviewed, 10 of them are incomplete.
+automatically by `tools/importer.py`, not reviewed, all of them have all peripherals.
 Headers for io are missing, see [Next step](#next-step).
 
 ## Why
@@ -719,14 +719,19 @@ the same blocks. In 54 compared pairs of such or closely related MCUs, blocks an
 of peripherals which both have differ only in 14 cases: no PVD in 1.8 V versions, backup
 registers of L100, PCROP and banks of L1, 7 bits of data in USART1 of F070x6.
 
-The first wave (F0, F3, F4, L1 and L4 with SVD, 82 MCUs): 3 966 of 4 034 peripherals have
-a block, 72 chips are complete: all F0, F3, F4, L1, and L47x to L4Ax. L4+ needs SVD first.
-Missing are blocks of:
+The first wave (F0, F3, F4, L1 and L4 with SVD, 82 MCUs): all 4 034 peripherals have a
+block, so all these chips are complete. L4+ needs SVD first. New blocks of other series
+are drafted by `tools/draft.py`, then the importer is run again.
 
-- RCC, PWR, DBGMCU, SYSCFG, AES and FLASH of L41x to L46x, common registers of ADC of L43x
-  to L46x, RTC, TAMP, USB, LPTIM and TSC of L41x, DAC of L45x and L46x
+Sources contradict each other about L41x to L46x (RM0394 Rev 5), none of it is measured:
 
-New blocks are drafted by `tools/draft.py`, then the importer is run again.
+- LPTIM of L41x: the manual has `CFGR2`, the header has `OR` and HAL uses it, SVD has
+  both. Our data have `OR`.
+- Reset value of `RCC.APB2SMENR` in the text doesn't agree with its bits, our data have
+  the one of the register map. Bits which only L45x and L46x have are added to reset values
+  of all `SMENR` registers.
+- `RTC.CALR.LPCAL` of L41x is at bit 21 in SVD, the manual and the header have bit 12.
+- Pins in pull-up and pull-down registers of PWR of L432 and L442 are by the header.
 
 Differences from our reviewed data of H743 (10 357 fields, 2 068 reset values;
 some of them are our decisions about names, not errors):

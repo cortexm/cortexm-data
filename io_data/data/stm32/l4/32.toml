@@ -6,18 +6,9 @@
 #
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
-#
-# Not described, no block is similar enough:
-#     PWR at 0x40007000: pwr_l4 differs in 81 of SVD and 192 of header
-#     SYSCFG at 0x40010000: syscfg_l4 differs in 20 of header
-#     RCC at 0x40021000: rcc_l4 differs in 73 of SVD and 96 of header
-#     FLASH at 0x40022000: flash_l4 differs in 12 of SVD and 32 of header
-#     ADC1_COMMON at 0x50040300: adc_common_l4 differs in 30 of header
-#     DBGMCU at 0xE0042000: dbgmcu_l4 differs in 7 of SVD and 6 of header
 
 description = "STM32L432xB, STM32L432xC"
 imported = true
-incomplete = true
 
 [core]
 block = "cm4"
@@ -125,6 +116,13 @@ base = 0x40006800
 features = ["lpm", "bcd"]
 irq = { USB = 67 }
 
+# as STM32L476.PWR, differences: 8 in SVD, 10 in header
+# not in the header: SR2.PVMO1
+[PWR]
+block = "pwr_l4_l432"
+base = 0x40007000
+features = ["usb"]
+
 # as STM32L476.DAC1
 [DAC1]
 block = "dac_l4"
@@ -169,6 +167,11 @@ base = 0x40009400
 features = ["or"]
 irq = { LPTIM2 = 66 }
 values = "LPTIM1"
+
+# as STM32L476.SYSCFG
+[SYSCFG]
+block = "syscfg_l4_l43x"
+base = 0x40010000
 
 # as STM32L476.COMP, differences: 6 in SVD, 3 in header
 [COMP]
@@ -313,18 +316,26 @@ LPUART1_TX = { 6 = 4 }
 I2C1_RX = { 6 = 5 }
 I2C1_TX = { 7 = 5 }
 
+# as STM32L476.RCC, differences: 58 in SVD, 72 in header
+[RCC]
+block = "rcc_l4_l43x"
+base = 0x40021000
+irq = { RCC = 5 }
+
+# as STM32L476.FLASH, differences: 15 in header
+[FLASH]
+block = "flash_l4_l43x"
+base = 0x40022000
+irq = { FLASH = 4 }
+
 # as STM32L476.CRC
 [CRC]
 block = "crc_v2"
 base = 0x40023000
 
-# as STM32L476.TSC, differences: 19 in header
-# not in the header: IOHCR.G8_IO1 IOHCR.G8_IO2 IOHCR.G8_IO3 IOHCR.G8_IO4
-#     IOASCR.G8_IO1 IOASCR.G8_IO2 IOASCR.G8_IO3 IOASCR.G8_IO4 IOSCR.G8_IO1
-#     IOSCR.G8_IO2 IOSCR.G8_IO3 IOSCR.G8_IO4 IOCCR.G8_IO1 IOCCR.G8_IO2 IOCCR.G8_IO3
-#     IOCCR.G8_IO4 IOGCSR.G8E IOGCSR.G8S IOG8CR
+# as STM32L476.TSC, differences: 1 in header
 [TSC]
-block = "tsc_v1"
+block = "tsc_v1_7g"
 base = 0x40024000
 irq = { TSC = 77 }
 
@@ -366,6 +377,11 @@ irq = { ADC1 = 18 }
 "CFGR.EXTSEL" = { TIM1_CC1 = 0, TIM1_CC2 = 1, TIM1_CC3 = 2, TIM2_CC2 = 3, EXTI11 = 6, TIM1_TRGO = 9, TIM1_TRGO2 = 10, TIM2_TRGO = 11, TIM6_TRGO = 13, TIM15_TRGO = 14 }
 "JSQR.JEXTSEL" = { TIM1_TRGO = 0, TIM1_CC4 = 1, TIM2_TRGO = 2, TIM2_CC1 = 3, EXTI15 = 6, TIM1_TRGO2 = 8, TIM6_TRGO = 14, TIM15_TRGO = 15 }
 
+# as STM32L476.ADC123_COMMON
+[ADC1_COMMON]
+block = "adc_common_l4_1adc"
+base = 0x50040300
+
 # as STM32L476.RNG
 [RNG]
 block = "rng_v1"
@@ -377,3 +393,10 @@ irq = { RNG = 80 }
 block = "quadspi_v1_l4"
 base = 0xA0001000
 irq = { QUADSPI = 71 }
+
+# as STM32L476.DBGMCU, differences: 2 in SVD, 2 in header
+[DBGMCU]
+block = "dbgmcu_l4_l43x"
+base = 0xE0042000
+features = ["tim7", "can"]
+reset_value = { IDCODE = 0x00000435 }

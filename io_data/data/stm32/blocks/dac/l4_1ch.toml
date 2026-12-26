@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32L476 of STMicroelectronics (Apache-2.0),
+# changed: see dac_h7.
+#
+# DAC of STM32L45x and L46x: dac_l4 with channel 1 only.
+#
+# By RM0394 Rev 5 and CMSIS headers, not measured.
+
+include = ["dac_l4"]
+ref = "RM0394 17.7"
+original = []
+DHR12R2 = false
+DHR12L2 = false
+DHR8R2 = false
+DHR12RD = false
+DHR12LD = false
+DHR8RD = false
+DOR2 = false
+SHSR2 = false
+
+[variants]
+# only in imported chips
+l45x = []
+
+[CR]
+EN = { bits = { count = 1 } }
+TEN = { bits = { count = 1 } }
+TSEL = { bits = { count = 1 } }
+WAVE = { bits = { count = 1 } }
+MAMP = { bits = { count = 1 } }
+DMAEN = { bits = { count = 1 } }
+DMAUDRIE = { bits = { count = 1 } }
+CEN = { bits = { count = 1 } }
+
+[SWTRGR]
+SWTRIG = { bits = { count = 1 } }
+
+[SR]
+DMAUDR = { bits = { count = 1 } }
+CAL_FLAG = { bits = { count = 1 } }
+BWST = { bits = { count = 1 } }
+
+[CCR]
+reset_mask = 0xFFFFFFE0
+OTRIM = { bits = { count = 1 } }
+
+[MCR]
+MODE = { bits = { count = 1 } }
+
+[SHHR]
+reset_value = 0x00000001
+THOLD = { bits = { count = 1 } }
+
+[SHRR]
+reset_value = 0x00000001
+TREFRESH = { bits = { count = 1 } }

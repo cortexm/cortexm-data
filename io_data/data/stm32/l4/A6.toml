@@ -12,7 +12,7 @@
 # Included, but with other notes:
 #     SAI1: as STM32L476.SAI1, differences: 3 in SVD
 #     SAI2: as STM32L476.SAI2, differences: 3 in SVD
-#     RCC: as STM32L476.RCC, differences: 42 in header
+#     RCC: as STM32L476.RCC, differences: 24 in header
 #     OTG_FS: as STM32L476.OTG_FS, differences: 322 in SVD
 
 include = ["STM32L496"]

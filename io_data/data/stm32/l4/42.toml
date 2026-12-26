@@ -7,19 +7,19 @@
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
 #
-# Not described, no block is similar enough:
-#     PWR at 0x40007000: pwr_l4 differs in 81 of SVD and 192 of header
-#     SYSCFG at 0x40010000: syscfg_l4 differs in 20 of header
-#     RCC at 0x40021000: rcc_l4 differs in 73 of SVD and 99 of header
-#     FLASH at 0x40022000: flash_l4 differs in 12 of SVD and 32 of header
-#     ADC1_COMMON at 0x50040300: adc_common_l4 differs in 30 of header
-#     AES at 0x50060000
-#     DBGMCU at 0xE0042000: dbgmcu_l4 differs in 7 of SVD and 6 of header
-#
 # Only what differs from STM32L432 is here, both have the same DEV_ID.
+#
+# Included, but with other notes:
+#     RCC: as STM32L476.RCC, differences: 58 in SVD, 75 in header
 
 include = ["STM32L432"]
 description = "STM32L442xC"
 imported = true
-incomplete = true
+incomplete = false
 svd = "STM32L442"
+
+# by the manual, no described chip has it
+[AES]
+block = "aes_f4"
+base = 0x50060000
+irq = { AES = 79 }

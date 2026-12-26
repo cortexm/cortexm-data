@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 and CMSIS headers stm32l45?xx and stm32l462xx of
+# STMicroelectronics (Apache-2.0), changed: see syscfg_l4.
+#
+# SYSCFG of STM32L451, L452 and L462: syscfg_l4_l43x with fast mode plus of I2C4 and
+# with protection of 32 KB of SRAM2.
+#
+# By RM0394 Rev 5, not measured.
+
+include = ["syscfg_l4_l43x"]
+ref = "RM0394 9.2"
+
+[variants]
+# only in imported chips
+l45x = ["i2c2", "port_e"]
+
+[CFGR1]
+I2C4_FMP = { bits = { lsb = 23 }, description = "Fast mode plus of pins of I2C4" }
+
+[SWPR]
+PxWP = { bits = { count = 32 } }

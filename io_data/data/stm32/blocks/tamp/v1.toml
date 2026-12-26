@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS header stm32l412xx of STMicroelectronics (Apache-2.0), changed:
+# arrays, constants, access and descriptions are ours.
+#
+# Tamper detection and backup registers of MCUs with rtc_v3. Only what STM32L412 and L422
+# have: two inputs, no internal tampers.
+#
+# All registers are in the backup domain, system reset doesn't change them. The interrupt
+# is shared with timestamp of RTC.
+#
+# By RM0394 Rev 5, not measured.
+
+description = "Tamper detection and backup registers"
+features = []
+ref = "RM0394 36.6"
+
+[variants]
+# only in imported chips
+l41x = []
+
+[CR1]
+description = "Enable of inputs"
+address_offset = 0x00
+# reserved bits 31:16 are set
+reset_value = 0xFFFF0000
+TAMPxE = { bits = { lsb = 0, count = 2, first = 1 }, description = "Enable, after the input is configured" }
+
+[CR2]
+description = "Configuration of inputs"
+address_offset = 0x04
+TAMPxNOERASE = { bits = { lsb = 0, count = 2, first = 1 }, description = "Backup registers are not erased", original = [{ ref = "RM0394 36.6.2", name = "TAMPxNOER" }] }
+TAMPxMSK = { bits = { lsb = 16, count = 2, first = 1 }, description = "Flag is masked, event is only a trigger" }
+BKERASE = { bits = { lsb = 23 }, access = "write-only", description = "Erase backup registers" }
+TAMPxTRG = { bits = { lsb = 24, count = 2, first = 1 }, description = "Active level or edge, LOW is a rising edge when TAMPFLT is EDGE", values = { LOW = 0, HIGH = 1 } }
+
+[FLTCR]
+description = "Filter of inputs"
+address_offset = 0x0C
+TAMPFREQ = { bits = { lsb = 0, width = 3 }, description = "Sampling frequency", values = { DIV32768 = 0, DIV16384 = 1, DIV8192 = 2, DIV4096 = 3, DIV2048 = 4, DIV1024 = 5, DIV512 = 6, DIV256 = 7 } }
+TAMPFLT = { bits = { lsb = 3, width = 2 }, description = "Number of samples of active level, or detection of edge", values = { EDGE = 0, SAMPLES2 = 1, SAMPLES4 = 2, SAMPLES8 = 3 } }
+TAMPPRCH = { bits = { lsb = 5, width = 2 }, description = "Precharge before sampling", values = { CYCLES1 = 0, CYCLES2 = 1, CYCLES4 = 2, CYCLES8 = 3 } }
+TAMPPUDIS = { bits = { lsb = 7 }, description = "Disable precharge" }
+
+[IER]
+description = "Interrupts"
+address_offset = 0x2C
+TAMPxIE = { bits = { lsb = 0, count = 2, first = 1 } }
+
+[SR]
+description = "Flags"
+address_offset = 0x30
+access = "read-only"
+TAMPxF = { bits = { lsb = 0, count = 2, first = 1 } }
+
+[MISR]
+description = "Flags with enabled interrupt"
+address_offset = 0x34
+access = "read-only"
+TAMPxMF = { bits = { lsb = 0, count = 2, first = 1 } }
+
+[SCR]
+description = "Clear flags, by writing 1"
+address_offset = 0x3C
+access = "write-only"
+CTAMPxF = { bits = { lsb = 0, count = 2, first = 1 } }
+
+[BKPxR]
+description = "Backup data, erased by tamper"
+address_offset = 0x100
+count = 32
+BKP = { bits = { lsb = 0, width = 32 } }

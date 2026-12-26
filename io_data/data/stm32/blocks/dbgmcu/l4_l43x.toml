@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 and CMSIS headers stm32l4[1-6]?xx of STMicroelectronics
+# (Apache-2.0), changed: see dbgmcu_l4.
+#
+# DBGMCU of STM32L41x to L46x: dbgmcu_l4 without TIM4, TIM5, TIM8 and TIM17. Features are
+# peripherals which only some of them have. The manual describes only the bits of L43x,
+# TIM3 and I2C4 of L45x and L46x are by their headers.
+#
+# By RM0394 Rev 5, not measured.
+
+include = ["dbgmcu_l4"]
+features = ["tim3", "tim7", "i2c2", "i2c4", "can"]
+ref = "RM0394 47.16"
+original = []
+
+[variants]
+# only in imported chips
+l43x = ["tim7", "i2c2", "can"]
+l432 = ["tim7", "can"]
+l45x = ["tim3", "i2c2", "i2c4", "can"]
+l41x = ["i2c2"]
+
+[APB1FZR1]
+DBG_TIM3_STOP = { feature = "tim3" }
+DBG_TIM4_STOP = false
+DBG_TIM5_STOP = false
+DBG_TIM7_STOP = { feature = "tim7" }
+DBG_I2C2_STOP = { feature = "i2c2" }
+DBG_CAN1_STOP = { feature = "can" }
+
+[APB1FZR2]
+DBG_I2C4_STOP = { bits = { lsb = 1 }, feature = "i2c4", description = "Only SMBus timeout" }
+
+[APB2FZR]
+DBG_TIM8_STOP = false
+DBG_TIM17_STOP = false

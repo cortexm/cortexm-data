@@ -1,0 +1,86 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 and CMSIS headers stm32l412xx and stm32l422xx of
+# STMicroelectronics (Apache-2.0), changed: see rcc_l4.
+#
+# RCC of STM32L412 and L422: rcc_l4_l49x with the main PLL only, without its output P
+# and clock of ADC, with the USB device instead of CAN2, and with BDCR.LSESYSDIS and
+# CSR.LSIPREDIV. It isn't made of rcc_l4_l43x, there would be too many levels.
+#
+# The manual has PLLCFGR.PLLP, PLLPEN and PLLPDIV for all MCUs, but only SAI1 uses them,
+# and the header of these ones doesn't have them.
+#
+# Reset values are the ones of the manual, see rcc_l4_l43x.
+#
+# By RM0394 Rev 5, not measured.
+
+include = ["rcc_l4_l49x"]
+ref = "RM0394 6.4"
+PLLSAI1CFGR = false
+PLLSAI2CFGR = false
+CCIPR2 = false
+
+[variants]
+# only in imported chips
+l41x = []
+
+[CR]
+PLLSAI1ON = false
+PLLSAI1RDY = false
+PLLSAI2ON = false
+PLLSAI2RDY = false
+
+[PLLCFGR]
+PLLPEN = false
+PLLP = false
+PLLPDIV = false
+
+[CIER]
+PLLSAI1RDYIE = false
+PLLSAI2RDYIE = false
+
+[CIFR]
+PLLSAI1RDYF = false
+PLLSAI2RDYF = false
+
+[CICR]
+PLLSAI1RDYC = false
+PLLSAI2RDYC = false
+
+[APB1RSTR1]
+CAN2RST = false
+USBFSRST = { bits = { lsb = 26 }, peripheral = "USB" }
+
+[APB1ENR1]
+CAN2EN = false
+USBFSEN = { bits = { lsb = 26 }, peripheral = "USB" }
+
+[AHB1SMENR]
+reset_value = 0x00011303
+
+[AHB2SMENR]
+reset_value = 0x0005229F
+
+[AHB3SMENR]
+reset_value = 0x00000100
+
+[APB1SMENR1]
+reset_value = 0xF7E6CE31
+CAN2SMEN = false
+USBFSSMEN = { bits = { lsb = 26 }, peripheral = "USB" }
+
+[APB1SMENR2]
+reset_value = 0x00000025
+
+[APB2SMENR]
+reset_value = 0x00235C01
+
+[CCIPR]
+ADCSEL = false
+CLK48SEL = { values = { PLLSAI1_Q = false } }
+
+[BDCR]
+LSESYSDIS = { bits = { lsb = 7 }, description = "LSE is only for RTC, not for the rest of the MCU" }
+
+[CSR]
+LSIPREDIV = { bits = { lsb = 4 }, description = "Divider of LSI", values = { DIV1 = 0, DIV128 = 1 } }

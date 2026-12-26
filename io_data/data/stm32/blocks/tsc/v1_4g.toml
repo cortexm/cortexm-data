@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 of STMicroelectronics (Apache-2.0), changed: see
+# tsc_v1.
+#
+# TSC of STM32L41x and L42x: tsc_v1 with four groups. The manual describes seven of them,
+# the header and pins have only these.
+#
+# By RM0394 Rev 5 and CMSIS header stm32l412xx, not measured.
+
+include = ["tsc_v1"]
+ref = "RM0394 23.6"
+original = []
+
+[variants]
+# only in imported chips
+l41x = []
+
+[IOHCR]
+Gx_IO1 = { bits = { count = 4 } }
+Gx_IO2 = { bits = { count = 4 } }
+Gx_IO3 = { bits = { count = 4 } }
+Gx_IO4 = { bits = { count = 4 } }
+
+[IOASCR]
+Gx_IO1 = { bits = { count = 4 } }
+Gx_IO2 = { bits = { count = 4 } }
+Gx_IO3 = { bits = { count = 4 } }
+Gx_IO4 = { bits = { count = 4 } }
+
+[IOSCR]
+Gx_IO1 = { bits = { count = 4 } }
+Gx_IO2 = { bits = { count = 4 } }
+Gx_IO3 = { bits = { count = 4 } }
+Gx_IO4 = { bits = { count = 4 } }
+
+[IOCCR]
+Gx_IO1 = { bits = { count = 4 } }
+Gx_IO2 = { bits = { count = 4 } }
+Gx_IO3 = { bits = { count = 4 } }
+Gx_IO4 = { bits = { count = 4 } }
+
+[IOGCSR]
+GxE = { bits = { count = 4 } }
+GxS = { bits = { count = 4 } }
+
+[IOGxCR]
+count = 4

@@ -3,9 +3,8 @@
 # Derived from SVD file STM32L476 of STMicroelectronics (Apache-2.0), changed:
 # reserved option bits removed, names fixed, constants and descriptions are ours.
 #
-# FLASH of STM32L47x and L48x. L49x and L4Ax have also options NBOOT0 and
-# NSWBOOT0. MCUs with one bank (L43x to L46x) don't have MER2, BKER and registers
-# of bank 2, it is not verified yet.
+# FLASH of STM32L47x and L48x. L49x and L4Ax have also options NBOOT0 and NSWBOOT0
+# (flash_l4_l49x), L41x to L46x have only one bank (flash_l4_l43x).
 #
 # Option registers are loaded from the option area of flash after reset, so they
 # don't have any reset value. Reserved bits of protection registers are 1.

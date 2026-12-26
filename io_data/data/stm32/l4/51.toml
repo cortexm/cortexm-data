@@ -6,17 +6,9 @@
 #
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
-#
-# Not described, no block is similar enough:
-#     PWR at 0x40007000: pwr_l4 differs in 78 of header
-#     DAC1 at 0x40007400: dac_l4 differs in 24 of header
-#     RCC at 0x40021000: rcc_l4 differs in 73 of SVD and 76 of header
-#     ADC1_COMMON at 0x50040300: adc_common_l4 differs in 32 of header
-#     DBGMCU at 0xE0042000: dbgmcu_l4 differs in 7 of SVD and 6 of header
 
 description = "STM32L451xC, STM32L451xE"
 imported = true
-incomplete = true
 
 [core]
 block = "cm4"
@@ -145,6 +137,20 @@ block = "can_v1"
 base = 0x40006400
 irq = { CAN1_TX = 19, CAN1_RX0 = 20, CAN1_RX1 = 21, CAN1_SCE = 22 }
 
+# as STM32L476.PWR, differences: 6 in header
+[PWR]
+block = "pwr_l4_l43x"
+base = 0x40007000
+
+# as STM32L476.DAC1, differences: 11 in header
+[DAC1]
+block = "dac_l4_1ch"
+base = 0x40007400
+irq = { TIM6_DAC = 54 }
+
+[DAC1.values]
+"CR.TSEL" = { TIM6_TRGO = 0, TIM2_TRGO = 4, EXTI9 = 6, SOFTWARE = 7 }
+
 # as STM32L476.OPAMP, differences: 3 in header
 # not in the header: OPAMP2_CSR OPAMP2_OTR OPAMP2_LPOTR
 [OPAMP]
@@ -182,11 +188,11 @@ features = ["or"]
 irq = { LPTIM2 = 66 }
 values = "LPTIM1"
 
-# as STM32L476.SYSCFG, differences: 2 in header
-# not in the header: MEMRMP.FB_MODE
+# as STM32L476.SYSCFG, differences: 3 in header
 [SYSCFG]
-block = "syscfg_l4"
+block = "syscfg_l4_l45x"
 base = 0x40010000
+features = ["i2c2", "port_e"]
 
 # as STM32L476.VREFBUF
 [VREFBUF]
@@ -373,11 +379,15 @@ I2C1_RX = { 6 = 5 }
 I2C1_TX = { 7 = 5 }
 SDMMC1 = { 4 = 7, 5 = 7 }
 
-# as STM32L476.FLASH, differences: 3 in SVD, 18 in header
-# not in the header: CR.BKER CR.MER2 ECCR.BK_ECC OPTR.BFB2 OPTR.DUALBANK PCROP2SR
-#     PCROP2ER WRP2AR WRP2BR
+# as STM32L476.RCC, differences: 56 in SVD, 48 in header
+[RCC]
+block = "rcc_l4_l45x"
+base = 0x40021000
+irq = { RCC = 5 }
+
+# as STM32L476.FLASH, differences: 1 in SVD, 1 in header
 [FLASH]
-block = "flash_l4"
+block = "flash_l4_l43x"
 base = 0x40022000
 irq = { FLASH = 4 }
 
@@ -386,13 +396,9 @@ irq = { FLASH = 4 }
 block = "crc_v2"
 base = 0x40023000
 
-# as STM32L476.TSC, differences: 19 in header
-# not in the header: IOHCR.G8_IO1 IOHCR.G8_IO2 IOHCR.G8_IO3 IOHCR.G8_IO4
-#     IOASCR.G8_IO1 IOASCR.G8_IO2 IOASCR.G8_IO3 IOASCR.G8_IO4 IOSCR.G8_IO1
-#     IOSCR.G8_IO2 IOSCR.G8_IO3 IOSCR.G8_IO4 IOCCR.G8_IO1 IOCCR.G8_IO2 IOCCR.G8_IO3
-#     IOCCR.G8_IO4 IOGCSR.G8E IOGCSR.G8S IOG8CR
+# as STM32L476.TSC, differences: 1 in header
 [TSC]
-block = "tsc_v1"
+block = "tsc_v1_7g"
 base = 0x40024000
 irq = { TSC = 77 }
 
@@ -438,15 +444,21 @@ base = 0x48001C00
 features = ["brr", "lckr", "afr"]
 reset_value = { MODER = 0x0000000F }
 
-# as STM32L476.ADC1, differences: 2 in SVD, 30 in header
+# as STM32L476.ADC1, differences: 28 in header
 [ADC1]
-block = "adc_l4"
+block = "adc_l4_l49x"
 base = 0x50040000
+features = ["dfsdm"]
 irq = { ADC1 = 18 }
 
 [ADC1.values]
 "CFGR.EXTSEL" = { TIM1_CC1 = 0, TIM1_CC2 = 1, TIM1_CC3 = 2, TIM2_CC2 = 3, TIM3_TRGO = 4, EXTI11 = 6, TIM1_TRGO = 9, TIM1_TRGO2 = 10, TIM2_TRGO = 11, TIM6_TRGO = 13, TIM15_TRGO = 14, TIM3_CC4 = 15 }
 "JSQR.JEXTSEL" = { TIM1_TRGO = 0, TIM1_CC4 = 1, TIM2_TRGO = 2, TIM2_CC1 = 3, TIM3_CC4 = 4, EXTI15 = 6, TIM1_TRGO2 = 8, TIM3_CC3 = 11, TIM3_TRGO = 12, TIM3_CC1 = 13, TIM6_TRGO = 14, TIM15_TRGO = 15 }
+
+# as STM32L476.ADC123_COMMON, differences: 2 in header
+[ADC1_COMMON]
+block = "adc_common_l4_1adc"
+base = 0x50040300
 
 # as STM32L476.RNG
 [RNG]
@@ -459,3 +471,10 @@ irq = { RNG = 80 }
 block = "quadspi_v1_l4"
 base = 0xA0001000
 irq = { QUADSPI = 71 }
+
+# as STM32L476.DBGMCU, differences: 2 in SVD, 3 in header
+[DBGMCU]
+block = "dbgmcu_l4_l43x"
+base = 0xE0042000
+features = ["tim3", "i2c2", "i2c4", "can"]
+reset_value = { IDCODE = 0x00000462 }

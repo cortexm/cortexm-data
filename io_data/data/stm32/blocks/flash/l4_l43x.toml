@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 and CMSIS headers stm32l4[1-6]?xx of STMicroelectronics
+# (Apache-2.0), changed: see flash_l4.
+#
+# FLASH of STM32L41x to L46x, which have only one bank: flash_l4_l49x without bank 2 and
+# with SR.PEMPTY.
+#
+# Numbers of pages and offsets have the width of the manual. Smaller MCUs use only a part
+# of them, their headers have 6 bits of PNB (L41x) or 7 bits (L43x).
+#
+# By RM0394 Rev 5, not measured.
+
+include = ["flash_l4_l49x"]
+ref = "RM0394 3.7"
+
+[variants]
+# only in imported chips
+l43x = []
+
+# 0 does nothing, the manual has rs below it
+[SR.PEMPTY]
+description = "Main flash was empty at power on, so the MCU booted from system memory"
+bits = { lsb = 17 }
+write_action = "oneToToggle"
+original = [{ ref = "RM0394 3.7.5", write_action = "oneToSet" }]
+
+[CR]
+PER = { description = "Erase of page PNB" }
+MER1 = { description = "Erase of all pages" }
+PNB = { description = "Number of page" }
+BKER = false
+MER2 = false
+
+[ECCR]
+ADDR_ECC = { description = "Address" }
+BK_ECC = false
+
+[OPTR]
+BFB2 = false
+DUALBANK = false
+
+[PCROPxSR]
+count = 1
+
+[PCROPxER]
+count = 1
+reset_value = 0x7FFF0000
+
+[WRPxAR]
+count = 1
+
+[WRPxBR]
+count = 1

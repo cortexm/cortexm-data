@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 and CMSIS headers stm32l412xx and stm32l422xx of
+# STMicroelectronics (Apache-2.0), changed: see pwr_l4.
+#
+# PWR of STM32L412 and L422: pwr_l4_l43x without port E, with external SMPS and with
+# sampling of BOR and PVD.
+#
+# By RM0394 Rev 5, not measured.
+
+include = ["pwr_l4_l43x"]
+ref = "RM0394 5.4"
+
+[variants]
+# only in imported chips
+l41x = ["usb"]
+
+[CR3]
+ENULP = { bits = { lsb = 11 }, description = "BOR and PVD are only sampled in Stop 2, Standby and Shutdown modes" }
+
+[CR4]
+EXT_SMPS_ON = { bits = { lsb = 13 }, description = "Core is supplied by an external SMPS" }
+
+[SR1]
+EXT_SMPS_RDY = { bits = { lsb = 13 }, description = "Core can be switched to an external SMPS" }
+
+[PUCRx]
+description = "Pull-ups of ports B to D, used when CR3.APC is set. PDCRx has priority"
+count = 3
+
+[PDCRx]
+description = "Pull-downs of ports C and D, used when CR3.APC is set"
+count = 2
