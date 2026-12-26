@@ -87,12 +87,14 @@ class TestRam(unittest.TestCase):
         ram = {
             'ram': {
                 'STM32F103': {'8': 20, 'B': 20, 'C': 48},
+                'STM32L162': {'C': 32, 'D': 80},
                 'STM32L476': {'E': 128, 'G': 128}},
-            'doubtful': {'STM32F103': ['C']}}
+            'doubtful': {'STM32F103': ['C'], 'STM32L162': ['D']}}
         for name, flash, expected in (
                 ('STM32F103', '8BCE', '8/B=20 C=48* E=?'),
                 ('STM32L476', 'EG', '128'),
                 ('STM32H743', 'GI', '1056'),
+                ('STM32L162', 'CD', 'C=32 D=48,80'),
                 ('STM32F768', '', '?')):
             with self.subTest(name):
                 line = matrix.Line(name, name[:7], flash=set(flash))

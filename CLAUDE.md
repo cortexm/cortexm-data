@@ -104,7 +104,8 @@ Already here:
   Sizes of RAM in `docs/ram.toml` are from `.pdsc` files, updated only with
   `--update-ram ../_sources/stm32-data-generated/data/chips`. These files don't
   have all memories (only the AXI SRAM of H7), so sizes which differ from
-  stm32-data are marked as doubtful and the ones of H7 are from manuals
+  stm32-data are marked as doubtful. The ones verified in a manual or datasheet
+  are in `_RAM_BY_MANUAL` of the tool, with the number of the document
 - `docs/import/read_action.toml`: registers of ST which reading changes
   (`readAction`), needed by pyswd to not break running firmware
 - `docs/import/cmsis_masks.toml`: fields with wrong masks in CMSIS headers
