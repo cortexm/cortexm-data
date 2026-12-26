@@ -143,6 +143,13 @@ def chip_name(line, suffix):
         letter if letter == 'x' else letter.upper() for letter in suffix)
 
 
+def chip_path(name, series):
+    """File of our chip: stm32/f3/03xC.toml for STM32F303xC"""
+    series = series.lower()
+    return _reader.DATA_DIR / 'stm32' / series / (
+        name.removeprefix(f'STM32{series.upper()}') + '.toml')
+
+
 class Mcu:
     """Sources of one MCU, name is the one of our chip
 
@@ -1034,7 +1041,8 @@ def _import(name, is_dry_run):
         return report + [
             f"  {item.instance.name}: {_describe(item)}" for item in proposals
             if not item.is_sure]
-    path = _reader.DATA_DIR / 'stm32' / 'chips' / f'{name}.toml'
+    path = chip_path(name, mcu.series)
+    path.parent.mkdir(exist_ok=True)
     path.write_text(chip_text(mcu, proposals, unknown, references))
     try:
         _reader.Data().chip(name)

@@ -325,10 +325,11 @@ class TestChip(unittest.TestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
-        self.path = pathlib.Path(directory.name) / 'vendor'
+        # chip/2.toml is CHIP2
+        self.path = pathlib.Path(directory.name) / 'chip'
         self._write('blocks/test_v1', BLOCK)
-        self._write('chips/_base', BASE)
-        self._write('chips/CHIP1', CHIP)
+        self._write('_base', BASE)
+        self._write('1', CHIP)
 
     def _write(self, name, text):
         path = self.path / f'{name}.toml'
@@ -339,7 +340,7 @@ class TestChip(unittest.TestCase):
         return _reader.Data(self.path.parent).chip(name)
 
     def _error(self, message, text):
-        self._write('chips/CHIP2', text)
+        self._write('2', text)
         with self.assertRaisesRegex(_reader.DataError, message):
             self._chip('CHIP2')
 
@@ -364,7 +365,7 @@ full = []
 [CR.MODE]
 bits = { width = 1, step = 2 }
 ''')
-        self._write('chips/CHIP2', BASE + (
+        self._write('2', BASE + (
             '[P3]\nblock = "test_v1_1b"\nbase = 0x3000\n'))
         chip = self._chip('CHIP2')
         self.assertEqual(
@@ -384,7 +385,7 @@ bits = { width = 1, step = 2 }
             'blocks/test_v2',
             'include = ["test_v1"]\nEXT = false\n[variants]\nbasic = []\n'
             '[CR.MODE.values]\nOUTPUT = false\n')
-        self._write('chips/CHIP2', '[P1]\nblock = "test_v2"\nbase = 0x1000\n')
+        self._write('2', '[P1]\nblock = "test_v2"\nbase = 0x1000\n')
         registers = self._chip('CHIP2').peripherals['P1'].registers
         self.assertEqual([item.name for item in registers], ['CR'])
         self.assertEqual(
@@ -395,11 +396,11 @@ bits = { width = 1, step = 2 }
             _reader.Data(self.path.parent).chip_names(), ['CHIP1'])
 
     def test_remove_included(self):
-        self._write('chips/CHIP2', 'include = ["CHIP1"]\nP2 = false\n')
+        self._write('2', 'include = ["CHIP1"]\nP2 = false\n')
         self.assertEqual(list(self._chip('CHIP2').peripherals), ['P1', 'P3'])
 
     def test_variant_is_union_of_instances(self):
-        self._write('chips/CHIP2', 'include = ["_base"]\n')
+        self._write('2', 'include = ["_base"]\n')
         self.assertEqual(self._chip('CHIP2').variants(), {'test_v1': 'full'})
 
     def test_reset_values_of_array(self):
@@ -411,7 +412,7 @@ bits = { width = 1, step = 2 }
         for changes, expected in (
                 ('A1 = 7', [1, 7, 3]), ('Ax = 7', [7, 7, 7]),
                 ('Ax = 7, A2 = 8', [7, 7, 8])):
-            self._write('chips/CHIP2', text % changes)
+            self._write('2', text % changes)
             register = self._chip('CHIP2').peripherals['P'].registers[0]
             self.assertEqual(
                 [item.reset_value for item in register.elements()], expected)
@@ -461,11 +462,11 @@ P2RST = { bits = { lsb = 2 }, peripheral = "P2" }
     def test_linked_fields(self):
         """Chip has only fields which are linked to its peripherals"""
         table = self._write_clocks()
-        self._write('chips/CHIP2', table)
+        self._write('2', table)
         self.assertEqual(self._fields('CHIP2'), ['P2EN', 'P12EN', 'RAMEN'])
-        self._write('chips/CHIP3', 'include = ["CHIP2"]\nP2 = false\n')
+        self._write('3', 'include = ["CHIP2"]\nP2 = false\n')
         self.assertEqual(self._fields('CHIP3'), ['P12EN', 'RAMEN'])
-        self._write('chips/CHIP4', 'incomplete = true\n' + table)
+        self._write('4', 'incomplete = true\n' + table)
         self.assertEqual(
             self._fields('CHIP4'), ['P2EN', 'P9EN', 'P12EN', 'RAMEN'])
         self.assertEqual(self._chip('CHIP4').unknown_peripherals(), ['P9'])
@@ -474,18 +475,34 @@ P2RST = { bits = { lsb = 2 }, peripheral = "P2" }
         self.assertEqual(chip.linked('P2', 'reset'), {0x4004: 1 << 2})
         self.assertEqual(chip.linked('P9'), {0x4000: 1 << 12})
 
+    def test_names_by_path(self):
+        """Name is the path without slashes, in blocks they are '_'"""
+        self._write('f3/03xC', '[P1]\nblock = "a_v1_b"\nbase = 0x1000\n')
+        self._write('blocks/a/v1_b', BLOCK)
+        data = _reader.Data(self.path.parent)
+        self.assertEqual(data.chip_names(), ['CHIP1', 'CHIPF303xC'])
+        self.assertIn(('chip', 'a_v1_b'), data.block_names())
+        self.assertEqual(
+            data.chip('CHIPF303xC').peripherals['P1'].block.name, 'a_v1_b')
+        self._error(
+            'no_v1: not found in blocks',
+            '[P1]\nblock = "no_v1"\nbase = 0x1000\n')
+        self._write('blocks/a_v1/b', BLOCK)
+        with self.assertRaisesRegex(_reader.DataError, 'a_v1_b: in .* and '):
+            _reader.Data(self.path.parent).block_names()
+
     def test_imported(self):
         """Mark of chips which nobody has reviewed"""
         self.assertFalse(self._chip().imported)
         for value in ('true', '"changed"'):
-            self._write('chips/CHIP2', f'imported = {value}\n{BASE}')
+            self._write('2', f'imported = {value}\n{BASE}')
             self.assertTrue(self._chip('CHIP2').imported)
         for value in ('false', '1', '"no"'):
             with self.subTest(value=value):
                 self._error("'imported'", f'imported = {value}\n{BASE}')
 
     def test_export_alias(self):
-        self._write('chips/CHIP2', self._write_clocks())
+        self._write('2', self._write_clocks())
         clocks = _export.export(self._chip('CHIP2')).peripherals()[-1]
         self.assertEqual(
             [(_svd.text(register, 'name'),
@@ -650,12 +667,12 @@ P2RST = { bits = { lsb = 2 }, peripheral = "P2" }
             'include = ["test_v1"]\n[variants]\nall = ["extra"]\n'
             '[OTHER]\naddress_offset = 8\n')
         note = 'original = [{ svd = ["JOINED"], name = "P1_P2" }]\n'
-        self._write('chips/CHIP2', (
+        self._write('2', (
             'svd = "JOINED"\n'
             '[P1]\nblock = "test_v1"\nbase = 0x1000\nfeatures = ["extra"]\n'
             'irq = { P1 = 5 }\n' + note
             + '[P2]\nblock = "other_v1"\nbase = 0x1008\n' + note))
-        self._write('chips/CHIP3', (
+        self._write('3', (
             '[P1_P2]\nblock = "joined_v1"\nbase = 0x1000\n'
             'features = ["extra"]\nirq = { P1 = 5 }\n'))
         chip = self._chip('CHIP2')
@@ -680,10 +697,10 @@ P2RST = { bits = { lsb = 2 }, peripheral = "P2" }
             '[OTHER]\naddress_offset = 8\n')
         note = 'original = [{ svd = ["JOINED"], name = "P1" }]\n'
         first = '[P1]\nblock = "%s"\nbase = 0x1000\nfeatures = ["extra"]\n'
-        self._write('chips/CHIP2', (
+        self._write('2', (
             'svd = "JOINED"\n' + first % 'test_v1' + note
             + '[P1_COMMON]\nblock = "other_v1"\nbase = 0x1008\n' + note))
-        self._write('chips/CHIP3', first % 'joined_v1')
+        self._write('3', first % 'joined_v1')
         chip = self._chip('CHIP2')
         differences = _compare.compare(
             _export.export(chip), _export.export(self._chip('CHIP3')),
@@ -694,19 +711,19 @@ P2RST = { bits = { lsb = 2 }, peripheral = "P2" }
     def test_svd_name(self):
         """Name of the SVD file is the one of the chip, or is given"""
         self.assertEqual(self._chip().svd, 'CHIP1')
-        self._write('chips/CHIP2', 'svd = "FILE"\n' + BASE)
+        self._write('2', 'svd = "FILE"\n' + BASE)
         self.assertEqual(self._chip('CHIP2').svd, 'FILE')
-        self._write('chips/CHIP2', 'svd = 1\n' + BASE)
+        self._write('2', 'svd = 1\n' + BASE)
         with self.assertRaisesRegex(_reader.DataError, "'svd'"):
             self._chip('CHIP2')
 
     def test_compare_extra(self):
-        self._write('chips/CHIP2', BASE)
+        self._write('2', BASE)
         vendor = _export.export(self._chip('CHIP2'))
         note = 'original = [{ svd = ["CHIP2"], extra = [%s] }]\n'
         base = BASE.replace('features = ["extra"]\n', '')
         for names, unknown in (('"EXT"', 0), ('"E*"', 0), ('"CR"', 1)):
-            self._write('chips/CHIP2', base.replace(
+            self._write('2', base.replace(
                 'base = 0x1000\n', 'base = 0x1000\n' + note % names))
             chip = self._chip('CHIP2')
             differences = _compare.compare(_export.export(chip), vendor)
@@ -803,7 +820,7 @@ P2RST = { bits = { lsb = 2 }, peripheral = "P2" }
                     vendor)), intended)
 
     def test_compare_renamed_peripheral(self):
-        self._write('chips/CHIP2', BASE.replace(
+        self._write('2', BASE.replace(
             'base = 0x2000\n', 'base = 0x2000\n'
             'original = [{ svd = ["CHIP2"], name = "P9" }]\n'))
         chip = self._chip('CHIP2')

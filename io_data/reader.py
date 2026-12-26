@@ -884,29 +884,53 @@ def _check_places(peripherals, where):
 
 
 class Data:
-    """Data directory: <vendor>/blocks/*.toml and <vendor>/chips/*.toml
+    """Data directory, names are paths of files without slashes
 
-    Shared chip tables (only for include) have names starting with '_'. Cores
-    are in arm/cores/*.toml, their blocks in arm/blocks/*.toml.
+    Chip STM32F303xC is in stm32/f3/03xC.toml, only names of directories are
+    converted to upper case. Block adc_l1 is in stm32/blocks/adc/l1.toml, with
+    '_' instead of slashes. Cores are in arm/cores, their blocks in arm/blocks.
+
+    Shared chip tables (only for include) have names of files starting with '_',
+    without directories.
     """
 
     def __init__(self, path=DATA_DIR):
         self._path = pathlib.Path(path)
+        self._paths = {}
         self._blocks = {}
 
     def _load(self, path):
         try:
             with open(path, 'rb') as toml_file:
                 return tomllib.load(toml_file)
-        except FileNotFoundError as err:
-            raise DataError(f"{path.stem}: {path} not found") from err
         except tomllib.TOMLDecodeError as err:
             raise DataError(f"{path}: {err}") from err
 
-    def _names(self, directory):
-        return sorted(
-            (path.parent.parent.name, path.stem)
-            for path in self._path.glob(f'*/{directory}/*.toml'))
+    def _files(self, kind):
+        """Dict {(vendor, name): path}, kind is 'blocks', 'cores' or 'chips'"""
+        if kind not in self._paths:
+            files = self._paths[kind] = {}
+            for path in sorted(self._path.glob('*/**/*.toml')):
+                vendor, *parts = path.relative_to(
+                    self._path).with_suffix('').parts
+                if parts[0] in ('blocks', 'cores'):
+                    found, *parts = parts
+                    name = '_'.join(parts)
+                else:
+                    found = 'chips'
+                    name = parts.pop()
+                    if not name.startswith('_'):
+                        name = ''.join((vendor, *parts)).upper() + name
+                if found != kind:
+                    continue
+                if (vendor, name) in files:
+                    raise DataError(
+                        f"{name}: in {files[vendor, name]} and {path}")
+                files[vendor, name] = path
+        return self._paths[kind]
+
+    def _names(self, kind):
+        return sorted(self._files(kind))
 
     def block_names(self):
         """List of tuples (vendor, block name)"""
@@ -926,18 +950,20 @@ class Data:
                 name, self._table(vendor, 'blocks', name))
         return self._blocks[key]
 
-    def _table(self, vendor, directory, name, parents=()):
+    def _table(self, vendor, kind, name, parents=()):
         """Table of a block or chip with all included tables merged"""
         if name in parents:
             raise DataError(f"{name}: include cycle")
         if len(parents) >= _INCLUDE_LEVELS:
             raise DataError(f"{name}: too many levels of include")
-        table = self._load(self._path / vendor / directory / f'{name}.toml')
+        path = self._files(kind).get((vendor, name))
+        if path is None:
+            raise DataError(f"{name}: not found in {kind} of {vendor}")
+        table = self._load(path)
         result = {}
         for include in table.pop('include', []):
-            included = self._table(
-                vendor, directory, include, parents + (name,))
-            if directory == 'blocks':
+            included = self._table(vendor, kind, include, parents + (name,))
+            if kind == 'blocks':
                 # each block has its own, they are used by different chips
                 included.pop('variants', None)
             result = _merge(result, included)

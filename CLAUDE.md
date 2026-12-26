@@ -46,10 +46,10 @@ vendor SVD, CMSIS headers --(import, compare)--> io-data
 ```
 io_data/                         Python package: reader, validation, SVD export
 io_data/data/                    data, inside of the package to get into wheel
-    arm/blocks/                  core peripherals: NVIC, SCB, SysTick, MPU, ...
-    arm/cores/                   cm0plus, cm7, ...: blocks of core, addresses
-    stm32/blocks/                spi_v3, usart_v3, ...
-    stm32/chips/                 STM32H743, ... and shared bases (_h7_common)
+    arm/blocks/nvic/v7m.toml     core peripherals: NVIC, SCB, SysTick, MPU, ...
+    arm/cores/cm7.toml           cm0plus, cm7, ...: blocks of core, addresses
+    stm32/blocks/spi/v3.toml     spi_v3, usart_v3, ...
+    stm32/h7/43.toml             STM32H743, ... and shared bases (_h7_common)
     stm32/sources.toml           pack and version of each imported series
 tools/                           import and comparison, only in repository
 docs/import/                     inputs for import, taken over into blocks one
@@ -57,6 +57,18 @@ docs/import/                     inputs for import, taken over into blocks one
 ```
 
 `data/` in the rest of this document means `io_data/data/`.
+
+Path of a file is its name, nothing is there twice:
+
+- Chip is its path without slashes, directories in upper case: `stm32/f0/31.toml` is
+  `STM32F031`, `stm32/f3/03xC.toml` is `STM32F303xC`. Each directory of a vendor except
+  `blocks` and `cores` is a series.
+- Block is its path with `_` instead of slashes: `blocks/adc/l1.toml` is `adc_l1`,
+  `blocks/rtc/v2_l1_cat1.toml` is `rtc_v2_l1_cat1`. The directory is the kind of the
+  peripheral. There are no directories of series, most blocks are shared by more of them.
+- Shared base of chips has the name of its file, starting with `_`.
+- Data always use only names (`block = "adc_l1"`, `include = ["STM32H743"]`), never
+  paths. The same name of two files is an error.
 
 Already here:
 
@@ -148,7 +160,7 @@ Block: one peripheral, shared by all MCUs. Differences between variants are
 optional parts (`features`):
 
 ```toml
-# data/stm32/blocks/spi_v3.toml
+# data/stm32/blocks/spi/v3.toml
 features = ["i2s", "autocr", "drds"]
 
 [CFG1.DSIZE]
@@ -162,7 +174,7 @@ feature = "autocr"
 Chip: only what is specific for the MCU, `include` for similar MCUs:
 
 ```toml
-# data/stm32/chips/STM32H743.toml
+# data/stm32/h7/43.toml
 include = ["_h7_common"]
 
 [core]
@@ -182,7 +194,7 @@ irq = { SPI1 = 35 }
 ```
 
 ```toml
-# data/stm32/chips/STM32H753.toml: H743 + crypto
+# data/stm32/h7/53.toml: H743 + crypto
 include = ["STM32H743"]
 
 [CRYP]
@@ -661,7 +673,10 @@ How `tools/importer.py` does it:
    the ones which differ were errors.
 6. A combination of features without a variant is an error of the reader, such chip
    isn't written. The variant is added by hand, with a comment that it is only in
-   imported chips.
+   imported chips. A whole block can be added in the same way: its name must start with
+   the one of the reference (`rtc_v2_l1_cat1` for `rtc_v2_l1`), and it is used only in
+   the same series, when the header has all its differences. What a header has wrong is
+   in `_BLOCKS_BY_MANUAL` of the tool.
 7. Memories and vendor values are not imported yet.
 
 The result of `--check` (2026-12-26, 10 chips, each hidden from the others): for 321
@@ -671,13 +686,13 @@ features for 77 %. When two sources agree and none is against it (`is_sure`), 95
 of I2C2, `TRGO` of TIM6). 28 peripherals have a wrong reset value and 35 wrong
 interrupts.
 
-The first wave (F0, F3, F4, L1 and L4 with SVD, 82 MCUs): 3 749 of 4 040 peripherals have
+The first wave (F0, F3, F4, L1 and L4 with SVD, 82 MCUs): 3 755 of 4 040 peripherals have
 a block, 17 chips are complete. L4+ needs SVD first. Mostly missing are blocks of:
 
 - RCC, PWR, DBGMCU, SYSCFG and FLASH of small F4, F42x, F446 and L41x to L46x, ADC of L43x
   to L46x
 - FMC, crypto (AES, CRYP, HASH), SDADC of F37x, DSI, FMPI2C, SPDIFRX, DFSDM of F412
-- SYSCFG, COMP and OPAMP of other F3, and RI, COMP and RTC of small L1
+- SYSCFG, COMP and OPAMP of other F3, and RI, COMP and ADC common registers of small L1
 
 New blocks are drafted by `tools/draft.py`, then the importer is run again.
 

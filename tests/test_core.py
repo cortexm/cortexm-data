@@ -41,7 +41,7 @@ all = []
 [FPCCR]
 address_offset = 0x00
 ''',
-    'vendor/blocks/test': '''
+    'chip/blocks/test': '''
 [variants]
 all = []
 [CR]
@@ -97,7 +97,7 @@ class TestCore(unittest.TestCase):
         path.write_text(text)
 
     def _chip(self, text=CHIP):
-        self._write('vendor/chips/CHIP1', text)
+        self._write('chip/1', text)
         return _reader.Data(self.path).chip('CHIP1')
 
     def _error(self, message, text):
@@ -148,7 +148,7 @@ class TestCore(unittest.TestCase):
 
     def test_included(self):
         """Core is taken over from the included table, as anything else"""
-        self._write('vendor/chips/_base', CHIP)
+        self._write('chip/_base', CHIP)
         chip = self._chip(
             'include = ["_base"]\n[core]\nfeatures = ["fpu"]\n')
         self.assertEqual(chip.core.interrupts, 10)

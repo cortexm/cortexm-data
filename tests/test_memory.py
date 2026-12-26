@@ -137,7 +137,8 @@ class _TestChip(unittest.TestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
-        self.path = pathlib.Path(directory.name) / 'vendor'
+        # chip/1.toml is CHIP1
+        self.path = pathlib.Path(directory.name) / 'chip'
         for name, text in {
                 'dma': DMA, 'mux': MUX, 'syscfg': SYSCFG, 'rcc': RCC,
                 'uart': UART}.items():
@@ -149,7 +150,7 @@ class _TestChip(unittest.TestCase):
         path.write_text(text)
 
     def _chip(self, text):
-        self._write('chips/CHIP1', text)
+        self._write('1', text)
         return _reader.Data(self.path.parent).chip('CHIP1')
 
     def _error(self, message, text):
@@ -306,7 +307,7 @@ class TestMemory(_TestChip):
 
     def test_size(self):
         """Included sizes are replaced as a whole"""
-        self._write('chips/_base', CHIP + MEMORY)
+        self._write('_base', CHIP + MEMORY)
         chip = self._chip(
             'include = ["_base"]\n'
             '[memory.FLASH]\nsize = "64K"\n[memory.SRAM1]\nsize = "6K"\n')
@@ -389,7 +390,7 @@ class TestDma(_TestChip):
 
     def test_include(self):
         """Channels of an included request are replaced as a whole"""
-        self._write('chips/_base', CHIP + (
+        self._write('_base', CHIP + (
             '[DMA1.requests]\nUART1_TX = { 1 = 1, 2 = 1 }\n'
             'UART1_RX = { 3 = 1 }\n'))
         chip = self._chip(
