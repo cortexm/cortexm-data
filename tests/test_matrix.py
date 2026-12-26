@@ -54,11 +54,13 @@ class TestHeader(unittest.TestCase):
             '#define DMA1_Channel1 ((DMA_Channel_TypeDef *) DMA1_BASE)',
             '#define FMC_Bank1_R ((FMC_Bank1_TypeDef *) FMC_BASE)',
             '#define SAI1_Block_A ((SAI_Block_TypeDef *)SAI1_BASE)',
+            '#define OTFDEC1_REGION1_NS ((OTFDEC_Region_TypeDef *) 0x20UL)',
             '#define COMP12_COMMON ((COMP_Common_TypeDef *) COMP2_BASE)',
             '#define RSSLIB_PFUNC ((RSSLIB_pFunc_TypeDef *) 0x0FF9FDBCUL)',
             '#define TIM2_BASE (APB1PERIPH_BASE + 0x0000UL)'])
         self.assertEqual(matrix.header_peripherals(text), {
-            'TIM2', 'SPI1', 'USB_OTG_FS', 'DMA1', 'FMC', 'SAI1', 'COMP'})
+            'TIM2', 'SPI1', 'USB_OTG_FS', 'DMA1', 'FMC', 'SAI1', 'OTFDEC1',
+            'COMP'})
 
 
 class TestRam(unittest.TestCase):

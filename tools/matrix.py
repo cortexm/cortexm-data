@@ -69,9 +69,12 @@ _NOT_ARCHIVED = {
     'STM32L4S7': 'M4', 'STM32L4S9': 'M4', 'STM32U335': 'M33',
     'STM32U345': 'M33', 'STM32U356': 'M33', 'STM32U366': 'M33'}
 # CMSIS header of a line, when it doesn't have its own one, and peripherals of
-# the header which the line doesn't have (DS11532 Rev 9 table 2)
+# the header which the line doesn't have (DS11532 Rev 9 table 2, DS15168 Rev 2
+# and DS15167 Rev 2: DCMI and PSSI are only in headers, without any interrupt)
 _SHARED_HEADERS = {'STM32F768': 'STM32F769'}
-_NOT_IN_LINE = {'STM32F768': {'ETH'}}
+_NOT_IN_LINE = {
+    'STM32F768': {'ETH'}, 'STM32H543': {'DCMI', 'PSSI'},
+    'STM32H553': {'DCMI', 'PSSI'}}
 _HEADER_SERVER = 'https://raw.githubusercontent.com/STMicroelectronics/'
 # codes of FLASH size of the ones which are not in packs, by names of devices in
 # STM32_open_pin_data of ST
@@ -641,7 +644,7 @@ def header_peripherals(text):
         name = re.sub(r'_N?S$', '', name.upper())
         name = re.sub(
             r'_(CHANNEL|STREAM|REQUESTGEN|CSELR|FILTER|BLOCK|LAYER|BANK'
-            r'|DIGEST|SRAM|BKPRAM).*', '', name)
+            r'|DIGEST|SRAM|BKPRAM|REGION).*', '', name)
         name = re.sub(r'^(COMP|OPAMP)\d+_COMMON$', r'\1', name)
         if not name.endswith('_PFUNC'):
             names.add(name)
