@@ -14,6 +14,7 @@ from io_data import clock as _clock
 from io_data import device as _device
 from io_data import dma as _dma
 from io_data import memory as _memory
+from io_data import pin as _pin
 from io_data.common import ARRAY_NAME as _ARRAY_NAME
 from io_data.common import COMMON as _COMMON
 from io_data.common import DataError
@@ -48,7 +49,7 @@ _BITS = {'lsb', 'width', 'count', 'step', 'first', 'skip'}
 _VALUE = _COMMON | {'description', 'value', 'feature'}
 _CHIP = _COMMON | {
     'description', 'include', 'incomplete', 'imported', 'core', 'svd', 'memory',
-    'factory', 'clocks', 'devices'}
+    'factory', 'clocks', 'devices', 'pins'}
 _PERIPHERAL = _COMMON | {
     'block', 'base', 'features', 'reset_value', 'irq', 'measured', 'values',
     'requests', 'outputs'}
@@ -314,6 +315,10 @@ class Chip:
 
     Devices are names of all MCUs which are this chip (STM32F303xB), see
     Data.find_chips(). They are also the default description.
+
+    Pins are a dict {'PA9': {'USART1_TX': 7}} of all pins which at least one package
+    has. Number is the alternate function, None when the function doesn't have any
+    (analog ones).
     """
     name: str
     description: str
@@ -328,6 +333,7 @@ class Chip:
     imported: bool = False
     clocks: _clock.Clocks | None = None
     devices: tuple = ()
+    pins: dict = dataclasses.field(default_factory=dict)
 
     @property
     def dev_id(self):
@@ -376,6 +382,12 @@ class Chip:
         return [
             route for route in self.routes
             if (route.dma, route.channel) == (dma, channel)]
+
+    def function_pins(self, function):
+        """All pins which can have a function: {'PA9': 7, 'PB6': 7}"""
+        return {
+            pin: functions[function] for pin, functions in self.pins.items()
+            if function in functions}
 
     def linked(self, name, role='enable'):
         """Bits which enable, reset or freeze a peripheral or a memory
@@ -912,6 +924,7 @@ class Data:
     Chip STM32F303xC is in stm32/f3/03xC.toml, only names of directories are
     converted to upper case. Block adc_l1 is in stm32/blocks/adc/l1.toml, with
     '_' instead of slashes. Cores are in arm/cores, their blocks in arm/blocks.
+    Tables of pins are in stm32/pins, they are shared by chips.
 
     Shared chip tables (only for include) have names of files starting with '_',
     without directories.
@@ -921,6 +934,7 @@ class Data:
         self._path = pathlib.Path(path)
         self._paths = {}
         self._blocks = {}
+        self._pins = {}
 
     def _load(self, path):
         try:
@@ -930,13 +944,13 @@ class Data:
             raise DataError(f"{path}: {err}") from err
 
     def _files(self, kind):
-        """Dict {(vendor, name): path}, kind is 'blocks', 'cores' or 'chips'"""
+        """Dict {(vendor, name): path} of 'blocks', 'cores', 'pins' or 'chips'"""
         if kind not in self._paths:
             files = self._paths[kind] = {}
             for path in sorted(self._path.glob('*/**/*.toml')):
                 vendor, *parts = path.relative_to(
                     self._path).with_suffix('').parts
-                if parts[0] in ('blocks', 'cores'):
+                if parts[0] in ('blocks', 'cores', 'pins'):
                     found, *parts = parts
                     name = '_'.join(parts)
                 else:
@@ -990,6 +1004,22 @@ class Data:
             self._blocks[key] = parse_block(
                 name, self._table(vendor, 'blocks', name))
         return self._blocks[key]
+
+    def pin_table_names(self):
+        """List of tuples (vendor, name of a table of pins)"""
+        return self._names('pins')
+
+    def pin_table(self, vendor, name):
+        """Shared table of pins: dict {pin: {function: number or None}}"""
+        key = vendor, name
+        if key not in self._pins:
+            self._pins[key] = _pin.parse_table(
+                self._table(vendor, 'pins', name), name)
+        return self._pins[key]
+
+    def is_pin_table_imported(self, vendor, name):
+        """True if a table of pins was made by a tool and nobody has reviewed it"""
+        return 'imported' in self._table(vendor, 'pins', name)
 
     def _table(self, vendor, kind, name, parents=()):
         """Table of a block or chip with all included tables merged"""
@@ -1111,8 +1141,11 @@ class Data:
         """Content of the chip table with all included ones merged"""
         return self._table(self._vendor(name), 'chips', name)
 
-    def chip(self, name):
-        """Chip with all included tables merged"""
+    def chip(self, name, pins=True):
+        """Chip with all included tables merged
+
+        Pins can be left out, for the tool which makes their tables.
+        """
         vendor = self._vendor(name)
         attributes, items = _split(self.chip_table(name), _CHIP, name)
         incomplete = attributes.get('incomplete', False)
@@ -1152,7 +1185,12 @@ class Data:
             _clock.parse_clocks(
                 attributes['clocks'], peripherals, f"{name}.clocks")
             if 'clocks' in attributes else None,
-            devices)
+            devices,
+            _pin.parse_pins(
+                attributes['pins'],
+                lambda table: self.pin_table(vendor, table), peripherals,
+                incomplete, f"{name}.pins")
+            if pins and 'pins' in attributes else {})
         codes = _device.flash_codes(devices)
         if codes and chip.flash_codes and codes != set(chip.flash_codes):
             raise DataError(

@@ -276,7 +276,6 @@ irq = { USART1 = 37 }
 [SPI4]
 block = "spi_v2"
 base = 0x40013C00
-features = ["i2s"]
 irq = { SPI4 = 84 }
 
 # as STM32F303xC.TIM15
@@ -483,3 +482,7 @@ irq = { FMC = 48 }
 block = "dbgmcu_f3"
 base = 0xE0042000
 reset_value = { IDCODE = 0x00000446 }
+
+[pins]
+table = "f303e"
+missing = ["COMP3_*", "COMP5_*", "COMP7_*", "DAC1_OUT2", "OPAMP3_*", "OPAMP4_*"]

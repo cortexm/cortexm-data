@@ -76,3 +76,7 @@ AES_OUT = { 3 = true }
 block = "aes_l1"
 base = 0x50060000
 irq = { AES = 55 }
+
+[pins]
+table = "l162xd"
+missing = ["OPAMP3_*"]

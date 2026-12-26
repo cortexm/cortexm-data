@@ -30,3 +30,6 @@ size = "256K"
 # not in the header: CR.PVDE CR.PLS CSR.PVDO
 [PWR]
 irq = { PVD = 1, PVD_VDDIO2 = false }
+
+[pins]
+missing = ["PB2"]

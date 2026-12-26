@@ -250,6 +250,10 @@ VREFINT_CAL = { address = 0x1FF1E860, size = 2, temperature = 30, vdda = 3300, r
 TS_CAL1 = { address = 0x1FF1E820, size = 2, temperature = 30, vdda = 3300, ref = "DS12110 table 83" }
 TS_CAL2 = { address = 0x1FF1E840, size = 2, temperature = 110, vdda = 3300, ref = "DS12110 table 83" }
 
+[pins]
+table = "h747"
+ref = "DS12110 table 10"
+
 # CRYP and HASH are only in H750 and H753, although some of their bits work also
 # here
 [RCC]

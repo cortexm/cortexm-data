@@ -41,3 +41,6 @@ base = 0xA0000000
 block = "quadspi_v1"
 base = 0xA0001000
 irq = { QUADSPI = 92 }
+
+[pins]
+missing = ["PB11", "PD[013456789]", "PD1[0-5]", "FSMC_D13"]

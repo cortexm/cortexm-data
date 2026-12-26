@@ -287,6 +287,7 @@ irq = { SDIO = 49 }
 [SPI1]
 block = "spi_v1"
 base = 0x40013000
+features = ["i2s"]
 irq = { SPI1 = 35 }
 
 # as STM32F407.I2S2EXT, differences: 1 in header
@@ -494,3 +495,7 @@ irq = { HASH_RNG = 80 }
 block = "dbgmcu_f4_f412"
 base = 0xE0042000
 reset_value = { IDCODE = 0x00000441 }
+
+[pins]
+table = "f412"
+missing = ["PB11", "PC[0-9]", "PC1[0-2]", "USART3_CTS", "USART3_RTS"]

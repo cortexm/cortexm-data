@@ -64,3 +64,6 @@ AES_OUT = { 2 = 6, 3 = 6 }
 block = "aes_f4"
 base = 0x50060000
 irq = { AES = 79 }
+
+[pins]
+missing = []

@@ -19,6 +19,9 @@ sectors = [{ count = 64, size = "1K" }]
 [memory.SRAM]
 size = "8K"
 
+[pins]
+table = "f051"
+
 [RCC]
 features = []
 

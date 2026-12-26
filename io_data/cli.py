@@ -54,6 +54,16 @@ def _print_requests(chip):
         print(f"  {dma} {channel}: {' '.join(requests)}")
 
 
+def _print_pins(chip):
+    """Functions of each pin, =7 is the number of the alternate function"""
+    if chip.pins:
+        print("pins:")
+    for pin, functions in chip.pins.items():
+        print(f"  {pin}:", ' '.join(
+            function if number is None else f'{function}={number}'
+            for function, number in functions.items()))
+
+
 def _print_chip(chip):
     """Expanded chip table"""
     print(f"{chip.name}: {chip.description}")
@@ -81,6 +91,7 @@ def _print_chip(chip):
     _print_memories(chip)
     _print_clocks(chip)
     _print_requests(chip)
+    _print_pins(chip)
     if chip.incomplete:
         print(
             "not described yet, or not in the chip:",

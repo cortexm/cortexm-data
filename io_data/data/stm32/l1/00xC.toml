@@ -391,3 +391,6 @@ block = "dbgmcu_l1"
 base = 0xE0042000
 features = ["rtc_stop"]
 reset_value = { IDCODE = 0x00000427 }
+
+[pins]
+table = "l152xc"

@@ -195,14 +195,6 @@ block = "tsc_v1"
 base = 0x40024000
 irq = { TSC = 8 }
 
-# as STM32F072.GPIOC
-[GPIOC]
-features = ["brr", "afr"]
-
-# as STM32F072.GPIOD
-[GPIOD]
-features = ["brr", "afr"]
-
 # as STM32F072.GPIOE
 [GPIOE]
 block = "gpio_v2_f0"
@@ -212,3 +204,6 @@ features = ["brr", "afr"]
 # as STM32F072.GPIOF
 [GPIOF]
 features = ["brr", "afr"]
+
+[pins]
+missing = ["PB2", "CAN_*"]

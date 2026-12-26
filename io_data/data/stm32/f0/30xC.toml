@@ -27,6 +27,11 @@ size = "32K"
 base = 0x1FFFD800
 size = "8K"
 
+[pins]
+table = "f091"
+missing = [
+    "PD[013456789]", "PD1[0-5]", "PF[2369]", "PF10", "PWR_WKUP[4-7]"]
+
 [RCC]
 features = ["pll_hsi", "mco_div"]
 
@@ -49,6 +54,10 @@ reset_value = { IDCODE = 0x00000442 }
 features = ["brr", "afr"]
 
 [GPIOD]
+features = ["brr", "afr"]
+
+# not in RM0360, but I2C1 has AF1 at PF0 and PF1 (DS9773 table 16, CMSIS header)
+[GPIOF]
 features = ["brr", "afr"]
 
 [DMA1]

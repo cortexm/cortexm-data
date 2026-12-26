@@ -73,3 +73,6 @@ irq = { CRYP = 79 }
 [HASH]
 block = "hash_f4"
 base = 0x50060400
+
+[pins]
+missing = []

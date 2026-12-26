@@ -222,7 +222,6 @@ irq = { SPI1 = 35 }
 [SPI4]
 block = "spi_v1"
 base = 0x40013400
-features = ["i2s"]
 irq = { SPI4 = 84 }
 
 # as STM32F407.SYSCFG
@@ -397,3 +396,6 @@ irq = { OTG_FS_WKUP = 42, OTG_FS = 67 }
 block = "dbgmcu_f4_f401"
 base = 0xE0042000
 reset_value = { IDCODE = 0x00000423 }
+
+[pins]
+table = "f401"

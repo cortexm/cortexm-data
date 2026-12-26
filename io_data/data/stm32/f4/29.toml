@@ -59,3 +59,6 @@ features = ["lckr", "afr"]
 block = "gpio_v2"
 base = 0x40022800
 features = ["lckr", "afr"]
+
+[pins]
+missing = []

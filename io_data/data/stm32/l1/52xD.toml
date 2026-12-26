@@ -99,3 +99,6 @@ SDIO = { 4 = true }
 [FSMC]
 block = "fsmc_l1"
 base = 0xA0000000
+
+[pins]
+missing = ["PE9.TIM5_ETR"]

@@ -556,3 +556,7 @@ irq = { FSMC = 48 }
 [DBGMCU]
 block = "dbgmcu_f4"
 base = 0xE0042000
+
+[pins]
+table = "f417"
+missing = ["PH[2-9]", "PH1[0-5]", "PI[2-9]", "PI1[01]"]

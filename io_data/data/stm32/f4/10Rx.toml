@@ -54,3 +54,6 @@ USART6_RX = { 1 = 5, 2 = 5 }
 USART6_TX = { 6 = 5, 7 = 5 }
 SPI5_RX = { 3 = 2, 5 = 7 }
 SPI5_TX = { 4 = 2, 5 = 5, 6 = 7 }
+
+[pins]
+missing = []

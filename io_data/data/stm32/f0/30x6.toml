@@ -81,6 +81,10 @@ FLASH_SIZE = { address = 0x1FFFF7CC, size = 2, description = "Size of flash in K
 VREFINT_CAL = { address = 0x1FFFF7BA, size = 2, temperature = 30, vdda = 3300, ref = "DS9773 table 4" }
 TS_CAL1 = { address = 0x1FFFF7B8, size = 2, temperature = 30, vdda = 3300, ref = "DS9773 table 3" }
 
+[pins]
+table = "f031"
+ref = "DS9773 tables 12 to 16"
+
 [RCC]
 block = "rcc_f0"
 base = 0x40021000

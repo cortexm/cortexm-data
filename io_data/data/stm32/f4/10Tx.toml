@@ -180,6 +180,7 @@ base = 0x40012300
 [SPI1]
 block = "spi_v1"
 base = 0x40013000
+features = ["i2s"]
 irq = { SPI1 = 35 }
 
 # as STM32F407.SYSCFG, differences: 5 in header
@@ -310,3 +311,7 @@ irq = { RNG = 80 }
 block = "dbgmcu_f4_f410"
 base = 0xE0042000
 reset_value = { IDCODE = 0x00000458 }
+
+[pins]
+table = "f410"
+missing = ["PA[14679]", "PA1[01]", "PB[019]", "PB1[1345]", "PC[0-9]", "PC1[0-2]"]

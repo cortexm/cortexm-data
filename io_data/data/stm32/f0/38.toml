@@ -256,3 +256,7 @@ features = ["brr"]
 block = "gpio_v2_f0"
 base = 0x48001400
 features = ["brr"]
+
+[pins]
+table = "f031"
+missing = ["PB2"]

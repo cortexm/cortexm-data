@@ -52,6 +52,7 @@ from io_data import reader as _reader
 from io_data import svd as _svd
 from tools import compare as _compare
 from tools import header as _header
+from tools import pins as _pins
 
 _ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 _SVD_DIR = _ROOT / 'svd-stm32' / 'svd'
@@ -86,6 +87,9 @@ _XMLNS = '{http://dummy.com}'
 # names of peripherals in STM32_open_pin_data which differ from headers
 _PIN_NAMES = {'HDMI_CEC': 'CEC', 'SPDIFRX1': 'SPDIFRX', 'HRTIM': 'HRTIM1'}
 _PORT = re.compile(r'P([A-K])\d')
+# macro of a header with all instances of SPI which have I2S, up to its last line
+_WITH_I2S = re.compile(
+    r'#define IS_I2S_ALL_INSTANCE\(\w+\)((?:.*\\\r?\n)*.*)')
 # registers of one peripheral are searched up to this distance
 _SPAN = 0x400
 # parts of one peripheral (COMP1, COMP2) are nearer than this
@@ -442,7 +446,9 @@ class Mcu:
     Attributes:
         series: f3
         header_name: stm32f303xc
+        pin_directory: STM32_open_pin_data
     """
+    pin_directory = _PINS
 
     def __init__(self, name, line, suffix):
         self.name = name
@@ -457,6 +463,42 @@ class Mcu:
         """Parsed CMSIS header"""
         return _header.Header(
             self._path.read_text(encoding='utf-8', errors='replace'))
+
+    @functools.cached_property
+    def with_i2s(self):
+        """Names of SPI with I2S, None when the header doesn't say it
+
+        One type in the header is shared by all SPI, and SVD has most of them the
+        same, so only this macro says how they differ. It agrees with all described
+        chips and with tables of addresses in manuals of F0, F3 and F4 (SPI1/I2S1).
+
+        Similar macros of ports (IS_GPIO_AF_INSTANCE and IS_GPIO_LOCK_INSTANCE)
+        aren't used, they disagree with DS9773 and with measured F072 and F303.
+        """
+        match = _WITH_I2S.search(
+            self._path.read_text(encoding='utf-8', errors='replace'))
+        return match and set(re.findall(r'== (SPI\d)\b', match[1]))
+
+    @functools.cached_property
+    def with_afr(self):
+        """Names of ports which must have AFRL and AFRH
+
+        At least one of their pins has a function with a number other than 0.
+        """
+        return {
+            f'GPIO{pin[1]}' for pin, items in _pins.functions(self, {}).items()
+            if any(items.values())}
+
+    def own_features(self, name, features):
+        """Features of an instance, changed by what is known only about it"""
+        features = set(features)
+        if name.startswith('SPI') and self.with_i2s is not None:
+            features.discard('i2s')
+            if name in self.with_i2s:
+                features.add('i2s')
+        if name in self.with_afr:
+            features.add('afr')
+        return features
 
     def _is_mine(self, pins, code, revision):
         """True if a device belongs to this header, not to another one"""
@@ -537,7 +579,8 @@ class Mcu:
         return self._svd[1]
 
     @functools.cached_property
-    def _pin_trees(self):
+    def pin_trees(self):
+        """Packages in STM32_open_pin_data, roots of their XML files"""
         return [
             ET.parse(path).getroot()
             for pins, codes, revision, path in _pin_files(self.line)
@@ -547,7 +590,7 @@ class Mcu:
     def versions(self):
         """Dict {instance: set of (name, version) of the peripheral}"""
         result = collections.defaultdict(set)
-        for tree in self._pin_trees:
+        for tree in self.pin_trees:
             for item in tree.iter(f'{_XMLNS}IP'):
                 name = item.get('InstanceName')
                 result[_PIN_NAMES.get(name, name)].add(
@@ -558,7 +601,7 @@ class Mcu:
     def ports(self):
         """Letters of GPIO which have at least one pin in any package"""
         return {
-            match[1] for tree in self._pin_trees
+            match[1] for tree in self.pin_trees
             for pin in tree.iter(f'{_XMLNS}Pin')
             for match in [_PORT.match(pin.get('Name'))] if match}
 
@@ -566,7 +609,7 @@ class Mcu:
     def frequency(self):
         """The highest frequency of the core in MHz, None when it isn't known"""
         values = {
-            item.text for tree in self._pin_trees
+            item.text for tree in self.pin_trees
             for item in tree.iter(f'{_XMLNS}Frequency')}
         return int(values.pop()) if len(values) == 1 else None
 
@@ -574,7 +617,7 @@ class Mcu:
     def dev_id(self):
         """DEV_ID of DBGMCU, None when it isn't known"""
         dies = {
-            die.text for tree in self._pin_trees
+            die.text for tree in self.pin_trees
             for die in tree.iter(f'{_XMLNS}Die')}
         if self.name in _DEV_ID_BY_MANUAL:
             return _DEV_ID_BY_MANUAL[self.name]
@@ -1273,10 +1316,10 @@ def propose(mcu, references):
         # min() returns the first one, so the most similar MCU wins
         best = min(candidates, key=lambda item: (
             item.difference, item.version is False))
-        added = _FEATURES_BY_MANUAL.get((mcu.name, instance.name), ())
+        features = mcu.own_features(instance.name, best.features) | set(
+            _FEATURES_BY_MANUAL.get((mcu.name, instance.name), ()))
         best.features = tuple(
-            item for item in best.block.features
-            if item in best.features or item in added)
+            item for item in best.block.features if item in features)
         best.is_by_manual = bool(by_manual)
         best.extra = _extra(best, theirs)
         best.reset_value = _reset_values(mcu, best)
@@ -1646,6 +1689,11 @@ def chip_table(mcu, proposals, references):
             mcu.name, item,
             item.reference and data.chip_table(item.reference.chip.name),
             names, remaps, done)
+    # block and features are enough to say which functions of pins exist
+    pins = _pins.chip_pins(mcu, {
+        item.instance.name: item for item in usable})
+    if pins:
+        result['pins'] = pins
     return result
 
 

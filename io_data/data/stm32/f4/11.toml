@@ -215,6 +215,7 @@ irq = { SDIO = 49 }
 [SPI1]
 block = "spi_v1"
 base = 0x40013000
+features = ["i2s"]
 irq = { SPI1 = 35 }
 
 # as STM32F407.I2S2EXT
@@ -405,3 +406,6 @@ irq = { OTG_FS_WKUP = 42, OTG_FS = 67 }
 block = "dbgmcu_f4_f401"
 base = 0xE0042000
 reset_value = { IDCODE = 0x00000431 }
+
+[pins]
+table = "f411"

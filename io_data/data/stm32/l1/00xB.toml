@@ -372,3 +372,7 @@ TIM7_UP = { 3 = true }
 block = "dbgmcu_l1"
 base = 0xE0042000
 reset_value = { IDCODE = 0x00000416 }
+
+[pins]
+table = "l152x8"
+missing = ["PD[013456789]", "PD1[0-5]", "PH2", "LCD_SEG40", "LCD_SEG41", "LCD_SEG42", "LCD_SEG43", "TS_*"]

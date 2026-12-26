@@ -107,3 +107,6 @@ reset_value = { MODER = 0xFFFFFFFF }
 # as STM32L476.DBGMCU, differences: 2 in SVD, 3 in header
 [DBGMCU]
 features = ["tim7", "i2c2", "can"]
+
+[pins]
+missing = ["CRS_*"]

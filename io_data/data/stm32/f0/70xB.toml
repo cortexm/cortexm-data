@@ -317,16 +317,20 @@ features = ["brr", "lckr", "afr"]
 [GPIOC]
 block = "gpio_v2_f0"
 base = 0x48000800
-features = ["brr"]
+features = ["brr", "afr"]
 
 # as STM32F030x8.GPIOD
 [GPIOD]
 block = "gpio_v2_f0"
 base = 0x48000C00
-features = ["brr"]
+features = ["brr", "afr"]
 
 # as STM32F030x8.GPIOF
 [GPIOF]
 block = "gpio_v2_f0"
 base = 0x48001400
 features = ["brr"]
+
+[pins]
+table = "f052"
+missing = ["PD[013456789]", "PD1[0-5]", "PF[2369]", "PF10"]

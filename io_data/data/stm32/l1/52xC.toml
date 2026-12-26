@@ -68,3 +68,7 @@ TIM5_CH3 = { 2 = true }
 TIM5_CH4 = { 1 = true }
 TIM5_UP = { 2 = true }
 TIM5_TRIG = { 1 = true }
+
+[pins]
+table = "l162xd"
+missing = ["OPAMP3_*"]

@@ -357,7 +357,6 @@ irq = { SPI1 = 35 }
 [SPI4]
 block = "spi_v1"
 base = 0x40013400
-features = ["i2s"]
 irq = { SPI4 = 84 }
 
 # as STM32F407.SYSCFG, differences: 1 in header
@@ -396,14 +395,12 @@ irq = { TIM1_TRG_COM_TIM11 = 26 }
 [SPI5]
 block = "spi_v1"
 base = 0x40015000
-features = ["i2s"]
 irq = { SPI5 = 85 }
 
 # as STM32F407.I2S2EXT
 [SPI6]
 block = "spi_v1"
 base = 0x40015400
-features = ["i2s"]
 irq = { SPI6 = 86 }
 
 # as STM32L476.SAI1, differences: 3 in SVD
@@ -640,3 +637,7 @@ irq = { FMC = 48 }
 block = "dbgmcu_f4"
 base = 0xE0042000
 reset_value = { IDCODE = 0x00000419 }
+
+[pins]
+table = "f427"
+missing = ["PI1[2-5]"]

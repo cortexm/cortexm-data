@@ -32,3 +32,6 @@ irq = { PVD = false }
 # as STM32F030x8.SYSCFG
 [SYSCFG]
 features = ["dma_rmp"]
+
+[pins]
+missing = ["PB2"]

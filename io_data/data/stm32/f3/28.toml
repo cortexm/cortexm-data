@@ -369,3 +369,7 @@ base = 0x50000300
 block = "dbgmcu_f3"
 base = 0xE0042000
 reset_value = { IDCODE = 0x00000438 }
+
+[pins]
+table = "f333"
+missing = ["PB2", "PC[0-9]", "PC1[0-2]", "OPAMP2_DIG"]

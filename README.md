@@ -9,7 +9,8 @@ tools can be exported.
 
 **Under construction**, there are data of STM32H743, STM32L476, STM32F407,
 STM32F303xB/xC, STM32L152xE and STM32F072, and not measured ones of STM32F030 and
-STM32F031. All MCUs and their state are in the
+STM32F031. Other MCUs of F0, F3, F4, L1 and L4 are imported automatically. All MCUs and
+their state are in the
 [matrix](https://github.com/cortexm/io-data/blob/main/docs/STM32-matrix.md), design is
 described in [CLAUDE.md](https://github.com/cortexm/io-data/blob/main/CLAUDE.md).
 

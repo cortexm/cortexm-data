@@ -425,3 +425,6 @@ TIM5_TRIG = { 1 = true }
 block = "dbgmcu_l1"
 base = 0xE0042000
 features = ["rtc_stop"]
+
+[pins]
+table = "l162xe"

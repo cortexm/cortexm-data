@@ -629,3 +629,6 @@ irq = { QUADSPI = 71 }
 [DBGMCU]
 block = "dbgmcu_l4"
 base = 0xE0042000
+
+[pins]
+table = "l47x"

@@ -534,3 +534,7 @@ block = "dbgmcu_l4_l43x"
 base = 0xE0042000
 features = ["tim3", "i2c2", "i2c4", "can"]
 reset_value = { IDCODE = 0x00000462 }
+
+[pins]
+table = "l45x"
+missing = ["CRS_*"]

@@ -365,3 +365,6 @@ base = 0x50000300
 block = "dbgmcu_f3"
 base = 0xE0042000
 reset_value = { IDCODE = 0x00000439 }
+
+[pins]
+table = "f302"

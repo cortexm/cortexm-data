@@ -398,6 +398,38 @@ class TestResetValues(unittest.TestCase):
                     expected)
 
 
+class TestOwnFeatures(unittest.TestCase):
+    """Features which differ between instances of one MCU"""
+
+    def test_own_features(self):
+        """I2S only in SPI of the macro, AFR of ports is only added"""
+        mcu = types.SimpleNamespace(with_i2s={'SPI1'}, with_afr={'GPIOC'})
+        for name, features, expected in (
+                ('SPI1', ('drds',), {'drds', 'i2s'}), ('SPI2', ('i2s',), set()),
+                ('GPIOC', ('brr',), {'brr', 'afr'}), ('GPIOF', ('afr',), {'afr'}),
+                ('I2C1', ('smbus',), {'smbus'})):
+            with self.subTest(name):
+                self.assertEqual(
+                    importer.Mcu.own_features(mcu, name, features), expected)
+        # the header doesn't say anything
+        mcu.with_i2s = None
+        self.assertEqual(
+            importer.Mcu.own_features(mcu, 'SPI2', ('i2s',)), {'i2s'})
+
+    def test_macro(self):
+        """The macro is on more lines, the next one isn't a part of it"""
+        text = (
+            '#define IS_I2S_ALL_INSTANCE(INSTANCE) (((INSTANCE) == SPI1) || \\\r\n'
+            '                                       ((INSTANCE) == SPI2))\r\n'
+            '#define IS_SPI_ALL_INSTANCE(INSTANCE) ((INSTANCE) == SPI3)\r\n')
+        mcu = types.SimpleNamespace(
+            _path=types.SimpleNamespace(read_text=lambda **_: text))
+        with_i2s = importer.Mcu.with_i2s.func
+        self.assertEqual(with_i2s(mcu), {'SPI1', 'SPI2'})
+        text = ''
+        self.assertIsNone(with_i2s(mcu))
+
+
 class TestNames(unittest.TestCase):
     """Names of peripherals in other names"""
 

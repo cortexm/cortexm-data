@@ -49,3 +49,6 @@ irq = { USB = 67 }
 # as STM32L476.PWR, differences: 8 in SVD, 9 in header
 [PWR]
 features = ["usb"]
+
+[pins]
+missing = []

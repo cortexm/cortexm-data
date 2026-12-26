@@ -52,3 +52,6 @@ features = ["brr", "lckr", "afr"]
 # not in the header: SR.OPTVERRUSR
 [FLASH]
 features = ["rderr", "pcrop"]
+
+[pins]
+missing = []

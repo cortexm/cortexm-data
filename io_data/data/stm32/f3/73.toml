@@ -280,6 +280,7 @@ irq = { ADC1 = 18 }
 [SPI1]
 block = "spi_v2"
 base = 0x40013000
+features = ["i2s"]
 irq = { SPI1 = 35 }
 
 # as STM32F303xC.USART1
@@ -486,3 +487,6 @@ features = ["brr", "afr"]
 block = "dbgmcu_f3_f373"
 base = 0xE0042000
 reset_value = { IDCODE = 0x00000432 }
+
+[pins]
+table = "f373"

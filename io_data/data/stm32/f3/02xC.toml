@@ -447,3 +447,7 @@ base = 0x50000300
 [DBGMCU]
 block = "dbgmcu_f3"
 base = 0xE0042000
+
+[pins]
+table = "f303"
+missing = ["COMP3_*", "COMP5_*", "COMP7_*", "DAC1_OUT2", "OPAMP3_*", "OPAMP4_*"]

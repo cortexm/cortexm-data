@@ -333,13 +333,13 @@ irq = { SDIO = 49 }
 [SPI1]
 block = "spi_v1"
 base = 0x40013000
+features = ["i2s"]
 irq = { SPI1 = 35 }
 
 # as STM32F407.I2S2EXT, differences: 1 in header
 [SPI4]
 block = "spi_v1"
 base = 0x40013400
-features = ["i2s"]
 irq = { SPI4 = 84 }
 
 # as STM32F407.SYSCFG, differences: 1 in SVD, 2 in header
@@ -591,3 +591,6 @@ irq = { QUADSPI = 92 }
 block = "dbgmcu_f4_f412"
 base = 0xE0042000
 reset_value = { IDCODE = 0x00000421 }
+
+[pins]
+table = "f446"

@@ -42,3 +42,6 @@ features = []
 # as STM32F303xC.RCC, differences: 21 in SVD, 19 in header
 [RCC]
 features = []
+
+[pins]
+missing = ["PB2"]

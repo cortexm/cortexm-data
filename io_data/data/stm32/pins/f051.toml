@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: BSD-3-Clause AND MIT
+#
+# Derived from GPIO-STM32F051_gpio_v1_0_Modes.xml and packages in STM32_open_pin_data of
+# STMicroelectronics (BSD-3-Clause), changed: names are the ones of our peripherals,
+# analog functions don't have any number.
+#
+# Numbers were compared with DocID022265 and DS9773.
+#
+# Written by tools/pins.py. Who fixes something here must remove imported, then it
+# isn't written again.
+
+imported = true
+
+PA0 = { USART2_CTS = 1, TIM2_CH1 = 2, TIM2_ETR = 2, TSC_G1_IO1 = 3, COMP1_OUT = 7, ADC_IN0 = true, COMP1_INM = true, PWR_WKUP1 = true, RTC_TAMP2 = true }
+PA1 = { EVENTOUT = 0, USART2_RTS = 1, TIM2_CH2 = 2, TSC_G1_IO2 = 3, ADC_IN1 = true, COMP1_INP = true }
+PA2 = { TIM15_CH1 = 0, USART2_TX = 1, TIM2_CH3 = 2, TSC_G1_IO3 = 3, COMP2_OUT = 7, ADC_IN2 = true, COMP2_INM = true }
+PA3 = { TIM15_CH2 = 0, USART2_RX = 1, TIM2_CH4 = 2, TSC_G1_IO4 = 3, ADC_IN3 = true, COMP2_INP = true }
+PA4 = { I2S1_WS = 0, SPI1_NSS = 0, USART2_CK = 1, TSC_G2_IO1 = 3, TIM14_CH1 = 4, ADC_IN4 = true, COMP1_INM = true, COMP2_INM = true, DAC_OUT1 = true }
+PA5 = { I2S1_CK = 0, SPI1_SCK = 0, CEC = 1, TIM2_CH1 = 2, TIM2_ETR = 2, TSC_G2_IO2 = 3, ADC_IN5 = true, COMP1_INM = true, COMP2_INM = true }
+PA6 = { I2S1_MCK = 0, SPI1_MISO = 0, TIM3_CH1 = 1, TIM1_BKIN = 2, TSC_G2_IO3 = 3, TIM16_CH1 = 5, EVENTOUT = 6, COMP1_OUT = 7, ADC_IN6 = true }
+PA7 = { I2S1_SD = 0, SPI1_MOSI = 0, TIM3_CH2 = 1, TIM1_CH1N = 2, TSC_G2_IO4 = 3, TIM14_CH1 = 4, TIM17_CH1 = 5, EVENTOUT = 6, COMP2_OUT = 7, ADC_IN7 = true }
+PA8 = { RCC_MCO = 0, USART1_CK = 1, TIM1_CH1 = 2, EVENTOUT = 3 }
+PA9 = { TIM15_BKIN = 0, USART1_TX = 1, TIM1_CH2 = 2, TSC_G4_IO1 = 3 }
+PA10 = { TIM17_BKIN = 0, USART1_RX = 1, TIM1_CH3 = 2, TSC_G4_IO2 = 3 }
+PA11 = { EVENTOUT = 0, USART1_CTS = 1, TIM1_CH4 = 2, TSC_G4_IO3 = 3, COMP1_OUT = 7 }
+PA12 = { EVENTOUT = 0, USART1_RTS = 1, TIM1_ETR = 2, TSC_G4_IO4 = 3, COMP2_OUT = 7 }
+PA13 = { SWDIO = 0, IR_OUT = 1 }
+PA14 = { SWCLK = 0, USART2_TX = 1 }
+PA15 = { I2S1_WS = 0, SPI1_NSS = 0, USART2_RX = 1, TIM2_CH1 = 2, TIM2_ETR = 2, EVENTOUT = 3 }
+
+PB0 = { EVENTOUT = 0, TIM3_CH3 = 1, TIM1_CH2N = 2, TSC_G3_IO2 = 3, ADC_IN8 = true }
+PB1 = { TIM14_CH1 = 0, TIM3_CH4 = 1, TIM1_CH3N = 2, TSC_G3_IO3 = 3, ADC_IN9 = true }
+PB2 = { TSC_G3_IO4 = 3 }
+PB3 = { I2S1_CK = 0, SPI1_SCK = 0, EVENTOUT = 1, TIM2_CH2 = 2, TSC_G5_IO1 = 3 }
+PB4 = { I2S1_MCK = 0, SPI1_MISO = 0, TIM3_CH1 = 1, EVENTOUT = 2, TSC_G5_IO2 = 3 }
+PB5 = { I2S1_SD = 0, SPI1_MOSI = 0, TIM3_CH2 = 1, TIM16_BKIN = 2, I2C1_SMBA = 3 }
+PB6 = { USART1_TX = 0, I2C1_SCL = 1, TIM16_CH1N = 2, TSC_G5_IO3 = 3 }
+PB7 = { USART1_RX = 0, I2C1_SDA = 1, TIM17_CH1N = 2, TSC_G5_IO4 = 3 }
+PB8 = { CEC = 0, I2C1_SCL = 1, TIM16_CH1 = 2, TSC_SYNC = 3 }
+PB9 = { IR_OUT = 0, I2C1_SDA = 1, TIM17_CH1 = 2, EVENTOUT = 3 }
+PB10 = { CEC = 0, I2C2_SCL = 1, TIM2_CH3 = 2, TSC_SYNC = 3 }
+PB11 = { EVENTOUT = 0, I2C2_SDA = 1, TIM2_CH4 = 2, TSC_G6_IO1 = 3 }
+PB12 = { SPI2_NSS = 0, EVENTOUT = 1, TIM1_BKIN = 2, TSC_G6_IO2 = 3 }
+PB13 = { SPI2_SCK = 0, TIM1_CH1N = 2, TSC_G6_IO3 = 3 }
+PB14 = { SPI2_MISO = 0, TIM15_CH1 = 1, TIM1_CH2N = 2, TSC_G6_IO4 = 3 }
+PB15 = { SPI2_MOSI = 0, TIM15_CH2 = 1, TIM1_CH3N = 2, TIM15_CH1N = 3, RTC_REFIN = true }
+
+PC0 = { ADC_IN10 = true }
+PC1 = { ADC_IN11 = true }
+PC2 = { ADC_IN12 = true }
+PC3 = { ADC_IN13 = true }
+PC4 = { ADC_IN14 = true }
+PC5 = { TSC_G3_IO1 = 0, ADC_IN15 = true }
+PC6 = { TIM3_CH1 = 0 }
+PC7 = { TIM3_CH2 = 0 }
+PC8 = { TIM3_CH3 = 0 }
+PC9 = { TIM3_CH4 = 0 }
+PC10 = {}
+PC11 = {}
+PC12 = {}
+PC13 = { PWR_WKUP2 = true, RTC_OUT = true, RTC_TAMP1 = true, RTC_TS = true }
+PC14 = { RCC_OSC32_IN = true }
+PC15 = { RCC_OSC32_OUT = true }
+
+PD2 = { TIM3_ETR = 0 }
+
+PF0 = { RCC_OSC_IN = true }
+PF1 = { RCC_OSC_OUT = true }
+PF4 = {}
+PF5 = {}
+PF6 = { I2C2_SCL = 0 }
+PF7 = { I2C2_SDA = 0 }

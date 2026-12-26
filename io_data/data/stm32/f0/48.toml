@@ -48,7 +48,6 @@ features = ["bkp"]
 [SPI2]
 block = "spi_v2"
 base = 0x40003800
-features = ["i2s"]
 irq = { SPI2 = 26 }
 
 # as STM32F072.USART2
@@ -135,6 +134,5 @@ irq = { TSC = 8 }
 [GPIOC]
 features = ["brr", "afr"]
 
-# as STM32F072.GPIOF
-[GPIOF]
-features = ["brr", "afr"]
+[pins]
+missing = ["PB2", "CAN_*"]

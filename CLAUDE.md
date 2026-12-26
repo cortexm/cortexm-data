@@ -14,7 +14,8 @@ and headers of ARM. All these chips have also memories, DMA requests, names of t
 limits of clocks, by manuals and datasheets (not measured). Other 82 MCUs of F0, F3, F4, L1
 and L4 are imported automatically by `tools/importer.py`, not reviewed, all of them have all
 peripherals, DMA requests, memories and vendor values, and of clocks only the limit of the
-core.
+core. All 92 chips have pins and their alternate functions, by `STM32_open_pin_data`, a half
+of the tables is compared with datasheets.
 Headers for io are missing, see [Next step](#next-step).
 
 ## Why
@@ -52,6 +53,7 @@ io_data/data/                    data, inside of the package to get into wheel
     arm/cores/cm7.toml           cm0plus, cm7, ...: blocks of core, addresses
     stm32/blocks/spi/v3.toml     spi_v3, usart_v3, ...
     stm32/h7/43.toml             STM32H743, ... and shared bases (_h7_common)
+    stm32/pins/f417.toml         functions of pins, one table for each silicon
     stm32/sources.toml           pack and version of each imported series
 tools/                           import and comparison, only in repository
 docs/import/                     inputs for import, taken over into blocks one
@@ -64,7 +66,7 @@ Path of a file is its name, nothing is there twice:
 
 - Chip is its path without slashes, directories in upper case: `stm32/f0/31.toml` is
   `STM32F031`, `stm32/f3/03xC.toml` is `STM32F303xC`. Each directory of a vendor except
-  `blocks` and `cores` is a series.
+  `blocks`, `cores` and `pins` is a series.
 - Block is its path with `_` instead of slashes: `blocks/adc/l1.toml` is `adc_l1`,
   `blocks/rtc/v2_l1_cat1.toml` is `rtc_v2_l1_cat1`. The directory is the kind of the
   peripheral. There are no directories of series, most blocks are shared by more of them.
@@ -75,13 +77,15 @@ Path of a file is its name, nothing is there twice:
 Already here:
 
 - `io_data/reader.py`: reads blocks and chips, all checks of the format
-- `io_data/memory.py`, `io_data/dma.py`, `io_data/clock.py`: parts of the reader for
-  memories and values programmed by the vendor, for DMA requests, and for limits of
-  clocks. `io_data/common.py`: helpers shared by all of them. Consumers use only the
-  reader: `Chip.memories(code)`, `Chip.flash_codes`, `Chip.factory`,
-  `Chip.dma_routes('USART1_TX')`, `Chip.dma_requests('DMA1', 4)`,
+- `io_data/memory.py`, `io_data/dma.py`, `io_data/clock.py`, `io_data/pin.py`: parts of
+  the reader for memories and values programmed by the vendor, for DMA requests, for
+  limits of clocks, and for pins. `io_data/common.py`: helpers shared by all of them.
+  Consumers use only the reader: `Chip.memories(code)`, `Chip.flash_codes`,
+  `Chip.factory`, `Chip.dma_routes('USART1_TX')`, `Chip.dma_requests('DMA1', 4)`,
   `Chip.clocks.limit('HCLK', 'SCALE1')`,
-  `Chip.clocks.flash_settings(168000000, 'SCALE1', 3300)`
+  `Chip.clocks.flash_settings(168000000, 'SCALE1', 3300)`,
+  `Chip.pins['PA9']` is `{'TIM1_CH2': 1, 'OTG_FS_VBUS': None, ...}`,
+  `Chip.function_pins('USART1_TX')` is `{'PA9': 7, 'PB6': 7}`
 - `io_data/export.py`: chip to SVD, with `<cpu>` and core peripherals when
   the core of the chip is described. `export(chip, core=False)` is only the vendor
   part, for comparison with SVD files of ST, which don't have any core
@@ -122,6 +126,11 @@ Already here:
   with `--dry-run` only prints it. `--check` hides each described chip, imports it
   and compares the result with our data, to be run after each change of its rules.
   See [Automatic import](#automatic-import-of-other-mcus)
+- `tools/pins.py`: writes tables of pins of all described chips from
+  `STM32_open_pin_data`: `python3 -m tools.pins`. `--chip STM32F407` prints `[pins]`
+  for a chip described by hand. Comparison with tables of alternate functions in a
+  datasheet (`pdftotext` of poppler is needed):
+  `python3 -m tools.pins --datasheet ../_doc/stm32/DS8626_F407.pdf STM32F407`
 - `tools/header.py`: comparison with CMSIS device headers of ST: addresses, bits,
   constants, access and interrupts, headers don't have reset values:
   `python3 -m tools.header ../_sources/cmsis-device-h7/Include/stm32h743xx.h
@@ -158,10 +167,10 @@ Already here:
   it lies in the 0xE00xxxxx region.
 - Another vendor is another directory in `data/`.
 - Scope: start with the minimum (registers, chips, cores, interrupts, memories, DMA
-  requests, triggers and limits of clocks), extend only when a consumer needs it.
-  DEV_ID, pins and their alternate functions are out for now. Sections of a linker
-  script, computing of PLL and anything else specific for C++ don't belong here at
-  all, they are in io.
+  requests, triggers, limits of clocks, pins and their alternate functions), extend
+  only when a consumer needs it. Packages and positions of pins in them are out for now.
+  Sections of a linker script, computing of PLL and anything else specific for C++
+  don't belong here at all, they are in io.
 
 ## Format (draft, to be verified by the pilot)
 
@@ -462,6 +471,36 @@ scale = "SCALE0"
 - Chip table doesn't know the revision: `SCALE0` of H743 (480 MHz) isn't in revisions Y and
   W, it is only in the description of the scale.
 
+Pins and their functions are in a table shared by all chips with the same silicon, the chip
+only refers to it:
+
+```toml
+# data/stm32/pins/f417.toml
+PA9 = { TIM1_CH2 = 1, I2C3_SMBA = 4, USART1_TX = 7, OTG_FS_VBUS = true }
+
+# F302xC
+[pins]
+table = "f303"
+missing = ["COMP3_*", "COMP5_*", "COMP7_*", "DAC1_OUT2", "OPAMP3_*", "OPAMP4_*"]
+```
+
+- Name of a function is the name of our peripheral and the signal, as in DMA requests. The
+  number is the one for `AFRL` and `AFRH`, `true` is without a number: analog functions, and
+  the ones turned on by the peripheral itself (`PWR_WKUP`, `RCC_OSC_IN`).
+- Functions of peripherals and pins of ports which the chip doesn't have are left out
+  automatically, `I2S2_*` belongs to `SPI2` with the feature `i2s`. `missing` is only what
+  can't be known from it: patterns of pins (`PC1[0-3]`), functions, or `PIN.FUNCTION`
+  (`PB10.I2C1_SCL`). A pattern which matches nothing is an error.
+- Functions of the core and of the system have no peripheral: `SWDIO`, `JTDI`, `TRACED0`,
+  `EVENTOUT`, `IR_OUT` (`owner()` in `io_data/pin.py`).
+- Number other than 0 is an error when the port has no `AFRL` or `AFRH`.
+- One table is for all packages, so a pin can be missing in the package which is used.
+- Names are by manuals: `SPDIFRX_IN1` to `IN4` (CubeMX has 0 to 3), `RTC_OUT` for its alarm
+  and calibration, too. Two names of one signal at the same pin are there only once:
+  `FMC_D0` without `FMC_DA0`, `USART1_RTS` without `USART1_DE`.
+- `imported = true` in a table: `tools/pins.py` can write it again. Who fixes something there
+  removes it.
+
 DMA requests are at the peripheral which selects them, DMA or DMAMUX:
 
 ```toml
@@ -702,6 +741,8 @@ Open questions:
   into its field, constants of one field both in the block and in the chip. Sum of RAM of
   each chip must agree with `docs/ram.toml`, or with `_RAM_BY_MANUAL` of the matrix
   (`tests/test_memory.py`).
+- Pins: number of a function in a port without `AFRL` or `AFRH`, pattern in `missing` which
+  matches nothing, function in a table which no chip uses (a test, it is an unknown name).
 
 ## Automatic import of other MCUs
 
@@ -771,13 +812,19 @@ How `tools/importer.py` does it:
 11. Of clocks only the limit of the core is imported, from `STM32_open_pin_data`. It agrees
    with `RCC_MAX_FREQUENCY` in headers of F4, other series don't have it there. Limits of
    buses, voltage scales and wait states are only in manuals, they are not imported yet.
+12. What differs between instances of one MCU isn't in types of headers and SVD mostly has all
+   of them the same. I2S of SPI is by the macro `IS_I2S_ALL_INSTANCE` of the header, it agrees
+   with all chips described by hand. Port has `AFRL` and `AFRH` when some of its pins has a
+   function with a number other than 0. Macros of ports (`IS_GPIO_AF_INSTANCE`,
+   `IS_GPIO_LOCK_INSTANCE`) are not used, they disagree with DS9773 and with measured F303.
+13. Pins are by `STM32_open_pin_data`. In a new series its chips are first imported without
+   them, then `tools/pins.py` writes the tables, then the import is run again.
 
 The result of `--check` (2026-12-26, 10 chips, each hidden from the others): for 323
 peripherals which block is in another chip, the block is right for 94 % and also its
-features for 76 %. When two sources agree and none is against it (`is_sure`), 94 % of
-175 are right. Wrong ones are mostly what only the manual says (`AFRL` of a port, SMBus
-of I2C2, `TRGO` of TIM6). 19 peripherals have a wrong reset value and 35 wrong
-interrupts.
+features for 78 %. When two sources agree and none is against it (`is_sure`), 96 % of
+175 are right. Wrong ones are mostly what only the manual says (SMBus of I2C2, `TRGO` of
+TIM6). 19 peripherals have a wrong reset value and 35 wrong interrupts.
 
 MCUs with the same silicon (F318 and F301, F328 and F303x8, L443 and L433, ...) must have
 the same blocks. In 54 compared pairs of such or closely related MCUs, blocks and features
@@ -817,6 +864,21 @@ EEPROM, unique ID), nothing of it was measured. What is doubtful or not visible 
   F398, RM0316 does.
 - SRAM2 of small L4 is only at 0x10000000. It is probably also after SRAM1, but RM0394
   doesn't say it.
+
+Pins of 26 chips were compared with tables of alternate functions in 23 datasheets, the header
+of each table says with which ones. 15 of 30 tables have no datasheet here (F042, F303x8, F373,
+small F4, F42x, F446, L100xC, and L4 except of L47x). Peripheral and number of each function
+were compared with macros `GPIO_AFx_*` of HAL drivers in all series except of H7. What is left:
+
+- CubeMX has `EVENTOUT` at PC13 to PC15 and PI8 of F405 to F417, DS8626 doesn't, our data
+  neither.
+- `PF6` of L1 has `TIM5_CH1` and `TIM5_ETR`, its AF table in the datasheet only `TIM5_ETR`, the
+  table of pins both. The same with `DCMI_D8` at `PH6` of F469 and F479.
+- CAN of F048 and F078: CMSIS headers have it, so our chips too. `STM32_open_pin_data` doesn't,
+  and the pages of these MCUs at st.com have no CAN, so its pins are missing. RM0091 doesn't
+  say it.
+- HAL drivers don't have some macros (`AF0` of small F0, `AF8` of COMP in small F3, inputs of
+  TIM1 and TIM8 from COMP in L4), it isn't evidence against our data.
 
 Sources contradict each other about L41x to L46x (RM0394 Rev 5), none of it is measured:
 

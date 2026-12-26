@@ -45,3 +45,6 @@ block = "rtc_v2_l1_cat1"
 block = "gpio_v2"
 base = 0x40021000
 features = ["brr", "lckr", "afr"]
+
+[pins]
+missing = []

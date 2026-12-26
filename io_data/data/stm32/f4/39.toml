@@ -80,3 +80,6 @@ block = "hash_f4"
 base = 0x50060400
 features = ["sha2"]
 reset_value = { CSR2 = 0x20000000 }
+
+[pins]
+missing = []

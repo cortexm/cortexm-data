@@ -115,3 +115,6 @@ base = 0x50060000
 # as STM32L476.DBGMCU, differences: 2 in SVD, 3 in header
 [DBGMCU]
 features = ["tim7", "i2c2", "can"]
+
+[pins]
+missing = ["RCC_CK_IN"]

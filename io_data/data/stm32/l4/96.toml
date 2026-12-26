@@ -700,3 +700,6 @@ irq = { QUADSPI = 71 }
 block = "dbgmcu_l4_l49x"
 base = 0xE0042000
 reset_value = { IDCODE = 0x00000461 }
+
+[pins]
+table = "l49x"

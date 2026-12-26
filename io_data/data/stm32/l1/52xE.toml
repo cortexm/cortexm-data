@@ -128,6 +128,10 @@ VREFINT_CAL = { address = 0x1FF800F8, size = 2, temperature = 30, vdda = 3000, r
 TS_CAL1 = { address = 0x1FF800FA, size = 2, temperature = 30, vdda = 3000, ref = "DS10002" }
 TS_CAL2 = { address = 0x1FF800FE, size = 2, temperature = 110, vdda = 3000, ref = "DS10002" }
 
+[pins]
+table = "l162xe"
+ref = "DS10002 table 9"
+
 [RCC]
 block = "rcc_l1"
 base = 0x40023800
