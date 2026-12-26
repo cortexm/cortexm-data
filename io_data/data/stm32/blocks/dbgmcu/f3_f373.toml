@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F303 and CMSIS header stm32f373xc of STMicroelectronics
+# (Apache-2.0), changed: see dbgmcu_f3.
+#
+# DBGMCU of STM32F373 and F378: dbgmcu_f3 with other timers.
+#
+# By RM0313 Rev 7, not measured. TIM16 to TIM19 are only in its figure, positions in the text
+# don't have names.
+
+include = ["dbgmcu_f3"]
+ref = "RM0313 31.16"
+original = []
+
+[variants]
+# only in imported chips
+f373 = []
+
+[APB1_FZ]
+DBG_TIM5_STOP = { bits = { lsb = 3 } }
+DBG_TIM12_STOP = { bits = { lsb = 6 } }
+DBG_TIM13_STOP = { bits = { lsb = 7 } }
+DBG_TIM14_STOP = { bits = { lsb = 8 } }
+DBG_TIM18_STOP = { bits = { lsb = 9 } }
+
+[APB2_FZ]
+DBG_TIM1_STOP = false
+DBG_TIM8_STOP = false
+DBG_TIM19_STOP = { bits = { lsb = 5 } }

@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F303 and CMSIS header stm32f302xe of STMicroelectronics
+# (Apache-2.0), changed: see syscfg_f3.
+#
+# SYSCFG of STM32F302xD and xE: syscfg_f3 with FMC, I2C3, and ports G and H, without
+# protection of CCM RAM and requests of TIM7.
+#
+# By RM0365 Rev 8, not measured. It has I2C3_FMP only in x6 and x8, and it has no ports G and
+# H in EXTICRx, the header has both and these MCUs have these peripherals.
+
+include = ["syscfg_f3"]
+ref = "RM0365 11.1"
+original = []
+RCR = false
+
+[variants]
+# only in imported chips
+f302xe = []
+
+[CFGR1]
+MEM_MODE = { bits = { width = 3 }, values = { FMC = { value = 4, description = "The first two banks" } } }
+TIM7_DAC1_CH2_DMA_RMP = false
+I2C3_FMP = { bits = { lsb = 24 }, unverified = true, description = "Fast mode plus of pins of I2C3" }
+
+[CFGR1.DAC1_TRIG_RMP.values]
+TIM8_TRGO = false
+NONE = 0
+
+[CFGR1.ADC2_DMA_RMP]
+description = "DMA requests of ADC2"
+
+[CFGR1.ENCODER_MODE.values]
+TIM3 = false
+TIM4 = false
+
+[EXTICR1.EXTI.values]
+PG = 6
+PH = { value = 7, description = "Only lines 0 to 2" }
+
+[EXTICR2.EXTI.values]
+PG = 6
+
+[EXTICR3.EXTI.values]
+PG = 6
+
+[EXTICR4.EXTI.values]
+PG = 6

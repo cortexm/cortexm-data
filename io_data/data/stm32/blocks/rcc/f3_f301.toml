@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F303 and CMSIS headers stm32f301x8 and stm32f302x8 of
+# STMicroelectronics (Apache-2.0), changed: see rcc_f3.
+#
+# RCC of STM32F301, F302x6, F302x8 and F318: rcc_f3 with one ADC, a divider of MCO instead of
+# its flag, PLL as clock of TIM15 to TIM17, and without selection of clock of USART2 and
+# USART3. F318 has no regulator, so it has no flag of its reset.
+#
+# By RM0365 Rev 8 and RM0366 Rev 5, not measured. RM0366 has I2C3 only in F318, but the header
+# and the datasheet of F301 have it, too.
+
+include = ["rcc_f3"]
+features = ["v18"]
+ref = "RM0365 9.4, RM0366 7.4"
+original = []
+
+[variants]
+# only in imported chips
+f301 = ["v18"]
+f318 = []
+
+[CFGR]
+USBPRE = { peripheral = "USB" }
+MCOF = false
+MCOPRE = { bits = { lsb = 28, width = 3 }, description = "Divider of MCO", values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV8 = 3, DIV16 = 4, DIV32 = 5, DIV64 = 6, DIV128 = 7 } }
+PLLNODIV = { bits = { lsb = 31 }, description = "PLL isn't divided by 2 for MCO" }
+
+[CFGR.MCO.values]
+PLL_DIV2 = false
+PLL = { value = 7, description = "Divided by 2 without PLLNODIV" }
+
+[AHBENR]
+ADC12EN = false
+ADC1EN = { bits = { lsb = 28 }, peripheral = ["ADC1", "ADC1_COMMON"] }
+
+[AHBRSTR]
+ADC12RST = false
+ADC1RST = { bits = { lsb = 28 }, peripheral = ["ADC1", "ADC1_COMMON"] }
+
+[CSR]
+V18PWRRSTF = { feature = "v18" }
+
+[CFGR2]
+ADC12PRES = false
+ADC34PRES = false
+
+[CFGR2.ADC1PRES]
+bits = { lsb = 4, width = 5 }
+description = "Asynchronous clock of ADC1 from PLL"
+
+[CFGR2.ADC1PRES.values]
+NONE = { value = 0, description = "Only AHB clock can be used" }
+DIV1 = 16
+DIV2 = 17
+DIV4 = 18
+DIV6 = 19
+DIV8 = 20
+DIV10 = 21
+DIV12 = 22
+DIV16 = 23
+DIV32 = 24
+DIV64 = 25
+DIV128 = 26
+DIV256 = 27
+
+[CFGR3]
+TIM15SW = { bits = { lsb = 10 }, peripheral = "TIM15", description = "PLL can be selected only when it is the system clock", values = { PCLK2 = 0, PLL_MUL2 = 1 } }
+TIM16SW = { bits = { lsb = 11 }, peripheral = "TIM16", description = "PLL can be selected only when it is the system clock", values = { PCLK2 = 0, PLL_MUL2 = 1 } }
+TIM17SW = { bits = { lsb = 13 }, peripheral = "TIM17", description = "PLL can be selected only when it is the system clock", values = { PCLK2 = 0, PLL_MUL2 = 1 } }
+USART2SW = false
+USART3SW = false

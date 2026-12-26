@@ -6,14 +6,9 @@
 #
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
-#
-# Not described, no block is similar enough:
-#     SYSCFG at 0x40010000: syscfg_f3 differs in 17 of header
-#     COMP at 0x40010020: comp_f3 differs in 24 of SVD and 10 of header
 
 description = "STM32F328x8"
 imported = true
-incomplete = true
 svd = "STM32F3x8"
 
 [core]
@@ -124,6 +119,18 @@ block = "dac_v1"
 base = 0x40009800
 values = "DAC1"
 
+# as STM32F303xC.SYSCFG, differences: 14 in header
+[SYSCFG]
+block = "syscfg_f3_f303x8"
+base = 0x40010000
+
+# as STM32F303xC.COMP, differences: 15 in SVD, 52 in header
+[COMP]
+block = "comp_f3_f303x8"
+base = 0x40010020
+features = ["dac2", "tim3"]
+irq = { COMP2 = 64, COMP4_6 = 65 }
+
 # as STM32F303xC.OPAMP, differences: 47 in SVD, 4 in header
 # not in the header: OPAMP2_CSR OPAMP3_CSR OPAMP4_CSR
 [OPAMP]
@@ -206,6 +213,8 @@ USART3_RX = { 3 = true }
 USART3_TX = { 2 = true }
 I2C1_RX = { 7 = true }
 I2C1_TX = { 6 = true }
+DAC1_CH1 = { 3 = "TIM6_DAC1_CH1_DMA_RMP=DMA1_CH3" }
+DAC1_CH2 = { 4 = "TIM7_DAC1_CH2_DMA_RMP=DMA1_CH4" }
 TIM1_CH1 = { 2 = true }
 TIM1_CH2 = { 3 = true }
 TIM1_CH3 = { 6 = true }
@@ -223,15 +232,20 @@ TIM3_CH3 = { 2 = true }
 TIM3_CH4 = { 3 = true }
 TIM3_UP = { 3 = true }
 TIM3_TRIG = { 6 = true }
+TIM6_UP = { 3 = "TIM6_DAC1_CH1_DMA_RMP=DMA1_CH3" }
+TIM7_UP = { 4 = "TIM7_DAC1_CH2_DMA_RMP=DMA1_CH4" }
 TIM15_CH1 = { 5 = true }
 TIM15_UP = { 5 = true }
 TIM15_TRIG = { 5 = true }
 TIM15_COM = { 5 = true }
+TIM16_CH1 = { 3 = "TIM16_DMA_RMP=DMA1_CH3", 6 = "TIM16_DMA_RMP=DMA1_CH6" }
+TIM16_UP = { 3 = "TIM16_DMA_RMP=DMA1_CH3", 6 = "TIM16_DMA_RMP=DMA1_CH6" }
+TIM17_CH1 = { 1 = "TIM17_DMA_RMP=DMA1_CH1", 7 = "TIM17_DMA_RMP=DMA1_CH7" }
+TIM17_UP = { 1 = "TIM17_DMA_RMP=DMA1_CH1", 7 = "TIM17_DMA_RMP=DMA1_CH7" }
 
-# as STM32F303xC.RCC, differences: 38 in header
-# not in the header: CFGR.USBPRE CFGR.I2SSRC CSR.V18PWRRSTF CFGR2.ADC34PRES
+# as STM32F303xC.RCC, differences: 32 in header
 [RCC]
-block = "rcc_f3"
+block = "rcc_f3_f303x8"
 base = 0x40021000
 irq = { RCC = 5 }
 

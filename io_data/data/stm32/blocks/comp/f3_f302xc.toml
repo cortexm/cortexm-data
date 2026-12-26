@@ -1,0 +1,92 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F303 and CMSIS headers stm32f302xc and stm32f302xe of
+# STMicroelectronics (Apache-2.0), changed: see comp_f3.
+#
+# Comparators of STM32F302xB, xC, xD and xE: comp_f3 with only COMP1, COMP2, COMP4 and COMP6,
+# without outputs to TIM8. xD and xE don't have the hysteresis, the mode, the window mode
+# and the selection of the non-inverting input.
+#
+# By RM0365 Rev 8, not measured. It has values of MODE of COMP4 and COMP6 in the reverse order
+# than of COMP2 and than RM0316, ours are by RM0316. The window mode is only in COMP2, the
+# header has it in all of them. RM0365 has PA3 of COMP2 always connected in xD and xE, RM0316
+# has PA7 in F303xD and xE.
+
+include = ["comp_f3"]
+features = ["mode"]
+ref = "RM0365 17.5"
+original = []
+COMP3_CSR = false
+COMP5_CSR = false
+COMP7_CSR = false
+
+[variants]
+# only in imported chips
+f302xc = ["mode"]
+f302xe = []
+
+[COMP1_CSR]
+MODE = { feature = "mode" }
+HYST = { feature = "mode" }
+
+[COMP1_CSR.INMSEL.values]
+DAC1_CH2 = false
+PA5 = 5
+
+[COMP1_CSR.OUTSEL.values]
+TIM8_BRK = false
+TIM8_BRK2 = false
+TIM1_BRK2_TIM8_BRK2 = false
+
+[COMP2_CSR]
+MODE = { feature = "mode" }
+INPSEL = { feature = "mode" }
+WINMODE = { feature = "mode" }
+HYST = { feature = "mode" }
+
+[COMP2_CSR.INMSEL.values]
+DAC1_CH2 = false
+PA5 = 5
+
+[COMP2_CSR.OUTSEL.values]
+TIM8_BRK = false
+TIM8_BRK2 = false
+TIM1_BRK2_TIM8_BRK2 = false
+
+[COMP4_CSR]
+MODE = { feature = "mode" }
+INPSEL = { feature = "mode" }
+WINMODE = false
+HYST = { feature = "mode" }
+
+[COMP4_CSR.INMSEL.values]
+DAC1_CH2 = false
+PA5 = 5
+
+[COMP4_CSR.OUTSEL.values]
+TIM8_BRK = false
+TIM8_BRK2 = false
+TIM1_BRK2_TIM8_BRK2 = false
+TIM8_OCREF_CLR = false
+
+[COMP4_CSR.BLANKING.values]
+TIM8_OC5 = false
+
+[COMP6_CSR]
+MODE = { feature = "mode" }
+INPSEL = { feature = "mode" }
+WINMODE = false
+HYST = { feature = "mode" }
+
+[COMP6_CSR.INMSEL.values]
+DAC1_CH2 = false
+PA5 = 5
+
+[COMP6_CSR.OUTSEL.values]
+TIM8_BRK = false
+TIM8_BRK2 = false
+TIM1_BRK2_TIM8_BRK2 = false
+TIM8_OCREF_CLR = false
+
+[COMP6_CSR.BLANKING.values]
+TIM8_OC5 = false

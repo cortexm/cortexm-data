@@ -157,6 +157,26 @@ _BLOCKS_BY_MANUAL = {
     # RM0351 9.2
     ('STM32L496', 'SYSCFG'): 'syscfg_l4_l49x',
     ('STM32L4A6', 'SYSCFG'): 'syscfg_l4_l49x',
+    # Compared in the manuals named in these blocks, F303xC is the only described F3
+    **{(f'STM32F3{chip}', name): f'{name.lower()}_f3_{suffix}'
+       for chips, suffixes in (
+           (('01', '02x8', '18'), ('f301', 'f301', 'f303x8')),
+           (('02xC',), (None, 'f302xc', 'f302xc')),
+           (('02xE',), ('f303xe', 'f302xe', 'f302xc')),
+           (('03xE', '98'), ('f303xe', 'f303xe', 'f303xe')),
+           (('03x8', '28', '34'), ('f303x8', 'f303x8', 'f303x8')),
+           (('73', '78'), ('f373', 'f373', 'f373')))
+       for chip in chips
+       for name, suffix in zip(('RCC', 'SYSCFG', 'COMP'), suffixes)
+       if suffix},
+    # RM0313 6.4, 12.12 and 31.16
+    **{(f'STM32F3{chip}', name): block
+       for chip in ('73', '78')
+       for name, block in (
+           ('PWR', 'pwr_f3_f373'), ('ADC1', 'adc_f3_f373'),
+           ('DBGMCU', 'dbgmcu_f3_f373'))},
+    # two groups of lines (RM0364 12.3), the SVD file has only the first one
+    ('STM32F334', 'EXTI'): 'exti_f3',
 }
 # Blocks of peripherals which no described chip has: {(chip, peripheral): (block,
 # features)}. Sources can't be compared with a reference, so it is by the manual.
@@ -203,6 +223,14 @@ _BLOCKS_WITHOUT_REFERENCE = {
        for chip in ('STM32L151xD', 'STM32L152xD', 'STM32L162xD')},
     # RM0351 29.6
     ('STM32L4A6', 'HASH'): ('hash_f4', ('sha2',)),
+    # RM0316 10.5.6 and 10.6.8
+    **{(chip, 'FMC'): ('fmc_f3', ())
+       for chip in ('STM32F302xE', 'STM32F303xE', 'STM32F398')},
+    # RM0313 13.6
+    **{(chip, name): ('sdadc_f3', features)
+       for chip in ('STM32F373', 'STM32F378')
+       for name, features in (
+           ('SDADC1', ('master',)), ('SDADC2', ()), ('SDADC3', ()))},
 }
 # features which the SVD file doesn't have: {(chip, peripheral): features}
 _FEATURES_BY_MANUAL = {
@@ -212,6 +240,19 @@ _FEATURES_BY_MANUAL = {
        for name in ('TIM10', 'TIM11')},
     # the same header and DEV_ID as STM32F410Rx
     ('STM32F410Tx', 'TIM11'): {'ti1_rmp'},
+    # manuals named in the blocks, F318, F328, F378 and F398 have no regulator and PVD
+    **{(f'STM32F3{chip}', 'RCC'): {'v18'}
+       for chip in ('01', '02x8', '02xE', '03x8', '03xE', '34', '73')},
+    **{(f'STM32F3{chip}', 'SYSCFG'): features
+       for chip, features in (
+           ('01', {'pvd'}), ('02x8', {'usb', 'pvd'}), ('03x8', {'pvd'}),
+           ('03xE', {'usb', 'pvd'}), ('34', {'pvd', 'hrtim'}), ('73', {'pvd'}))},
+    **{(f'STM32F3{chip}', 'COMP'): features
+       for chip, features in (
+           ('01', {'inp_dac'}), ('02x8', {'inp_dac', 'tim3'}), ('02xC', {'mode'}),
+           ('03x8', {'dac2', 'tim3'}), ('18', {'inp_dac'}),
+           ('28', {'dac2', 'tim3'}), ('34', {'dac2', 'tim3'}))},
+    ('STM32F373', 'PWR'): {'pvd'},
 }
 # reset values which the reference has different: {(chip, peripheral): values}
 _RESET_VALUES_BY_MANUAL = {
@@ -231,6 +272,16 @@ _RESET_VALUES_BY_MANUAL = {
 } | {
     # RM0430 6.3.19, with AES
     ('STM32F423', 'RCC'): {'AHB2LPENR': 0xD0},
+}
+# constants which depend on the chip and the reference has them different:
+# {(chip, peripheral): {field: constants}}
+_VALUES_BY_MANUAL = {
+    # RM0313 14.5.4
+    (chip, name): {'CR.TSEL': {
+        'TIM6_TRGO': 0, 'TIM3_TRGO': 1, 'TIM7_TRGO': 2, source: 3,
+        'TIM2_TRGO': 4, 'TIM4_TRGO': 5, 'EXTI9': 6, 'SOFTWARE': 7}}
+    for chip in ('STM32F373', 'STM32F378')
+    for name, source in (('DAC1', 'TIM5_TRGO'), ('DAC2', 'TIM18_TRGO'))
 }
 # Pins of these MCUs are for two of them: Cat.3 has 0x427 (RM0038 30.6.1), only the
 # ones with suffix A or with more than 100 pins 0x436, they have own headers (xCA)
@@ -753,8 +804,11 @@ def _instances(mcu, references):
             # two names of one instance: DAC and DAC1
             if base not in bases:
                 bases[base] = our_name, _stem(min(places)[2]), names
-            else:
-                bases[base][2].extend(names)
+                continue
+            other, stem, others = bases[base]
+            if our_name in mcu.versions and other not in mcu.versions:
+                other = our_name
+            bases[base] = other, stem, others + names
     ends = _ends(bases, {
         base: max((
             _extent(reference.chip.peripherals[name])
@@ -1317,7 +1371,7 @@ def _notes(proposal):
     return result
 
 
-def _peripheral_table(proposal, table, names, remaps, done):
+def _peripheral_table(chip, proposal, table, names, remaps, done):
     """Table of one peripheral, done are {name: constants} of previous ones"""
     result = {
         'block': proposal.block.name, 'base': proposal.instance.base,
@@ -1326,7 +1380,8 @@ def _peripheral_table(proposal, table, names, remaps, done):
     if proposal.reference is None:
         return {
             key: value for key, value in result.items() if value or value == 0}
-    values = _values(table, proposal, names)
+    values = _values(table, proposal, names) | _VALUES_BY_MANUAL.get(
+        (chip, proposal.instance.name), {})
     result['values'] = next(
         (name for name, item in done.items() if item == values), values)
     if values and result['values'] is values:
@@ -1363,7 +1418,8 @@ def chip_table(mcu, proposals, references):
     done = {}
     for item in usable:
         result[item.instance.name] = _peripheral_table(
-            item, item.reference and data.chip_table(item.reference.chip.name),
+            mcu.name, item,
+            item.reference and data.chip_table(item.reference.chip.name),
             names, remaps, done)
     return result
 

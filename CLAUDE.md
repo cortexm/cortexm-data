@@ -12,7 +12,7 @@ headers, they will be measured when a board is available. All cores of MCUs in t
 `svd-stm32` are done: M0, M3, M4 and M7 are measured, M0+, M33 and M55 are only by manuals
 and headers of ARM. All these chips have also memories, DMA requests and names of triggers, by
 manuals and datasheets (not measured). Other 82 MCUs of F0, F3, F4, L1 and L4 are imported
-automatically by `tools/importer.py`, not reviewed, 21 of them are incomplete.
+automatically by `tools/importer.py`, not reviewed, 10 of them are incomplete.
 Headers for io are missing, see [Next step](#next-step).
 
 ## Why
@@ -685,7 +685,8 @@ How `tools/importer.py` does it:
    (F401 doesn't have over-drive of `pwr_f4_f42x`). Peripheral which no reference of the
    same series has (CRYP, HASH, AES, DSI, FMC, DFSDM, FMPI2C of F4) can't be compared, its
    block and features are in `_BLOCKS_WITHOUT_REFERENCE` by the manual. What sources have wrong is
-   in `_BLOCKS_BY_MANUAL`, `_FEATURES_BY_MANUAL`, `_RESET_VALUES_BY_MANUAL` and
+   in `_BLOCKS_BY_MANUAL`, `_FEATURES_BY_MANUAL`, `_VALUES_BY_MANUAL` (constants which
+   depend on the chip), `_RESET_VALUES_BY_MANUAL` and
    `_DEV_ID_BY_MANUAL` of the tool, old SVD files which are replaced by the one of the
    same silicon in `_NEWER_SVD`.
 7. Another series is used only when the own one doesn't have a similar peripheral.
@@ -706,10 +707,10 @@ How `tools/importer.py` does it:
      `measured` would be taken over, too.
 10. Memories and vendor values are not imported yet.
 
-The result of `--check` (2026-12-26, 10 chips, each hidden from the others): for 321
+The result of `--check` (2026-12-26, 10 chips, each hidden from the others): for 323
 peripherals which block is in another chip, the block is right for 94 % and also its
 features for 76 %. When two sources agree and none is against it (`is_sure`), 94 % of
-173 are right. Wrong ones are mostly what only the manual says (`AFRL` of a port, SMBus
+175 are right. Wrong ones are mostly what only the manual says (`AFRL` of a port, SMBus
 of I2C2, `TRGO` of TIM6). 19 peripherals have a wrong reset value and 35 wrong
 interrupts.
 
@@ -718,13 +719,12 @@ the same blocks. In 54 compared pairs of such or closely related MCUs, blocks an
 of peripherals which both have differ only in 14 cases: no PVD in 1.8 V versions, backup
 registers of L100, PCROP and banks of L1, 7 bits of data in USART1 of F070x6.
 
-The first wave (F0, F3, F4, L1 and L4 with SVD, 82 MCUs): 3 930 of 4 034 peripherals have
-a block, 61 chips are complete: all F0, F4, L1, and L47x to L4Ax. L4+ needs SVD first.
+The first wave (F0, F3, F4, L1 and L4 with SVD, 82 MCUs): 3 966 of 4 034 peripherals have
+a block, 72 chips are complete: all F0, F3, F4, L1, and L47x to L4Ax. L4+ needs SVD first.
 Missing are blocks of:
 
 - RCC, PWR, DBGMCU, SYSCFG, AES and FLASH of L41x to L46x, common registers of ADC of L43x
   to L46x, RTC, TAMP, USB, LPTIM and TSC of L41x, DAC of L45x and L46x
-- SYSCFG and COMP of other F3, RCC of F301, F334 and F37x, FMC of F303xE, SDADC of F37x
 
 New blocks are drafted by `tools/draft.py`, then the importer is run again.
 

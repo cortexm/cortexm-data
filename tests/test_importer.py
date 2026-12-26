@@ -259,8 +259,17 @@ class TestProposal(unittest.TestCase):
                 self.assertEqual(proposal.features, features)
                 data.block('stm32', block).variant(features)
                 self.assertEqual(
-                    importer._peripheral_table(proposal, None, {}, {}, {}).get(
-                        'block'), block)
+                    importer._peripheral_table(
+                        chip, proposal, None, {}, {}, {}).get('block'), block)
+
+    def test_values_by_manual(self):
+        """Constants given by a manual are in the imported chips"""
+        data = _reader.Data()
+        for (chip, name), values in importer._VALUES_BY_MANUAL.items():
+            with self.subTest(chip=chip, name=name):
+                table = data.chip_table(chip)[name]['values']
+                for field, constants in values.items():
+                    self.assertEqual(table[field], constants)
 
     def test_ends(self):
         """Region is up to the next peripheral, or a known size"""

@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F303 and CMSIS header stm32f301x8 of STMicroelectronics
+# (Apache-2.0), changed: see syscfg_f3.
+#
+# SYSCFG of STM32F301, F302x6, F302x8 and F318: they have only DMA1, one ADC, and RAM
+# without parity. Only F302 has USB, F318 has no PVD.
+#
+# By RM0365 Rev 8 and RM0366 Rev 5, not measured. DAC1_TRIG_RMP is in the header and in the
+# register map of RM0366, but not in descriptions of these MCUs, so it isn't here.
+
+include = ["syscfg_f3"]
+features = ["usb", "pvd"]
+ref = "RM0365 11.1, RM0366 9.1"
+original = []
+RCR = false
+
+[variants]
+# only in imported chips
+f301 = ["pvd"]
+f302x8 = ["usb", "pvd"]
+f318 = []
+
+[CFGR1]
+USB_IT_RMP = { feature = "usb" }
+DAC1_TRIG_RMP = false
+ADC2_DMA_RMP = false
+TIM7_DAC1_CH2_DMA_RMP = false
+I2C3_FMP = { bits = { lsb = 24 }, description = "Fast mode plus of pins of I2C3" }
+
+[CFGR1.TIM6_DAC1_CH1_DMA_RMP]
+description = "DMA requests of TIM6 and DAC1 channel 1, it must be set, there is no DMA2"
+
+[CFGR1.TIM6_DAC1_CH1_DMA_RMP.values]
+DMA2_CH3 = false
+NONE = 0
+
+[CFGR1.TIM1_ITR3_RMP.values]
+TIM4_TRGO = false
+NONE = 0
+
+[CFGR1.ENCODER_MODE.values]
+TIM3 = false
+TIM4 = false
+
+[EXTICR1.EXTI.values]
+PE = false
+
+[EXTICR2.EXTI.values]
+PE = false
+
+[EXTICR3.EXTI.values]
+PE = false
+
+[EXTICR4.EXTI.values]
+PE = false
+
+[CFGR2]
+SRAM_PARITY_LOCK = false
+PVD_LOCK = { feature = "pvd" }
+BYP_ADDR_PAR = false
+SRAM_PEF = false

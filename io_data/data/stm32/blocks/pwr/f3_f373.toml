@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F303 and CMSIS header stm32f373xc of STMicroelectronics
+# (Apache-2.0), changed: see pwr_f3.
+#
+# PWR of STM32F373 and F378: pwr_f3 with power of SDADC. F378 has no PVD.
+#
+# By RM0313 Rev 7, not measured.
+
+include = ["pwr_f3"]
+features = ["pvd"]
+ref = "RM0313 6.4"
+original = []
+
+[variants]
+# only in imported chips
+f373 = ["pvd"]
+f378 = []
+
+[CR]
+PVDE = { feature = "pvd" }
+PLS = { feature = "pvd" }
+ENSD1 = { bits = { lsb = 9 }, description = "Power of SDADC1" }
+ENSD2 = { bits = { lsb = 10 }, description = "Power of SDADC2" }
+ENSD3 = { bits = { lsb = 11 }, description = "Power of SDADC3" }
+
+[CSR]
+PVDO = { feature = "pvd" }

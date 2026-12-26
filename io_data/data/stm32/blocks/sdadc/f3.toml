@@ -1,0 +1,162 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F373 of STMicroelectronics (Apache-2.0), changed: arrays,
+# constants and descriptions are ours.
+#
+# Sigma-delta ADC of STM32F373 and F378. Data of more SDADC in one register (JDATA12R to
+# RDATA13R) and the selection of reference are only in SDADC1 (feature `master`), RSYNC and
+# JSYNC have a meaning only in the other ones. Each of them needs also its bit
+# PWR.CR.ENSDx.
+#
+# Most of the configuration can be written only when ISR.INITRDY is 1 or CR2.ADON is 0.
+#
+# Triggers of CR2.JEXTSEL differ by the instance:
+#   0  TIM13_CC1, TIM17_CC1, TIM16_CC1      4  TIM4_CC1, TIM4_CC2, TIM4_CC3
+#   1  TIM14_CC1, TIM12_CC1, TIM12_CC2      5  TIM19_CC2, TIM19_CC3, TIM19_CC4
+#   2  TIM15_CC2, TIM2_CC3, TIM2_CC4        6  EXTI15
+#   3  TIM3_CC1, TIM3_CC2, TIM3_CC3         7  EXTI11
+# It has 4 bits in SVD and in the header.
+#
+# By RM0313 Rev 7, not measured.
+
+description = "Sigma-delta analog to digital converter"
+features = ["master"]
+ref = "RM0313 13.6"
+
+[variants]
+# only in imported chips
+f373_master = ["master"]
+f373 = []
+
+[CR1]
+description = "Control 1"
+address_offset = 0x00
+EOCALIE = { bits = { lsb = 0 }, description = "Interrupt by end of calibration" }
+JEOCIE = { bits = { lsb = 1 }, description = "Interrupt by end of injected conversion" }
+JOVRIE = { bits = { lsb = 2 }, description = "Interrupt by overrun of injected data" }
+REOCIE = { bits = { lsb = 3 }, description = "Interrupt by end of regular conversion" }
+ROVRIE = { bits = { lsb = 4 }, description = "Interrupt by overrun of regular data" }
+REFV = { bits = { lsb = 8, width = 2 }, feature = "master", description = "Reference of all SDADC, changed only when all of them are disabled", values = { EXTERNAL = 0, MV1200 = 1, MV1800 = 2, VDDSD = 3 } }
+SLOWCK = { bits = { lsb = 10 }, description = "Slow clock (1.5 MHz) with a lower consumption, changed only when disabled" }
+SBI = { bits = { lsb = 11 }, description = "Standby mode when idle, changed only when disabled" }
+PDI = { bits = { lsb = 12 }, description = "Power down mode when idle, changed only when disabled" }
+JSYNC = { bits = { lsb = 14 }, description = "Injected conversion starts together with the one of SDADC1" }
+RSYNC = { bits = { lsb = 15 }, description = "Regular conversion starts together with the one of SDADC1" }
+JDMAEN = { bits = { lsb = 16 }, description = "DMA of injected data, not together with RDMAEN" }
+RDMAEN = { bits = { lsb = 17 }, description = "DMA of regular data, not together with JDMAEN" }
+INIT = { bits = { lsb = 31 }, description = "Request of initialization mode, wait for ISR.INITRDY" }
+
+[CR2]
+description = "Control 2"
+address_offset = 0x04
+ADON = { bits = { lsb = 0 }, description = "Enable" }
+CALIBCNT = { bits = { lsb = 1, width = 2 }, description = "Number of calibrated configurations - 1" }
+STARTCALIB = { bits = { lsb = 4 }, write_action = "oneToSet", description = "Start calibration, read as 0" }
+JCONT = { bits = { lsb = 5 }, description = "Continuous injected conversions" }
+JDS = { bits = { lsb = 6 }, description = "Fixed delay before injected conversions" }
+JEXTSEL = { bits = { lsb = 8, width = 3 }, description = "Trigger of injected conversions, it differs by the instance" }
+JEXTEN = { bits = { lsb = 13, width = 2 }, description = "Edge of injected trigger", values = { NONE = 0, RISING = 1, FALLING = 2, BOTH = 3 } }
+JSWSTART = { bits = { lsb = 15 }, write_action = "oneToSet", description = "Start injected conversions, read as 0" }
+RCH = { bits = { lsb = 16, width = 4 }, description = "Regular channel, 0 to 8" }
+RCONT = { bits = { lsb = 22 }, description = "Continuous regular conversions" }
+RSWSTART = { bits = { lsb = 23 }, write_action = "oneToSet", description = "Start regular conversion, read as 0" }
+FAST = { bits = { lsb = 24 }, description = "Faster continuous conversions of one channel" }
+
+[ISR]
+description = "Flags"
+address_offset = 0x08
+access = "read-only"
+EOCALF = { bits = { lsb = 0 }, description = "End of calibration" }
+JEOCF = { bits = { lsb = 1 }, description = "End of injected conversion, cleared by reading JDATAR" }
+JOVRF = { bits = { lsb = 2 }, description = "Overrun of injected data" }
+REOCF = { bits = { lsb = 3 }, description = "End of regular conversion, cleared by reading RDATAR" }
+ROVRF = { bits = { lsb = 4 }, description = "Overrun of regular data" }
+CALIBIP = { bits = { lsb = 12 }, description = "Calibration in progress" }
+JCIP = { bits = { lsb = 13 }, description = "Injected conversion in progress" }
+RCIP = { bits = { lsb = 14 }, description = "Regular conversion in progress" }
+STABIP = { bits = { lsb = 15 }, description = "Stabilization in progress" }
+INITRDY = { bits = { lsb = 31 }, description = "Initialization mode is ready" }
+
+[CLRISR]
+description = "Clear flags, read as 0"
+address_offset = 0x0C
+write_action = "oneToClear"
+CLREOCALF = { bits = { lsb = 0 }, description = "Clear ISR.EOCALF" }
+CLRJOVRF = { bits = { lsb = 2 }, description = "Clear ISR.JOVRF" }
+CLRROVRF = { bits = { lsb = 4 }, description = "Clear ISR.ROVRF" }
+
+[JCHGR]
+description = "Injected channels"
+address_offset = 0x14
+reset_value = 0x00000001
+JCHG = { bits = { lsb = 0, width = 9 }, description = "One bit for each channel, writing 0 is ignored" }
+
+[CONFxR]
+description = "Configurations for channels"
+address_offset = 0x20
+count = 3
+OFFSET = { bits = { lsb = 0, width = 12 }, description = "Offset, set by calibration" }
+GAIN = { bits = { lsb = 20, width = 3 }, description = "Gain", values = { MUL1 = 0, MUL2 = 1, MUL4 = 2, MUL8 = 3, MUL16 = 4, MUL32 = 5, DIV2 = 7 } }
+SE = { bits = { lsb = 26, width = 2 }, description = "Mode of input", values = { DIFFERENTIAL = 0, SINGLE_ENDED_OFFSET = 1, SINGLE_ENDED_ZERO = 3 } }
+COMMON = { bits = { lsb = 30, width = 2 }, description = "Common mode for calibration", values = { VSS = 0, HALF_VDD = 1, VDD = 2 } }
+
+[CONFCHR1]
+description = "Configuration of channels 0 to 7"
+address_offset = 0x40
+CONFCH = { bits = { lsb = 0, width = 2, count = 8, step = 4 }, description = "Number of CONFxR" }
+
+[CONFCHR2]
+description = "Configuration of channel 8"
+address_offset = 0x44
+CONFCH8 = { bits = { lsb = 0, width = 2 }, description = "Number of CONFxR" }
+
+[JDATAR]
+description = "Injected data, reading clears ISR.JEOCF"
+address_offset = 0x60
+access = "read-only"
+read_action = "modify"
+JDATA = { bits = { lsb = 0, width = 16 } }
+JDATACH = { bits = { lsb = 24, width = 4 }, description = "Channel of data" }
+
+[RDATAR]
+description = "Regular data, reading clears ISR.REOCF"
+address_offset = 0x64
+access = "read-only"
+read_action = "modify"
+RDATA = { bits = { lsb = 0, width = 16 } }
+
+[JDATA12R]
+description = "Injected data of SDADC1 and SDADC2, only with JSYNC of SDADC2"
+address_offset = 0x70
+access = "read-only"
+read_action = "modify"
+feature = "master"
+JDATA1 = { bits = { lsb = 0, width = 16 } }
+JDATA2 = { bits = { lsb = 16, width = 16 } }
+
+[RDATA12R]
+description = "Regular data of SDADC1 and SDADC2, only with RSYNC of SDADC2"
+address_offset = 0x74
+access = "read-only"
+read_action = "modify"
+feature = "master"
+RDATA1 = { bits = { lsb = 0, width = 16 } }
+RDATA2 = { bits = { lsb = 16, width = 16 } }
+
+[JDATA13R]
+description = "Injected data of SDADC1 and SDADC3, only with JSYNC of SDADC3"
+address_offset = 0x78
+access = "read-only"
+read_action = "modify"
+feature = "master"
+JDATA1 = { bits = { lsb = 0, width = 16 } }
+JDATA3 = { bits = { lsb = 16, width = 16 } }
+
+[RDATA13R]
+description = "Regular data of SDADC1 and SDADC3, only with RSYNC of SDADC3"
+address_offset = 0x7C
+access = "read-only"
+read_action = "modify"
+feature = "master"
+RDATA1 = { bits = { lsb = 0, width = 16 } }
+RDATA3 = { bits = { lsb = 16, width = 16 } }

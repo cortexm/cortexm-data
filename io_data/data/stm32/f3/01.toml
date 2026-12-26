@@ -6,14 +6,9 @@
 #
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
-#
-# Not described, no block is similar enough:
-#     SYSCFG at 0x40010000: syscfg_f3 differs in 19 of header
-#     RCC at 0x40021000: rcc_f3 differs in 49 of SVD and 43 of header
 
 description = "STM32F301x6, STM32F301x8"
 imported = true
-incomplete = true
 
 [core]
 block = "cm4"
@@ -137,12 +132,17 @@ base = 0x40007800
 features = ["wakeup", "smbus"]
 irq = { I2C3_EV = 72, I2C3_ER = 73 }
 
-# as STM32F303xC.COMP, differences: 52 in SVD, 8 in header
-# not in the header: COMP1_CSR.MODE COMP1_CSR.HYST COMP2_CSR COMP4_CSR COMP6_CSR
-#     COMP7_CSR
+# as STM32F303xC.SYSCFG, differences: 5 in header
+[SYSCFG]
+block = "syscfg_f3_f301"
+base = 0x40010000
+features = ["pvd"]
+
+# as STM32F303xC.COMP, differences: 4 in SVD, 52 in header
 [COMP]
-block = "comp_f3"
+block = "comp_f3_f303x8"
 base = 0x40010020
+features = ["inp_dac"]
 irq = { COMP2 = 64, COMP4_6 = 65 }
 
 # as STM32F303xC.OPAMP, differences: 80 in SVD, 3 in header
@@ -222,6 +222,7 @@ I2C1_RX = { 7 = true }
 I2C1_TX = { 6 = true }
 I2C2_RX = { 5 = true }
 I2C2_TX = { 4 = true }
+DAC1_CH1 = { 3 = "TIM6_DAC1_CH1_DMA_RMP=DMA1_CH3" }
 TIM1_CH1 = { 2 = true }
 TIM1_CH2 = { 3 = true }
 TIM1_CH3 = { 6 = true }
@@ -234,10 +235,22 @@ TIM2_CH2 = { 7 = true }
 TIM2_CH3 = { 1 = true }
 TIM2_CH4 = { 7 = true }
 TIM2_UP = { 2 = true }
+TIM6_UP = { 3 = "TIM6_DAC1_CH1_DMA_RMP=DMA1_CH3" }
 TIM15_CH1 = { 5 = true }
 TIM15_UP = { 5 = true }
 TIM15_TRIG = { 5 = true }
 TIM15_COM = { 5 = true }
+TIM16_CH1 = { 3 = "TIM16_DMA_RMP=DMA1_CH3", 6 = "TIM16_DMA_RMP=DMA1_CH6" }
+TIM16_UP = { 3 = "TIM16_DMA_RMP=DMA1_CH3", 6 = "TIM16_DMA_RMP=DMA1_CH6" }
+TIM17_CH1 = { 1 = "TIM17_DMA_RMP=DMA1_CH1", 7 = "TIM17_DMA_RMP=DMA1_CH7" }
+TIM17_UP = { 1 = "TIM17_DMA_RMP=DMA1_CH1", 7 = "TIM17_DMA_RMP=DMA1_CH7" }
+
+# as STM32F303xC.RCC, differences: 41 in SVD, 35 in header
+[RCC]
+block = "rcc_f3_f301"
+base = 0x40021000
+features = ["v18"]
+irq = { RCC = 5 }
 
 # as STM32F303xC.FLASH, differences: 4 in SVD
 [FLASH]

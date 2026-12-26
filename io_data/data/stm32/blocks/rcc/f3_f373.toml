@@ -1,0 +1,85 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F303 and CMSIS header stm32f373xc of STMicroelectronics
+# (Apache-2.0), changed: see rcc_f3.
+#
+# RCC of STM32F373 and F378: rcc_f3 with ADC of F1 (divider ADCPRE), SDADC, CEC and other
+# timers, all of them have only the clock of APB. F378 has no regulator, so it has no flag of
+# its reset.
+#
+# By RM0313 Rev 7, not measured.
+
+include = ["rcc_f3"]
+features = ["v18"]
+ref = "RM0313 7.4"
+original = []
+
+[variants]
+# only in imported chips
+f373 = ["v18"]
+f378 = []
+
+[CFGR]
+ADCPRE = { bits = { lsb = 14, width = 2 }, description = "Divider of APB2 clock for ADC", values = { DIV2 = 0, DIV4 = 1, DIV6 = 2, DIV8 = 3 } }
+USBPRE = { peripheral = "USB" }
+I2SSRC = false
+MCOF = false
+
+[CFGR.SDPRE]
+description = "Divider of system clock for SDADC, 0 to 15 are the same as 16"
+bits = { lsb = 27, width = 5 }
+peripheral = ["SDADC1", "SDADC2", "SDADC3"]
+values = { DIV2 = 16, DIV4 = 17, DIV6 = 18, DIV8 = 19, DIV10 = 20, DIV12 = 21, DIV14 = 22, DIV16 = 23, DIV20 = 24, DIV24 = 25, DIV28 = 26, DIV32 = 27, DIV36 = 28, DIV40 = 29, DIV44 = 30, DIV48 = 31 }
+
+[APB2RSTR]
+ADC1RST = { bits = { lsb = 9 }, peripheral = "ADC1" }
+TIM19RST = { bits = { lsb = 19 }, peripheral = "TIM19" }
+SDADC1RST = { bits = { lsb = 24 }, peripheral = "SDADC1" }
+SDADC2RST = { bits = { lsb = 25 }, peripheral = "SDADC2" }
+SDADC3RST = { bits = { lsb = 26 }, peripheral = "SDADC3" }
+
+[APB1RSTR]
+TIM5RST = { bits = { lsb = 3 }, peripheral = "TIM5" }
+TIM12RST = { bits = { lsb = 6 }, peripheral = "TIM12" }
+TIM13RST = { bits = { lsb = 7 }, peripheral = "TIM13" }
+TIM14RST = { bits = { lsb = 8 }, peripheral = "TIM14" }
+TIM18RST = { bits = { lsb = 9 }, peripheral = "TIM18" }
+I2C3RST = false
+CECRST = { bits = { lsb = 30 }, peripheral = "CEC" }
+
+[APB2ENR]
+ADC1EN = { bits = { lsb = 9 }, peripheral = "ADC1" }
+TIM19EN = { bits = { lsb = 19 }, peripheral = "TIM19" }
+SDADC1EN = { bits = { lsb = 24 }, peripheral = "SDADC1" }
+SDADC2EN = { bits = { lsb = 25 }, peripheral = "SDADC2" }
+SDADC3EN = { bits = { lsb = 26 }, peripheral = "SDADC3" }
+
+[APB1ENR]
+TIM5EN = { bits = { lsb = 3 }, peripheral = "TIM5" }
+TIM12EN = { bits = { lsb = 6 }, peripheral = "TIM12" }
+TIM13EN = { bits = { lsb = 7 }, peripheral = "TIM13" }
+TIM14EN = { bits = { lsb = 8 }, peripheral = "TIM14" }
+TIM18EN = { bits = { lsb = 9 }, peripheral = "TIM18" }
+I2C3EN = false
+CECEN = { bits = { lsb = 30 }, peripheral = "CEC" }
+
+[AHBENR]
+ADC12EN = false
+ADC34EN = false
+
+[AHBRSTR]
+ADC12RST = false
+ADC34RST = false
+
+[CSR]
+V18PWRRSTF = { feature = "v18" }
+
+[CFGR2]
+ADC12PRES = false
+ADC34PRES = false
+
+[CFGR3]
+I2C3SW = false
+CECSW = { bits = { lsb = 6 }, peripheral = "CEC", values = { HSI_DIV244 = 0, LSE = 1 } }
+TIM1SW = false
+TIM8SW = false

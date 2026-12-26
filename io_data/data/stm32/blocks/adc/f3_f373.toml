@@ -1,0 +1,136 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F373 of STMicroelectronics (Apache-2.0), changed: arrays,
+# constants and descriptions are ours.
+#
+# ADC of STM32F373 and F378: the generation of F1 (F1 isn't verified yet), older than the one
+# of F4: triggers have no edge and it has a calibration. Other F3 have adc_f3.
+#
+# Conversion starts also by writing 1 to CR2.ADON when it is already 1 and no other bit is
+# changed.
+#
+# By RM0313 Rev 7, not measured.
+
+description = "Analog to digital converter"
+ref = "RM0313 12.12"
+
+[variants]
+# only in imported chips
+f373 = []
+
+[SR]
+description = "Flags, cleared by writing 0"
+address_offset = 0x00
+write_action = "zeroToClear"
+AWD = { bits = { lsb = 0 }, description = "Analog watchdog" }
+EOC = { bits = { lsb = 1 }, description = "End of conversion or sequence, also cleared by reading DR" }
+JEOC = { bits = { lsb = 2 }, description = "End of injected sequence" }
+JSTRT = { bits = { lsb = 3 }, description = "Injected conversion started" }
+STRT = { bits = { lsb = 4 }, description = "Regular conversion started" }
+
+[CR1]
+description = "Control 1"
+address_offset = 0x04
+AWDCH = { bits = { lsb = 0, width = 5 }, description = "Channel guarded by watchdog, 0 to 18" }
+EOCIE = { bits = { lsb = 5 }, description = "Interrupt by EOC" }
+AWDIE = { bits = { lsb = 6 }, description = "Interrupt by AWD" }
+JEOCIE = { bits = { lsb = 7 }, description = "Interrupt by JEOC" }
+SCAN = { bits = { lsb = 8 }, description = "Convert all channels of sequence" }
+AWDSGL = { bits = { lsb = 9 }, description = "Channels guarded by watchdog", values = { ALL = 0, SINGLE = 1 } }
+JAUTO = { bits = { lsb = 10 }, description = "Injected conversions after regular ones" }
+DISCEN = { bits = { lsb = 11 }, description = "Discontinuous mode of regular channels" }
+JDISCEN = { bits = { lsb = 12 }, description = "Discontinuous mode of injected channels" }
+DISCNUM = { bits = { lsb = 13, width = 3 }, description = "Number of channels in discontinuous mode - 1" }
+JAWDEN = { bits = { lsb = 22 }, description = "Watchdog guards injected channels" }
+AWDEN = { bits = { lsb = 23 }, description = "Watchdog guards regular channels" }
+
+[CR2]
+description = "Control 2"
+address_offset = 0x08
+ADON = { bits = { lsb = 0 }, description = "Enable, 1 written again starts a conversion" }
+CONT = { bits = { lsb = 1 }, description = "Continuous conversions" }
+CAL = { bits = { lsb = 2 }, description = "Start calibration, cleared by hardware at its end" }
+RSTCAL = { bits = { lsb = 3 }, description = "Reset calibration, cleared by hardware at its end" }
+DMA = { bits = { lsb = 8 }, description = "DMA of regular data" }
+ALIGN = { bits = { lsb = 11 }, description = "Alignment of data", values = { RIGHT = 0, LEFT = 1 } }
+JEXTSEL = { bits = { lsb = 12, width = 3 }, description = "Trigger of injected conversions", values = { TIM19_CC1 = 0, TIM19_CC2 = 1, TIM2_TRGO = 2, TIM2_CC1 = 3, TIM3_CC4 = 4, TIM4_TRGO = 5, EXTI15 = 6, SOFTWARE = { value = 7, description = "JSWSTART" } } }
+JEXTTRIG = { bits = { lsb = 15 }, description = "Trigger starts injected conversions" }
+EXTSEL = { bits = { lsb = 17, width = 3 }, description = "Trigger of regular conversions", values = { TIM19_TRGO = 0, TIM19_CC3 = 1, TIM19_CC4 = 2, TIM2_CC2 = 3, TIM3_TRGO = 4, TIM4_CC4 = 5, EXTI11 = 6, SOFTWARE = { value = 7, description = "SWSTART" } } }
+EXTTRIG = { bits = { lsb = 20 }, description = "Trigger starts regular conversions, needed also for SWSTART" }
+JSWSTART = { bits = { lsb = 21 }, description = "Start injected conversions, cleared by hardware" }
+SWSTART = { bits = { lsb = 22 }, description = "Start regular conversions, cleared by hardware" }
+TSVREFE = { bits = { lsb = 23 }, description = "Temperature sensor and VREFINT" }
+
+[SMPR1]
+description = "Sampling time of channels 10 to 18"
+address_offset = 0x0C
+
+[SMPR1.SMP]
+description = "Sampling time in clocks"
+bits = { lsb = 0, width = 3, count = 9, first = 10 }
+values = { CYCLES_1_5 = 0, CYCLES_7_5 = 1, CYCLES_13_5 = 2, CYCLES_28_5 = 3, CYCLES_41_5 = 4, CYCLES_55_5 = 5, CYCLES_71_5 = 6, CYCLES_239_5 = 7 }
+
+[SMPR2]
+description = "Sampling time of channels 0 to 9"
+address_offset = 0x10
+
+[SMPR2.SMP]
+description = "Sampling time in clocks"
+bits = { lsb = 0, width = 3, count = 10 }
+values = { CYCLES_1_5 = 0, CYCLES_7_5 = 1, CYCLES_13_5 = 2, CYCLES_28_5 = 3, CYCLES_41_5 = 4, CYCLES_55_5 = 5, CYCLES_71_5 = 6, CYCLES_239_5 = 7 }
+
+[JOFRx]
+description = "Offset of injected channels"
+address_offset = 0x14
+count = 4
+first = 1
+JOFFSET = { bits = { lsb = 0, width = 12 }, description = "Subtracted from the injected conversion" }
+
+[HTR]
+description = "Higher threshold of watchdog"
+address_offset = 0x24
+reset_value = 0x00000FFF
+HT = { bits = { lsb = 0, width = 12 } }
+
+[LTR]
+description = "Lower threshold of watchdog"
+address_offset = 0x28
+LT = { bits = { lsb = 0, width = 12 } }
+
+[SQR1]
+description = "Regular sequence, conversions 13 to 16"
+address_offset = 0x2C
+SQ = { bits = { lsb = 0, width = 5, count = 4, first = 13 }, description = "Channel of conversion" }
+L = { bits = { lsb = 20, width = 4 }, description = "Number of conversions - 1" }
+
+[SQR2]
+description = "Regular sequence, conversions 7 to 12"
+address_offset = 0x30
+SQ = { bits = { lsb = 0, width = 5, count = 6, first = 7 }, description = "Channel of conversion" }
+
+[SQR3]
+description = "Regular sequence, conversions 1 to 6"
+address_offset = 0x34
+SQ = { bits = { lsb = 0, width = 5, count = 6, first = 1 }, description = "Channel of conversion" }
+
+# shorter sequence uses the last ones: with JL = 0 only JSQ4 is converted
+[JSQR]
+description = "Injected sequence"
+address_offset = 0x38
+JSQ = { bits = { lsb = 0, width = 5, count = 4, first = 1 }, description = "Channel of conversion" }
+JL = { bits = { lsb = 20, width = 2 }, description = "Number of conversions - 1" }
+
+[JDRx]
+description = "Data of injected conversions"
+address_offset = 0x3C
+count = 4
+first = 1
+access = "read-only"
+JDATA = { bits = { lsb = 0, width = 16 } }
+
+[DR]
+description = "Data of regular conversions, reading clears SR.EOC"
+address_offset = 0x4C
+access = "read-only"
+read_action = "modify"
+DATA = { bits = { lsb = 0, width = 16 } }

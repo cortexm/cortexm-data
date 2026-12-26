@@ -1,0 +1,96 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F303 and CMSIS header stm32f303xe of STMicroelectronics
+# (Apache-2.0), changed: see comp_f3.
+#
+# Comparators of STM32F303xD, xE and F398: comp_f3 without the hysteresis, the mode, the
+# window mode and the selection of the non-inverting input, with outputs to TIM20.
+#
+# By RM0316 Rev 10, not measured.
+
+include = ["comp_f3"]
+ref = "RM0316 17.5"
+original = []
+
+[variants]
+# only in imported chips
+f303xe = []
+
+[COMP1_CSR]
+MODE = false
+HYST = false
+
+[COMP1_CSR.OUTSEL.values]
+TIM20_BRK = 12
+TIM20_BRK2 = 13
+TIM1_BRK2_TIM8_BRK2_TIM20_BRK2 = 14
+
+# INP1 (PA7) is always connected
+[COMP2_CSR]
+MODE = false
+INPSEL = false
+WINMODE = false
+HYST = false
+
+[COMP2_CSR.OUTSEL.values]
+TIM20_BRK = 12
+TIM20_BRK2 = 13
+TIM1_BRK2_TIM8_BRK2_TIM20_BRK2 = 14
+TIM20_OCREF_CLR = 15
+
+# PB14 is always connected
+[COMP3_CSR]
+MODE = false
+INPSEL = false
+HYST = false
+
+[COMP3_CSR.OUTSEL.values]
+TIM20_BRK = 12
+TIM20_BRK2 = 13
+TIM1_BRK2_TIM8_BRK2_TIM20_BRK2 = 14
+
+# PB0 is always connected
+[COMP4_CSR]
+MODE = false
+INPSEL = false
+WINMODE = false
+HYST = false
+
+[COMP4_CSR.OUTSEL.values]
+TIM20_BRK = 12
+TIM20_BRK2 = 13
+TIM1_BRK2_TIM8_BRK2_TIM20_BRK2 = 14
+
+# PB13 is always connected
+[COMP5_CSR]
+MODE = false
+INPSEL = false
+HYST = false
+
+[COMP5_CSR.OUTSEL.values]
+TIM20_BRK = 12
+TIM20_BRK2 = 13
+TIM1_BRK2_TIM8_BRK2_TIM20_BRK2 = 14
+
+# PB11 is always connected
+[COMP6_CSR]
+MODE = false
+INPSEL = false
+WINMODE = false
+HYST = false
+
+[COMP6_CSR.OUTSEL.values]
+TIM20_BRK = 12
+TIM20_BRK2 = 13
+TIM1_BRK2_TIM8_BRK2_TIM20_BRK2 = 14
+
+# PC1 is always connected
+[COMP7_CSR]
+MODE = false
+INPSEL = false
+HYST = false
+
+[COMP7_CSR.OUTSEL.values]
+TIM20_BRK = 12
+TIM20_BRK2 = 13
+TIM1_BRK2_TIM8_BRK2_TIM20_BRK2 = 14

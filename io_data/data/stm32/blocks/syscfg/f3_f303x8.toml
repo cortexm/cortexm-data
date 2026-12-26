@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F303 and CMSIS headers stm32f303x8 and stm32f334x8 of
+# STMicroelectronics (Apache-2.0), changed: see syscfg_f3.
+#
+# SYSCFG of STM32F303x6, F303x8, F328 and F334: they have only DMA1 and no USB, so
+# requests have other remaps (CFGR3), and 4 KB of CCM RAM. F334 has also triggers of
+# DAC1 from HRTIM1. F328 has no PVD.
+#
+# By RM0316 Rev 10 and RM0364 Rev 4, not measured.
+
+include = ["syscfg_f3"]
+features = ["pvd", "hrtim"]
+ref = "RM0316 12.1, RM0364 10.1"
+original = []
+
+[variants]
+# only in imported chips
+f303x8 = ["pvd"]
+f328 = []
+f334 = ["pvd", "hrtim"]
+
+# requests of DAC and of TIM6 and TIM7 must be remapped, there is no DMA2
+[CFGR1]
+USB_IT_RMP = false
+ADC2_DMA_RMP = false
+DAC2_CH1_DMA_RMP = { bits = { lsb = 15 }, description = "DMA requests of DAC2 channel 1, it must be set", values = { NONE = 0, DMA1_CH5 = 1 } }
+I2C2_FMP = false
+
+[CFGR1.TIM6_DAC1_CH1_DMA_RMP]
+description = "DMA requests of TIM6 and DAC1 channel 1, it must be set"
+
+[CFGR1.TIM6_DAC1_CH1_DMA_RMP.values]
+DMA2_CH3 = false
+NONE = 0
+
+[CFGR1.TIM7_DAC1_CH2_DMA_RMP]
+description = "DMA requests of TIM7 and DAC1 channel 2, it must be set"
+
+[CFGR1.TIM7_DAC1_CH2_DMA_RMP.values]
+DMA2_CH4 = false
+NONE = 0
+
+[CFGR1.TIM1_ITR3_RMP.values]
+TIM4_TRGO = false
+NONE = 0
+
+[CFGR1.DAC1_TRIG_RMP.values]
+TIM8_TRGO = false
+NONE = 0
+
+[CFGR1.ENCODER_MODE.values]
+TIM4 = false
+
+[RCR]
+PAGEx_WP = { bits = { count = 4 } }
+
+[CFGR2]
+PVD_LOCK = { feature = "pvd" }
+
+# ADC2_DMA_RMP is one field in the header, the manual has each bit alone
+[CFGR3]
+description = "DMA requests and triggers of DAC"
+address_offset = 0x50
+reset_value = 0x00000200
+SPI1_RX_DMA_RMP = { bits = { lsb = 0, width = 2 }, description = "DMA requests of SPI1 RX, 3 is the same as 0", values = { DMA1_CH2 = 0, DMA1_CH4 = 1, DMA1_CH6 = 2 } }
+SPI1_TX_DMA_RMP = { bits = { lsb = 2, width = 2 }, description = "DMA requests of SPI1 TX, 3 is the same as 0", values = { DMA1_CH3 = 0, DMA1_CH5 = 1, DMA1_CH7 = 2 } }
+I2C1_RX_DMA_RMP = { bits = { lsb = 4, width = 2 }, description = "DMA requests of I2C1 RX, 3 is the same as 0", values = { DMA1_CH7 = 0, DMA1_CH3 = 1, DMA1_CH5 = 2 } }
+I2C1_TX_DMA_RMP = { bits = { lsb = 6, width = 2 }, description = "DMA requests of I2C1 TX, 3 is the same as 0", values = { DMA1_CH6 = 0, DMA1_CH2 = 1, DMA1_CH4 = 2 } }
+ADC2_DMA_RMP = { bits = { lsb = 8, width = 2 }, description = "DMA requests of ADC2, the higher bit must stay 1", values = { DMA1_CH2 = 2, DMA1_CH4 = 3 } }
+DAC1_TRIG3_RMP = { bits = { lsb = 16 }, feature = "hrtim", description = "Trigger 3 of DAC1", values = { TIM15_TRGO = 0, HRTIM1_DAC1_TRIG1 = 1 } }
+DAC1_TRIG5_RMP = { bits = { lsb = 17 }, feature = "hrtim", description = "Trigger 5 of DAC1", values = { NONE = 0, HRTIM1_DAC1_TRIG2 = 1 } }

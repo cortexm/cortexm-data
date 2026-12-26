@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F303 and CMSIS headers stm32f303xe and stm32f302xe of
+# STMicroelectronics (Apache-2.0), changed: see rcc_f3.
+#
+# RCC of STM32F302xD and xE, F303xD and xE, and F398: rcc_f3 with HSI as input of PLL without
+# a divider, a divider of MCO instead of its flag, and PLL as clock of more timers. F398 has
+# no regulator, so it has no flag of its reset.
+#
+# By RM0316 Rev 10 and RM0365 Rev 8, not measured. They have PCLK2 as the other clock of TIM2,
+# TIM3 and TIM4, ours is PCLK1 by the header, these timers are on APB1.
+
+include = ["rcc_f3"]
+features = ["v18"]
+ref = "RM0316 9.4, RM0365 9.4"
+original = []
+
+[variants]
+# only in imported chips
+f303xe = ["v18"]
+f398 = []
+
+[CFGR]
+MCOF = false
+MCOPRE = { bits = { lsb = 28, width = 3 }, description = "Divider of MCO", values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV8 = 3, DIV16 = 4, DIV32 = 5, DIV64 = 6, DIV128 = 7 } }
+PLLNODIV = { bits = { lsb = 31 }, description = "PLL isn't divided by 2 for MCO" }
+
+[CFGR.PLLSRC]
+bits = { lsb = 15, width = 2 }
+description = "Input of PLL, changed only when PLL is off"
+
+[CFGR.PLLSRC.values]
+HSE_PREDIV = { value = 2, description = "HSE divided by CFGR2.PREDIV" }
+HSI_PREDIV = { value = 1, description = "HSI divided by CFGR2.PREDIV" }
+
+[CFGR.MCO.values]
+PLL_DIV2 = false
+PLL = { value = 7, description = "Divided by 2 without PLLNODIV" }
+
+[CSR]
+V18PWRRSTF = { feature = "v18" }
+
+[CFGR3]
+TIM15SW = { bits = { lsb = 10 }, peripheral = "TIM15", description = "PLL can be selected only when it is the system clock", values = { PCLK2 = 0, PLL_MUL2 = 1 } }
+TIM16SW = { bits = { lsb = 11 }, peripheral = "TIM16", description = "PLL can be selected only when it is the system clock", values = { PCLK2 = 0, PLL_MUL2 = 1 } }
+TIM17SW = { bits = { lsb = 13 }, peripheral = "TIM17", description = "PLL can be selected only when it is the system clock", values = { PCLK2 = 0, PLL_MUL2 = 1 } }
+TIM20SW = { bits = { lsb = 15 }, peripheral = "TIM20", description = "PLL can be selected only when it is the system clock", values = { PCLK2 = 0, PLL_MUL2 = 1 } }
+TIM2SW = { bits = { lsb = 24 }, peripheral = "TIM2", description = "PLL can be selected only when it is the system clock", values = { PCLK1 = 0, PLL_MUL2 = 1 } }
+TIM34SW = { bits = { lsb = 25 }, peripheral = ["TIM3", "TIM4"], description = "PLL can be selected only when it is the system clock", values = { PCLK1 = 0, PLL_MUL2 = 1 } }

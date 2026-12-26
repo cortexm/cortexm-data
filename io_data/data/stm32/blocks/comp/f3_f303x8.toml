@@ -1,0 +1,99 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F303 and CMSIS headers stm32f303x8, stm32f334x8 and stm32f301x8
+# of STMicroelectronics (Apache-2.0), changed: see comp_f3.
+#
+# Comparators of small F3: only COMP2, COMP4 and COMP6, without the hysteresis, the mode,
+# the window mode and the selection of the non-inverting input. The base address is the
+# one of COMP2.
+#   dac2      F303x6, F303x8, F328 and F334: DAC2 as the inverting input
+#   inp_dac   F301, F302x6, F302x8 and F318: DAC1 connected to the non-inverting input
+#   tim3      all but F301 and F318
+#
+# By RM0316 Rev 10, RM0364 Rev 4, RM0365 Rev 8 and RM0366 Rev 5, not measured.
+
+include = ["comp_f3"]
+features = ["dac2", "inp_dac", "tim3"]
+ref = "RM0316 17.5, RM0364 15.5, RM0365 17.5, RM0366 14.5"
+original = []
+COMP1_CSR = false
+COMP3_CSR = false
+COMP5_CSR = false
+COMP7_CSR = false
+
+[variants]
+# only in imported chips
+f303x8 = ["dac2", "tim3"]
+f302x8 = ["inp_dac", "tim3"]
+f301 = ["inp_dac"]
+
+[COMP2_CSR]
+address_offset = 0x00
+INP_DAC = { bits = { lsb = 1 }, feature = "inp_dac", description = "Non-inverting input is connected to the output of DAC1" }
+MODE = false
+INPSEL = false
+WINMODE = false
+HYST = false
+INMSEL_3 = { bits = { lsb = 22 }, feature = "dac2", description = "Higher bit of INMSEL, output of DAC2 channel 1 with INMSEL = 0" }
+
+[COMP2_CSR.INMSEL.values]
+DAC1_CH2 = { value = 5, feature = "dac2", description = "Only the output, without a pin" }
+
+[COMP2_CSR.OUTSEL.values]
+TIM8_BRK = false
+TIM8_BRK2 = false
+TIM1_BRK2_TIM8_BRK2 = false
+TIM3_IC1 = { value = 10, feature = "tim3" }
+TIM3_OCREF_CLR = { value = 11, feature = "tim3" }
+
+[COMP2_CSR.BLANKING.values]
+TIM3_OC3 = { value = 3, feature = "tim3" }
+
+[COMP4_CSR]
+address_offset = 0x08
+MODE = false
+INPSEL = false
+WINMODE = false
+HYST = false
+INMSEL_3 = { bits = { lsb = 22 }, feature = "dac2", description = "Higher bit of INMSEL, output of DAC2 channel 1 with INMSEL = 0" }
+
+# PE8 isn't in packages of these MCUs
+[COMP4_CSR.INMSEL.values]
+DAC1_CH2 = { value = 5, feature = "dac2", description = "Only the output, without a pin" }
+INM1 = false
+
+[COMP4_CSR.OUTSEL.values]
+TIM8_BRK = false
+TIM8_BRK2 = false
+TIM1_BRK2_TIM8_BRK2 = false
+TIM8_OCREF_CLR = false
+TIM4_IC2 = false
+TIM3_IC3 = { value = 6, feature = "tim3" }
+TIM3_OCREF_CLR = { value = 11, feature = "tim3" }
+
+[COMP4_CSR.BLANKING.values]
+TIM8_OC5 = false
+TIM3_OC4 = { value = 1, feature = "tim3" }
+
+[COMP6_CSR]
+address_offset = 0x10
+MODE = false
+INPSEL = false
+WINMODE = false
+HYST = false
+INMSEL_3 = { bits = { lsb = 22 }, feature = "dac2", description = "Higher bit of INMSEL, output of DAC2 channel 1 with INMSEL = 0" }
+
+# PD10 isn't in packages of these MCUs
+[COMP6_CSR.INMSEL.values]
+DAC1_CH2 = { value = 5, feature = "dac2", description = "Only the output, without a pin" }
+INM1 = false
+
+[COMP6_CSR.OUTSEL.values]
+TIM8_BRK = false
+TIM8_BRK2 = false
+TIM1_BRK2_TIM8_BRK2 = false
+TIM8_OCREF_CLR = false
+TIM4_IC4 = false
+
+[COMP6_CSR.BLANKING.values]
+TIM8_OC5 = false

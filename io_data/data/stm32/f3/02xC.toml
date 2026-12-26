@@ -166,17 +166,16 @@ irq = { TIM6_DAC = 54 }
 [DAC1.values]
 "CR.TSEL" = { TIM6_TRGO = 0, TIM15_TRGO = 3, TIM2_TRGO = 4, TIM4_TRGO = 5, EXTI9 = 6, SOFTWARE = 7 }
 
-# as STM32F303xC.SYSCFG, differences: 12 in header
-# not in the header: CFGR1.TIM7_DAC1_CH2_DMA_RMP RCR
+# as STM32F303xC.SYSCFG, differences: 2 in header
 [SYSCFG]
-block = "syscfg_f3"
+block = "syscfg_f3_f302xc"
 base = 0x40010000
 
-# as STM32F303xC.COMP, differences: 44 in SVD, 3 in header
-# not in the header: COMP3_CSR COMP5_CSR COMP7_CSR
+# as STM32F303xC.COMP, differences: 9 in SVD, 44 in header
 [COMP]
-block = "comp_f3"
+block = "comp_f3_f302xc"
 base = 0x4001001C
+features = ["mode"]
 irq = { COMP1_2 = 64, COMP4_6 = 65 }
 
 # as STM32F303xC.OPAMP, differences: 70 in SVD, 2 in header
@@ -262,7 +261,6 @@ I2C1_TX = { 6 = true }
 I2C2_RX = { 5 = true }
 I2C2_TX = { 4 = true }
 DAC1_CH1 = { 3 = "TIM6_DAC1_CH1_DMA_RMP=DMA1_CH3" }
-DAC1_CH2 = { 4 = "TIM7_DAC1_CH2_DMA_RMP=DMA1_CH4" }
 TIM1_CH1 = { 2 = true }
 TIM1_CH2 = { 3 = true }
 TIM1_CH3 = { 6 = true }
@@ -307,7 +305,6 @@ SPI3_TX = { 2 = true }
 UART4_RX = { 3 = true }
 UART4_TX = { 5 = true }
 DAC1_CH1 = { 3 = "TIM6_DAC1_CH1_DMA_RMP=DMA2_CH3" }
-DAC1_CH2 = { 4 = "TIM7_DAC1_CH2_DMA_RMP=DMA2_CH4" }
 TIM6_UP = { 3 = "TIM6_DAC1_CH1_DMA_RMP=DMA2_CH3" }
 
 # as STM32F303xC.RCC, differences: 15 in SVD, 8 in header

@@ -6,14 +6,9 @@
 #
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
-#
-# Not described, no block is similar enough:
-#     SYSCFG at 0x40010000: syscfg_f3 differs in 16 of header
-#     FMC at 0xA0000000: fmc_l4 differs in 66 of SVD and 172 of header
 
 description = "STM32F302xD, STM32F302xE"
 imported = true
-incomplete = true
 svd = "STM32F302"
 
 [core]
@@ -178,10 +173,14 @@ base = 0x40007800
 features = ["wakeup", "smbus"]
 irq = { I2C3_EV = 72, I2C3_ER = 73 }
 
-# as STM32F303xC.COMP, differences: 44 in SVD, 7 in header
-# not in the header: COMP1_CSR.MODE COMP1_CSR.HYST COMP3_CSR COMP5_CSR COMP7_CSR
+# as STM32F303xC.SYSCFG, differences: 3 in header
+[SYSCFG]
+block = "syscfg_f3_f302xe"
+base = 0x40010000
+
+# as STM32F303xC.COMP, differences: 9 in SVD, 44 in header
 [COMP]
-block = "comp_f3"
+block = "comp_f3_f302xc"
 base = 0x4001001C
 irq = { COMP1_2 = 64, COMP4_6 = 65 }
 
@@ -274,6 +273,7 @@ I2C1_RX = { 7 = true }
 I2C1_TX = { 6 = true }
 I2C2_RX = { 5 = true }
 I2C2_TX = { 4 = true }
+DAC1_CH1 = { 3 = "TIM6_DAC1_CH1_DMA_RMP=DMA1_CH3" }
 TIM1_CH1 = { 2 = true }
 TIM1_CH2 = { 3 = true }
 TIM1_CH3 = { 6 = true }
@@ -295,10 +295,15 @@ TIM4_CH1 = { 1 = true }
 TIM4_CH2 = { 4 = true }
 TIM4_CH3 = { 5 = true }
 TIM4_UP = { 7 = true }
+TIM6_UP = { 3 = "TIM6_DAC1_CH1_DMA_RMP=DMA1_CH3" }
 TIM15_CH1 = { 5 = true }
 TIM15_UP = { 5 = true }
 TIM15_TRIG = { 5 = true }
 TIM15_COM = { 5 = true }
+TIM16_CH1 = { 3 = "TIM16_DMA_RMP=DMA1_CH3", 6 = "TIM16_DMA_RMP=DMA1_CH6" }
+TIM16_UP = { 3 = "TIM16_DMA_RMP=DMA1_CH3", 6 = "TIM16_DMA_RMP=DMA1_CH6" }
+TIM17_CH1 = { 1 = "TIM17_DMA_RMP=DMA1_CH1", 7 = "TIM17_DMA_RMP=DMA1_CH7" }
+TIM17_UP = { 1 = "TIM17_DMA_RMP=DMA1_CH1", 7 = "TIM17_DMA_RMP=DMA1_CH7" }
 
 # as STM32F303xC.DMA2
 [DMA2]
@@ -307,16 +312,20 @@ base = 0x40020400
 irq = { DMA2_CH1 = 56, DMA2_CH2 = 57, DMA2_CH3 = 58, DMA2_CH4 = 59, DMA2_CH5 = 60 }
 
 [DMA2.requests]
+ADC2 = { 1 = "ADC2_DMA_RMP=DMA2_CH1_CH2", 3 = "ADC2_DMA_RMP=DMA2_CH3_CH4" }
 SPI3_RX = { 1 = true }
 SPI3_TX = { 2 = true }
 UART4_RX = { 3 = true }
 UART4_TX = { 5 = true }
+DAC1_CH1 = { 3 = "TIM6_DAC1_CH1_DMA_RMP=DMA2_CH3" }
+TIM6_UP = { 3 = "TIM6_DAC1_CH1_DMA_RMP=DMA2_CH3" }
 
-# as STM32F303xC.RCC, differences: 15 in SVD, 32 in header
-# not in the header: CFGR.PLLSRC CFGR2.ADC34PRES
+# as STM32F303xC.RCC, differences: 15 in SVD, 22 in header
+# not in the header: CFGR2.ADC34PRES
 [RCC]
-block = "rcc_f3"
+block = "rcc_f3_f303xe"
 base = 0x40021000
+features = ["v18"]
 irq = { RCC = 5 }
 
 # as STM32F303xC.FLASH
@@ -407,6 +416,12 @@ values = "ADC1"
 [ADC12_COMMON]
 block = "adc_common_f3"
 base = 0x50000300
+
+# by the manual, no described chip has it
+[FMC]
+block = "fmc_f3"
+base = 0xA0000000
+irq = { FMC = 48 }
 
 # as STM32F303xC.DBGMCU, differences: 3 in header
 # not in the header: APB1_FZ.DBG_TIM7_STOP APB2_FZ.DBG_TIM8_STOP

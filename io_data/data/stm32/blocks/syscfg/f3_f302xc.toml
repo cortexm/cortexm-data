@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F303 of STMicroelectronics (Apache-2.0), changed: see
+# syscfg_f3.
+#
+# SYSCFG of STM32F302xB and xC: syscfg_f3 without protection of CCM RAM and without requests
+# of TIM7.
+#
+# By RM0365 Rev 8, not measured.
+
+include = ["syscfg_f3"]
+ref = "RM0365 11.1"
+original = []
+RCR = false
+
+[variants]
+# only in imported chips
+f302xc = []
+
+[CFGR1]
+TIM7_DAC1_CH2_DMA_RMP = false
+
+[CFGR1.DAC1_TRIG_RMP.values]
+TIM8_TRGO = false
+NONE = 0
+
+[CFGR1.ADC2_DMA_RMP]
+description = "DMA requests of ADC2"

@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F303 and CMSIS header stm32f373xc of STMicroelectronics
+# (Apache-2.0), changed: see syscfg_f3.
+#
+# SYSCFG of STM32F373 and F378: DMA requests of TIM18 instead of ADC2, and VBAT is measured
+# without the common registers of ADC. F378 has no PVD.
+#
+# By RM0313 Rev 7, not measured. Its chapter 9.1.1 has remaps of TIM16 to channel 4 and of
+# TIM17 to channel 2, but its table 23 and the HAL driver have channels 6 and 7, as other F3.
+
+include = ["syscfg_f3"]
+features = ["pvd"]
+ref = "RM0313 9.1"
+original = []
+RCR = false
+
+[variants]
+# only in imported chips
+f373 = ["pvd"]
+f378 = []
+
+[CFGR1]
+USB_IT_RMP = false
+TIM1_ITR3_RMP = false
+DAC1_TRIG_RMP = false
+ADC2_DMA_RMP = false
+TIM6_DAC1_CH1_DMA_RMP = { original = [{ ref = "RM0313 9.1.1", name = "TIM6_DAC1_OUT1_DMA_RMP" }] }
+TIM7_DAC1_CH2_DMA_RMP = { original = [{ ref = "RM0313 9.1.1", name = "TIM7_DAC1_OUT2_DMA_RMP" }] }
+ENCODER_MODE = false
+VBAT_MON = { bits = { lsb = 24 }, description = "VBAT is connected to ADC" }
+
+[CFGR1.TIM18_DAC2_CH1_DMA_RMP]
+description = "DMA requests of TIM18 and DAC2 channel 1"
+bits = { lsb = 15 }
+values = { DMA2_CH5 = 0, DMA1_CH5 = 1 }
+original = [{ ref = "RM0313 9.1.1", name = "TIM18_DAC2_OUT1_DMA_RMP" }]
+
+[CFGR2]
+PVD_LOCK = { feature = "pvd" }
+BYP_ADDR_PAR = false

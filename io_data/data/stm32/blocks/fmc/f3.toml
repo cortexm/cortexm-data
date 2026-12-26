@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32F407 and CMSIS header stm32f303xe of
+# STMicroelectronics (Apache-2.0), changed: see fsmc_f4.
+#
+# FMC of STM32F302xD and xE, F303xD and xE, and F398: it is fsmc_f4 with the continuous clock
+# and without splitting of bursts at the end of a page. It has no SDRAM.
+#
+# By RM0316 Rev 10, not measured. The header has CLKDIV and DATLAT also in BWTRx, the manual
+# has them reserved.
+
+include = ["fsmc_f4"]
+ref = "RM0316 10.5.6, 10.6.8"
+original = []
+
+[variants]
+# only in imported chips
+f303xe = []
+
+[BCRx]
+CPSIZE = false
+CCLKEN = { bits = { lsb = 20 }, description = "Clock runs all the time, only in BCR1" }

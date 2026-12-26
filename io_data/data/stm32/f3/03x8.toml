@@ -7,26 +7,26 @@
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
 #
-# Not described, no block is similar enough:
-#     SYSCFG at 0x40010000: syscfg_f3 differs in 16 of header
-#     COMP at 0x40010020: comp_f3 differs in 24 of SVD and 10 of header
-#
 # Only what differs from STM32F328 is here, both have the same DEV_ID.
-#
-# Included, but with other notes:
-#     RCC: as STM32F303xC.RCC, differences: 37 in header
-#     not in the header: CFGR.USBPRE CFGR.I2SSRC CFGR2.ADC34PRES
 
 include = ["STM32F328"]
 description = "STM32F303x6, STM32F303x8"
 imported = true
-incomplete = true
+incomplete = false
 svd = "STM32F303"
 
 # as STM32F303xC.PWR, differences: 1 in header
 # not in the header: CSR.VREFINTRDYF
 [PWR]
 irq = { PVD = 1 }
+
+# as STM32F303xC.SYSCFG, differences: 15 in header
+[SYSCFG]
+features = ["pvd"]
+
+# as STM32F303xC.RCC, differences: 33 in header
+[RCC]
+features = ["v18"]
 
 # as STM32F303xC.GPIOD
 [GPIOD]
