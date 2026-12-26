@@ -75,6 +75,23 @@ _RAM_BY_MANUAL = {
     'STM32F302': {'6': 16, '8': 16, 'B': 32, 'C': 40, 'D': 64, 'E': 64},
     # DS11189 Rev 8 and DS11118 Rev 8: 160 + 32 + 128 + 64 (CCM)
     **dict.fromkeys(['STM32F469', 'STM32F479'], 384),
+    # DS11853 Rev 10, DS12536 Rev 3 and DS11854 Rev 7: 256 + 16 (ITCM)
+    **dict.fromkeys([
+        'STM32F722', 'STM32F723', 'STM32F730', 'STM32F732', 'STM32F733'],
+        272),
+    # DS10916 Rev 5, DS12535 Rev 2 and DS10915 Rev 5: 320 + 16 (ITCM)
+    **dict.fromkeys(
+        ['STM32F745', 'STM32F746', 'STM32F750', 'STM32F756'], 336),
+    # DS11532 Rev 9 and DS11243 Rev 8: 512 + 16 (ITCM)
+    **dict.fromkeys([
+        'STM32F765', 'STM32F767', 'STM32F768', 'STM32F769', 'STM32F777',
+        'STM32F778', 'STM32F779'], 528),
+    # DS15168 Rev 2 and DS15167 Rev 2: 128 + 80 + 96
+    **dict.fromkeys(['STM32H543', 'STM32H553'], 304),
+    # CMSIS headers of ST: 16 + 64
+    **dict.fromkeys(['STM32U335', 'STM32U345'], 80),
+    # RM0487 Rev 3, chapter RAMCFG: 128 + 64
+    **dict.fromkeys(['STM32U356', 'STM32U366'], 192),
     # DS12110 Rev 11: 384 + 32 + 16 + 64 + 128 (DTCM) + 64 (ITCM)
     'STM32H742': 688,
     # DS15208 Rev 1: 192 (ITCM) + 128 (DTCM) + 320 + 96

@@ -109,7 +109,8 @@ class TestRam(unittest.TestCase):
                 ('STM32L476', 'EG', '128'),
                 ('STM32H743', 'GI', '1056'),
                 ('STM32L162', 'CD', 'C=32 D=48,80'),
-                ('STM32F768', '', '?')):
+                ('STM32F768', '', '528'),
+                ('STM32X000', '', '?')):
             with self.subTest(name):
                 line = matrix.Line(name, name[:7], flash=set(flash))
                 self.assertEqual(matrix.ram_cell(line, ram), expected)
