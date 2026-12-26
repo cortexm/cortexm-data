@@ -582,6 +582,11 @@ table of addresses alone isn't evidence that an MCU has it:
   has them: chapters 31, 33 and 34 apply only to U366, U385 and U3C5. CMSIS
   headers and `STM32_open_pin_data` of ST agree with the chapters.
 - The note in chapter 3 has them only in U385 and U3C5, U366 is missing there.
+- The table (table 4) has also ADF1 for U356 and U366, but chapter 28 and the note
+  at `ADF1EN` of RCC say that only U375, U385, U3B5 and U3C5 have it. Headers and
+  `STM32_open_pin_data` agree with the chapter.
+- The same with DLYBSD1: it is the delay block of SDMMC1, which U356 and U366 don't
+  have, and it isn't in their headers. Chapter 22 doesn't say which MCU has it.
 - PKA of U356, U375 and U3B5 is limited to ECDSA verification (36.3). Their
   headers have it, `STM32_open_pin_data` of U356 and U375 doesn't.
 - U335 and U345 are not in RM0487 at all, and no other manual or datasheet of them
