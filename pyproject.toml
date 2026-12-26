@@ -23,11 +23,17 @@ classifiers = [
 ]
 dependencies = []
 
+[project.scripts]
+cortexm-data = "cortexm_data.cli:main"
+
 [project.urls]
 Homepage = "https://github.com/cortexm/cortexm-data"
 
 [tool.setuptools.packages.find]
 include = ["cortexm_data*"]
+
+[tool.setuptools.package-data]
+cortexm_data = ["data/**/*.toml"]
 
 [tool.setuptools_scm]
 fallback_version = "0.0.0"
