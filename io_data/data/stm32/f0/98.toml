@@ -18,7 +18,7 @@
 #     not in the header: CSR.V18PWRRSTF
 
 include = ["STM32F091"]
-description = "STM32F098xC"
+devices = ["STM32F098xC"]
 imported = true
 incomplete = false
 svd = "STM32F0x8"

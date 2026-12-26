@@ -11,7 +11,7 @@
 # Nothing was measured, everything is only by RM0091 Rev 10, DocID025743 Rev 6 and the CMSIS
 # header. What is to be tested on a real MCU is in comments of blocks *_f03.
 
-description = "STM32F031x4, STM32F031x6"
+devices = ["STM32F031x4", "STM32F031x6"]
 svd = "STM32F0x1"
 
 # peripherals of bigger F0x1

@@ -19,11 +19,9 @@
 #         EMR2.MR35 RTSR2.TR33 FTSR2.TR33 SWIER2.SWIER33 PR2.PR33
 #     RCC: as STM32F303xC.RCC, differences: 15 in SVD, 30 in header
 #     DBGMCU: as STM32F303xC.DBGMCU, differences: 5 in header
-#     not in the header: APB1_FZ.DBG_TIM3_STOP APB1_FZ.DBG_TIM4_STOP
-#         APB1_FZ.DBG_TIM7_STOP APB2_FZ.DBG_TIM8_STOP
 
 include = ["STM32F301"]
-description = "STM32F302x6, STM32F302x8"
+devices = ["STM32F302x6", "STM32F302x8"]
 imported = true
 incomplete = false
 svd = "STM32F302"

@@ -11,7 +11,7 @@
 # Only what differs from STM32L151xCA is here, both have the same DEV_ID.
 
 include = ["STM32L151xCA"]
-description = "STM32L151xD"
+devices = ["STM32L151xD"]
 imported = true
 incomplete = false
 svd = "STM32L151"

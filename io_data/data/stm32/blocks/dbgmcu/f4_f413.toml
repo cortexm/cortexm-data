@@ -16,5 +16,5 @@ ref = "RM0430 34.16"
 f413 = []
 
 [APB1_FZ]
-DBG_LPTIM1_STOP = { bits = { lsb = 9 } }
-DBG_CAN3_STOP = { bits = { lsb = 27 }, description = "Only receive registers", unverified = true }
+DBG_LPTIM1_STOP = { bits = { lsb = 9 }, peripheral = "LPTIM1" }
+DBG_CAN3_STOP = { bits = { lsb = 27 }, peripheral = "CAN3", description = "Only receive registers", unverified = true }

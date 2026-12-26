@@ -52,21 +52,23 @@ DBG_STANDBY = { bits = { lsb = 2 }, description = "Clocks run and power is kept 
 [APB1_FZ]
 description = "Peripherals of APB1 stopped when the core is halted"
 address_offset = 0x08
+role = "freeze"
 DBG_TIM2_STOP = { bits = { lsb = 0 }, peripheral = "TIM2" }
-DBG_TIM3_STOP = { bits = { lsb = 1 } }
+DBG_TIM3_STOP = { bits = { lsb = 1 }, peripheral = "TIM3" }
 DBG_TIM6_STOP = { bits = { lsb = 4 }, peripheral = "TIM6" }
 DBG_TIM7_STOP = { bits = { lsb = 5 }, peripheral = "TIM7" }
-DBG_TIM14_STOP = { bits = { lsb = 8 } }
-DBG_RTC_STOP = { bits = { lsb = 10 } }
-DBG_WWDG_STOP = { bits = { lsb = 11 } }
-DBG_IWDG_STOP = { bits = { lsb = 12 } }
-DBG_I2C1_SMBUS_TIMEOUT = { bits = { lsb = 21 } }
+DBG_TIM14_STOP = { bits = { lsb = 8 }, peripheral = "TIM14" }
+DBG_RTC_STOP = { bits = { lsb = 10 }, peripheral = "RTC" }
+DBG_WWDG_STOP = { bits = { lsb = 11 }, peripheral = "WWDG" }
+DBG_IWDG_STOP = { bits = { lsb = 12 }, peripheral = "IWDG" }
+DBG_I2C1_SMBUS_TIMEOUT = { bits = { lsb = 21 }, peripheral = "I2C1", description = "Only SMBus timeout" }
 DBG_CAN_STOP = { bits = { lsb = 25 }, peripheral = "CAN", description = "Only receive registers" }
 
 [APB2_FZ]
 description = "Peripherals of APB2 stopped when the core is halted"
 address_offset = 0x0C
-DBG_TIM1_STOP = { bits = { lsb = 11 } }
+role = "freeze"
+DBG_TIM1_STOP = { bits = { lsb = 11 }, peripheral = "TIM1" }
 DBG_TIM15_STOP = { bits = { lsb = 16 }, peripheral = "TIM15" }
-DBG_TIM16_STOP = { bits = { lsb = 17 } }
-DBG_TIM17_STOP = { bits = { lsb = 18 } }
+DBG_TIM16_STOP = { bits = { lsb = 17 }, peripheral = "TIM16" }
+DBG_TIM17_STOP = { bits = { lsb = 18 }, peripheral = "TIM17" }

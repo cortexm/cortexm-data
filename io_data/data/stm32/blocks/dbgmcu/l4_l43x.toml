@@ -30,7 +30,7 @@ DBG_I2C2_STOP = { feature = "i2c2" }
 DBG_CAN1_STOP = { feature = "can" }
 
 [APB1FZR2]
-DBG_I2C4_STOP = { bits = { lsb = 1 }, feature = "i2c4", description = "Only SMBus timeout" }
+DBG_I2C4_STOP = { bits = { lsb = 1 }, peripheral = "I2C4", feature = "i2c4", description = "Only SMBus timeout" }
 
 [APB2FZR]
 DBG_TIM8_STOP = false

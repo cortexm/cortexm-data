@@ -88,9 +88,15 @@ def _print_chip(chip):
 
 
 def _chip(data, name):
-    """Chip by its name in any letter case (STM32F303xC)"""
+    """Chip by its name in any letter case, or by a device (STM32F303VCT6)"""
     names = {item.upper(): item for item in data.chip_names()}
-    return data.chip(names.get(name.upper(), name))
+    if name.upper() in names:
+        return data.chip(names[name.upper()])
+    # x is any letter also in upper case, only when nothing else is found
+    found = data.find_chips(name) or data.find_chips(name.upper())
+    if len(found) > 1:
+        raise _reader.DataError(f"{name} can be {', '.join(found)}")
+    return data.chip(next(iter(found), name))
 
 
 def main(arguments=None):
@@ -101,9 +107,9 @@ def main(arguments=None):
     commands.add_parser('list', help="list of chips")
     command = commands.add_parser(
         'chip', help="chip table with all includes expanded")
-    command.add_argument('chip')
+    command.add_argument('chip', help="STM32F303xC, or a device STM32F303VCT6")
     command = commands.add_parser('svd', help="export SVD file")
-    command.add_argument('chip')
+    command.add_argument('chip', help="as for chip")
     command.add_argument('-o', '--output', help="default: standard output")
     args = parser.parse_args(arguments)
     data = _reader.Data()

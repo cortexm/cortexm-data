@@ -10,7 +10,7 @@
 # header.
 
 include = ["STM32F030x6"]
-description = "STM32F030x8"
+devices = ["STM32F030x8"]
 
 [memory.FLASH]
 size = "64K"

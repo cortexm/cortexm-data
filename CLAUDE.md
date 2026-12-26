@@ -86,8 +86,11 @@ Already here:
   the core of the chip is described. `export(chip, core=False)` is only the vendor
   part, for comparison with SVD files of ST, which don't have any core
   peripherals
+- `io_data/device.py`: names of devices, `Data.find_chips('STM32F303VCT6')` is
+  `{'STM32F303xC': ('C',)}`, the code of FLASH size is for `Chip.memories(code)`.
+  `Chip.dev_id` is DEV_ID, more chips have the same one
 - `io_data/cli.py`: `io-data list`, `chip STM32F407` (expanded
-  table), `svd STM32F407`
+  table), `svd STM32F407`. A device can be there, too: `chip STM32F303VCT6`
 - `tools/compare.py`: comparison with vendor originals:
   `python3 -m tools.compare ../svd-stm32/svd [CHIP ...]`
 - `tools/measure.py`: reset values measured on a real MCU by pyswd (installed
@@ -309,6 +312,11 @@ base = 0x48021000
 - One SVD file can be for more different MCUs. Each of them has its own table and
   the name of the file is in it: `svd = "STM32F303"` in `STM32F303xC`. Default is the
   name of the chip. Notes for the comparison (`svd = [...]`) use the name of the file.
+- `devices = ["STM32F303xB", "STM32F303xC"]` in each chip: all MCUs which it describes, in the
+  way as ST writes them. `x` is any code of pins, a letter is there only when chips differ by it
+  (`STM32F412CE`), `STM32L151xB-A` is the version A (`STM32L151CBT6A`). It isn't taken over by
+  `include`. One device in two chips is an error (a test), codes of FLASH size must be the ones
+  of `memory`. It is also the description of the chip, unless it has its own `description`.
 - Dual core MCU has a separate chip table for each core (H745 CM7 and CM4), as
   ST has separate SVD files. Private peripherals of both cores have the same
   addresses, so they can't be in one table.
@@ -332,8 +340,12 @@ ADC12EN = { bits = { lsb = 5 }, peripheral = ["ADC1", "ADC2", "ADC12_COMMON"] }
   which are not linked always exist.
 - Clock of a memory is linked in the same way by `memory = "BKPSRAM"`, and
   `Chip.linked('BKPSRAM')` finds it.
-- `role` of a register (`enable` or `reset`) says what its linked bits do.
+- `role` of a register (`enable`, `reset` or `freeze`) says what its linked bits do.
   `Chip.linked('SPI2')` finds them, so consumers don't need their own tables.
+- `freeze` are bits of DBGMCU which stop a peripheral when the core is halted by a debugger:
+  `Chip.linked('IWDG', 'freeze')`. For I2C it is only the timeout of SMBus, for CAN only the
+  receive registers. FDCAN of H743 doesn't have any. DBGMCU of F0 needs its clock first
+  (`Chip.linked('DBGMCU')`).
 - `incomplete = true` in a chip: not all its peripherals are described yet, all
   linked bits are kept. `io-data chip` prints what is missing.
 - `imported = true` in a chip: made by `tools/importer.py`, nobody has reviewed it, and
@@ -640,10 +652,6 @@ Open questions:
   the revision. Only other reset values can be noted (`measured`).
 - Features with a value (number of channels of TIM or DMA). Now it is another
   block with other `count` (`dmamux_h7_d3`).
-- Granularity of chip tables and mapping device -> chip for pyswd (1 769 devices, 213
-  SVD files, now in `devices.json`). SVD name isn't enough: STM32F303 are three
-  different MCUs, so there is `STM32F303xC` with `svd`. How a device finds its chip
-  is not decided.
 - Versioning of the format and of the package.
 
 ## Rules for data
@@ -749,7 +757,7 @@ How `tools/importer.py` does it:
    the base. The tool always makes the whole table first and verifies that the reader gets
    the same chip from the short one, otherwise it writes the whole one. All chips of the
    group are imported together.
-   - `description`, `imported`, `incomplete` and `svd` are always written, so a review of
+   - `devices`, `imported`, `incomplete` and `svd` are always written, so a review of
      the base says nothing about the others.
    - Change by hand in a base is valid also for the chips which include it, until they are
      imported again: then they have what the tool says, as a difference from the base.

@@ -42,6 +42,7 @@ import textwrap
 import tomllib
 import xml.etree.ElementTree as ET
 
+from io_data import device as _device
 from io_data import reader as _reader
 from io_data import svd as _svd
 from tools import importer as _importer
@@ -523,7 +524,7 @@ def state_of(line, chips):
     line which starts its name. The rest of the name is either the one of the
     SVD file (cores of a dual core MCU), or it is only for some sizes of FLASH
     (STM32F303xC, STM32L152xE) and then the line is done only when chips have
-    all of them (STM32F030x6, x8 and xC). Sizes are in their descriptions.
+    all of them (STM32F030x6, x8 and xC). Sizes are in their devices.
     """
     chips = [chip for chip in chips if _is_of_line(chip, line)]
     if not chips:
@@ -539,9 +540,9 @@ def _is_covered(line, chips):
     done = {
         chip.svd for chip in chips if chip.name in (chip.svd, line.name)}
     for svd in line.svd - done:
-        codes = {
-            code for chip in chips if chip.svd == svd
-            for code in re.findall(rf'\b{line.name}x(\w)\b', chip.description)}
+        codes = _device.flash_codes(
+            device for chip in chips if chip.svd == svd
+            for device in chip.devices if _device.line(device) == line.name)
         if line.flash and line.flash <= codes:
             done.add(svd)
     return done == line.svd

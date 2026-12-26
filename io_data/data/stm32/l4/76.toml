@@ -9,7 +9,7 @@
 # GPIOI: SVD has bit RCC_AHB2ENR.GPIOIEN, but it can't be set (measured on DEV_ID
 # 0x415, REV_ID 0x1007).
 
-description = "STM32L476"
+devices = ["STM32L476xC", "STM32L476xE", "STM32L476xG"]
 
 [[original]]
 header = ["stm32l476xx"]

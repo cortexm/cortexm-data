@@ -17,13 +17,16 @@ original = []
 f373 = []
 
 [APB1_FZ]
-DBG_TIM5_STOP = { bits = { lsb = 3 } }
-DBG_TIM12_STOP = { bits = { lsb = 6 } }
-DBG_TIM13_STOP = { bits = { lsb = 7 } }
-DBG_TIM14_STOP = { bits = { lsb = 8 } }
-DBG_TIM18_STOP = { bits = { lsb = 9 } }
+DBG_TIM5_STOP = { bits = { lsb = 3 }, peripheral = "TIM5" }
+DBG_TIM12_STOP = { bits = { lsb = 6 }, peripheral = "TIM12" }
+DBG_TIM13_STOP = { bits = { lsb = 7 }, peripheral = "TIM13" }
+DBG_TIM14_STOP = { bits = { lsb = 8 }, peripheral = "TIM14" }
+DBG_TIM18_STOP = { bits = { lsb = 9 }, peripheral = "TIM18" }
+DBG_I2C3_SMBUS_TIMEOUT = false
 
 [APB2_FZ]
 DBG_TIM1_STOP = false
 DBG_TIM8_STOP = false
-DBG_TIM19_STOP = { bits = { lsb = 5 } }
+DBG_TIM19_STOP = { bits = { lsb = 5 }, peripheral = "TIM19" }
+DBG_TIM20_STOP = false
+DBG_HRTIM1_STOP = false

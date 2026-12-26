@@ -10,7 +10,7 @@
 # and xE (DEV_ID 0x446). There is only one SVD file for all of them, it describes xD
 # and xE.
 
-description = "STM32F303xB, STM32F303xC"
+devices = ["STM32F303xB", "STM32F303xC"]
 svd = "STM32F303"
 
 # Only in STM32F303xD and xE. Reading of GPIOG, GPIOH and FMC ends with bus error, the

@@ -3,7 +3,7 @@
 # Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
 # reset values of GPIO are measured.
 
-description = "STM32H743"
+devices = ["STM32H743xG", "STM32H743xI"]
 
 # SVD has all ports derived from GPIOA and a wrong PUPDR also there
 [[original]]

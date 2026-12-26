@@ -4,7 +4,7 @@
 # peripherals and registers which don't exist are removed, USB OTG and Ethernet are
 # one peripheral each, wrong interrupts are fixed, reset values are measured.
 
-description = "STM32F407"
+devices = ["STM32F407xE", "STM32F407xG"]
 
 # GPIOJ and GPIOK: reading of their addresses ends with bus error and their clock
 # can't be enabled in RCC_AHB1ENR (measured on DEV_ID 0x413, REV_ID 0x1001). CRYP

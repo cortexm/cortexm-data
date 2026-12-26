@@ -8,7 +8,7 @@
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
 
-description = "STM32F373x8, STM32F373xB, STM32F373xC"
+devices = ["STM32F373x8", "STM32F373xB", "STM32F373xC"]
 imported = true
 
 [core]
@@ -481,7 +481,7 @@ block = "gpio_v2_f0"
 base = 0x48001400
 features = ["brr", "afr"]
 
-# as STM32F303xC.DBGMCU
+# as STM32F303xC.DBGMCU, differences: 3 in header
 [DBGMCU]
 block = "dbgmcu_f3_f373"
 base = 0xE0042000

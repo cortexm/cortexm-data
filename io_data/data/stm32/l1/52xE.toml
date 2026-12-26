@@ -9,7 +9,7 @@
 # 0x429), xC (Cat.3, 0x427) and xD (Cat.4, 0x436). There is only one SVD file for all of
 # them. STM32L151xE is the same without LCD, STM32L162xE has AES, too.
 
-description = "STM32L152xE"
+devices = ["STM32L152xE"]
 svd = "STM32L152"
 
 # FSMC and SDIO are only in Cat.4 (reading of SDIO ends with bus error), AES only in

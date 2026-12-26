@@ -11,7 +11,7 @@
 # Only what differs from STM32F070xB is here, both have the same DEV_ID.
 
 include = ["STM32F070xB"]
-description = "STM32F078xB"
+devices = ["STM32F078xB"]
 imported = true
 incomplete = false
 svd = "STM32F0x8"

@@ -8,7 +8,7 @@
 # STM32F072x8 and STM32F072xB (DEV_ID 0x448). There is one SVD file for all F0x2, it
 # describes F072, smaller ones (F042) don't have all of it.
 
-description = "STM32F072x8, STM32F072xB"
+devices = ["STM32F072x8", "STM32F072xB"]
 svd = "STM32F0x2"
 
 [[original]]

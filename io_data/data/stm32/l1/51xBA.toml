@@ -17,7 +17,7 @@
 #     requests by RM0038 11.3.7, table 56
 
 include = ["STM32L100xBA"]
-description = "STM32L151x6, STM32L151x8, STM32L151xB"
+devices = ["STM32L151x6-A", "STM32L151x8-A", "STM32L151xB-A"]
 imported = true
 incomplete = false
 svd = "STM32L151"

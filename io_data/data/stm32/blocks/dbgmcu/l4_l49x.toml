@@ -16,7 +16,7 @@ original = []
 l49x = []
 
 [APB1FZR1]
-DBG_CAN2_STOP = { bits = { lsb = 26 }, description = "Only receive registers" }
+DBG_CAN2_STOP = { bits = { lsb = 26 }, peripheral = "CAN2", description = "Only receive registers" }
 
 [APB1FZR2]
-DBG_I2C4_STOP = { bits = { lsb = 1 }, description = "Only SMBus timeout" }
+DBG_I2C4_STOP = { bits = { lsb = 1 }, peripheral = "I2C4", description = "Only SMBus timeout" }

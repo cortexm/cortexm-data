@@ -25,7 +25,7 @@
 #     ADC1: as STM32L476.ADC1, differences: 9 in SVD, 28 in header
 
 include = ["STM32L451"]
-description = "STM32L462xE"
+devices = ["STM32L462xE"]
 imported = true
 incomplete = false
 svd = "STM32L462"

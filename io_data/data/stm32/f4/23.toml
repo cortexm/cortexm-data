@@ -14,7 +14,7 @@
 #     FLASH: as STM32F407.FLASH, differences: 2 in SVD, 3 in header
 
 include = ["STM32F413"]
-description = "STM32F423xH"
+devices = ["STM32F423xH"]
 imported = true
 incomplete = false
 svd = "STM32F423"

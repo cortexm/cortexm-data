@@ -8,7 +8,7 @@
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
 
-description = "STM32L496xE, STM32L496xG"
+devices = ["STM32L496xE", "STM32L496xG"]
 imported = true
 
 [core]

@@ -14,7 +14,7 @@
 #     DBGMCU: as STM32F072.DBGMCU, differences: 1 in header
 
 include = ["STM32F070xB"]
-description = "STM32F071x8, STM32F071xB"
+devices = ["STM32F071x8", "STM32F071xB"]
 imported = true
 incomplete = false
 svd = "STM32F0x1"

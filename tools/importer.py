@@ -489,6 +489,20 @@ class Mcu:
                 result[device] = svd_name
         return result
 
+    @property
+    def device_names(self):
+        """Devices without the code of pins: STM32F303xB, STM32L151xB-A
+
+        Codes of pins are there only when headers differ by them (F412).
+        """
+        pins = self._suffix[0]
+        found = sorted(
+            {_DEVICE.fullmatch(device).groups()[2:] for device in self.devices},
+            key=lambda item: _FLASH_CODES.index(item[0]))
+        return [
+            f"STM32{self.line}{pins if pins == 'x' else pins.upper()}{code}"
+            + (f'-{version}' if version else '') for code, version in found]
+
     @functools.cached_property
     def svd_name(self):
         """Name of the SVD file, None when there isn't any"""
@@ -1612,8 +1626,7 @@ def chip_table(mcu, proposals, references):
     codes = sorted(
         {_DEVICE.fullmatch(device)[3] for device in mcu.devices},
         key=_FLASH_CODES.index)
-    description = ', '.join(f'STM32{mcu.line}x{code}' for code in codes)
-    result = {'description': description or mcu.name, 'imported': True}
+    result = {'devices': mcu.device_names, 'imported': True}
     if len(usable) < len(proposals):
         result['incomplete'] = True
     if mcu.svd_name and mcu.svd_name != mcu.name:
@@ -1686,7 +1699,7 @@ class Result:
             return _table_text(self.comment, self.table, self.notes)
         # what says who the chip is and who reviewed it is never taken over
         own = {
-            'description': self.table['description'],
+            'devices': self.table['devices'],
             'imported': _IMPORTED,
             'incomplete': self.table.get('incomplete', False),
             'svd': self.table.get('svd', self.name)}

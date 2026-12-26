@@ -224,7 +224,7 @@ class TestCore(unittest.TestCase):
                     _cli.main(['chip', name])
                 self.assertTrue(
                     output.getvalue().startswith('STM32F303xC: '))
-        with self.assertRaisesRegex(SystemExit, 'unknown chip'):
+        with self.assertRaisesRegex(SystemExit, 'can be STM32F303x8, '):
             _cli.main(['chip', 'STM32F303'])
 
 

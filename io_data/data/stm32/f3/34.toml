@@ -26,11 +26,9 @@
 #     ADC1: as STM32F303xC.ADC1, differences: 4 in SVD
 #     ADC2: as STM32F303xC.ADC2, differences: 4 in SVD
 #     DBGMCU: as STM32F303xC.DBGMCU, differences: 4 in header
-#     not in the header: APB1_FZ.DBG_TIM4_STOP APB1_FZ.DBG_I2C2_SMBUS_TIMEOUT
-#         APB2_FZ.DBG_TIM8_STOP
 
 include = ["STM32F328"]
-description = "STM32F334x4, STM32F334x6, STM32F334x8"
+devices = ["STM32F334x4", "STM32F334x6", "STM32F334x8"]
 imported = true
 incomplete = false
 svd = "STM32F3x4"

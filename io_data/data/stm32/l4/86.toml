@@ -15,7 +15,7 @@
 #     requests by RM0351 11.3.2, tables 46 and 47
 
 include = ["STM32L475"]
-description = "STM32L486xG"
+devices = ["STM32L486xG"]
 imported = true
 incomplete = false
 svd = "STM32L486"

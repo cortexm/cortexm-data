@@ -132,16 +132,16 @@ class TestInclude(unittest.TestCase):
     def test_own_attributes(self):
         """Who the chip is and who reviewed it is always written"""
         base = importer.Result('STM32X1', None, (), [], table={
-            **self.BASE, 'description': 'X1', 'imported': 'changed',
+            **self.BASE, 'devices': ['X1'], 'imported': 'changed',
             'incomplete': True, 'svd': 'STM32X'}, notes={'P1': ['a']})
         chip = importer.Result('STM32X2', None, (), [], table={
-            **self.BASE, 'description': 'X2', 'imported': True},
+            **self.BASE, 'devices': ['X2'], 'imported': True},
             notes={
                 'P1': ['as X.P1, differences: 1 in SVD'], 'P2': ['as X.P2'],
                 'DMA1': ['as X.DMA1', 'not in the header: CR']})
         text = chip.text(base)
         self.assertEqual(tomllib.loads(text), {
-            'include': ['STM32X1'], 'description': 'X2', 'imported': True,
+            'include': ['STM32X1'], 'devices': ['X2'], 'imported': True,
             'incomplete': False, 'svd': 'STM32X2'})
         # notes aren't included, so the ones which differ are in the comment
         self.assertIn(

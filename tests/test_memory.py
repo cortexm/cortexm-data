@@ -8,6 +8,7 @@ import tomllib
 import unittest
 
 from io_data import cli as _cli
+from io_data import device as _device
 from io_data import memory as _memory
 from io_data import reader as _reader
 from tools import matrix as _matrix
@@ -452,9 +453,7 @@ class TestData(unittest.TestCase):
 
     def _codes(self, chip):
         """Codes of FLASH size, also when there is only one of them"""
-        # description of imported chips is only a list of them: STM32F401xB
-        name = chip.description if chip.imported else chip.name
-        return chip.flash_codes or (name[-1],)
+        return chip.flash_codes or tuple(_device.flash_codes(chip.devices))
 
     def test_ram(self):
         """Sum of RAM agrees with docs/ram.toml, or with the manual
@@ -481,16 +480,6 @@ class TestData(unittest.TestCase):
                     # two of them are the older and the newer version (L1)
                     self.assertIn(total, [
                         int(size) * 1024 for size in str(expected).split(',')])
-
-    def test_imported_codes(self):
-        """Imported chips have sizes for all codes in their description"""
-        for chip in self.chips:
-            if not chip.imported:
-                continue
-            with self.subTest(chip.name):
-                codes = tuple(
-                    name[-1] for name in chip.description.split(', '))
-                self.assertEqual(self._codes(chip), codes)
 
     def test_versions(self):
         """The older and the newer version of L1 differ, also by a hole"""

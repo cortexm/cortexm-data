@@ -23,9 +23,9 @@ DBG_TIM7_STOP = false
 DBG_TIM12_STOP = false
 DBG_TIM13_STOP = false
 DBG_TIM14_STOP = false
-DBG_LPTIM1_STOP = { bits = { lsb = 9 } }
+DBG_LPTIM1_STOP = { bits = { lsb = 9 }, peripheral = "LPTIM1" }
 DBG_I2C3_SMBUS_TIMEOUT = false
-DBG_FMPI2C1_SMBUS_TIMEOUT = { bits = { lsb = 24 }, description = "Only SMBus timeout", original = [{ ref = "RM0401 26.16", name = "DBG_I2CFMP_SMBUS_TIMEOUT" }] }
+DBG_FMPI2C1_SMBUS_TIMEOUT = { bits = { lsb = 24 }, peripheral = "FMPI2C1", description = "Only SMBus timeout", original = [{ ref = "RM0401 26.16", name = "DBG_I2CFMP_SMBUS_TIMEOUT" }] }
 DBG_CAN1_STOP = false
 DBG_CAN2_STOP = false
 

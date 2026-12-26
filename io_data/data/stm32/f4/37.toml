@@ -15,7 +15,7 @@
 #     OTG_HS: as STM32F407.OTG_HS, differences: 235 in SVD
 
 include = ["STM32F427"]
-description = "STM32F437xG, STM32F437xI"
+devices = ["STM32F437xG", "STM32F437xI"]
 imported = true
 incomplete = false
 svd = "STM32F437"

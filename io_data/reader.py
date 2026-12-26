@@ -11,6 +11,7 @@ import re
 import tomllib
 
 from io_data import clock as _clock
+from io_data import device as _device
 from io_data import dma as _dma
 from io_data import memory as _memory
 from io_data.common import ARRAY_NAME as _ARRAY_NAME
@@ -28,8 +29,9 @@ ACCESS = ('read-write', 'read-only', 'write-only')
 READ_ACTIONS = ('modify', 'modifyExternal')
 # fields which are changed by writing 1 or 0, the other value does nothing
 WRITE_ACTIONS = ('oneToClear', 'zeroToClear', 'oneToSet', 'oneToToggle')
-# what fields of a register do with the peripherals to which they are linked
-ROLES = ('enable', 'reset')
+# what fields of a register do with the peripherals to which they are linked,
+# freeze stops them when the core is halted by a debugger
+ROLES = ('enable', 'reset', 'freeze')
 
 _INCLUDE_LEVELS = 3
 
@@ -46,7 +48,7 @@ _BITS = {'lsb', 'width', 'count', 'step', 'first', 'skip'}
 _VALUE = _COMMON | {'description', 'value', 'feature'}
 _CHIP = _COMMON | {
     'description', 'include', 'incomplete', 'imported', 'core', 'svd', 'memory',
-    'factory', 'clocks'}
+    'factory', 'clocks', 'devices'}
 _PERIPHERAL = _COMMON | {
     'block', 'base', 'features', 'reset_value', 'irq', 'measured', 'values',
     'requests', 'outputs'}
@@ -309,6 +311,9 @@ class Chip:
     memories selects one of them. Factory are values programmed by the vendor,
     routes are all DMA requests. Clocks are limits of frequencies, None when they
     aren't described.
+
+    Devices are names of all MCUs which are this chip (STM32F303xB), see
+    Data.find_chips(). They are also the default description.
     """
     name: str
     description: str
@@ -322,6 +327,21 @@ class Chip:
     routes: tuple = ()
     imported: bool = False
     clocks: _clock.Clocks | None = None
+    devices: tuple = ()
+
+    @property
+    def dev_id(self):
+        """DEV_ID which the MCU has in DBGMCU, None when it isn't there
+
+        It says only the silicon, more chips have the same one.
+        """
+        for peripheral in self.peripherals.values():
+            for register in peripheral.registers:
+                for field in register.fields:
+                    if field.name == 'DEV_ID':
+                        return register.reset_value >> field.lsb & (
+                            (1 << field.width) - 1)
+        return None
 
     @property
     def all_peripherals(self):
@@ -358,9 +378,9 @@ class Chip:
             if (route.dma, route.channel) == (dma, channel)]
 
     def linked(self, name, role='enable'):
-        """Bits which enable or reset a peripheral or a memory
+        """Bits which enable, reset or freeze a peripheral or a memory
 
-        Result is a dict {address: mask}.
+        Result is a dict {address: mask}. Role is one of ROLES.
         """
         result = {}
         for peripheral in self.peripherals.values():
@@ -945,6 +965,24 @@ class Data:
             name for _, name in self._names('chips')
             if not name.startswith('_')]
 
+    def find_chips(self, device):
+        """Chips which can be a device: dict {name: codes of FLASH size}
+
+        Device is a name of ST, full or not: STM32F303VCT6, STM32F303VC,
+        STM32F303xC or STM32F303, x is any letter. Name of a chip can be there,
+        too. Codes are for Chip.memories(), which needs them only when the chip
+        has flash_codes.
+        """
+        tables = {
+            name: self.chip_table(name).get('devices', [])
+            for name in self.chip_names()
+            if name.startswith(_device.line(device))}
+        result = _device.find(device, tables)
+        if not result and device in tables:
+            return _device.find(_device.line(device), {
+                device: tables[device]})
+        return result
+
     def block(self, vendor, name):
         """Block by vendor and name"""
         key = vendor, name
@@ -969,6 +1007,10 @@ class Data:
             if kind == 'blocks':
                 # each block has its own, they are used by different chips
                 included.pop('variants', None)
+            elif kind == 'chips':
+                # a device is only one chip
+                for key in ('devices', 'description'):
+                    included.pop(key, None)
             result = _merge(result, included)
         return _without_removed(_merge(result, table))
 
@@ -1091,8 +1133,10 @@ class Data:
         if 'core' in attributes:
             core = self._core(attributes['core'], f"{name}.core")
         peripherals = self._peripherals(vendor, items, existing, name)
+        devices = _device.parse_devices(attributes, name)
         chip = Chip(
-            name, attributes.get('description', ''), peripherals,
+            name, attributes.get('description', ', '.join(devices)),
+            peripherals,
             _original(attributes, name, shared=True), incomplete, core, svd,
             _memory.parse_memories(
                 attributes['memory'], peripherals, incomplete,
@@ -1107,7 +1151,13 @@ class Data:
             imported is not None,
             _clock.parse_clocks(
                 attributes['clocks'], peripherals, f"{name}.clocks")
-            if 'clocks' in attributes else None)
+            if 'clocks' in attributes else None,
+            devices)
+        codes = _device.flash_codes(devices)
+        if codes and chip.flash_codes and codes != set(chip.flash_codes):
+            raise DataError(
+                f"{name}: other codes of FLASH size in 'devices' than in"
+                " 'memory'")
         if core:
             both = chip.peripherals.keys() & core.peripherals.keys()
             if both:

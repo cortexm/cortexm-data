@@ -15,7 +15,7 @@
 #     RCC: as STM32F407.RCC, differences: 82 in SVD, 88 in header
 
 include = ["STM32F410Tx"]
-description = "STM32F410x8, STM32F410xB"
+devices = ["STM32F410C8", "STM32F410CB"]
 imported = true
 incomplete = false
 svd = "STM32F410"

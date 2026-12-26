@@ -15,7 +15,7 @@
 #     not in the header: IMR.MR18 EMR.MR18 RTSR.TR18 FTSR.TR18 SWIER.SWIER18 PR.PR18
 
 include = ["STM32F373"]
-description = "STM32F378xC"
+devices = ["STM32F378xC"]
 imported = true
 incomplete = false
 svd = "STM32F3x8"

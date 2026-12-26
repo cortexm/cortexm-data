@@ -15,7 +15,7 @@
 #     TIM11: as STM32L152xE.TIM11, differences: 9 in SVD
 
 include = ["STM32L151xCA"]
-description = "STM32L162xC"
+devices = ["STM32L162xC-A"]
 imported = true
 incomplete = false
 svd = "STM32L162"

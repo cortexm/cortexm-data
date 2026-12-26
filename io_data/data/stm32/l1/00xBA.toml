@@ -8,7 +8,7 @@
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
 
-description = "STM32L100x6, STM32L100x8, STM32L100xB"
+devices = ["STM32L100x6-A", "STM32L100x8-A", "STM32L100xB-A"]
 imported = true
 svd = "STM32L100"
 
@@ -370,7 +370,6 @@ TIM6_UP = { 2 = true }
 TIM7_UP = { 3 = true }
 
 # as STM32L152xE.DBGMCU, differences: 1 in header
-# not in the header: APB1_FZ.DBG_TIM5_STOP
 [DBGMCU]
 block = "dbgmcu_l1"
 base = 0xE0042000

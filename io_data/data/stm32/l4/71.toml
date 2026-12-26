@@ -18,7 +18,7 @@
 #         SWIER2.SWI35 PR2.PIF35
 
 include = ["STM32L475"]
-description = "STM32L471xE, STM32L471xG"
+devices = ["STM32L471xE", "STM32L471xG"]
 imported = true
 incomplete = false
 svd = "STM32L471"

@@ -18,7 +18,7 @@
 #         OCOLR.ALPHA
 
 include = ["STM32F427"]
-description = "STM32F429xE, STM32F429xG, STM32F429xI"
+devices = ["STM32F429xE", "STM32F429xG", "STM32F429xI"]
 imported = true
 incomplete = false
 svd = "STM32F429"

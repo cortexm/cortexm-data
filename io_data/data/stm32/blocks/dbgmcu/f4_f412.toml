@@ -15,4 +15,4 @@ ref = "RM0402 30.16, RM0390 33.16"
 f412 = []
 
 [APB1_FZ]
-DBG_FMPI2C1_SMBUS_TIMEOUT = { bits = { lsb = 24 }, description = "Only SMBus timeout", original = [{ ref = "RM0402 30.16, RM0390 33.16", name = "DBG_I2CFMP_SMBUS_TIMEOUT" }] }
+DBG_FMPI2C1_SMBUS_TIMEOUT = { bits = { lsb = 24 }, peripheral = "FMPI2C1", description = "Only SMBus timeout", original = [{ ref = "RM0402 30.16, RM0390 33.16", name = "DBG_I2CFMP_SMBUS_TIMEOUT" }] }

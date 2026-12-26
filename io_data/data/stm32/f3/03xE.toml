@@ -14,7 +14,7 @@
 #     EXTI: as STM32F303xC.EXTI, differences: 2 in header
 
 include = ["STM32F398"]
-description = "STM32F303xD, STM32F303xE"
+devices = ["STM32F303xD", "STM32F303xE"]
 imported = true
 incomplete = false
 svd = "STM32F303"
