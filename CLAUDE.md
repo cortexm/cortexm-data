@@ -671,13 +671,18 @@ How `tools/importer.py` does it:
    are the ones of the reference, the last two only in the same series and without
    peripherals which the MCU doesn't have. Reset values are of the peripheral with the
    same name, when the reference doesn't have it (GPIOJ), the most common ones of the
-   block there. Reset values in SVD are not used, most of the ones which differ were
-   errors.
+   block there. Another block than the one of the reference keeps its own values. Reset
+   values in SVD are not used, most of the ones which differ were errors. DMA requests of
+   peripherals which the reference doesn't have (SPI4 to SPI6, SAI1, UART7, UART8, CRYP,
+   HASH and QUADSPI of F42x and F46x) are missing.
 6. A combination of features without a variant is an error of the reader, such chip
    isn't written. The variant is added by hand, with a comment that it is only in
    imported chips. A whole block can be added in the same way: its name must start with
    the one of the reference (`rtc_v2_l1_cat1` for `rtc_v2_l1`), and it is used only in
-   the same series, when the header has all its differences. What sources have wrong is
+   the same series, when the header confirms at least a half of what is different in it
+   (F401 doesn't have over-drive of `pwr_f4_f42x`). Peripheral which no reference has
+   (CRYP, HASH, DSI, FMC of F4) can't be compared, its block and features are in
+   `_BLOCKS_WITHOUT_REFERENCE` by the manual. What sources have wrong is
    in `_BLOCKS_BY_MANUAL`, `_FEATURES_BY_MANUAL`, `_RESET_VALUES_BY_MANUAL` and
    `_DEV_ID_BY_MANUAL` of the tool, old SVD files which are replaced by the one of the
    same silicon in `_NEWER_SVD`.
@@ -711,12 +716,15 @@ the same blocks. In 54 compared pairs of such or closely related MCUs, blocks an
 of peripherals which both have differ only in 14 cases: no PVD in 1.8 V versions, backup
 registers of L100, PCROP and banks of L1, 7 bits of data in USART1 of F070x6.
 
-The first wave (F0, F3, F4, L1 and L4 with SVD, 82 MCUs): 3 770 of 4 040 peripherals have
-a block, 20 chips are complete. L4+ needs SVD first. Mostly missing are blocks of:
+The first wave (F0, F3, F4, L1 and L4 with SVD, 82 MCUs): 3 819 of 4 034 peripherals have
+a block, 28 chips are complete. L4+ needs SVD first. Mostly missing are blocks of:
 
-- RCC, PWR, DBGMCU, SYSCFG and FLASH of small F4, F42x, F446 and L41x to L46x, ADC of L43x
-  to L46x
-- FMC, crypto (AES, CRYP, HASH), SDADC of F37x, DSI, FMPI2C, SPDIFRX, DFSDM of F412
+- RCC, PWR, DBGMCU, SYSCFG and common registers of ADC of F401, F410, F411, F412, F413 and
+  F423, FMPI2C of F41x and F446, RCC and SPDIFRX of F446, FSMC and DFSDM of F412 and F413,
+  AES of F423. Their manuals are missing in `../_doc/stm32/`: RM0368 (F401), RM0383
+  (F411), RM0390 (F446), RM0401 (F410), RM0402 (F412) and RM0430 (F413 and F423)
+- RCC, PWR, DBGMCU, SYSCFG and FLASH of L41x to L46x, ADC of L43x to L46x
+- crypto (AES, HASH) of L4, SDADC of F37x
 - SYSCFG, COMP and OPAMP of other F3, and RI, COMP and ADC common registers of small L1
 
 New blocks are drafted by `tools/draft.py`, then the importer is run again.
@@ -844,9 +852,9 @@ source of data, are in `../_sources/`, new ones belong there too:
 |---|---|
 | `svd-stm32` | archive of original ST SVD files (213 files in `svd/<SERIES>/`), `tools/update.py` downloads them from the ST pack server |
 | `svd-cortexm` | archive of ARM CMSIS_6 headers `core_cm*.h` (`cmsis/`). ARM has no usable SVD of cores |
-| `_sources/cmsis-device-h7`, `-f0`, `-f3`, `-f4`, `-l1`, `-l4` | CMSIS device headers of ST from GitHub (Apache-2.0), for comparison and import |
+| `_sources/cmsis-device-h7`, `-f0`, `-f1`, `-f3`, `-f4`, `-g4`, `-l1`, `-l4` | CMSIS device headers of ST from GitHub (Apache-2.0), for comparison and import |
 | `_sources/STM32_open_pin_data` | XML files of STM32CubeMX from GitHub (BSD-3-Clause): version of each peripheral, pins, DEV_ID, sizes of memories |
-| `_sources/stm32f0xx-hal-driver`, `f3xx`, `f4xx`, `l1xx`, `l4xx` | HAL and LL drivers of ST from GitHub (BSD-3-Clause): numbers of DMA requests and triggers, not used yet |
+| `_sources/stm32f0xx-hal-driver`, `f1xx`, `f3xx`, `f4xx`, `g4xx`, `l1xx`, `l4xx` | HAL and LL drivers of ST from GitHub (BSD-3-Clause): numbers of DMA requests and triggers, not used yet |
 | `pyswd` | SWD debugger in Python, consumer. Branch `v2-port` reads SVD packages through entry point group `cortexm.svd`, no such package exists any more, to be switched to this package |
 | `io` | C++ register library, consumer. `gen/stm32_regs.py` generates headers `<kind>_<version>.hpp` from embassy stm32-data, to be switched to this data |
 

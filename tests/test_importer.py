@@ -237,6 +237,45 @@ class TestProposal(unittest.TestCase):
             svd=90, header=90, is_same_series=True,
             is_by_manual=True).is_usable)
 
+    def test_unconfirmed(self):
+        """Other block which the header doesn't confirm isn't used"""
+        attributes = {
+            'svd': 0, 'header': 0, 'is_same_series': True,
+            'is_unconfirmed': True}
+        self.assertFalse(self._proposal(**attributes).is_usable)
+        self.assertTrue(
+            self._proposal(is_by_manual=True, **attributes).is_usable)
+
+    def test_without_reference(self):
+        """Peripherals given by a manual have existing blocks and features"""
+        data = _reader.Data()
+        for (chip, name), (block, features) in (
+                importer._BLOCKS_WITHOUT_REFERENCE.items()):
+            with self.subTest(chip=chip, name=name):
+                proposal = importer._without_reference(
+                    types.SimpleNamespace(name=chip),
+                    importer.Instance(name, 0, 0x400, name, [name]))
+                self.assertTrue(proposal.is_usable)
+                self.assertEqual(proposal.features, features)
+                data.block('stm32', block).variant(features)
+                self.assertEqual(
+                    importer._peripheral_table(proposal, None, {}, {}, {}).get(
+                        'block'), block)
+
+    def test_ends(self):
+        """Region is up to the next peripheral, or a known size"""
+        for bases, extents, expected in (
+                ((0, 0x1000), {}, 0x400),
+                ((0, 0x200), {}, 0x200),
+                ((0, 0x10000), {}, 0x4000),
+                # ETH of F42x
+                ((0, 0x3000), {0: 0x1058}, 0x1058),
+                ((0, 0x1000), {0: 0x1058}, 0x1000),
+                ((0, 0x3000), {0: 0x20}, 0x400)):
+            with self.subTest(bases=bases, extents=extents):
+                self.assertEqual(
+                    importer._ends(bases, extents)[0], expected)
+
     def test_extra(self):
         """What the header of the reference has and the one of the MCU doesn't"""
         block = _reader.parse_block('importer_test_v2', tomllib.loads(BLOCK))
@@ -298,6 +337,29 @@ class TestResetValues(unittest.TestCase):
         self.assertEqual(
             self._values('GPIOH', 'GPIOA', {'GPIOA': 0xA8, 'GPIOH': 0xF}),
             {'MODER': 0xF})
+
+    def test_other_block(self):
+        """Own values of another block aren't changed by the reference"""
+        def _block(name, value):
+            return types.SimpleNamespace(
+                name=name, select=lambda features: [self._register(value)])
+
+        # value of the reference, expected values
+        for value, expected in ((0x40, {}), (0x80, {'MODER': 0x80})):
+            with self.subTest(value=value):
+                chip = types.SimpleNamespace(peripherals={
+                    'PWR': types.SimpleNamespace(
+                        name='PWR', block=_block('pwr', 0x40), features=(),
+                        registers=[self._register(value)])})
+                proposal = importer.Proposal(
+                    importer.Instance('PWR', 0, 0x400, 'PWR', ['PWR']),
+                    types.SimpleNamespace(chip=chip), 'PWR',
+                    _block('pwr_new', 0xC0))
+                self.assertEqual(
+                    importer._reset_values(
+                        types.SimpleNamespace(name='CHIP', dev_id=None),
+                        proposal),
+                    expected)
 
     def test_most_common(self):
         """Port which the reference doesn't have isn't as GPIOA"""

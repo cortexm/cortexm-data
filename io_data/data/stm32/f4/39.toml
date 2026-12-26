@@ -7,20 +7,11 @@
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
 #
-# Not described, no block is similar enough:
-#     PWR at 0x40007000: pwr_f4 differs in 9 of SVD and 11 of header
-#     SYSCFG at 0x40013800: syscfg_f4 differs in 7 of SVD and 8 of header
-#     FLASH at 0x40023C00: flash_f4 differs in 8 of SVD and 9 of header
-#     ETH at 0x40028000: eth_v1 differs in 114 of header
-#     CRYP at 0x50060000
-#     HASH at 0x50060400
-#     HASH_DIGEST at 0x50060710
-#     FMC at 0xA0000000: fmc_h7 differs in 98 of SVD and 245 of header
-#
 # Only what differs from STM32F427 is here, both have the same DEV_ID.
 #
 # Included, but with other notes:
-#     DMA2D: as STM32H743.DMA2D, differences: 7 in SVD, 27 in header
+#     RCC: as STM32F407.RCC, differences: 6 in SVD, 6 in header
+#     DMA2D: as STM32H743.DMA2D, differences: 17 in SVD, 27 in header
 #     not in the header: CR.LOM FGPFCCR.CSS FGPFCCR.AI FGPFCCR.RBS BGPFCCR.AI
 #         BGPFCCR.RBS OPFCCR.SB OPFCCR.AI OPFCCR.RBS OCOLR.BLUE OCOLR.GREEN OCOLR.RED
 #         OCOLR.ALPHA
@@ -29,7 +20,7 @@
 include = ["STM32F427"]
 description = "STM32F439xG, STM32F439xI"
 imported = true
-incomplete = true
+incomplete = false
 svd = "STM32F439"
 
 # as STM32H743.LTDC, differences: 10 in SVD
@@ -50,8 +41,16 @@ block = "gpio_v2"
 base = 0x40022800
 features = ["lckr", "afr"]
 
-# as STM32F407.RCC, differences: 23 in SVD, 54 in header
-[RCC]
-block = "rcc_f4"
-base = 0x40023800
-irq = { RCC = 5 }
+# by the manual, no described chip has it
+[CRYP]
+block = "cryp_f4"
+base = 0x50060000
+features = ["gcm"]
+irq = { CRYP = 79 }
+
+# by the manual, no described chip has it
+[HASH]
+block = "hash_f4"
+base = 0x50060400
+features = ["sha2"]
+reset_value = { CSR2 = 0x20000000 }

@@ -498,7 +498,7 @@ block = "tsc_v1"
 base = 0x40024000
 irq = { TSC = 77 }
 
-# as STM32H743.DMA2D, differences: 1 in SVD, 21 in header
+# as STM32H743.DMA2D, differences: 11 in SVD, 21 in header
 # not in the header: CR.LOM FGPFCCR.CSS OPFCCR.SB OCOLR.BLUE OCOLR.GREEN OCOLR.RED
 #     OCOLR.ALPHA
 [DMA2D]

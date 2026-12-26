@@ -4,8 +4,8 @@
 # names, access and reset values fixed, constants and descriptions are ours.
 #
 # Flash of STM32F405, F407, F415 and F417: one bank with sectors of 16, 64 and
-# 128 KB. F42x and F43x have two banks, 4 bits of LATENCY and OPTCR1, it will be
-# another block.
+# 128 KB. F42x and F43x have two banks, 4 bits of LATENCY and OPTCR1, they have
+# flash_f4_f42x.
 #
 # Names, bits and constants are verified in RM0090 Rev 23.
 

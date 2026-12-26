@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F407 and STM32F439 of STMicroelectronics (Apache-2.0),
+# changed: see pwr_f4, names of MRUDS and LPUDS are from the manual, ADCDC1 added.
+#
+# PWR of STM32F42x, F43x, F469 and F479: pwr_f4 with over-drive and under-drive modes
+# and with 2 bits of VOS.
+#
+# By RM0090 Rev 23 and RM0386 Rev 6, not measured.
+
+include = ["pwr_f4"]
+ref = "RM0090 5.5, RM0386 5.6"
+
+[variants]
+# only in imported chips
+f42x = []
+
+[CR]
+reset_value = 0x0000C000
+original = [{ svd = ["STM32F4[2367]?"], name = { MRUDS = "MRLVDS", LPUDS = "LPLVDS" }, missing = ["ADCDC1"] }]
+LPUDS = { bits = { lsb = 10 }, description = "Low-power regulator is in under-drive in Stop mode, flash is powered down" }
+MRUDS = { bits = { lsb = 11 }, description = "Main regulator is in under-drive in Stop mode, flash is powered down" }
+ADCDC1 = { bits = { lsb = 13 }, description = "Less noise of ADC, only above 2.7 V and without prefetch" }
+VOS = { bits = { width = 2 }, description = "Voltage of core, changed only when the PLL is off", values = { SCALE1 = 3, SCALE2 = 2, SCALE3 = 1 } }
+ODEN = { bits = { lsb = 16 }, description = "Over-drive, changed only with HSI or HSE as system clock" }
+ODSWEN = { bits = { lsb = 17 }, description = "Switch to over-drive, only with CSR.ODRDY" }
+UDEN = { bits = { lsb = 18, width = 2 }, description = "Under-drive in Stop mode", values = { DISABLED = 0, ENABLED = 3 } }
+
+[CSR]
+ODRDY = { bits = { lsb = 16 }, access = "read-only", description = "Over-drive is ready" }
+ODSWRDY = { bits = { lsb = 17 }, access = "read-only", description = "Over-drive is active" }
+UDRDY = { bits = { lsb = 18, width = 2 }, write_action = "oneToClear", description = "Stop mode was with under-drive", values = { INACTIVE = 0, ACTIVE = 3 } }

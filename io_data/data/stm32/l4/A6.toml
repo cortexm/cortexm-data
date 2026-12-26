@@ -11,7 +11,6 @@
 #     SYSCFG at 0x40010000: syscfg_l4 differs in 58 of header
 #     AES at 0x50060000
 #     HASH at 0x50060400
-#     HASH_DIGEST at 0x50060710
 #
 # Only what differs from STM32L496 is here, both have the same DEV_ID.
 #

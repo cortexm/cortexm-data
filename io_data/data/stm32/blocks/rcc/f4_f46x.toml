@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F407 and STM32F479 and from CMSIS headers stm32f439xx and
+# stm32f479xx of STMicroelectronics (Apache-2.0), changed: see rcc_f4 and rcc_f4_f42x.
+#
+# RCC of STM32F469 and F479: rcc_f4_f42x with DSI, QUADSPI and a choice of the 48 MHz
+# clock.
+#
+# By RM0386 Rev 6, not measured. It has SDMMCSEL in the picture and SDIOSEL in the text of
+# DCKCFGR.
+
+include = ["rcc_f4_f42x"]
+ref = "RM0386 6.3"
+
+[variants]
+# only in imported chips
+f46x = []
+
+[PLLCFGR]
+PLLR = { bits = { lsb = 28, width = 3 }, description = "Divider for DSI, 2 to 7" }
+
+[AHB3RSTR]
+QSPIRST = { bits = { lsb = 1 }, peripheral = "QUADSPI" }
+
+[APB2RSTR]
+DSIRST = { bits = { lsb = 27 }, peripheral = "DSI" }
+
+[AHB3ENR]
+QSPIEN = { bits = { lsb = 1 }, peripheral = "QUADSPI" }
+
+[APB2ENR]
+DSIEN = { bits = { lsb = 27 }, peripheral = "DSI" }
+
+[AHB3LPENR]
+reset_value = 0x00000003
+QSPILPEN = { bits = { lsb = 1 }, peripheral = "QUADSPI" }
+
+[APB2LPENR]
+reset_value = 0x0C777F33
+DSILPEN = { bits = { lsb = 27 }, peripheral = "DSI" }
+
+[BDCR]
+LSEMOD = { bits = { lsb = 3 }, description = "Mode of LSE, changed only when it is off", values = { LOW_POWER = 0, HIGH_DRIVE = 1 } }
+
+[PLLSAICFGR]
+description = "PLL of SAI1, LTDC and 48 MHz clock, changed only when it is off. Its input is the same as the one of the main PLL"
+PLLSAIP = { bits = { lsb = 16, width = 2 }, description = "Divider for the 48 MHz clock", values = { DIV2 = 0, DIV4 = 1, DIV6 = 2, DIV8 = 3 } }
+
+[DCKCFGR]
+description = "Clocks of SAI1, LTDC, DSI, SDIO, USB and timers"
+CK48MSEL = { bits = { lsb = 27 }, description = "48 MHz clock for USB OTG FS, RNG and SDIO", values = { PLL = 0, PLLSAI = 1 }, original = [{ ref = "RM0386 6.3.25", name = "48MSEL" }] }
+SDIOSEL = { bits = { lsb = 28 }, description = "Clock of SDIO", values = { CK48M = 0, SYSCLK = 1 } }
+DSISEL = { bits = { lsb = 29 }, description = "Clock of DSI byte lanes", values = { DSI_PHY = 0, PLLR = { value = 1, description = "When DSI-PHY is off" } } }

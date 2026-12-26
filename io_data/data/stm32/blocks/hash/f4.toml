@@ -1,0 +1,107 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F439 of STMicroelectronics (Apache-2.0), changed: verified in
+# the manual, constants and descriptions added.
+#
+# HASH of STM32F415, F417, F43x and F479. SHA-224 and SHA-256 are only in F43x and F479.
+#
+# With feature sha2 the digest is also at 0x310 to 0x320 (HR0 to HR4), followed by HR5 to
+# HR7. Headers have this copy as another peripheral, HASH_DIGEST.
+#
+# CSR2 is 0x20000000 after reset in F43x (RM0090), it is in tables of chips. In F479 it is
+# 0 (RM0386). Headers have 54 CSR also in F415 and F417, the manual only 51.
+#
+# By RM0090 Rev 23 and RM0386 Rev 6 (21.6), not measured.
+
+description = "Hash processor: SHA-1, MD5, SHA-224 and SHA-256, also with HMAC"
+ref = "RM0090 25.4"
+features = ["sha2"]
+
+[variants]
+# only in imported chips
+f41x = []
+f43x = ["sha2"]
+
+# ALGO is in two parts. With ALGO_1: 0 is SHA-224, 1 is SHA-256.
+[CR]
+description = "Control, the algorithm is taken over by INIT"
+address_offset = 0x00
+INIT = { bits = { lsb = 2 }, access = "write-only", description = "Start of a new message" }
+DMAE = { bits = { lsb = 3 }, description = "DMA requests, cleared by hardware at the end of the transfer" }
+DATATYPE = { bits = { lsb = 4, width = 2 }, description = "Size of data swapped in each word", values = { BITS32 = 0, BITS16 = 1, BITS8 = 2, BITS1 = 3 } }
+MODE = { bits = { lsb = 6 }, description = "Hash or HMAC", values = { HASH = 0, HMAC = 1 } }
+ALGO = { bits = { lsb = 7 }, description = "Algorithm", values = { SHA1 = 0, MD5 = 1 } }
+NBW = { bits = { lsb = 8, width = 4 }, access = "read-only", description = "Number of words in input FIFO" }
+DINNE = { bits = { lsb = 12 }, access = "read-only", description = "DIN has data" }
+MDMAT = { bits = { lsb = 13 }, feature = "sha2", description = "More DMA transfers, DCAL isn't set at the end of each one" }
+LKEY = { bits = { lsb = 16 }, description = "Key of HMAC is longer than 64 bytes" }
+ALGO_1 = { bits = { lsb = 18 }, feature = "sha2", description = "The higher bit of ALGO" }
+
+[DIN]
+description = "Input data"
+address_offset = 0x04
+DATAIN = { bits = { lsb = 0, width = 32 } }
+
+[STR]
+description = "End of message"
+address_offset = 0x08
+NBLW = { bits = { lsb = 0, width = 5 }, description = "Number of valid bits in the last word, 0 is all of them" }
+DCAL = { bits = { lsb = 8 }, access = "write-only", description = "Start of the final computation" }
+
+[HRx]
+description = "Digest"
+address_offset = 0x0C
+count = 5
+access = "read-only"
+H = { bits = { lsb = 0, width = 32 } }
+
+[IMR]
+description = "Enabled interrupts"
+address_offset = 0x20
+DINIE = { bits = { lsb = 0 }, description = "Interrupt by DINIS" }
+DCIE = { bits = { lsb = 1 }, description = "Interrupt by DCIS" }
+
+[SR]
+description = "Status"
+address_offset = 0x24
+reset_value = 0x00000001
+DINIS = { bits = { lsb = 0 }, write_action = "zeroToClear", description = "The next block can be written" }
+DCIS = { bits = { lsb = 1 }, write_action = "zeroToClear", description = "Digest is complete" }
+DMAS = { bits = { lsb = 2 }, access = "read-only", description = "DMA is enabled or a transfer is running" }
+BUSY = { bits = { lsb = 3 }, access = "read-only", description = "Block is being processed" }
+
+[CSRx]
+description = "Context, to be saved when another task needs HASH"
+address_offset = 0xF8
+count = 51
+reset_value = [0x00000002, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+CS = { bits = { lsb = 0, width = 32 } }
+
+[CSR5x]
+description = "Context, the rest of it"
+address_offset = 0x1C4
+count = 3
+first = 1
+feature = "sha2"
+CS = { bits = { lsb = 0, width = 32 } }
+
+[HR5]
+description = "Digest of SHA-224 and SHA-256"
+address_offset = 0x324
+access = "read-only"
+feature = "sha2"
+H = { bits = { lsb = 0, width = 32 } }
+
+[HR6]
+description = "Digest of SHA-224 and SHA-256"
+address_offset = 0x328
+access = "read-only"
+feature = "sha2"
+H = { bits = { lsb = 0, width = 32 } }
+
+[HR7]
+description = "Digest of SHA-256"
+address_offset = 0x32C
+access = "read-only"
+feature = "sha2"
+H = { bits = { lsb = 0, width = 32 } }

@@ -1,0 +1,116 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F407 and STM32F439 and from CMSIS header stm32f439xx of
+# STMicroelectronics (Apache-2.0), changed: see rcc_f4. The SVD file doesn't have
+# PLLSAICFGR, DCKCFGR and some of bits.
+#
+# RCC of STM32F42x and F43x: rcc_f4 with PLLSAI, DCKCFGR and more peripherals.
+#
+# By RM0090 Rev 23, not measured. Its reset value of APB2LPENR has a typo (0x0x0477 7F33),
+# the same bits are in RM0386.
+
+include = ["rcc_f4"]
+ref = "RM0090 6.3"
+
+[variants]
+# only in imported chips
+f42x = []
+
+[CR]
+PLLSAION = { bits = { lsb = 28 } }
+PLLSAIRDY = { bits = { lsb = 29 }, access = "read-only" }
+
+[PLLCFGR]
+PLLM = { description = "Divider of input of all PLLs, 2 to 63, for 1 to 2 MHz" }
+PLLSRC = { description = "Input of all PLLs" }
+
+[CIR]
+PLLSAIRDYF = { bits = { lsb = 6 }, access = "read-only" }
+PLLSAIRDYIE = { bits = { lsb = 14 } }
+PLLSAIRDYC = { bits = { lsb = 22 }, access = "write-only" }
+
+[AHB1RSTR]
+GPIOJRST = { bits = { lsb = 9 }, peripheral = "GPIOJ" }
+GPIOKRST = { bits = { lsb = 10 }, peripheral = "GPIOK" }
+DMA2DRST = { bits = { lsb = 23 }, peripheral = "DMA2D" }
+
+[AHB3RSTR]
+FSMCRST = false
+FMCRST = { bits = { lsb = 0 }, peripheral = "FMC" }
+
+[APB1RSTR]
+UART7RST = { bits = { lsb = 30 }, peripheral = "UART7" }
+UART8RST = { bits = { lsb = 31 }, peripheral = "UART8" }
+
+[APB2RSTR]
+SPI4RST = { bits = { lsb = 13 }, peripheral = "SPI4" }
+SPI5RST = { bits = { lsb = 20 }, peripheral = "SPI5" }
+SPI6RST = { bits = { lsb = 21 }, peripheral = "SPI6" }
+SAI1RST = { bits = { lsb = 22 }, peripheral = "SAI1" }
+LTDCRST = { bits = { lsb = 26 }, peripheral = "LTDC" }
+
+[AHB1ENR]
+GPIOJEN = { bits = { lsb = 9 }, peripheral = "GPIOJ" }
+GPIOKEN = { bits = { lsb = 10 }, peripheral = "GPIOK" }
+DMA2DEN = { bits = { lsb = 23 }, peripheral = "DMA2D" }
+
+[AHB3ENR]
+FSMCEN = false
+FMCEN = { bits = { lsb = 0 }, peripheral = "FMC" }
+
+[APB1ENR]
+UART7EN = { bits = { lsb = 30 }, peripheral = "UART7" }
+UART8EN = { bits = { lsb = 31 }, peripheral = "UART8" }
+
+[APB2ENR]
+SPI4EN = { bits = { lsb = 13 }, peripheral = "SPI4" }
+SPI5EN = { bits = { lsb = 20 }, peripheral = "SPI5" }
+SPI6EN = { bits = { lsb = 21 }, peripheral = "SPI6" }
+SAI1EN = { bits = { lsb = 22 }, peripheral = "SAI1" }
+LTDCEN = { bits = { lsb = 26 }, peripheral = "LTDC" }
+
+[AHB1LPENR]
+reset_value = 0x7EEF97FF
+GPIOJLPEN = { bits = { lsb = 9 }, peripheral = "GPIOJ" }
+GPIOKLPEN = { bits = { lsb = 10 }, peripheral = "GPIOK" }
+SRAM3LPEN = { bits = { lsb = 19 } }
+DMA2DLPEN = { bits = { lsb = 23 }, peripheral = "DMA2D" }
+
+[AHB3LPENR]
+FSMCLPEN = false
+FMCLPEN = { bits = { lsb = 0 }, peripheral = "FMC" }
+
+[APB1LPENR]
+reset_value = 0xF6FEC9FF
+UART7LPEN = { bits = { lsb = 30 }, peripheral = "UART7" }
+UART8LPEN = { bits = { lsb = 31 }, peripheral = "UART8" }
+
+[APB2LPENR]
+reset_value = 0x04777F33
+SPI4LPEN = { bits = { lsb = 13 }, peripheral = "SPI4" }
+SPI5LPEN = { bits = { lsb = 20 }, peripheral = "SPI5" }
+SPI6LPEN = { bits = { lsb = 21 }, peripheral = "SPI6" }
+SAI1LPEN = { bits = { lsb = 22 }, peripheral = "SAI1" }
+LTDCLPEN = { bits = { lsb = 26 }, peripheral = "LTDC" }
+
+[PLLI2SCFGR]
+reset_value = 0x24003000
+PLLI2SQ = { bits = { lsb = 24, width = 4 }, description = "Divider for SAI1, 2 to 15" }
+
+[PLLSAICFGR]
+description = "PLL of SAI1 and LTDC, changed only when it is off. Its input is the same as the one of the main PLL"
+address_offset = 0x88
+reset_value = 0x24003000
+PLLSAIN = { bits = { lsb = 6, width = 9 }, description = "Multiplier, 50 to 432, for 100 to 432 MHz" }
+PLLSAIQ = { bits = { lsb = 24, width = 4 }, description = "Divider for SAI1, 2 to 15" }
+PLLSAIR = { bits = { lsb = 28, width = 3 }, description = "Divider for LTDC, 2 to 7" }
+
+[DCKCFGR]
+description = "Clocks of SAI1, LTDC and timers"
+address_offset = 0x8C
+PLLI2SDIVQ = { bits = { lsb = 0, width = 5 }, description = "Another divider of PLLI2SQ for SAI1, minus 1" }
+PLLSAIDIVQ = { bits = { lsb = 8, width = 5 }, description = "Another divider of PLLSAIQ for SAI1, minus 1" }
+PLLSAIDIVR = { bits = { lsb = 16, width = 2 }, description = "Another divider of PLLSAIR for LTDC", values = { DIV2 = 0, DIV4 = 1, DIV8 = 2, DIV16 = 3 } }
+SAI1ASRC = { bits = { lsb = 20, width = 2 }, description = "Clock of SAI1 block A", values = { PLLSAI = 0, PLLI2S = 1, CKIN = { value = 2, description = "Pin I2S_CKIN" } } }
+SAI1BSRC = { bits = { lsb = 22, width = 2 }, description = "Clock of SAI1 block B", values = { PLLSAI = 0, PLLI2S = 1, CKIN = { value = 2, description = "Pin I2S_CKIN" } } }
+TIMPRE = { bits = { lsb = 24 }, description = "Clocks of timers, when APB is divided", values = { MUL2 = { value = 0, description = "2 times the clock of APB" }, MUL4 = { value = 1, description = "4 times the clock of APB, at most HCLK" } } }

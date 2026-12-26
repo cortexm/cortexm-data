@@ -5,7 +5,7 @@
 # ours.
 #
 # PWR of STM32F405, F407, F415 and F417. F42x and F43x have 2 bits of VOS and
-# also over-drive and under-drive modes, it will be another block.
+# also over-drive and under-drive modes, they have pwr_f4_f42x.
 #
 # Names, bits and constants are verified in RM0090 Rev 23.
 

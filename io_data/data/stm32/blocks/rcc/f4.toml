@@ -7,8 +7,9 @@
 # RCC of STM32F405, F407, F415 and F417. Fields which control a peripheral are
 # linked to it by `peripheral`, so each chip has only the ones of its own
 # peripherals (CRYP and HASH are only in F415 and F417, ETH and DCMI only in F407
-# and F417). F42x and F43x have also PLLSAI, DCKCFGR and more peripherals, F401,
-# F411 and F446 are others, too, they will be other blocks.
+# and F417). F42x and F43x have also PLLSAI, DCKCFGR and more peripherals
+# (rcc_f4_f42x), F469 and F479 also DSI and QUADSPI (rcc_f4_f46x). F401, F41x and F446
+# are others, too, they will be other blocks.
 #
 # Bits of CRYP and HASH can be written also in F407 (trial write, REV_ID 0x1001),
 # and they are 1 in the reset value of AHB2LPENR.

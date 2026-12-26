@@ -69,7 +69,8 @@ _PART = re.compile(
     r'(\w+?)_(Channel|Stream|Bank|Block|RequestGen|Filter|Layer|Monitor|Tim[A-F]'
     r'|Common$|D[12]$)\w*', re.I)
 # instances in headers which are not peripherals: option bytes in FLASH
-_NOT_PERIPHERALS = {'OB'}
+# HASH_DIGEST is a part of HASH
+_NOT_PERIPHERALS = {'OB', 'HASH_DIGEST'}
 # peripherals of the core with an interrupt of the vendor
 _CORE_PERIPHERALS = {'FPU'}
 _XMLNS = '{http://dummy.com}'
@@ -118,6 +119,29 @@ _BLOCKS_BY_MANUAL = {
     ('STM32F051', 'TIM6'): 'tim_v1_basic',
     ('STM32F058', 'TIM6'): 'tim_v1_basic',
 }
+# Blocks of peripherals which no described chip has: {(chip, peripheral): (block,
+# features)}. Sources can't be compared with a reference, so it is by the manual.
+_BLOCKS_WITHOUT_REFERENCE = {
+    # RM0090 23.6 and 25.4, SVD and header of F41x have also registers of GCM, but not
+    # its bits
+    **{(chip, name): (block, ())
+       for chip in ('STM32F415', 'STM32F417')
+       for name, block in (('CRYP', 'cryp_f4'), ('HASH', 'hash_f4'))},
+    # RM0090 37, F407 has FSMC without SDRAM
+    **{(chip, 'FMC'): ('fmc_f4', ())
+       for chip in ('STM32F427', 'STM32F429', 'STM32F437', 'STM32F439')},
+    # RM0386 12, F446 has the same registers in its header
+    **{(chip, 'FMC'): ('fmc_f446', ())
+       for chip in ('STM32F446', 'STM32F469', 'STM32F479')},
+    # RM0386 18.15 and 18.16, it isn't in SVD
+    ('STM32F469', 'DSI'): ('dsi_f4', ()),
+    ('STM32F479', 'DSI'): ('dsi_f4', ()),
+    # RM0090 23.6 and 25.4, RM0386 20.7 and 21.6
+    **{(chip, name): (block, features)
+       for chip in ('STM32F437', 'STM32F439', 'STM32F479')
+       for name, block, features in (
+           ('CRYP', 'cryp_f4', ('gcm',)), ('HASH', 'hash_f4', ('sha2',)))},
+}
 # features which the SVD file doesn't have: {(chip, peripheral): features}
 _FEATURES_BY_MANUAL = {
     # RM0038 18.5.2 has SMCR of both timers in all L1
@@ -133,6 +157,10 @@ _RESET_VALUES_BY_MANUAL = {
     (chip, port): {'MODER': value}
     for chip in ('STM32L496', 'STM32L4A6')
     for port, value in (('GPIOH', 0xFFFFFFFF), ('GPIOI', 0x00FFFFFF))
+} | {
+    # RM0090 25.4.8, it is 0 in F415, F417 and F479 (RM0386 21.6.7)
+    (chip, 'HASH'): {'CSR2': 0x20000000}
+    for chip in ('STM32F437', 'STM32F439')
 }
 # Pins of these MCUs are for two of them: Cat.3 has 0x427 (RM0038 30.6.1), only the
 # ones with suffix A or with more than 100 pins 0x436, they have own headers (xCA)
@@ -374,12 +402,23 @@ def _region(addresses, base, end):
         if base <= address < end}
 
 
-def _ends(bases):
-    """Dict {base: end of its region}, up to the next one"""
+def _extent(peripheral):
+    """Offset of the end of the last register of our peripheral"""
+    facts = _block_facts(peripheral.block, peripheral.features)
+    return max(item[0] for item in facts) + 4
+
+
+def _ends(bases, extents):
+    """Dict {base: end of its region}, up to the next one
+
+    Extents {base: size} are of the ones which are known to be bigger than _SPAN: ETH of
+    F42x is only 0x3000 before DMA2D.
+    """
     order = sorted(bases)
     return {
         base: min(following, base + (
-            0x4000 if following - base > 0x4000 else _SPAN))
+            0x4000 if following - base > 0x4000
+            else max(_SPAN, extents.get(base, 0))))
         for base, following in zip(order, [*order[1:], 1 << 32])}
 
 
@@ -457,8 +496,9 @@ class Reference:
     def __init__(self, chip, mcu):
         self.chip = chip
         self.mcu = mcu
-        self._ends = _ends(
-            {item.base for item in chip.peripherals.values()})
+        extents = {
+            item.base: _extent(item) for item in chip.peripherals.values()}
+        self._ends = _ends(extents, extents)
 
     @functools.cached_property
     def places(self):
@@ -525,6 +565,9 @@ class Proposal:
     changes: int = 0
     is_same_series: bool = False
     is_by_manual: bool = False
+    # the reference has another block, and the header confirms less than a half of what
+    # is different in this one
+    is_unconfirmed: bool = False
     extra: tuple = ()
     irq: dict = dataclasses.field(default_factory=dict)
     reset_value: dict = dataclasses.field(default_factory=dict)
@@ -553,7 +596,9 @@ class Proposal:
             return False
         if self.is_by_manual:
             return True
-        known = [item for item in (self.svd, self.header) if item is not None]
+        if self.is_unconfirmed:
+            return False
+        known =[item for item in (self.svd, self.header) if item is not None]
         limit = max(_MAX_DIFFERENCE, _MAX_PART * self.size)
         header_limit = max(_MAX_DIFFERENCE, _MAX_HEADER_PART * self.size)
         return bool(known) and min(known) <= limit and (
@@ -639,7 +684,12 @@ def _instances(mcu, references):
                 bases[base] = our_name, _stem(min(places)[2]), names
             else:
                 bases[base][2].extend(names)
-    ends = _ends(bases)
+    ends = _ends(bases, {
+        base: max((
+            _extent(reference.chip.peripherals[name])
+            for reference in references if name in reference.chip.peripherals),
+            default=0)
+        for base, (name, _, _) in bases.items()})
     return [
         Instance(name, base, ends[base], stem, names)
         for base, (name, stem, names) in sorted(bases.items())]
@@ -767,8 +817,12 @@ def _score(mcu, instance, theirs, reference, name, block=None):
         if new and old else None
         for new, old in (
             (theirs.svd, known.svd), (theirs.header, known.header)))
+    is_unconfirmed = False
     if is_other and header is not None:
-        header = len(theirs.header ^ known.header ^ explained)
+        changed = theirs.header ^ known.header
+        header = len(changed ^ explained)
+        # F401 has only a half of what is new in PWR of F42x
+        is_unconfirmed = 2 * len(explained - changed) > len(explained)
     return Proposal(
         instance, reference, name, block, features, svd, header,
         len(_block_facts(block, features)), version,
@@ -776,7 +830,7 @@ def _score(mcu, instance, theirs, reference, name, block=None):
         + _MISSING_PART * len(
             _common_features(block) & set(peripheral.features)
             - set(features)),
-        is_same_series=is_same_series)
+        is_same_series=is_same_series, is_unconfirmed=is_unconfirmed)
 
 
 def _extra(proposal, theirs):
@@ -812,12 +866,20 @@ def _reset_values(mcu, proposal):
     Values of SVD are not used, the ones which differ from the reference were
     mostly errors in described chips.
     """
-    defaults = {
-        element.name: element.reset_value
-        for register in proposal.block.select(proposal.features)
-        for element in register.elements()}
+    def _defaults(block, features):
+        return {
+            element.name: element.reset_value
+            for register in block.select(features)
+            for element in register.elements()}
+
+    defaults = _defaults(proposal.block, proposal.features)
     peripherals = proposal.reference.chip.peripherals
-    block = peripherals[proposal.model].block.name
+    model = peripherals[proposal.model]
+    block = model.block.name
+    # another block than the one of the reference can have own values, only what the
+    # reference itself has different is taken over
+    known = defaults if block == proposal.block.name else _defaults(
+        model.block, model.features)
     # the one with the same name is better than the most similar one, without it
     # the most common value: only GPIOA has pins of the debugger, not GPIOJ
     same = peripherals.get(proposal.instance.name)
@@ -831,7 +893,8 @@ def _reset_values(mcu, proposal):
     result = {}
     for name, counts in values.items():
         value = counts.most_common(1)[0][0]
-        if defaults.get(name, value) != value:
+        if (defaults.get(name, value) != value
+                and known.get(name, defaults[name]) != value):
             result[name] = value
     result.update(_RESET_VALUES_BY_MANUAL.get(
         (mcu.name, proposal.instance.name), {}))
@@ -904,6 +967,17 @@ def _assign_irq(mcu, proposals, references):
     return unknown
 
 
+def _without_reference(mcu, instance):
+    """Proposal of a peripheral which no reference has"""
+    name, features = _BLOCKS_WITHOUT_REFERENCE[mcu.name, instance.name]
+    block = _reader.Data().block('stm32', name)
+    return Proposal(
+        instance, block=block, features=features,
+        size=len(_block_facts(block, features)), is_by_manual=True,
+        reset_value=dict(_RESET_VALUES_BY_MANUAL.get(
+            (mcu.name, instance.name), {})))
+
+
 def propose(mcu, references):
     """Tuple (list of Proposal, interrupts without a peripheral)
 
@@ -920,6 +994,9 @@ def propose(mcu, references):
         for instance in instances}
     for instance in instances:
         theirs = sources[instance.name]
+        if (mcu.name, instance.name) in _BLOCKS_WITHOUT_REFERENCE:
+            result.append(_without_reference(mcu, instance))
+            continue
         theirs.siblings = [
             sources[item.name].svd for item in instances
             if item.stem == instance.stem and sources[item.name].svd]
@@ -1151,7 +1228,9 @@ def _requests(table, proposal, names, remaps):
 
 def _notes(proposal):
     """Comments of one peripheral: where it is from and what is doubtful"""
-    source = f'{proposal.reference.chip.name}.{proposal.model}'
+    if proposal.reference is None:
+        return ['by the manual, no described chip has it']
+    source =f'{proposal.reference.chip.name}.{proposal.model}'
     differences = [
         f'{count} in {name}'
         for name, count in (('SVD', proposal.svd), ('header', proposal.header))
@@ -1172,6 +1251,9 @@ def _peripheral_table(proposal, table, names, remaps, done):
         'block': proposal.block.name, 'base': proposal.instance.base,
         'features': list(proposal.features), 'irq': proposal.irq,
         'reset_value': proposal.reset_value}
+    if proposal.reference is None:
+        return {
+            key: value for key, value in result.items() if value or value == 0}
     values = _values(table, proposal, names)
     result['values'] = next(
         (name for name, item in done.items() if item == values), values)
@@ -1209,8 +1291,8 @@ def chip_table(mcu, proposals, references):
     done = {}
     for item in usable:
         result[item.instance.name] = _peripheral_table(
-            item, data.chip_table(item.reference.chip.name), names, remaps,
-            done)
+            item, item.reference and data.chip_table(item.reference.chip.name),
+            names, remaps, done)
     return result
 
 
@@ -1454,6 +1536,10 @@ def _describe(proposal):
     """One proposal as a text"""
     if proposal.block is None:
         return "no block"
+    if proposal.reference is None:
+        return (
+            f"{proposal.block.name} [{' '.join(proposal.features)}] by the"
+            " manual")
     return (
         f"{proposal.block.name} [{' '.join(proposal.features)}] by"
         f" {proposal.reference.chip.name}.{proposal.model}, svd {proposal.svd},"

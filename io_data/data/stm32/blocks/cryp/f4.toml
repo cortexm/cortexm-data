@@ -1,0 +1,164 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F439 of STMicroelectronics (Apache-2.0), changed: verified in
+# the manual, constants and descriptions added, keys and vectors have one field.
+#
+# CRYP of STM32F415, F417, F43x and F479. GCM and CCM are only in F43x and F479.
+#
+# By RM0090 Rev 23 and RM0386 Rev 6 (20.7), not measured. Both 23.6.1 and 23.6.2 have F415 and F417 in their
+# titles, the second one is for F43x.
+
+description = "Cryptographic processor: DES, TDES and AES"
+ref = "RM0090 23.6"
+features = ["gcm"]
+
+[variants]
+# only in imported chips
+f41x = []
+f43x = ["gcm"]
+
+# ALGOMODE is in two parts. With ALGOMODE_3: 0 is GCM (and GMAC), 1 is CCM (and CMAC).
+[CR]
+description = "Control, the algorithm can be changed only when BUSY is 0"
+address_offset = 0x00
+ALGODIR = { bits = { lsb = 2 }, description = "Direction", values = { ENCRYPT = 0, DECRYPT = 1 } }
+ALGOMODE = { bits = { lsb = 3, width = 3 }, description = "Algorithm", values = { TDES_ECB = 0, TDES_CBC = 1, DES_ECB = 2, DES_CBC = 3, AES_ECB = 4, AES_CBC = 5, AES_CTR = 6, AES_KEY = 7 } }
+DATATYPE = { bits = { lsb = 6, width = 2 }, description = "Size of data swapped in each word", values = { BITS32 = 0, BITS16 = 1, BITS8 = 2, BITS1 = 3 } }
+KEYSIZE = { bits = { lsb = 8, width = 2 }, description = "Size of AES key", values = { BITS128 = 0, BITS192 = 1, BITS256 = 2 } }
+FFLUSH = { bits = { lsb = 14 }, access = "write-only", description = "Flush both FIFOs, only when CRYPEN is 0" }
+CRYPEN = { bits = { lsb = 15 }, description = "Enable, cleared by hardware after preparation of key and after init phase of GCM and CCM" }
+GCM_CCMPH = { bits = { lsb = 16, width = 2 }, feature = "gcm", description = "Phase of GCM and CCM", values = { INIT = 0, HEADER = 1, PAYLOAD = 2, FINAL = 3 } }
+ALGOMODE_3 = { bits = { lsb = 19 }, feature = "gcm", description = "The highest bit of ALGOMODE" }
+
+[SR]
+description = "Status"
+address_offset = 0x04
+access = "read-only"
+reset_value = 0x00000003
+IFEM = { bits = { lsb = 0 }, description = "Input FIFO is empty" }
+IFNF = { bits = { lsb = 1 }, description = "Input FIFO isn't full" }
+OFNE = { bits = { lsb = 2 }, description = "Output FIFO isn't empty" }
+OFFU = { bits = { lsb = 3 }, description = "Output FIFO is full" }
+BUSY = { bits = { lsb = 4 }, description = "Block or key is being processed" }
+
+[DIN]
+description = "Input FIFO, reading takes data from it when CRYPEN is 0"
+address_offset = 0x08
+read_action = "modify"
+DATAIN = { bits = { lsb = 0, width = 32 } }
+
+[DOUT]
+description = "Output FIFO"
+address_offset = 0x0C
+access = "read-only"
+read_action = "modify"
+DATAOUT = { bits = { lsb = 0, width = 32 } }
+
+[DMACR]
+description = "DMA requests"
+address_offset = 0x10
+DIEN = { bits = { lsb = 0 }, description = "Requests of input FIFO" }
+DOEN = { bits = { lsb = 1 }, description = "Requests of output FIFO" }
+
+[IMSCR]
+description = "Enabled interrupts"
+address_offset = 0x14
+INIM = { bits = { lsb = 0 }, description = "Input FIFO" }
+OUTIM = { bits = { lsb = 1 }, description = "Output FIFO" }
+
+[RISR]
+description = "Interrupts, also the ones which are not enabled"
+address_offset = 0x18
+access = "read-only"
+reset_value = 0x00000001
+INRIS = { bits = { lsb = 0 }, description = "Input FIFO" }
+OUTRIS = { bits = { lsb = 1 }, description = "Output FIFO" }
+
+[MISR]
+description = "Pending enabled interrupts"
+address_offset = 0x1C
+access = "read-only"
+INMIS = { bits = { lsb = 0 }, description = "Input FIFO" }
+OUTMIS = { bits = { lsb = 1 }, description = "Output FIFO" }
+
+[K0LR]
+description = "Key 0, the first word. The first word of 256 bit AES key"
+address_offset = 0x20
+access = "write-only"
+K = { bits = { lsb = 0, width = 32 } }
+
+[K0RR]
+description = "Key 0, the second word"
+address_offset = 0x24
+access = "write-only"
+K = { bits = { lsb = 0, width = 32 } }
+
+[K1LR]
+description = "Key 1, the first word. The first word of 192 bit AES key"
+address_offset = 0x28
+access = "write-only"
+K = { bits = { lsb = 0, width = 32 } }
+
+[K1RR]
+description = "Key 1, the second word"
+address_offset = 0x2C
+access = "write-only"
+K = { bits = { lsb = 0, width = 32 } }
+
+[K2LR]
+description = "Key 2, the first word. The first word of 128 bit AES key"
+address_offset = 0x30
+access = "write-only"
+K = { bits = { lsb = 0, width = 32 } }
+
+[K2RR]
+description = "Key 2, the second word"
+address_offset = 0x34
+access = "write-only"
+K = { bits = { lsb = 0, width = 32 } }
+
+[K3LR]
+description = "Key 3, the first word"
+address_offset = 0x38
+access = "write-only"
+K = { bits = { lsb = 0, width = 32 } }
+
+[K3RR]
+description = "Key 3, the second word"
+address_offset = 0x3C
+access = "write-only"
+K = { bits = { lsb = 0, width = 32 } }
+
+[IV0LR]
+description = "Initialization vector, the first word"
+address_offset = 0x40
+IV = { bits = { lsb = 0, width = 32 } }
+
+[IV0RR]
+description = "Initialization vector, the second word"
+address_offset = 0x44
+IV = { bits = { lsb = 0, width = 32 } }
+
+[IV1LR]
+description = "Initialization vector, the third word, only for AES"
+address_offset = 0x48
+IV = { bits = { lsb = 0, width = 32 } }
+
+[IV1RR]
+description = "Initialization vector, the fourth word, only for AES"
+address_offset = 0x4C
+IV = { bits = { lsb = 0, width = 32 } }
+
+[CSGCMCCMxR]
+description = "Context of GCM and CCM, to be saved when another task needs CRYP"
+address_offset = 0x50
+count = 8
+feature = "gcm"
+CSGCMCCM = { bits = { lsb = 0, width = 32 } }
+
+[CSGCMxR]
+description = "Context of GCM, to be saved when another task needs CRYP"
+address_offset = 0x70
+count = 8
+feature = "gcm"
+CSGCM = { bits = { lsb = 0, width = 32 } }

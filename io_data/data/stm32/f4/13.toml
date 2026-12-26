@@ -12,7 +12,7 @@
 #     PWR at 0x40007000: pwr_f4 differs in 2 of SVD and 9 of header
 #     ADC_COMMON at 0x40012300: adc_common_f4 differs in 4 of SVD and 12 of header
 #     SYSCFG at 0x40013800: syscfg_f4 differs in 5 of SVD and 27 of header
-#     RCC at 0x40023800: rcc_f4 differs in 94 of SVD and 101 of header
+#     RCC at 0x40023800: rcc_f4_f46x differs in 71 of SVD and 107 of header
 #     FSMC at 0xA0000000: fsmc_f4 differs in 96 of header
 
 description = "STM32F413xG, STM32F413xH"

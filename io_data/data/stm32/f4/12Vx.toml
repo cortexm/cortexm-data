@@ -13,7 +13,7 @@
 #     ADC_COMMON at 0x40012300: adc_common_f4 differs in 4 of SVD and 12 of header
 #     SYSCFG at 0x40013800: syscfg_f4 differs in 5 of SVD and 7 of header
 #     DFSDM1 at 0x40016000: dfsdm_v1_l4 differs in 308 of SVD and 72 of header
-#     RCC at 0x40023800: rcc_f4 differs in 111 of SVD and 87 of header
+#     RCC at 0x40023800: rcc_f4_f46x differs in 97 of SVD and 119 of header
 #     FSMC at 0xA0000000: fsmc_f4 differs in 74 of SVD and 96 of header
 #
 # Only what differs from STM32F412Cx is here, both have the same DEV_ID.

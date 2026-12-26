@@ -4,7 +4,7 @@
 # name and access fixed, constants and descriptions are ours.
 #
 # SYSCFG of STM32F405, F407, F415 and F417. F42x and F43x have also ports J and
-# K, mapping of FMC banks and PMC.ADCxDC2.
+# K, mapping of FMC banks and PMC.ADCxDC2, they have syscfg_f4_f42x.
 #
 # Bits 31:16 of PMC can be written (trial write, REV_ID 0x1001), but the manual
 # has only bit 23.

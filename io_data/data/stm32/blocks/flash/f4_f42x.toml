@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F407 and STM32F439 of STMicroelectronics (Apache-2.0),
+# changed: see flash_f4, LATENCY has 4 bits and RDERR is added.
+#
+# Flash of STM32F42x, F43x, F469 and F479: flash_f4 with two banks and with protection
+# from reading by code (PCROP).
+#
+# By RM0090 Rev 23 and RM0386 Rev 6, not measured.
+
+include = ["flash_f4"]
+ref = "RM0090 3.9, RM0386 3.7"
+
+[variants]
+# only in imported chips
+f42x = []
+
+[ACR]
+LATENCY = { bits = { width = 4 }, description = "Number of wait states, 0 to 15" }
+
+[SR]
+RDERR = { bits = { lsb = 8 }, description = "Data were read from a sector protected by PCROP" }
+
+[CR]
+MER = { description = "Erase of all sectors of bank 1" }
+SNB = { bits = { width = 5 }, description = "Number of erased sector, 0 to 11 in bank 1, 16 to 27 are sectors 12 to 23 in bank 2" }
+MER1 = { bits = { lsb = 15 }, description = "Erase of all sectors of bank 2" }
+
+[OPTCR]
+BFB2 = { bits = { lsb = 4 }, description = "Boot from bank 2, by the system memory" }
+NWRP = { description = "Sectors 0 to 11: 0 is protected from writing, with SPRMOD 1 is protected from reading" }
+DB1M = { bits = { lsb = 30 }, description = "MCU with 1 MB has two banks of 512 KB" }
+SPRMOD = { bits = { lsb = 31 }, description = "Meaning of NWRP", values = { WRP = { value = 0, description = "Protection from writing" }, PCROP = { value = 1, description = "Protection from reading by code" } } }
+
+[OPTCR1]
+description = "Options of bank 2, unlocked and programmed together with OPTCR"
+address_offset = 0x18
+reset_value = 0x0FFF0000
+NWRP = { bits = { lsb = 16, width = 12 }, description = "Sectors 12 to 23, the same as in OPTCR" }

@@ -6,19 +6,9 @@
 #
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
-#
-# Not described, no block is similar enough:
-#     PWR at 0x40007000: pwr_f4 differs in 9 of SVD and 11 of header
-#     SYSCFG at 0x40013800: syscfg_f4 differs in 7 of SVD and 8 of header
-#     DSI at 0x40016C00
-#     RCC at 0x40023800: rcc_f4 differs in 97 of SVD and 60 of header
-#     FLASH at 0x40023C00: flash_f4 differs in 9 of SVD and 9 of header
-#     ETH at 0x40028000: eth_v1 differs in 114 of header
-#     FMC at 0xA0000000: fmc_h7 differs in 38 of SVD and 230 of header
 
 description = "STM32F469xE, STM32F469xG, STM32F469xI"
 imported = true
-incomplete = true
 
 [core]
 block = "cm4"
@@ -198,6 +188,12 @@ block = "can_v1_28f"
 base = 0x40006800
 irq = { CAN2_TX = 63, CAN2_RX0 = 64, CAN2_RX1 = 65, CAN2_SCE = 66 }
 
+# as STM32F407.PWR
+[PWR]
+block = "pwr_f4_f42x"
+base = 0x40007000
+irq = { PVD = 1 }
+
 # as STM32F407.DAC
 [DAC]
 block = "dac_v1"
@@ -294,6 +290,11 @@ base = 0x40013400
 features = ["i2s"]
 irq = { SPI4 = 84 }
 
+# as STM32F407.SYSCFG, differences: 1 in header
+[SYSCFG]
+block = "syscfg_f4_f42x"
+base = 0x40013800
+
 # as STM32F407.EXTI
 [EXTI]
 block = "exti_f4"
@@ -346,6 +347,12 @@ irq = { SAI1 = 87 }
 block = "ltdc_v1"
 base = 0x40016800
 irq = { LTDC = 88, LTDC_ER = 89 }
+
+# by the manual, no described chip has it
+[DSI]
+block = "dsi_f4"
+base = 0x40016C00
+irq = { DSI = 92 }
 
 # as STM32F407.GPIOA
 [GPIOA]
@@ -419,6 +426,18 @@ features = ["lckr", "afr"]
 [CRC]
 block = "crc_v1"
 base = 0x40023000
+
+# as STM32F407.RCC, differences: 37 in SVD
+[RCC]
+block = "rcc_f4_f46x"
+base = 0x40023800
+irq = { RCC = 5 }
+
+# as STM32F407.FLASH, differences: 2 in header
+[FLASH]
+block = "flash_f4_f42x"
+base = 0x40023C00
+irq = { FLASH = 4 }
 
 # as STM32F407.DMA1
 [DMA1]
@@ -510,7 +529,13 @@ TIM8_UP = { 1 = 7 }
 TIM8_TRIG = { 7 = 7 }
 TIM8_COM = { 7 = 7 }
 
-# as STM32H743.DMA2D, differences: 7 in SVD, 27 in header
+# as STM32F407.ETH
+[ETH]
+block = "eth_v1"
+base = 0x40028000
+irq = { ETH = 61, ETH_WKUP = 62 }
+
+# as STM32H743.DMA2D, differences: 17 in SVD, 27 in header
 # not in the header: CR.LOM FGPFCCR.CSS FGPFCCR.AI FGPFCCR.RBS BGPFCCR.AI
 #     BGPFCCR.RBS OPFCCR.SB OPFCCR.AI OPFCCR.RBS OCOLR.BLUE OCOLR.GREEN OCOLR.RED
 #     OCOLR.ALPHA
@@ -543,6 +568,12 @@ irq = { DCMI = 78 }
 block = "rng_v1"
 base = 0x50060800
 irq = { HASH_RNG = 80 }
+
+# by the manual, no described chip has it
+[FMC]
+block = "fmc_f446"
+base = 0xA0000000
+irq = { FMC = 48 }
 
 # as STM32H743.QUADSPI, differences: 2 in SVD, 1 in header
 # not in the header: CCR.FRCM

@@ -10,10 +10,7 @@
 # Not described, no block is similar enough:
 #     SPDIFRX at 0x40004000: spdifrx_h7 differs in 17 of SVD and 9 of header
 #     FMPI2C1 at 0x40006000
-#     PWR at 0x40007000: pwr_f4 differs in 13 of SVD and 14 of header
-#     SYSCFG at 0x40013800: syscfg_f4 differs in 7 of SVD and 12 of header
-#     RCC at 0x40023800: rcc_f4 differs in 73 of SVD and 75 of header
-#     FMC at 0xA0000000: fmc_h7 differs in 99 of SVD and 230 of header
+#     RCC at 0x40023800: rcc_f4_f46x differs in 49 of SVD and 81 of header
 #
 # Interrupts without a peripheral: SPDIF_RX
 
@@ -193,6 +190,12 @@ block = "cec_v2"
 base = 0x40006C00
 irq = { CEC = 93 }
 
+# as STM32F407.PWR, differences: 3 in SVD, 3 in header
+[PWR]
+block = "pwr_f4_f42x"
+base = 0x40007000
+irq = { PVD = 1 }
+
 # as STM32F407.DAC
 [DAC]
 block = "dac_v1"
@@ -273,6 +276,12 @@ block = "spi_v1"
 base = 0x40013400
 features = ["i2s"]
 irq = { SPI4 = 84 }
+
+# as STM32F407.SYSCFG, differences: 5 in header
+# not in the header: PMC.MII_RMII_SEL
+[SYSCFG]
+block = "syscfg_f4_f42x"
+base = 0x40013800
 
 # as STM32F407.EXTI
 [EXTI]
@@ -368,9 +377,9 @@ features = ["lckr", "afr"]
 block = "crc_v1"
 base = 0x40023000
 
-# as STM32F407.FLASH, differences: 4 in SVD, 9 in header
+# as STM32F407.FLASH, differences: 2 in SVD, 2 in header
 [FLASH]
-block = "flash_f4"
+block = "flash_f4_f42x"
 base = 0x40023C00
 irq = { FLASH = 4 }
 
@@ -480,6 +489,12 @@ block = "dcmi_v1"
 base = 0x50050000
 features = ["subsampling"]
 irq = { DCMI = 78 }
+
+# by the manual, no described chip has it
+[FMC]
+block = "fmc_f446"
+base = 0xA0000000
+irq = { FMC = 48 }
 
 # as STM32H743.QUADSPI, differences: 2 in SVD, 1 in header
 # not in the header: CCR.FRCM

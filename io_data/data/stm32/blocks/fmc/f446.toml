@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32F479 of STMicroelectronics (Apache-2.0),
+# changed: see fmc_h7.
+#
+# FMC of STM32F446, F469 and F479: fmc_h7 without mapping of banks and FMCEN, it has no PC
+# Card as fmc_f4.
+#
+# By RM0386 Rev 6, not measured. F446 is only by its header, unverified in its manual. The
+# SVD files have WRAPMOD, which the manual has reserved.
+
+include = ["fmc_h7"]
+ref = "RM0386 12.6.6, 12.7.7, 12.8.5"
+original = []
+
+[variants]
+# only in imported chips
+f446 = []
+
+[BCRx]
+BMAP = false
+FMCEN = false
+
+[PCR]
+PTYP = { bits = { lsb = 3 }, description = "Type of memory, must be kept 1", values = { NAND = 1 } }
+
+[SDCMR]
+MRD = { bits = { width = 13 } }
+
+[SDSR]
+BUSY = { bits = { lsb = 5 }, description = "Command from SDCMR isn't finished" }

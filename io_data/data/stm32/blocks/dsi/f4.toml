@@ -1,0 +1,573 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F769 and CMSIS headers of STMicroelectronics (Apache-2.0),
+# changed: verified in the manual of F469, constants and descriptions added.
+#
+# DSI host and wrapper of STM32F469 and F479. SVD files of these MCUs don't have it. The one
+# of F769 has WPCR0 to WPCR4 as WPCR1 to WPCR5 and four wrong reset values. TDCR (0x90) and
+# TDCCR (0x190) are only in the header, the manual has them reserved.
+#
+# By RM0386 Rev 6, not measured.
+
+description = "DSI host: serial interface of a display"
+ref = "RM0386 18.15, 18.16"
+
+[variants]
+# only in imported chips
+f469 = []
+
+[VR]
+description = "Version of the host"
+address_offset = 0x00
+access = "read-only"
+reset_value = 0x3133302A
+VERSION = { bits = { lsb = 0, width = 32 } }
+
+[CR]
+description = "Control of the host"
+address_offset = 0x04
+EN = { bits = { lsb = 0 }, description = "Enable, 0 is reset of the host" }
+
+[CCR]
+description = "Clocks"
+address_offset = 0x08
+TXECKDIV = { bits = { lsb = 0, width = 8 }, description = "Divider of TX escape clock, 0 and 1 stop it" }
+TOCKDIV = { bits = { lsb = 8, width = 8 }, description = "Divider of clock of timeouts" }
+
+[LVCIDR]
+description = "Virtual channel of LTDC"
+address_offset = 0x0C
+VCID = { bits = { lsb = 0, width = 2 }, description = "Number of the channel" }
+
+[LCOLCR]
+description = "Colors of LTDC"
+address_offset = 0x10
+COLC = { bits = { lsb = 0, width = 4 }, description = "Color coding", values = { BITS16_1 = 0, BITS16_2 = 1, BITS16_3 = 2, BITS18_1 = 3, BITS18_2 = 4, BITS24 = 5 } }
+LPE = { bits = { lsb = 8 }, description = "Loosely packed variant of 18 bit colors" }
+
+[LPCR]
+description = "Polarity of signals from LTDC"
+address_offset = 0x14
+DEP = { bits = { lsb = 0 }, description = "Active level of data enable", values = { HIGH = 0, LOW = 1 } }
+VSP = { bits = { lsb = 1 }, description = "Active level of VSYNC", values = { HIGH = 0, LOW = 1 } }
+HSP = { bits = { lsb = 2 }, description = "Active level of HSYNC", values = { HIGH = 0, LOW = 1 } }
+
+[LPMCR]
+description = "Packets in low-power mode"
+address_offset = 0x18
+VLPSIZE = { bits = { lsb = 0, width = 8 }, description = "Size of the largest packet in VACT, in bytes" }
+LPSIZE = { bits = { lsb = 16, width = 8 }, description = "Size of the largest packet in VSA, VBP and VFP, in bytes" }
+
+[PCR]
+description = "Protocol"
+address_offset = 0x2C
+ETTXE = { bits = { lsb = 0 }, description = "Transmission of EoTp" }
+ETRXE = { bits = { lsb = 1 }, description = "Reception of EoTp" }
+BTAE = { bits = { lsb = 2 }, description = "Bus turn around" }
+ECCRXE = { bits = { lsb = 3 }, description = "ECC of received packets" }
+CRCRXE = { bits = { lsb = 4 }, description = "CRC of received packets" }
+
+[GVCIDR]
+description = "Virtual channel of read responses"
+address_offset = 0x30
+VCID = { bits = { lsb = 0, width = 2 }, description = "Number of the channel" }
+
+[MCR]
+description = "Mode of the host"
+address_offset = 0x34
+reset_value = 0x00000001
+CMDM = { bits = { lsb = 0 }, description = "Mode", values = { VIDEO = 0, COMMAND = 1 } }
+
+[VMCR]
+description = "Video mode"
+address_offset = 0x38
+VMT = { bits = { lsb = 0, width = 2 }, description = "Type of video mode", values = { SYNC_PULSES = 0, SYNC_EVENTS = 1, BURST = 2 } }
+LPVSAE = { bits = { lsb = 8 }, description = "Low-power in vertical sync" }
+LPVBPE = { bits = { lsb = 9 }, description = "Low-power in vertical back porch" }
+LPVFPE = { bits = { lsb = 10 }, description = "Low-power in vertical front porch" }
+LPVAE = { bits = { lsb = 11 }, description = "Low-power in vertical active area" }
+LPHBPE = { bits = { lsb = 12 }, description = "Low-power in horizontal back porch" }
+LPHFPE = { bits = { lsb = 13 }, description = "Low-power in horizontal front porch" }
+FBTAAE = { bits = { lsb = 14 }, description = "Acknowledge at the end of each frame" }
+LPCE = { bits = { lsb = 15 }, description = "Commands only in low-power mode" }
+PGE = { bits = { lsb = 16 }, description = "Generator of test pattern" }
+PGM = { bits = { lsb = 20 }, description = "Pattern", values = { COLOR_BARS = 0, BER = 1 } }
+PGO = { bits = { lsb = 24 }, description = "Orientation of color bars", values = { VERTICAL = 0, HORIZONTAL = 1 } }
+
+[VPCR]
+description = "Video packets"
+address_offset = 0x3C
+VPSIZE = { bits = { lsb = 0, width = 14 }, description = "Number of pixels in a packet" }
+
+[VCCR]
+description = "Video chunks"
+address_offset = 0x40
+NUMC = { bits = { lsb = 0, width = 13 }, description = "Number of chunks in a line" }
+
+[VNPCR]
+description = "Null packets"
+address_offset = 0x44
+NPSIZE = { bits = { lsb = 0, width = 13 }, description = "Size of null packet in bytes" }
+
+[VHSACR]
+description = "Horizontal sync"
+address_offset = 0x48
+HSA = { bits = { lsb = 0, width = 12 }, description = "Length in lane byte clocks" }
+
+[VHBPCR]
+description = "Horizontal back porch"
+address_offset = 0x4C
+HBP = { bits = { lsb = 0, width = 12 }, description = "Length in lane byte clocks" }
+
+[VLCR]
+description = "Whole line"
+address_offset = 0x50
+HLINE = { bits = { lsb = 0, width = 15 }, description = "Length in lane byte clocks" }
+
+[VVSACR]
+description = "Vertical sync"
+address_offset = 0x54
+VSA = { bits = { lsb = 0, width = 10 }, description = "Number of lines" }
+
+[VVBPCR]
+description = "Vertical back porch"
+address_offset = 0x58
+VBP = { bits = { lsb = 0, width = 10 }, description = "Number of lines" }
+
+[VVFPCR]
+description = "Vertical front porch"
+address_offset = 0x5C
+VFP = { bits = { lsb = 0, width = 10 }, description = "Number of lines" }
+
+[VVACR]
+description = "Vertical active area"
+address_offset = 0x60
+VA = { bits = { lsb = 0, width = 14 }, description = "Number of lines" }
+
+[LCCR]
+description = "Commands with data of LTDC"
+address_offset = 0x64
+CMDSIZE = { bits = { lsb = 0, width = 16 }, description = "Maximum number of pixels in one command" }
+
+[CMCR]
+description = "Command mode"
+address_offset = 0x68
+TEARE = { bits = { lsb = 0 }, description = "Request for acknowledge of tearing effect" }
+ARE = { bits = { lsb = 1 }, description = "Request for acknowledge after each packet" }
+GSWxTX = { bits = { lsb = 8, count = 3 }, description = "Mode of generic short write, number is the one of parameters", values = { HIGH_SPEED = 0, LOW_POWER = 1 } }
+GSRxTX = { bits = { lsb = 11, count = 3 }, description = "Mode of generic short read, number is the one of parameters", values = { HIGH_SPEED = 0, LOW_POWER = 1 } }
+GLWTX = { bits = { lsb = 14 }, description = "Mode of generic long write", values = { HIGH_SPEED = 0, LOW_POWER = 1 } }
+DSWxTX = { bits = { lsb = 16, count = 2 }, description = "Mode of DCS short write, number is the one of parameters", values = { HIGH_SPEED = 0, LOW_POWER = 1 } }
+DSR0TX = { bits = { lsb = 18 }, description = "Mode of DCS short read without parameters", values = { HIGH_SPEED = 0, LOW_POWER = 1 } }
+DLWTX = { bits = { lsb = 19 }, description = "Mode of DCS long write", values = { HIGH_SPEED = 0, LOW_POWER = 1 } }
+MRDPS = { bits = { lsb = 24 }, description = "Mode of command with maximum size of read packet", values = { HIGH_SPEED = 0, LOW_POWER = 1 } }
+
+[GHCR]
+description = "Header of generic packet, writing sends it"
+address_offset = 0x6C
+DT = { bits = { lsb = 0, width = 6 }, description = "Type of packet" }
+VCID = { bits = { lsb = 6, width = 2 }, description = "Virtual channel" }
+WCLSB = { bits = { lsb = 8, width = 8 }, description = "Lower byte of size of long packet, or the first parameter of short packet" }
+WCMSB = { bits = { lsb = 16, width = 8 }, description = "Higher byte of size of long packet, or the second parameter of short packet" }
+
+[GPDR]
+description = "FIFO of generic payload, writing adds to it and reading takes received data"
+address_offset = 0x70
+read_action = "modify"
+DATA = { bits = { lsb = 0, width = 8, count = 4, first = 1 }, description = "Byte of payload" }
+
+[GPSR]
+description = "Status of generic FIFOs"
+address_offset = 0x74
+access = "read-only"
+reset_value = 0x00000015
+CMDFE = { bits = { lsb = 0 }, description = "Command FIFO is empty" }
+CMDFF = { bits = { lsb = 1 }, description = "Command FIFO is full" }
+PWRFE = { bits = { lsb = 2 }, description = "Write payload FIFO is empty" }
+PWRFF = { bits = { lsb = 3 }, description = "Write payload FIFO is full" }
+PRDFE = { bits = { lsb = 4 }, description = "Read payload FIFO is empty" }
+PRDFF = { bits = { lsb = 5 }, description = "Read payload FIFO is full" }
+RCB = { bits = { lsb = 6 }, description = "Read command waits for response" }
+
+[TCCR0]
+description = "Timeouts 0"
+address_offset = 0x78
+LPRX_TOCNT = { bits = { lsb = 0, width = 16 }, description = "Reception in low-power" }
+HSTX_TOCNT = { bits = { lsb = 16, width = 16 }, description = "Transmission in high-speed" }
+
+[TCCR1]
+description = "Timeouts 1"
+address_offset = 0x7C
+HSRD_TOCNT = { bits = { lsb = 0, width = 16 }, description = "Time without transmission after read in high-speed" }
+
+[TCCR2]
+description = "Timeouts 2"
+address_offset = 0x80
+LPRD_TOCNT = { bits = { lsb = 0, width = 16 }, description = "Time without transmission after read in low-power" }
+
+[TCCR3]
+description = "Timeouts 3"
+address_offset = 0x84
+HSWR_TOCNT = { bits = { lsb = 0, width = 16 }, description = "Time without transmission after write in high-speed" }
+PM = { bits = { lsb = 24 }, description = "Timeout HSWR_TOCNT only after the last write of a frame" }
+
+[TCCR4]
+description = "Timeouts 4"
+address_offset = 0x88
+LPWR_TOCNT = { bits = { lsb = 0, width = 16 }, description = "Time without transmission after write in low-power" }
+
+[TCCR5]
+description = "Timeouts 5"
+address_offset = 0x8C
+BTA_TOCNT = { bits = { lsb = 0, width = 16 }, description = "Time without transmission after bus turn around" }
+
+[CLCR]
+description = "Clock lane"
+address_offset = 0x94
+DPCC = { bits = { lsb = 0 }, description = "Mode of clock lane", values = { LOW_POWER = 0, HIGH_SPEED = 1 } }
+ACR = { bits = { lsb = 1 }, description = "Clock is stopped automatically" }
+
+[CLTCR]
+description = "Times of clock lane"
+address_offset = 0x98
+LP2HS_TIME = { bits = { lsb = 0, width = 10 }, description = "From low-power to high-speed, in lane byte clocks" }
+HS2LP_TIME = { bits = { lsb = 16, width = 10 }, description = "From high-speed to low-power, in lane byte clocks" }
+
+[DLTCR]
+description = "Times of data lanes"
+address_offset = 0x9C
+MRD_TIME = { bits = { lsb = 0, width = 15 }, description = "Maximum time of read, in lane byte clocks" }
+LP2HS_TIME = { bits = { lsb = 16, width = 8 }, description = "From low-power to high-speed, in lane byte clocks" }
+HS2LP_TIME = { bits = { lsb = 24, width = 8 }, description = "From high-speed to low-power, in lane byte clocks" }
+
+[PCTLR]
+description = "Control of D-PHY"
+address_offset = 0xA0
+DEN = { bits = { lsb = 1 }, description = "Enable digital part, 0 is its reset" }
+CKE = { bits = { lsb = 2 }, description = "Enable clock lane" }
+
+[PCONFR]
+description = "Lanes of D-PHY"
+address_offset = 0xA4
+reset_value = 0x00000001
+NL = { bits = { lsb = 0, width = 2 }, description = "Number of data lanes", values = { LANES1 = 0, LANES2 = 1 } }
+SW_TIME = { bits = { lsb = 8, width = 8 }, description = "Minimum time in stop state" }
+
+[PUCR]
+description = "Ultra low-power state of D-PHY"
+address_offset = 0xA8
+URCL = { bits = { lsb = 0 }, description = "Request for clock lane" }
+UECL = { bits = { lsb = 1 }, description = "Exit of clock lane" }
+URDL = { bits = { lsb = 2 }, description = "Request for data lanes" }
+UEDL = { bits = { lsb = 3 }, description = "Exit of data lanes" }
+
+[PTTCR]
+description = "Triggers of D-PHY"
+address_offset = 0xAC
+TX_TRIG = { bits = { lsb = 0, width = 4 }, description = "Transmitted trigger" }
+
+[PSR]
+description = "Status of D-PHY"
+address_offset = 0xB0
+access = "read-only"
+reset_value = 0x00001528
+PD = { bits = { lsb = 1 }, description = "Direction" }
+PSSC = { bits = { lsb = 2 }, description = "Clock lane is in stop state" }
+UANC = { bits = { lsb = 3 }, description = "Clock lane isn't in ultra low-power state" }
+PSS = { bits = { lsb = 4, count = 2, step = 3 }, description = "Data lane is in stop state" }
+UAN = { bits = { lsb = 5, count = 2, step = 3 }, description = "Data lane isn't in ultra low-power state" }
+RUE0 = { bits = { lsb = 6 }, description = "Reception of ultra low-power escape in lane 0" }
+
+# flags of ISR0 and ISR1 are cleared by reading (RM0386 18.13)
+[ISR0]
+description = "Errors reported by the display and by D-PHY"
+address_offset = 0xBC
+access = "read-only"
+read_action = "modify"
+AE = { bits = { lsb = 0, count = 16 }, description = "Error from acknowledge of the display" }
+PE = { bits = { lsb = 16, count = 5 }, description = "Error of D-PHY" }
+
+[ISR1]
+description = "Errors of the host"
+address_offset = 0xC0
+access = "read-only"
+read_action = "modify"
+TOHSTX = { bits = { lsb = 0 }, description = "Timeout of transmission in high-speed" }
+TOLPRX = { bits = { lsb = 1 }, description = "Timeout of reception in low-power" }
+ECCSE = { bits = { lsb = 2 }, description = "One wrong bit by ECC, repaired" }
+ECCME = { bits = { lsb = 3 }, description = "More wrong bits by ECC" }
+CRCE = { bits = { lsb = 4 }, description = "Wrong CRC" }
+PSE = { bits = { lsb = 5 }, description = "Wrong size of packet" }
+EOTPE = { bits = { lsb = 6 }, description = "EoTp wasn't received" }
+LPWRE = { bits = { lsb = 7 }, description = "Overflow of payload FIFO of LTDC" }
+GCWRE = { bits = { lsb = 8 }, description = "Overflow of command FIFO" }
+GPWRE = { bits = { lsb = 9 }, description = "Overflow of write payload FIFO" }
+GPTXE = { bits = { lsb = 10 }, description = "Underflow of write payload FIFO" }
+GPRDE = { bits = { lsb = 11 }, description = "Underflow of read payload FIFO" }
+GPRXE = { bits = { lsb = 12 }, description = "Overflow of read payload FIFO" }
+
+[IER0]
+description = "Enabled interrupts of ISR0"
+address_offset = 0xC4
+AExIE = { bits = { lsb = 0, count = 16 }, description = "Interrupt by AE" }
+PExIE = { bits = { lsb = 16, count = 5 }, description = "Interrupt by PE" }
+
+[IER1]
+description = "Enabled interrupts of ISR1"
+address_offset = 0xC8
+TOHSTXIE = { bits = { lsb = 0 }, description = "Interrupt by TOHSTX" }
+TOLPRXIE = { bits = { lsb = 1 }, description = "Interrupt by TOLPRX" }
+ECCSEIE = { bits = { lsb = 2 }, description = "Interrupt by ECCSE" }
+ECCMEIE = { bits = { lsb = 3 }, description = "Interrupt by ECCME" }
+CRCEIE = { bits = { lsb = 4 }, description = "Interrupt by CRCE" }
+PSEIE = { bits = { lsb = 5 }, description = "Interrupt by PSE" }
+EOTPEIE = { bits = { lsb = 6 }, description = "Interrupt by EOTPE" }
+LPWREIE = { bits = { lsb = 7 }, description = "Interrupt by LPWRE" }
+GCWREIE = { bits = { lsb = 8 }, description = "Interrupt by GCWRE" }
+GPWREIE = { bits = { lsb = 9 }, description = "Interrupt by GPWRE" }
+GPTXEIE = { bits = { lsb = 10 }, description = "Interrupt by GPTXE" }
+GPRDEIE = { bits = { lsb = 11 }, description = "Interrupt by GPRDE" }
+GPRXEIE = { bits = { lsb = 12 }, description = "Interrupt by GPRXE" }
+
+[FIR0]
+description = "Set flags of ISR0, for tests"
+address_offset = 0xD8
+access = "write-only"
+FAE = { bits = { lsb = 0, count = 16 }, description = "Set AE" }
+FPE = { bits = { lsb = 16, count = 5 }, description = "Set PE" }
+
+[FIR1]
+description = "Set flags of ISR1, for tests"
+address_offset = 0xDC
+access = "write-only"
+FTOHSTX = { bits = { lsb = 0 }, description = "Set TOHSTX" }
+FTOLPRX = { bits = { lsb = 1 }, description = "Set TOLPRX" }
+FECCSE = { bits = { lsb = 2 }, description = "Set ECCSE" }
+FECCME = { bits = { lsb = 3 }, description = "Set ECCME" }
+FCRCE = { bits = { lsb = 4 }, description = "Set CRCE" }
+FPSE = { bits = { lsb = 5 }, description = "Set PSE" }
+FEOTPE = { bits = { lsb = 6 }, description = "Set EOTPE" }
+FLPWRE = { bits = { lsb = 7 }, description = "Set LPWRE" }
+FGCWRE = { bits = { lsb = 8 }, description = "Set GCWRE" }
+FGPWRE = { bits = { lsb = 9 }, description = "Set GPWRE" }
+FGPTXE = { bits = { lsb = 10 }, description = "Set GPTXE" }
+FGPRDE = { bits = { lsb = 11 }, description = "Set GPRDE" }
+FGPRXE = { bits = { lsb = 12 }, description = "Set GPRXE" }
+
+[VSCR]
+description = "Shadow registers of LTDC interface, current ones are at 0x10C to 0x160"
+address_offset = 0x100
+EN = { bits = { lsb = 0 }, description = "Use shadow registers" }
+UR = { bits = { lsb = 8 }, description = "Update request, cleared by hardware" }
+
+# the manual has rw at VCID, but the register only returns the current value
+[LCVCIDR]
+description = "Current LVCIDR"
+address_offset = 0x10C
+access = "read-only"
+VCID = { bits = { lsb = 0, width = 2 }, description = "Number of the channel" }
+
+[LCCCR]
+description = "Current LCOLCR"
+address_offset = 0x110
+access = "read-only"
+COLC = { bits = { lsb = 0, width = 4 }, description = "Color coding", values = { BITS16_1 = 0, BITS16_2 = 1, BITS16_3 = 2, BITS18_1 = 3, BITS18_2 = 4, BITS24 = 5 } }
+LPE = { bits = { lsb = 8 }, description = "Loosely packed variant of 18 bit colors" }
+
+[LPMCCR]
+description = "Current LPMCR"
+address_offset = 0x118
+access = "read-only"
+VLPSIZE = { bits = { lsb = 0, width = 8 }, description = "Size of the largest packet in VACT, in bytes" }
+LPSIZE = { bits = { lsb = 16, width = 8 }, description = "Size of the largest packet in VSA, VBP and VFP, in bytes" }
+
+# other bits than in VMCR
+[VMCCR]
+description = "Current VMCR"
+address_offset = 0x138
+access = "read-only"
+VMT = { bits = { lsb = 0, width = 2 }, description = "Type of video mode", values = { SYNC_PULSES = 0, SYNC_EVENTS = 1, BURST = 2 } }
+LPVSAE = { bits = { lsb = 2 }, description = "Low-power in vertical sync" }
+LPVBPE = { bits = { lsb = 3 }, description = "Low-power in vertical back porch" }
+LPVFPE = { bits = { lsb = 4 }, description = "Low-power in vertical front porch" }
+LPVAE = { bits = { lsb = 5 }, description = "Low-power in vertical active area" }
+LPHBPE = { bits = { lsb = 6 }, description = "Low-power in horizontal back porch" }
+LPHFE = { bits = { lsb = 7 }, description = "Low-power in horizontal front porch" }
+FBTAAE = { bits = { lsb = 8 }, description = "Acknowledge at the end of each frame" }
+LPCE = { bits = { lsb = 9 }, description = "Commands only in low-power mode" }
+
+[VPCCR]
+description = "Current VPCR"
+address_offset = 0x13C
+access = "read-only"
+VPSIZE = { bits = { lsb = 0, width = 14 }, description = "Number of pixels in a packet" }
+
+[VCCCR]
+description = "Current VCCR"
+address_offset = 0x140
+access = "read-only"
+NUMC = { bits = { lsb = 0, width = 13 }, description = "Number of chunks in a line" }
+
+[VNPCCR]
+description = "Current VNPCR"
+address_offset = 0x144
+access = "read-only"
+NPSIZE = { bits = { lsb = 0, width = 13 }, description = "Size of null packet in bytes" }
+
+[VHSACCR]
+description = "Current VHSACR"
+address_offset = 0x148
+access = "read-only"
+HSA = { bits = { lsb = 0, width = 12 }, description = "Length in lane byte clocks" }
+
+[VHBPCCR]
+description = "Current VHBPCR"
+address_offset = 0x14C
+access = "read-only"
+HBP = { bits = { lsb = 0, width = 12 }, description = "Length in lane byte clocks" }
+
+[VLCCR]
+description = "Current VLCR"
+address_offset = 0x150
+access = "read-only"
+HLINE = { bits = { lsb = 0, width = 15 }, description = "Length in lane byte clocks" }
+
+[VVSACCR]
+description = "Current VVSACR"
+address_offset = 0x154
+access = "read-only"
+VSA = { bits = { lsb = 0, width = 10 }, description = "Number of lines" }
+
+[VVBPCCR]
+description = "Current VVBPCR"
+address_offset = 0x158
+access = "read-only"
+VBP = { bits = { lsb = 0, width = 10 }, description = "Number of lines" }
+
+[VVFPCCR]
+description = "Current VVFPCR"
+address_offset = 0x15C
+access = "read-only"
+VFP = { bits = { lsb = 0, width = 10 }, description = "Number of lines" }
+
+[VVACCR]
+description = "Current VVACR"
+address_offset = 0x160
+access = "read-only"
+VA = { bits = { lsb = 0, width = 14 }, description = "Number of lines" }
+
+[WCFGR]
+description = "Configuration of the wrapper"
+address_offset = 0x400
+DSIM = { bits = { lsb = 0 }, description = "Mode of video transfer", values = { VIDEO = 0, COMMAND = 1 } }
+COLMUX = { bits = { lsb = 1, width = 3 }, description = "Color multiplexing", values = { BITS16_1 = 0, BITS16_2 = 1, BITS16_3 = 2, BITS18_1 = 3, BITS18_2 = 4, BITS24 = 5 } }
+TESRC = { bits = { lsb = 4 }, description = "Source of tearing effect", values = { LINK = 0, PIN = 1 } }
+TEPOL = { bits = { lsb = 5 }, description = "Edge of tearing effect pin", values = { RISING = 0, FALLING = 1 } }
+AR = { bits = { lsb = 6 }, description = "Automatic refresh" }
+VSPOL = { bits = { lsb = 7 }, description = "Edge of VSYNC which stops LTDC", values = { FALLING = 0, RISING = 1 } }
+
+[WCR]
+description = "Control of the wrapper"
+address_offset = 0x404
+COLM = { bits = { lsb = 0 }, description = "Colors in video mode", values = { FULL = 0, EIGHT = 1 } }
+SHTDN = { bits = { lsb = 1 }, description = "Display is off in video mode" }
+LTDCEN = { bits = { lsb = 2 }, write_action = "oneToSet", description = "Start of a frame in adapted command mode" }
+DSIEN = { bits = { lsb = 3 }, description = "Enable the wrapper" }
+
+[WIER]
+description = "Enabled interrupts of the wrapper"
+address_offset = 0x408
+TEIE = { bits = { lsb = 0 }, description = "Interrupt by TEIF" }
+ERIE = { bits = { lsb = 1 }, description = "Interrupt by ERIF" }
+PLLLIE = { bits = { lsb = 9 }, description = "Interrupt by PLLLIF" }
+PLLUIE = { bits = { lsb = 10 }, description = "Interrupt by PLLUIF" }
+RRIE = { bits = { lsb = 13 }, description = "Interrupt by RRIF" }
+
+[WISR]
+description = "Status of the wrapper"
+address_offset = 0x40C
+access = "read-only"
+TEIF = { bits = { lsb = 0 }, description = "Tearing effect" }
+ERIF = { bits = { lsb = 1 }, description = "Frame was transferred" }
+BUSY = { bits = { lsb = 2 }, description = "Frame is being transferred" }
+PLLLS = { bits = { lsb = 8 }, description = "PLL is locked" }
+PLLLIF = { bits = { lsb = 9 }, description = "PLL was locked" }
+PLLUIF = { bits = { lsb = 10 }, description = "PLL was unlocked" }
+RRS = { bits = { lsb = 12 }, description = "Regulator is ready" }
+RRIF = { bits = { lsb = 13 }, description = "Regulator became ready" }
+
+[WIFCR]
+description = "Clear flags of WISR"
+address_offset = 0x410
+access = "write-only"
+CTEIF = { bits = { lsb = 0 }, description = "Clear TEIF" }
+CERIF = { bits = { lsb = 1 }, description = "Clear ERIF" }
+CPLLLIF = { bits = { lsb = 9 }, description = "Clear PLLLIF" }
+CPLLUIF = { bits = { lsb = 10 }, description = "Clear PLLUIF" }
+CRRIF = { bits = { lsb = 13 }, description = "Clear RRIF" }
+
+[WPCR0]
+description = "D-PHY: lanes and enabled custom times"
+address_offset = 0x418
+UIX4 = { bits = { lsb = 0, width = 6 }, description = "Length of bit in high-speed, in 0.25 ns" }
+SWCL = { bits = { lsb = 6 }, description = "Swap pins of clock lane" }
+SWDL = { bits = { lsb = 7, count = 2 }, description = "Swap pins of data lane" }
+HSICL = { bits = { lsb = 9 }, description = "Invert clock lane in high-speed" }
+HSIDL = { bits = { lsb = 10, count = 2 }, description = "Invert data lane in high-speed" }
+FTXSMCL = { bits = { lsb = 12 }, description = "Force stop state of clock lane" }
+FTXSMDL = { bits = { lsb = 13 }, description = "Force stop state of data lanes" }
+CDOFFDL = { bits = { lsb = 14 }, description = "Turn off detection of contention" }
+TDDL = { bits = { lsb = 16 }, description = "Data lanes stay in reception after bus turn around" }
+PDEN = { bits = { lsb = 18 }, description = "Pull-down of lanes" }
+TCLKPREPEN = { bits = { lsb = 19 }, description = "Use TCLKPREP" }
+TCLKZEROEN = { bits = { lsb = 20 }, description = "Use TCLKZERO" }
+THSPREPEN = { bits = { lsb = 21 }, description = "Use THSPREP" }
+THSTRAILEN = { bits = { lsb = 22 }, description = "Use THSTRAIL" }
+THSZEROEN = { bits = { lsb = 23 }, description = "Use THSZERO" }
+TLPXDEN = { bits = { lsb = 24 }, description = "Use TLPXD" }
+THSEXITEN = { bits = { lsb = 25 }, description = "Use THSEXIT" }
+TLPXCEN = { bits = { lsb = 26 }, description = "Use TLPXC" }
+TCLKPOSTEN = { bits = { lsb = 27 }, description = "Use TCLKPOST" }
+
+[WPCR1]
+description = "D-PHY: electrical tuning"
+address_offset = 0x41C
+HSTXDCL = { bits = { lsb = 0, width = 2 }, description = "Delay of clock lane in high-speed" }
+HSTXDDL = { bits = { lsb = 2, width = 2 }, description = "Delay of data lanes in high-speed" }
+LPSRCCL = { bits = { lsb = 6, width = 2 }, description = "Slew rate of clock lane in low-power" }
+LPSRCDL = { bits = { lsb = 8, width = 2 }, description = "Slew rate of data lanes in low-power" }
+SDDC = { bits = { lsb = 12 }, description = "Additional current, to meet SDD of transmitter" }
+HSTXSRCCL = { bits = { lsb = 16, width = 2 }, description = "Slew rate of clock lane in high-speed" }
+HSTXSRCDL = { bits = { lsb = 18, width = 2 }, description = "Slew rate of data lanes in high-speed" }
+FLPRXLPM = { bits = { lsb = 22 }, description = "Low-power receiver is always in low-power mode" }
+LPRXFT = { bits = { lsb = 25, width = 2 }, description = "Low-pass filter of low-power receiver" }
+
+[WPCR2]
+description = "D-PHY: custom times"
+address_offset = 0x420
+TCLKPREP = { bits = { lsb = 0, width = 8 }, description = "tCLK-PREPARE in 0.5 ns" }
+TCLKZERO = { bits = { lsb = 8, width = 8 }, description = "tCLK-ZERO in 2 ns" }
+THSPREP = { bits = { lsb = 16, width = 8 }, description = "tHS-PREPARE in 0.5 ns" }
+THSTRAIL = { bits = { lsb = 24, width = 8 }, description = "tHS-TRAIL in 0.5 ns" }
+
+[WPCR3]
+description = "D-PHY: custom times"
+address_offset = 0x424
+THSZERO = { bits = { lsb = 0, width = 8 }, description = "tHS-ZERO in ns" }
+TLPXD = { bits = { lsb = 8, width = 8 }, description = "tLPX of data lanes in 0.5 ns" }
+THSEXIT = { bits = { lsb = 16, width = 8 }, description = "tHS-EXIT in ns" }
+TLPXC = { bits = { lsb = 24, width = 8 }, description = "tLPX of clock lane in 0.5 ns" }
+
+[WPCR4]
+description = "D-PHY: custom times"
+address_offset = 0x428
+TCLKPOST = { bits = { lsb = 0, width = 8 }, description = "tCLK-POST in 0.5 ns" }
+
+[WRPCR]
+description = "Regulator and PLL"
+address_offset = 0x430
+PLLEN = { bits = { lsb = 0 }, description = "Enable PLL" }
+NDIV = { bits = { lsb = 2, width = 7 }, description = "Multiplier of PLL, 10 to 125" }
+IDF = { bits = { lsb = 11, width = 4 }, description = "Input divider of PLL, 1 to 7, 0 is also 1" }
+ODF = { bits = { lsb = 16, width = 2 }, description = "Output divider of PLL", values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV8 = 3 } }
+REGEN = { bits = { lsb = 24 }, description = "Enable 1.2 V regulator" }

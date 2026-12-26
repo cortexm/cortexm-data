@@ -7,11 +7,6 @@
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
 #
-# Not described, no block is similar enough:
-#     CRYP at 0x50060000
-#     HASH at 0x50060400
-#     HASH_DIGEST at 0x50060710
-#
 # Only what differs from STM32F405 is here, both have the same DEV_ID.
 #
 # Included, but with other notes:
@@ -28,7 +23,7 @@
 include = ["STM32F405"]
 description = "STM32F417xE, STM32F417xG"
 imported = true
-incomplete = true
+incomplete = false
 svd = "STM32F417"
 
 # as STM32F407.DMA2
@@ -46,3 +41,14 @@ irq = { ETH = 61, ETH_WKUP = 62 }
 block = "dcmi_v1"
 base = 0x50050000
 irq = { DCMI = 78 }
+
+# by the manual, no described chip has it
+[CRYP]
+block = "cryp_f4"
+base = 0x50060000
+irq = { CRYP = 79 }
+
+# by the manual, no described chip has it
+[HASH]
+block = "hash_f4"
+base = 0x50060400

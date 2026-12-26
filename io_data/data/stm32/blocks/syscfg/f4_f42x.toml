@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F407 and STM32F439 of STMicroelectronics (Apache-2.0),
+# changed: see syscfg_f4.
+#
+# SYSCFG of STM32F42x, F43x, F469 and F479: syscfg_f4 with FMC instead of FSMC, two
+# banks of flash and ports J and K.
+#
+# RM0386 8.2.2 has PMC.MII_RMII_SEL reserved, but its chapter about Ethernet uses it and
+# the SVD file and the header of F469 have it, too.
+#
+# By RM0090 Rev 23 and RM0386 Rev 6, not measured.
+
+include = ["syscfg_f4"]
+ref = "RM0090 9.3, RM0386 8.2"
+
+[variants]
+# only in imported chips
+f42x = []
+
+[MEMRMP]
+reset_mask = 0xFFFFFFF8
+MEM_MODE = { bits = { width = 3 }, values = { FSMC = false, FMC = { value = 2, description = "Regions 1 and 2 of NOR and PSRAM" }, SDRAM = { value = 4, description = "Bank 1 of SDRAM" } } }
+FB_MODE = { bits = { lsb = 8 }, description = "Bank of flash at the beginning of its address range, the other one is behind it", values = { BANK1 = 0, BANK2 = 1 } }
+# F42x swaps SDRAM with banks 2 (NAND) and 4 (PC Card), F469 with NOR and PSRAM
+SWP_FMC = { bits = { lsb = 10, width = 2 }, description = "Addresses of SDRAM are swapped with other banks of FMC, so code can run from it", values = { NONE = 0, SDRAM = 1 } }
+
+[PMC]
+ADCxDC2 = { bits = { lsb = 16, count = 3 }, description = "Less noise of ADC, not together with PWR.CR.ADCDC1" }
+
+[EXTICR1.EXTI.values]
+PJ = 9
+PK = 10
+
+[EXTICR2.EXTI.values]
+PJ = 9
+PK = 10
+
+[EXTICR3.EXTI.values]
+PJ = 9
+
+[EXTICR4.EXTI.values]
+PJ = 9
