@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F407, STM32L476 and STM32F303 of STMicroelectronics
+# (Apache-2.0), changed: see gpio_v2.
+#
+# GPIO of F0 and F3: the same registers as gpio_v2, but only three output speeds.
+# Value 2 is the low speed, too, and the highest speed (3) is called high. The same
+# name has another value in gpio_v2, so it can't be only a feature.
+#
+# Bits and constants are verified in RM0091 Rev 10, RM0360 and RM0316 Rev 10.
+
+include = ["gpio_v2"]
+ref = "RM0091 8.4, RM0360 8.4, RM0316 11.4"
+
+[variants]
+f0_f3 = ["brr", "lckr", "afr"]
+
+[OSPEEDR.OSPEED.values]
+LOW = { value = 0, description = "Low speed, value 2 is the same" }
+HIGH = { value = 3, description = "High speed" }
+VERY_HIGH = false

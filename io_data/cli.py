@@ -8,6 +8,41 @@ from io_data import reader as _reader
 from io_data import svd as _svd
 
 
+def _print_memories(chip):
+    """Memories for each size of FLASH, and values programmed by the vendor"""
+    for code, memories in chip.memory_tables.items():
+        print("memories:" if code is None else f"memories, FLASH code {code}:")
+        for memory in sorted(memories.values(), key=lambda item: item.base):
+            print(
+                f"  {memory.base:08x} {memory.name:<12} {memory.size:>8}"
+                f" {memory.access:<3} {' '.join(memory.dma)}".rstrip())
+    if chip.factory:
+        print("programmed by the vendor:")
+    for value in chip.factory.values():
+        print(f"  {value.address:08x} {value.name:<12} {value.size:>8}")
+
+
+def _print_requests(chip):
+    """Requests of each channel of DMA
+
+    With the number of the request, or with fields which move it there.
+    """
+    channels = {}
+    for route in chip.routes:
+        if route.value is not None:
+            condition = f'={route.value}'
+        else:
+            condition = ''.join(
+                f'[{setting.field}={setting.value}]'
+                for setting in route.settings)
+        channels.setdefault((route.dma, route.channel), []).append(
+            f'{route.request}{condition}')
+    if channels:
+        print("DMA requests:")
+    for (dma, channel), requests in sorted(channels.items()):
+        print(f"  {dma} {channel}: {' '.join(requests)}")
+
+
 def _print_chip(chip):
     """Expanded chip table"""
     print(f"{chip.name}: {chip.description}")
@@ -30,6 +65,8 @@ def _print_chip(chip):
             f"  {peripheral.base:08x} {peripheral.name:<12}"
             f" {name}_{variants[name]}"
             f" [{' '.join(peripheral.features)}] {irq}".rstrip())
+    _print_memories(chip)
+    _print_requests(chip)
     if chip.incomplete:
         print(
             "not described yet, or not in the chip:",

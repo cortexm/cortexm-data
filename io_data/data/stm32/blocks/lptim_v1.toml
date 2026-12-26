@@ -8,7 +8,7 @@
 # with CCR1 and CCMR1, it is another block.
 #
 # Sources of triggers (TRIGSEL) and of inputs (IN1SEL, IN2SEL) belong to the
-# chip, they are not described yet.
+# chip, constants are in its table.
 #
 # Names, bits and constants are verified in RM0433 Rev 9 and RM0351 Rev 11.
 

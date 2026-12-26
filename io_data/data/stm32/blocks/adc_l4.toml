@@ -7,8 +7,8 @@
 # 12 bit ADC of L4. ADC of F3, G4 and L5 is similar, the one of H7 (adc_h7) has
 # 16 bits. Registers common for all ADC are in adc_common_l4.
 #
-# Sources of triggers (EXTSEL, JEXTSEL) and channels belong to the chip, they
-# are not described yet.
+# Sources of triggers (EXTSEL, JEXTSEL) belong to the chip, constants are in its
+# table. What is connected to channels is not described yet.
 #
 # L49x and L4Ax have also CFGR.DFSDMCFG and SMPR1.SMPPLUS (RM0351 table 106), in
 # STM32L476 they can't be written (trial write, REV_ID 0x1007).

@@ -10,7 +10,7 @@
 # it is another block.
 #
 # Inputs of event trigger and of stop watch (EVTSEL, SWTDEL) belong to the chip,
-# they are not described yet. Elements in the message RAM are not described.
+# constants are in its table. Elements in the message RAM are not described.
 #
 # Names, bits and constants are verified in RM0433 Rev 9.
 

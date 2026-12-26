@@ -12,6 +12,7 @@
 
 description = "Basic direct memory access"
 features = []
+channels = "CCRx"
 ref = "RM0433 16.6"
 
 [variants]

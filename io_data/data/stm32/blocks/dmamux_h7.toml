@@ -5,14 +5,16 @@
 # descriptions are ours.
 #
 # DMAMUX1 of H7, channels 0 to 7 are for DMA1 and 8 to 15 for DMA2. DMAMUX2 is
-# in dmamux_h7_d3. Numbers of requests and signals (DMAREQ_ID, SYNC_ID, SIG_ID)
-# belong to the chip, they are not described yet.
+# in dmamux_h7_d3. Names of requests and signals (DMAREQ_ID, SYNC_ID, SIG_ID)
+# belong to the chip.
 #
 # Names, bits and constants are verified in RM0433 Rev 9. RGSR and RGCFR have 16
 # bits there, but there are only 8 generators (RGxCR and the table in 17.3).
 
 description = "DMA request multiplexer"
 features = []
+channels = "CxCR"
+request = "CxCR.DMAREQ_ID"
 ref = "RM0433 17.6"
 
 # only 7 bits can be written (trial write, REV_ID 0x1003)

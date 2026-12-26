@@ -10,6 +10,17 @@ import pathlib
 import re
 import tomllib
 
+from io_data import dma as _dma
+from io_data import memory as _memory
+from io_data.common import ARRAY_NAME as _ARRAY_NAME
+from io_data.common import COMMON as _COMMON
+from io_data.common import DataError
+from io_data.common import choice as _choice
+from io_data.common import integer as _integer
+from io_data.common import name_list as _name_list
+from io_data.common import no_items as _no_items
+from io_data.common import split as _split
+
 DATA_DIR = pathlib.Path(__file__).resolve().parent / 'data'
 
 ACCESS = ('read-write', 'read-only', 'write-only')
@@ -19,26 +30,24 @@ WRITE_ACTIONS = ('oneToClear', 'zeroToClear', 'oneToSet', 'oneToToggle')
 # what fields of a register do with the peripherals to which they are linked
 ROLES = ('enable', 'reset')
 
-_NAME = re.compile(r'[A-Z][A-Z0-9_]*')
-# array, 'x' is the place of number: SxCR, or of letter: xCR1
-_ARRAY_NAME = re.compile(r'[A-Z][A-Z0-9_]*(x[A-Z0-9_]*)?|x[A-Z0-9_]+')
 _INCLUDE_LEVELS = 3
 
-# attributes allowed everywhere
-_COMMON = {'original', 'ref', 'unverified'}
-_BLOCK = _COMMON | {'description', 'features', 'variants'}
+_BLOCK = _COMMON | {
+    'description', 'features', 'variants', 'channels', 'request'}
 _REGISTER = _COMMON | {
     'description', 'address_offset', 'size', 'access', 'reset_value',
     'reset_mask', 'read_action', 'write_action', 'feature', 'aliases',
     'alternative', 'role', 'count', 'step', 'first', 'skip'}
 _FIELD = _COMMON | {
     'description', 'bits', 'access', 'read_action', 'write_action', 'feature',
-    'values', 'peripheral'}
+    'values', 'peripheral', 'memory'}
 _BITS = {'lsb', 'width', 'count', 'step', 'first', 'skip'}
 _VALUE = _COMMON | {'description', 'value', 'feature'}
-_CHIP = _COMMON | {'description', 'include', 'incomplete', 'core', 'svd'}
+_CHIP = _COMMON | {
+    'description', 'include', 'incomplete', 'core', 'svd', 'memory', 'factory'}
 _PERIPHERAL = _COMMON | {
-    'block', 'base', 'features', 'reset_value', 'irq', 'measured'}
+    'block', 'base', 'features', 'reset_value', 'irq', 'measured', 'values',
+    'requests', 'outputs'}
 _CORE = _COMMON | {'description', 'features'}
 # what a chip says about its core
 _CHIP_CORE = {'block', 'features', 'priority_bits', 'interrupts'}
@@ -49,10 +58,6 @@ _CORE_VENDOR = 'arm'
 _HEADER_NOTE = {
     'name': dict, 'bits': dict, 'missing': list, 'extra': list, 'mask': list,
     'access': list, 'unused': list}
-
-
-class DataError(Exception):
-    """Error in data"""
 
 
 @dataclasses.dataclass(frozen=True)
@@ -71,8 +76,8 @@ class Field:
     Positions are tuples (number, lsb) of all fields in the array, lsb of the
     array is the one of the first of them.
 
-    Field linked to peripherals (clock enable, reset) exists only in chips
-    which have at least one of them.
+    Field linked to peripherals or memories (clock enable, reset) exists only in
+    chips which have at least one of them.
 
     Write action is final, default of the register is already used.
     """
@@ -87,6 +92,7 @@ class Field:
     feature: tuple = ()
     values: tuple = ()
     peripherals: tuple = ()
+    memories: tuple = ()
     original: tuple = dataclasses.field(default=(), compare=False)
 
     def expand(self):
@@ -170,29 +176,45 @@ def _active(items, features):
         if all(feature in features for feature in item.feature))
 
 
+def _is_linked(field, peripherals, memories):
+    """Something what the field controls exists, None: all of them do"""
+    if not field.peripherals and not field.memories:
+        return True
+    return any(
+        names and (existing is None or not existing.isdisjoint(names))
+        for names, existing in (
+            (field.peripherals, peripherals), (field.memories, memories)))
+
+
 @dataclasses.dataclass(frozen=True)
 class Block:
-    """Peripheral shared by chips"""
+    """Peripheral shared by chips
+
+    Only DMA and its multiplexers have channels and request: name of the array
+    of registers with one channel each, and REGISTER.FIELD with the number of
+    request, when it can be selected.
+    """
     name: str
     description: str
     features: tuple
     variants: dict
     registers: tuple
     original: tuple = ()
+    channels: str | None = None
+    request: str | None = None
 
-    def select(self, features, peripherals=None):
+    def select(self, features, peripherals=None, memories=None):
         """Registers which exist with the given features
 
-        Fields linked to peripherals which are not in the given names are
-        left out, None keeps all of them.
+        Fields linked to peripherals and memories which are not in the given
+        names are left out, None keeps all of them.
         """
         return tuple(
             dataclasses.replace(register, fields=tuple(
                 dataclasses.replace(
                     field, values=_active(field.values, features))
                 for field in _active(register.fields, features)
-                if peripherals is None or not field.peripherals
-                or not peripherals.isdisjoint(field.peripherals)))
+                if _is_linked(field, peripherals, memories)))
             for register in _active(self.registers, features))
 
     def variant(self, features):
@@ -278,6 +300,10 @@ class Chip:
 
     Name of the vendor SVD file (svd) is another one when one file describes
     more chips: STM32F303 is for STM32F303x8, STM32F303xC and STM32F303xE.
+
+    Memory tables are dicts {code of FLASH size: {name: Memory}}, method
+    memories selects one of them. Factory are values programmed by the vendor,
+    routes are all DMA requests.
     """
     name: str
     description: str
@@ -286,6 +312,9 @@ class Chip:
     incomplete: bool = False
     core: Core | None = None
     svd: str = ''
+    memory_tables: dict = dataclasses.field(default_factory=dict)
+    factory: dict = dataclasses.field(default_factory=dict)
+    routes: tuple = ()
 
     @property
     def all_peripherals(self):
@@ -293,8 +322,39 @@ class Chip:
         return {
             **self.peripherals, **(self.core.peripherals if self.core else {})}
 
+    @property
+    def flash_codes(self):
+        """Codes of FLASH size in names of devices, on which memories depend"""
+        return tuple(code for code in self.memory_tables if code is not None)
+
+    def memories(self, code=None):
+        """Dict {name: Memory} of the chip with the given code of FLASH size
+
+        Code can be left out only when the chip has only one of them.
+        """
+        if code is None and len(self.memory_tables) == 1:
+            return dict(next(iter(self.memory_tables.values())))
+        if code not in self.memory_tables:
+            raise DataError(
+                f"{self.name}: size of FLASH must be one of"
+                f" {', '.join(self.flash_codes) or 'none, no memories'}")
+        return dict(self.memory_tables[code])
+
+    def dma_routes(self, request):
+        """All channels of DMA which can serve a request (USART1_TX)"""
+        return [route for route in self.routes if route.request == request]
+
+    def dma_requests(self, dma, channel):
+        """All requests which can be served by one channel of DMA"""
+        return [
+            route for route in self.routes
+            if (route.dma, route.channel) == (dma, channel)]
+
     def linked(self, name, role='enable'):
-        """Bits which enable or reset a peripheral, dict {address: mask}"""
+        """Bits which enable or reset a peripheral or a memory
+
+        Result is a dict {address: mask}.
+        """
         result = {}
         for peripheral in self.peripherals.values():
             for register in peripheral.registers:
@@ -302,7 +362,7 @@ class Chip:
                     continue
                 address = peripheral.base + register.address_offset
                 for field in register.fields:
-                    if name in field.peripherals:
+                    if name in field.peripherals + field.memories:
                         mask = ((1 << field.width) - 1) << field.lsb
                         result[address] = result.get(address, 0) | mask
         return result
@@ -321,42 +381,6 @@ class Chip:
         Only blocks of the vendor, core has its own.
         """
         return _variants(self.peripherals)
-
-
-def _split(table, allowed, where, name=_NAME):
-    """Split table to (attributes, named items) and check the keys"""
-    if not isinstance(table, dict):
-        raise DataError(f"{where}: table expected")
-    attributes, items = {}, {}
-    for key, value in table.items():
-        if name.fullmatch(key):
-            items[key] = value
-        elif key in allowed:
-            attributes[key] = value
-        else:
-            raise DataError(
-                f"{where}: '{key}' is not a known attribute"
-                " nor a name in upper case")
-    return attributes, items
-
-
-def _no_items(items, where):
-    if items:
-        raise DataError(f"{where}: unexpected {', '.join(items)}")
-
-
-def _integer(attributes, key, where, default=None):
-    value = attributes.get(key, default)
-    if not isinstance(value, int) or isinstance(value, bool) or value < 0:
-        raise DataError(f"{where}: '{key}' must be a number")
-    return value
-
-
-def _choice(attributes, key, choices, where, default=None):
-    value = attributes.get(key, default)
-    if value is not None and value not in choices:
-        raise DataError(f"{where}: unknown {key} '{value}'")
-    return value
 
 
 def _feature(attributes, features, where):
@@ -421,18 +445,6 @@ def _values(table, width, features, where):
             name, value, attributes.get('description', ''),
             _feature(attributes, features, f"{where}.{name}")))
     return tuple(values)
-
-
-def _peripheral_link(attributes, where):
-    """Names of peripherals which the field controls"""
-    names = attributes.get('peripheral', [])
-    if isinstance(names, str):
-        names = [names]
-    if not isinstance(names, list) or not all(
-            isinstance(name, str) and _NAME.fullmatch(name)
-            for name in names):
-        raise DataError(f"{where}: wrong name in 'peripheral'")
-    return tuple(names)
 
 
 def _positions(name, attributes, key, step, where):
@@ -528,7 +540,8 @@ def _field(name, table, register_access, register_action, features, where):
         feature=_feature(attributes, features, where),
         values=_values(
             attributes.get('values', {}), width, features, where),
-        peripherals=_peripheral_link(attributes, where),
+        peripherals=_name_list(attributes, 'peripheral', where),
+        memories=_name_list(attributes, 'memory', where),
         original=_original(attributes, where))
 
 
@@ -664,6 +677,23 @@ def _check_registers(registers, where):
         end, last = offset + size, key
 
 
+def _check_dma(block):
+    """Names of the array with channels and of the field with request"""
+    arrays = {
+        register.name for register in block.registers if register.positions}
+    if block.channels is not None and block.channels not in arrays:
+        raise DataError(
+            f"{block.name}: '{block.channels}' is not an array of channels")
+    if block.request is None:
+        return
+    if block.channels is None or block.request not in {
+            f'{register.name}.{field.name}' for register in block.registers
+            for field in register.fields
+            if bool(register.positions) != bool(field.positions)}:
+        raise DataError(
+            f"{block.name}: '{block.request}' is not a field of each channel")
+
+
 def parse_block(name, table):
     """Block from parsed TOML"""
     attributes, items = _split(table, _BLOCK, name, _ARRAY_NAME)
@@ -685,7 +715,10 @@ def parse_block(name, table):
         registers=tuple(
             _register(key, item, features, f"{name}.{key}")
             for key, item in items.items()),
-        original=_original(attributes, name, shared=True))
+        original=_original(attributes, name, shared=True),
+        channels=attributes.get('channels'),
+        request=attributes.get('request'))
+    _check_dma(block)
     if not variants:
         raise DataError(f"{name}: block has no variants")
     for variant, variant_features in variants.items():
@@ -695,13 +728,20 @@ def parse_block(name, table):
 
 
 def _merge(base, table):
-    """Merge tables by keys, lists and values are replaced"""
+    """Merge tables by keys, lists and values are replaced
+
+    Sizes of a memory and channels of one DMA request are replaced as a whole,
+    another chip has other ones.
+    """
     result = dict(base)
     for key, value in table.items():
-        if isinstance(value, dict) and isinstance(result.get(key), dict):
-            result[key] = _merge(result[key], value)
-        else:
+        if (not isinstance(value, dict) or key == 'size'
+                or not isinstance(result.get(key), dict)):
             result[key] = value
+        elif key == 'requests':
+            result[key] = {**result[key], **value}
+        else:
+            result[key] = _merge(result[key], value)
     return result
 
 
@@ -740,8 +780,50 @@ def _override(register, reset_values, where):
         reset_values=tuple(values) if len(set(values)) > 1 else ())
 
 
+def _chip_values(attributes, block, where):
+    """Constants which only the chip knows, dict {REGISTER.FIELD: table}
+
+    Numbers of DMA requests which are the same for all channels are constants
+    of their field, too.
+    """
+    values = attributes.get('values', {})
+    if not isinstance(values, dict):
+        raise DataError(f"{where}: 'values' must be a table")
+    values = dict(values)
+    if (block.request and attributes.get('requests')
+            and _dma.is_common(attributes)):
+        if block.request in values:
+            raise DataError(
+                f"{where}: constants of {block.request} are already in"
+                " 'requests'")
+        values[block.request] = attributes['requests']
+    return values
+
+
+def _with_values(register, values, where):
+    """Register with constants of the chip, used ones are removed"""
+    fields = []
+    for field in register.fields:
+        key = f'{register.name}.{field.name}'
+        if key in values:
+            if field.values:
+                raise DataError(
+                    f"{where}: {key} has constants already in the block")
+            field = dataclasses.replace(field, values=_values(
+                values.pop(key), field.width, (), f"{where}.{key}"))
+        fields.append(field)
+    if tuple(fields) == register.fields:
+        return register
+    register = dataclasses.replace(register, fields=tuple(fields))
+    _check_register(register, f"{where}.{register.name}")
+    return register
+
+
 def _peripheral(name, table, block, existing, where):
-    """existing: names of peripherals in the chip, None if not known yet"""
+    """existing: names of peripherals and of memories in the chip
+
+    None instead of any of them when they are not known yet.
+    """
     attributes, items = _split(table, _PERIPHERAL, where)
     _no_items(items, where)
     features = tuple(attributes.get('features', ()))
@@ -752,13 +834,18 @@ def _peripheral(name, table, block, existing, where):
             f" {', '.join(sorted(unknown))}")
     _, reset_values = _split(
         attributes.get('reset_value', {}), (), where, _ARRAY_NAME)
+    values = _chip_values(attributes, block, where)
     registers = [
-        _override(register, reset_values, where)
-        for register in block.select(features, existing)]
+        _with_values(
+            _override(register, reset_values, where), values, where)
+        for register in block.select(features, *existing)]
     if reset_values:
         raise DataError(
             f"{where}: reset value of unknown register"
             f" {', '.join(reset_values)}")
+    if values:
+        raise DataError(
+            f"{where}: constants of unknown field {', '.join(values)}")
     _, irq = _split(attributes.get('irq', {}), (), where)
     return Peripheral(
         name=name, block=block, base=_integer(attributes, 'base', where),
@@ -857,11 +944,21 @@ class Data:
         return [name for _, name in self._names('cores')]
 
     def _peripherals(self, vendor, items, existing, where):
-        """Dict {name: Peripheral} from their tables"""
+        """Dict {name: Peripheral} from their tables
+
+        Constants can be the ones of another peripheral, given by its name.
+        """
         peripherals = {}
         for key, table in items.items():
             if not isinstance(table, dict) or 'block' not in table:
                 raise DataError(f"{where}.{key}: block is missing")
+            if isinstance(table.get('values'), str):
+                other = items.get(table['values'])
+                if (not isinstance(other, dict)
+                        or not isinstance(other.get('values'), dict)):
+                    raise DataError(
+                        f"{where}.{key}: {table['values']} has no 'values'")
+                table = {**table, 'values': other['values']}
             peripherals[key] = _peripheral(
                 key, table, self.block(vendor, table['block']), existing,
                 f"{where}.{key}")
@@ -894,7 +991,7 @@ class Data:
                     if attribute != 'feature'}
         interrupts = _integer(attributes, 'interrupts', where)
         peripherals = self._peripherals(
-            _CORE_VENDOR, selected, None, where)
+            _CORE_VENDOR, selected, (None, None), where)
         core = Core(
             name=name, description=core.get('description', ''),
             features=features,
@@ -934,17 +1031,30 @@ class Data:
         incomplete = attributes.get('incomplete', False)
         if not isinstance(incomplete, bool):
             raise DataError(f"{name}: 'incomplete' must be true or false")
-        existing = None if incomplete else frozenset(items)
+        existing = (
+            None if incomplete else frozenset(items),
+            frozenset(attributes['memory']) if 'memory' in attributes
+            else None)
         svd = attributes.get('svd', name)
         if not isinstance(svd, str) or not svd:
             raise DataError(f"{name}: 'svd' must be a name of a file")
         core = None
         if 'core' in attributes:
             core = self._core(attributes['core'], f"{name}.core")
+        peripherals = self._peripherals(vendor, items, existing, name)
         chip = Chip(
-            name, attributes.get('description', ''),
-            self._peripherals(vendor, items, existing, name),
-            _original(attributes, name, shared=True), incomplete, core, svd)
+            name, attributes.get('description', ''), peripherals,
+            _original(attributes, name, shared=True), incomplete, core, svd,
+            _memory.parse_memories(
+                attributes['memory'], peripherals, incomplete,
+                f"{name}.memory") if 'memory' in attributes else {},
+            _memory.parse_factory(
+                attributes.get('factory', {}), f"{name}.factory"),
+            tuple(
+                route for key, table in items.items()
+                if table.keys() & {'requests', 'outputs'}
+                for route in _dma.parse_routes(
+                    key, table, peripherals, incomplete, f"{name}.{key}")))
         if core:
             both = chip.peripherals.keys() & core.peripherals.keys()
             if both:

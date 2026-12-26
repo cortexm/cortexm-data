@@ -12,6 +12,13 @@
 include = ["STM32F030x6"]
 description = "STM32F030x8"
 
+[memory.FLASH]
+size = "64K"
+sectors = [{ count = 64, size = "1K" }]
+
+[memory.SRAM]
+size = "8K"
+
 [RCC]
 features = []
 
@@ -26,9 +33,22 @@ reset_value = { IDCODE = 0x00000440 }
 
 # only pin 2
 [GPIOD]
-block = "gpio_v2"
+block = "gpio_v2_f0"
 base = 0x48000C00
 features = ["brr"]
+
+[DMA1.requests]
+SPI2_RX = { 4 = true }
+SPI2_TX = { 5 = true }
+USART2_RX = { 5 = true }
+USART2_TX = { 4 = true }
+I2C2_RX = { 5 = true }
+I2C2_TX = { 4 = true }
+TIM6_UP = { 3 = true }
+TIM15_CH1 = { 5 = true }
+TIM15_UP = { 5 = true }
+TIM15_TRIG = { 5 = true }
+TIM15_COM = { 5 = true }
 
 [USART2]
 block = "usart_v2_f030"

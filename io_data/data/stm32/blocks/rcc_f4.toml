@@ -206,8 +206,8 @@ GPIOGEN = { bits = { lsb = 6 }, peripheral = "GPIOG" }
 GPIOHEN = { bits = { lsb = 7 }, peripheral = "GPIOH" }
 GPIOIEN = { bits = { lsb = 8 }, peripheral = "GPIOI" }
 CRCEN = { bits = { lsb = 12 }, peripheral = "CRC" }
-BKPSRAMEN = { bits = { lsb = 18 }, description = "Backup SRAM" }
-CCMDATARAMEN = { bits = { lsb = 20 }, description = "Core coupled memory (CCM)" }
+BKPSRAMEN = { bits = { lsb = 18 }, memory = "BKPSRAM", description = "Backup SRAM" }
+CCMDATARAMEN = { bits = { lsb = 20 }, memory = "CCM", description = "Core coupled memory (CCM)" }
 DMA1EN = { bits = { lsb = 21 }, peripheral = "DMA1" }
 DMA2EN = { bits = { lsb = 22 }, peripheral = "DMA2" }
 ETHMACEN = { bits = { lsb = 25 }, peripheral = "ETH" }

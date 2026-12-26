@@ -36,6 +36,39 @@ interrupts = 32
 [core.SYSTICK]
 reset_value = { CALIB = 0x40001770 }
 
+[memory]
+ref = "RM0091 2.1, 2.2, 2.3, 3.2.1, 3.2.2, DocID025743 table 2"
+
+[memory.FLASH]
+description = "Main memory"
+base = 0x08000000
+size = { 4 = "16K", 6 = "32K" }
+access = "rx"
+dma = ["DMA1"]
+sectors = [{ count = 32, size = "1K" }]
+program = [2]
+
+[memory.SRAM]
+description = "With parity"
+base = 0x20000000
+size = "4K"
+access = "rwx"
+dma = ["DMA1"]
+
+[memory.SYSTEM]
+description = "Bootloader of ST"
+base = 0x1FFFEC00
+size = "3K"
+access = "rx"
+dma = ["DMA1"]
+
+[factory]
+UID = { address = 0x1FFFF7AC, size = 12, description = "Unique ID", ref = "RM0091 33.1" }
+FLASH_SIZE = { address = 0x1FFFF7CC, size = 2, description = "Size of flash in KB", ref = "RM0091 33.2" }
+VREFINT_CAL = { address = 0x1FFFF7BA, size = 2, temperature = 30, vdda = 3300, ref = "DocID025743 table 4" }
+TS_CAL1 = { address = 0x1FFFF7B8, size = 2, temperature = 30, vdda = 3300, ref = "DocID025743 table 3" }
+TS_CAL2 = { address = 0x1FFFF7C2, size = 2, temperature = 110, vdda = 3300, ref = "DocID025743 table 3" }
+
 [RCC]
 block = "rcc_f0"
 base = 0x40021000
@@ -85,26 +118,26 @@ base = 0x40015800
 reset_value = { IDCODE = 0x00000444 }
 
 [GPIOA]
-block = "gpio_v2"
+block = "gpio_v2_f0"
 base = 0x48000000
 features = ["brr", "lckr", "afr"]
 reset_value = { MODER = 0x28000000, OSPEEDR = 0x0C000000, PUPDR = 0x24000000 }
 original = [{ svd = ["STM32F0x1"], reset_value = { OSPEEDR = 0 } }]
 
 [GPIOB]
-block = "gpio_v2"
+block = "gpio_v2_f0"
 base = 0x48000400
 features = ["brr", "lckr", "afr"]
 
 # only pins 13 to 15
 [GPIOC]
-block = "gpio_v2"
+block = "gpio_v2_f0"
 base = 0x48000800
 features = ["brr"]
 
 # only pins 0, 1, 6 and 7
 [GPIOF]
-block = "gpio_v2"
+block = "gpio_v2_f0"
 base = 0x48001400
 features = ["brr"]
 
@@ -113,6 +146,39 @@ block = "bdma_v1_5ch"
 base = 0x40020000
 irq = { DMA1_CH1 = 9, DMA1_CH2_3 = 10, DMA1_CH4_5 = 11 }
 original = [{ svd = ["STM32F0x1"], irq = { DMA1_CH1 = 9 } }]
+
+# RM0091 table 29 without peripherals of bigger MCUs, channels are fixed or moved by
+# SYSCFG.CFGR1. There is no selection of the request, only one of the peripherals at a
+# channel can have its DMA enabled.
+[DMA1.requests]
+ADC = { 1 = "ADC_DMA_RMP=CH1", 2 = "ADC_DMA_RMP=CH2" }
+SPI1_RX = { 2 = true }
+SPI1_TX = { 3 = true }
+USART1_RX = { 3 = "USART1_RX_DMA_RMP=CH3", 5 = "USART1_RX_DMA_RMP=CH5" }
+USART1_TX = { 2 = "USART1_TX_DMA_RMP=CH2", 4 = "USART1_TX_DMA_RMP=CH4" }
+I2C1_RX = { 3 = true }
+I2C1_TX = { 2 = true }
+TIM1_CH1 = { 2 = true }
+TIM1_CH2 = { 3 = true }
+TIM1_CH3 = { 5 = true }
+TIM1_CH4 = { 4 = true }
+TIM1_UP = { 5 = true }
+TIM1_TRIG = { 4 = true }
+TIM1_COM = { 4 = true }
+TIM2_CH1 = { 5 = true }
+TIM2_CH2 = { 3 = true }
+TIM2_CH3 = { 1 = true }
+TIM2_CH4 = { 4 = true }
+TIM2_UP = { 2 = true }
+TIM3_CH1 = { 4 = true }
+TIM3_CH3 = { 2 = true }
+TIM3_CH4 = { 3 = true }
+TIM3_UP = { 3 = true }
+TIM3_TRIG = { 4 = true }
+TIM16_CH1 = { 3 = "TIM16_DMA_RMP=CH3", 4 = "TIM16_DMA_RMP=CH4" }
+TIM16_UP = { 3 = "TIM16_DMA_RMP=CH3", 4 = "TIM16_DMA_RMP=CH4" }
+TIM17_CH1 = { 1 = "TIM17_DMA_RMP=CH1", 2 = "TIM17_DMA_RMP=CH2" }
+TIM17_UP = { 1 = "TIM17_DMA_RMP=CH1", 2 = "TIM17_DMA_RMP=CH2" }
 
 [USART1]
 block = "usart_v2_f03"

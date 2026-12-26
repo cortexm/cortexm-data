@@ -107,6 +107,106 @@ measured = "DEV_ID 0x450, REV_ID 0x1003"
 [core.PPB_ROM]
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 
+# H743xG and xI, who can access a memory is by RM0433 table 3. Sum of RAM without the
+# backup one is 1056 KB (DS12110 says only up to 1 Mbyte).
+[memory]
+ref = "RM0433 2.1, 2.3, 2.4, 4.3.4, 4.3.9, DS12110 table 2"
+
+# xG has only the first 4 sectors of each bank, so there is a hole between them
+[memory.FLASH]
+description = "Main memory"
+base = 0x08000000
+size = { G = "1M", I = "2M" }
+access = "rx"
+dma = ["MDMA", "DMA1", "DMA2", "DMA2D", "LTDC", "ETH", "SDMMC1", "SDMMC2", "USB1_OTG_HS", "USB2_OTG_FS"]
+banks = { count = 2, step = "1M" }
+sectors = [{ count = 8, size = "128K" }]
+program = [32]
+
+[memory.ITCM]
+description = "Tightly coupled memory for code"
+base = 0x00000000
+size = "64K"
+access = "rwx"
+dma = ["MDMA"]
+
+[memory.DTCM]
+description = "Tightly coupled memory for data"
+base = 0x20000000
+size = "128K"
+access = "rwx"
+dma = ["MDMA"]
+
+[memory.AXISRAM]
+description = "SRAM of domain D1"
+base = 0x24000000
+size = "512K"
+access = "rwx"
+dma = ["MDMA", "DMA1", "DMA2", "DMA2D", "LTDC", "ETH", "SDMMC1", "SDMMC2", "USB1_OTG_HS", "USB2_OTG_FS"]
+
+# SRAM1 to SRAM3 are probably also at 0x10000000 (D2_AXISRAM_BASE in the CMSIS header).
+# RM0433 doesn't say it and RM0399 has it only for the Cortex-M4 of H745, so there are no
+# aliases until it is tested.
+[memory.SRAM1]
+description = "SRAM of domain D2"
+base = 0x30000000
+size = "128K"
+access = "rwx"
+dma = ["MDMA", "DMA1", "DMA2", "DMA2D", "ETH", "SDMMC2", "USB1_OTG_HS", "USB2_OTG_FS"]
+
+[memory.SRAM2]
+description = "SRAM of domain D2"
+base = 0x30020000
+size = "128K"
+access = "rwx"
+dma = ["MDMA", "DMA1", "DMA2", "DMA2D", "ETH", "SDMMC2", "USB1_OTG_HS", "USB2_OTG_FS"]
+
+[memory.SRAM3]
+description = "SRAM of domain D2"
+base = 0x30040000
+size = "32K"
+access = "rwx"
+dma = ["MDMA", "DMA1", "DMA2", "DMA2D", "ETH", "SDMMC2", "USB1_OTG_HS", "USB2_OTG_FS"]
+
+[memory.SRAM4]
+description = "SRAM of domain D3"
+base = 0x38000000
+size = "64K"
+access = "rwx"
+dma = ["MDMA", "DMA1", "DMA2", "BDMA", "SDMMC2"]
+
+[memory.BKPSRAM]
+description = "Backup SRAM, writing needs PWR.CR1.DBP"
+base = 0x38800000
+size = "4K"
+access = "rwx"
+dma = ["MDMA", "DMA1", "DMA2", "BDMA", "ETH", "SDMMC2", "USB1_OTG_HS", "USB2_OTG_FS"]
+backup = true
+
+[memory.FDCANRAM]
+description = "Message RAM of both FDCAN"
+base = 0x4000AC00
+size = "10K"
+access = "rw"
+dma = ["MDMA", "DMA1", "DMA2", "DMA2D"]
+peripheral = ["FDCAN1", "FDCAN2"]
+ref = "RM0433 table 8, 56.4.3"
+
+[memory.SYSTEM]
+description = "Bootloader of ST"
+base = 0x1FF00000
+size = "256K"
+access = "rx"
+dma = ["MDMA", "DMA1", "DMA2", "DMA2D", "LTDC", "ETH", "SDMMC1", "SDMMC2", "USB1_OTG_HS", "USB2_OTG_FS"]
+banks = { count = 2, step = "256K" }
+
+[factory]
+UID = { address = 0x1FF1E800, size = 12, description = "Unique ID", ref = "RM0433 61.1" }
+FLASH_SIZE = { address = 0x1FF1E880, size = 2, description = "Size of flash in KB", ref = "RM0433 61.2" }
+VREFINT_CAL = { address = 0x1FF1E860, size = 2, temperature = 30, vdda = 3300, ref = "DS12110" }
+TS_CAL1 = { address = 0x1FF1E820, size = 2, temperature = 30, vdda = 3300, ref = "DS12110 table 83" }
+TS_CAL2 = { address = 0x1FF1E840, size = 2, temperature = 110, vdda = 3300, ref = "DS12110 table 83" }
+
 # CRYP and HASH are only in H750 and H753, although some of their bits work also
 # here
 [RCC]
@@ -209,6 +309,127 @@ block = "dmamux_h7"
 base = 0x40020800
 irq = { DMAMUX1_OV = 102 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
+outputs = ["DMA1", "DMA2"]
+
+# RM0433 tables 124 and 125 (the same), HRTIM1 by table 329. 76 to 78 are CRYP and HASH,
+# which only H750 and H753 have.
+[DMAMUX1.requests]
+DMAMUX1_GEN0 = 1
+DMAMUX1_GEN1 = 2
+DMAMUX1_GEN2 = 3
+DMAMUX1_GEN3 = 4
+DMAMUX1_GEN4 = 5
+DMAMUX1_GEN5 = 6
+DMAMUX1_GEN6 = 7
+DMAMUX1_GEN7 = 8
+ADC1 = 9
+ADC2 = 10
+TIM1_CH1 = 11
+TIM1_CH2 = 12
+TIM1_CH3 = 13
+TIM1_CH4 = 14
+TIM1_UP = 15
+TIM1_TRIG = 16
+TIM1_COM = 17
+TIM2_CH1 = 18
+TIM2_CH2 = 19
+TIM2_CH3 = 20
+TIM2_CH4 = 21
+TIM2_UP = 22
+TIM3_CH1 = 23
+TIM3_CH2 = 24
+TIM3_CH3 = 25
+TIM3_CH4 = 26
+TIM3_UP = 27
+TIM3_TRIG = 28
+TIM4_CH1 = 29
+TIM4_CH2 = 30
+TIM4_CH3 = 31
+TIM4_UP = 32
+I2C1_RX = 33
+I2C1_TX = 34
+I2C2_RX = 35
+I2C2_TX = 36
+SPI1_RX = 37
+SPI1_TX = 38
+SPI2_RX = 39
+SPI2_TX = 40
+USART1_RX = 41
+USART1_TX = 42
+USART2_RX = 43
+USART2_TX = 44
+USART3_RX = 45
+USART3_TX = 46
+TIM8_CH1 = 47
+TIM8_CH2 = 48
+TIM8_CH3 = 49
+TIM8_CH4 = 50
+TIM8_UP = 51
+TIM8_TRIG = 52
+TIM8_COM = 53
+TIM5_CH1 = 55
+TIM5_CH2 = 56
+TIM5_CH3 = 57
+TIM5_CH4 = 58
+TIM5_UP = 59
+TIM5_TRIG = 60
+SPI3_RX = 61
+SPI3_TX = 62
+UART4_RX = 63
+UART4_TX = 64
+UART5_RX = 65
+UART5_TX = 66
+DAC1_CH1 = 67
+DAC1_CH2 = 68
+TIM6_UP = 69
+TIM7_UP = 70
+USART6_RX = 71
+USART6_TX = 72
+I2C3_RX = 73
+I2C3_TX = 74
+DCMI = 75
+UART7_RX = 79
+UART7_TX = 80
+UART8_RX = 81
+UART8_TX = 82
+SPI4_RX = 83
+SPI4_TX = 84
+SPI5_RX = 85
+SPI5_TX = 86
+SAI1_A = 87
+SAI1_B = 88
+SAI2_A = 89
+SAI2_B = 90
+SWPMI1_RX = 91
+SWPMI1_TX = 92
+SPDIFRX_DAT = 93
+SPDIFRX_CTRL = 94
+HRTIM1_MASTER = 95
+HRTIM1_TIMA = 96
+HRTIM1_TIMB = 97
+HRTIM1_TIMC = 98
+HRTIM1_TIMD = 99
+HRTIM1_TIME = 100
+DFSDM1_FLT0 = 101
+DFSDM1_FLT1 = 102
+DFSDM1_FLT2 = 103
+DFSDM1_FLT3 = 104
+TIM15_CH1 = 105
+TIM15_UP = 106
+TIM15_TRIG = 107
+TIM15_COM = 108
+TIM16_CH1 = 109
+TIM16_UP = 110
+TIM17_CH1 = 111
+TIM17_UP = 112
+SAI3_A = 113
+SAI3_B = 114
+ADC3 = 115
+
+# RM0433 tables 126 and 127
+[DMAMUX1.values]
+"CxCR.SYNC_ID" = { DMAMUX1_EVT0 = 0, DMAMUX1_EVT1 = 1, DMAMUX1_EVT2 = 2, LPTIM1_OUT = 3, LPTIM2_OUT = 4, LPTIM3_OUT = 5, EXTI0 = 6, TIM12_TRGO = 7 }
+"RGxCR.SIG_ID" = { DMAMUX1_EVT0 = 0, DMAMUX1_EVT1 = 1, DMAMUX1_EVT2 = 2, LPTIM1_OUT = 3, LPTIM2_OUT = 4, LPTIM3_OUT = 5, EXTI0 = 6, TIM12_TRGO = 7 }
 
 [BDMA]
 block = "bdma_h7"
@@ -221,6 +442,63 @@ block = "dmamux_h7_d3"
 base = 0x58025800
 irq = { DMAMUX2_OVR = 128 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
+outputs = ["BDMA"]
+
+# RM0433 table 128
+[DMAMUX2.requests]
+DMAMUX2_GEN0 = 1
+DMAMUX2_GEN1 = 2
+DMAMUX2_GEN2 = 3
+DMAMUX2_GEN3 = 4
+DMAMUX2_GEN4 = 5
+DMAMUX2_GEN5 = 6
+DMAMUX2_GEN6 = 7
+DMAMUX2_GEN7 = 8
+LPUART1_RX = 9
+LPUART1_TX = 10
+SPI6_RX = 11
+SPI6_TX = 12
+I2C4_RX = 13
+I2C4_TX = 14
+SAI4_A = 15
+SAI4_B = 16
+ADC3 = 17
+
+# RM0433 tables 129 and 130. EXTI0 and EXTI2 are taken from their multiplexers in SYSCFG.
+[DMAMUX2.values]
+"CxCR.SYNC_ID" = { DMAMUX2_EVT0 = 0, DMAMUX2_EVT1 = 1, DMAMUX2_EVT2 = 2, DMAMUX2_EVT3 = 3, DMAMUX2_EVT4 = 4, DMAMUX2_EVT5 = 5, LPUART1_RX_WKUP = 6, LPUART1_TX_WKUP = 7, LPTIM2_OUT = 8, LPTIM3_OUT = 9, I2C4_WKUP = 10, SPI6_WKUP = 11, COMP1_OUT = 12, RTC_WKUP = 13, EXTI0 = 14, EXTI2 = 15 }
+
+[DMAMUX2.values."RGxCR.SIG_ID"]
+DMAMUX2_EVT0 = 0
+DMAMUX2_EVT1 = 1
+DMAMUX2_EVT2 = 2
+DMAMUX2_EVT3 = 3
+DMAMUX2_EVT4 = 4
+DMAMUX2_EVT5 = 5
+DMAMUX2_EVT6 = 6
+LPUART1_RX_WKUP = 7
+LPUART1_TX_WKUP = 8
+LPTIM2_WKUP = 9
+LPTIM2_OUT = 10
+LPTIM3_WKUP = 11
+LPTIM3_OUT = 12
+LPTIM4_AIT = 13
+LPTIM5_AIT = 14
+I2C4_WKUP = 15
+SPI6_WKUP = 16
+COMP1_OUT = 17
+COMP2_OUT = 18
+RTC_WKUP = 19
+EXTI0 = 20
+EXTI2 = 21
+I2C4_EVENT_IT = 22
+SPI6_IT = 23
+LPUART1_IT_T = 24
+LPUART1_IT_R = 25
+ADC3_IT = 26
+ADC3_AWD1 = 27
+BDMA_CH0_IT = 28
+BDMA_CH1_IT = 29
 
 [GPIOA]
 block = "gpio_v2"
@@ -418,12 +696,22 @@ measured = "DEV_ID 0x450, REV_ID 0x1003"
 svd = ["STM32H743"]
 irq = { TIM1_BRK = 24, TIM1_UP = 25, TIM1_TRG_COM = 26, TIM_CC = 27 }
 
+# RM0433 38.4 and others: what is connected to inputs of the timer. GPIO is its own pin,
+# inputs which have nothing else are without constants.
+[TIM1.values]
+"AF1.ETRSEL" = { GPIO = 0, COMP1_OUT = 1, COMP2_OUT = 2, ADC1_AWD1 = 3, ADC1_AWD2 = 4, ADC1_AWD3 = 5, ADC3_AWD1 = 6, ADC3_AWD2 = 7, ADC3_AWD3 = 8 }
+"TISEL.TI1SEL" = { GPIO = 0, COMP1_OUT = 1 }
+
 [TIM8]
 block = "tim_v2_advanced"
 base = 0x40010400
 features = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "ts5", "etr", "trgo", "dma", "dma_ch2", "break", "bkf", "break2", "sbif", "af", "tisel"]
 irq = { TIM8_BRK_TIM12 = 43, TIM8_UP_TIM13 = 44, TIM8_TRG_COM_TIM14 = 45, TIM8_CC = 46 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
+
+[TIM8.values]
+"AF1.ETRSEL" = { GPIO = 0, COMP1_OUT = 1, COMP2_OUT = 2, ADC2_AWD1 = 3, ADC2_AWD2 = 4, ADC2_AWD3 = 5, ADC3_AWD1 = 6, ADC3_AWD2 = 7, ADC3_AWD3 = 8 }
+"TISEL.TI1SEL" = { GPIO = 0, COMP2_OUT = 1 }
 
 [TIM2]
 block = "tim_v2_32b"
@@ -432,6 +720,10 @@ features = ["ch1", "ch2", "ch34", "updown", "slave", "ts5", "etr", "trgo", "dma"
 irq = { TIM2 = 28 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 
+[TIM2.values]
+"AF1.ETRSEL" = { GPIO = 0, COMP1_OUT = 1, COMP2_OUT = 2, LSE = 3, SAI1_FS_A = 4, SAI1_FS_B = 5 }
+"TISEL.TI4SEL" = { GPIO = 0, COMP1_OUT = 1, COMP2_OUT = 2, COMP1_OR_COMP2 = 3 }
+
 [TIM5]
 block = "tim_v2_32b"
 base = 0x40000C00
@@ -439,12 +731,20 @@ features = ["ch1", "ch2", "ch34", "updown", "slave", "ts5", "etr", "trgo", "dma"
 irq = { TIM5 = 50 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 
+[TIM5.values]
+"AF1.ETRSEL" = { GPIO = 0, SAI2_FS_A = 1, SAI2_FS_B = 2 }
+"TISEL.TI1SEL" = { GPIO = 0, FDCAN1_TMP = 1, FDCAN1_RTP = 2 }
+
 [TIM3]
 block = "tim_v2"
 base = 0x40000400
 features = ["ch1", "ch2", "ch34", "updown", "slave", "ts5", "etr", "trgo", "dma", "dma_ch2", "af", "tisel"]
 irq = { TIM3 = 29 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
+
+[TIM3.values]
+"AF1.ETRSEL" = { GPIO = 0, COMP1_OUT = 1 }
+"TISEL.TI1SEL" = { GPIO = 0, COMP1_OUT = 1, COMP2_OUT = 2, COMP1_OR_COMP2 = 3 }
 
 [TIM4]
 block = "tim_v2"
@@ -476,6 +776,9 @@ measured = "DEV_ID 0x450, REV_ID 0x1003"
 # SVD describes TIM12, TIM13 and TIM14 as TIM2, with all its registers
 original = [{ svd = ["STM32H743"], extra = ["*"], irq = {} }]
 
+[TIM12.values]
+"TISEL.TI1SEL" = { GPIO = 0, SPDIFRX_FRAME_SYNC = 1 }
+
 [TIM13]
 block = "tim_v2_1ch"
 base = 0x40001C00
@@ -501,6 +804,10 @@ measured = "DEV_ID 0x450, REV_ID 0x1003"
 # neither in the register in RM0433, nor in the table of DMA requests
 original = [{ svd = ["STM32H743"], extra = ["DIER.CC2DE"] }]
 
+[TIM15.values]
+"TISEL.TI1SEL" = { GPIO = 0, TIM2_CH1 = 1, TIM3_CH1 = 2, TIM4_CH1 = 3, LSE = 4, CSI = 5, MCO2 = 6 }
+"TISEL.TI2SEL" = { GPIO = 0, TIM2_CH2 = 1, TIM3_CH2 = 2, TIM4_CH2 = 3 }
+
 [TIM16]
 block = "tim_v2_1ch_break"
 base = 0x40014400
@@ -509,6 +816,9 @@ irq = { TIM16 = 117 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 original = [{ svd = ["STM32H743"], extra = ["DIER.COMDE"] }]
 
+[TIM16.values]
+"TISEL.TI1SEL" = { GPIO = 0, LSI = 1, LSE = 2, RTC_WKUP = 3 }
+
 [TIM17]
 block = "tim_v2_1ch_break"
 base = 0x40014800
@@ -516,6 +826,9 @@ features = ["ch1", "dma", "break", "bkf", "af", "tisel"]
 irq = { TIM17 = 118 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 original = [{ svd = ["STM32H743"], extra = ["DIER.COMDE"] }]
+
+[TIM17.values]
+"TISEL.TI1SEL" = { GPIO = 0, HSE_1MHZ = 2, MCO1 = 3 }
 
 [I2C1]
 block = "i2c_v2"
@@ -551,11 +864,59 @@ base = 0x40022000
 irq = { ADC1_2 = 18 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 
+# RM0433 tables 212 and 213, the same for all ADC
+[ADC1.values."CFGR.EXTSEL"]
+TIM1_CC1 = 0
+TIM1_CC2 = 1
+TIM1_CC3 = 2
+TIM2_CC2 = 3
+TIM3_TRGO = 4
+TIM4_CC4 = 5
+EXTI11 = 6
+TIM8_TRGO = 7
+TIM8_TRGO2 = 8
+TIM1_TRGO = 9
+TIM1_TRGO2 = 10
+TIM2_TRGO = 11
+TIM4_TRGO = 12
+TIM6_TRGO = 13
+TIM15_TRGO = 14
+TIM3_CC4 = 15
+HRTIM1_ADCTRG1 = 16
+HRTIM1_ADCTRG3 = 17
+LPTIM1_OUT = 18
+LPTIM2_OUT = 19
+LPTIM3_OUT = 20
+
+[ADC1.values."JSQR.JEXTSEL"]
+TIM1_TRGO = 0
+TIM1_CC4 = 1
+TIM2_TRGO = 2
+TIM2_CC1 = 3
+TIM3_CC4 = 4
+TIM4_TRGO = 5
+EXTI15 = 6
+TIM8_CC4 = 7
+TIM1_TRGO2 = 8
+TIM8_TRGO = 9
+TIM8_TRGO2 = 10
+TIM3_CC3 = 11
+TIM3_TRGO = 12
+TIM3_CC1 = 13
+TIM6_TRGO = 14
+TIM15_TRGO = 15
+HRTIM1_ADCTRG2 = 16
+HRTIM1_ADCTRG4 = 17
+LPTIM1_OUT = 18
+LPTIM2_OUT = 19
+LPTIM3_OUT = 20
+
 [ADC2]
 block = "adc_h7"
 base = 0x40022100
 irq = { ADC1_2 = 18 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
+values = "ADC1"
 original = [{ svd = ["STM32H743"], irq = {} }]
 
 [ADC12_COMMON]
@@ -568,6 +929,7 @@ block = "adc_h7"
 base = 0x58026000
 irq = { ADC3 = 127 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
+values = "ADC1"
 
 [ADC3_COMMON]
 block = "adc_common_h7"
@@ -581,6 +943,10 @@ base = 0x40007400
 irq = { TIM6_DAC = 54 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 original = [{ svd = ["STM32H743"], name = "DAC", irq = {} }]
+
+# RM0433 table 229
+[DAC1.values]
+"CR.TSEL" = { SOFTWARE = 0, TIM1_TRGO = 1, TIM2_TRGO = 2, TIM4_TRGO = 3, TIM5_TRGO = 4, TIM6_TRGO = 5, TIM7_TRGO = 6, TIM8_TRGO = 7, TIM15_TRGO = 8, HRTIM1_DACTRG1 = 9, HRTIM1_DACTRG2 = 10, LPTIM1_OUT = 11, LPTIM2_OUT = 12, EXTI9 = 13 }
 
 [COMP12]
 block = "comp_h7"
@@ -626,12 +992,23 @@ features = ["encoder", "cfgr2", "rst"]
 irq = { LPTIM1 = 93 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 
+# RM0433 43.4.3, GPIO is the own pin of the timer
+[LPTIM1.values]
+"CFGR.TRIGSEL" = { GPIO = 0, RTC_ALARMA = 1, RTC_ALARMB = 2, RTC_TAMP1 = 3, RTC_TAMP2 = 4, RTC_TAMP3 = 5, COMP1_OUT = 6, COMP2_OUT = 7 }
+"CFGR2.IN1SEL" = { GPIO = 0, COMP1_OUT = 1 }
+"CFGR2.IN2SEL" = { GPIO = 0, COMP2_OUT = 1 }
+
 [LPTIM2]
 block = "lptim_v1"
 base = 0x58002400
 features = ["encoder", "cfgr2", "rst"]
 irq = { LPTIM2 = 138 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
+
+[LPTIM2.values]
+"CFGR.TRIGSEL" = { GPIO = 0, RTC_ALARMA = 1, RTC_ALARMB = 2, RTC_TAMP1 = 3, RTC_TAMP2 = 4, RTC_TAMP3 = 5, COMP1_OUT = 6, COMP2_OUT = 7 }
+"CFGR2.IN1SEL" = { GPIO = 0, COMP1_OUT = 1, COMP2_OUT = 2, COMP1_OR_COMP2 = 3 }
+"CFGR2.IN2SEL" = { GPIO = 0, COMP2_OUT = 1 }
 
 # RM0433 43.3: LPTIM3 to LPTIM5 have no encoder mode
 [LPTIM3]
@@ -642,6 +1019,10 @@ irq = { LPTIM3 = 139 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 original = [{ svd = ["STM32H743"], extra = ["*.UP*", "*.DOWN*", "CFGR.ENC"] }]
 
+[LPTIM3.values]
+"CFGR.TRIGSEL" = { LPTIM2_OUT = 0, LPTIM4_OUT = 2, LPTIM5_OUT = 3, SAI1_FS_A = 4, SAI1_FS_B = 5 }
+"CFGR2.IN1SEL" = { SAI4_FS_A = 1, SAI4_FS_B = 2 }
+
 [LPTIM4]
 block = "lptim_v1"
 base = 0x58002C00
@@ -650,6 +1031,9 @@ irq = { LPTIM4 = 140 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 original = [{ svd = ["STM32H743"], extra = ["*.UP*", "*.DOWN*", "CFGR.ENC", "CFGR2"] }]
 
+[LPTIM4.values]
+"CFGR.TRIGSEL" = { LPTIM2_OUT = 0, LPTIM3_OUT = 1, LPTIM5_OUT = 3, SAI2_FS_A = 4, SAI2_FS_B = 5 }
+
 [LPTIM5]
 block = "lptim_v1"
 base = 0x58003000
@@ -657,6 +1041,9 @@ features = ["rst"]
 irq = { LPTIM5 = 141 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 original = [{ svd = ["STM32H743"], extra = ["*.UP*", "*.DOWN*", "CFGR.ENC", "CFGR2"] }]
+
+[LPTIM5.values]
+"CFGR.TRIGSEL" = { LPTIM2_OUT = 0, LPTIM3_OUT = 1, LPTIM4_OUT = 2, SAI4_FS_A = 3, SAI4_FS_B = 4 }
 
 [CRC]
 block = "crc_v3"
@@ -675,6 +1062,12 @@ block = "hsem_h7"
 base = 0x58026400
 irq = { HSEM0 = 125 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
+
+# RM0433 table 92
+[HSEM.values]
+"Rx.MASTERID" = { CPU = 3 }
+"RLRx.MASTERID" = { CPU = 3 }
+"CR.MASTERID" = { CPU = 3 }
 
 [CRS]
 block = "crs_h7"
@@ -714,6 +1107,11 @@ features = ["tt"]
 irq = { FDCAN1_IT0 = 19, FDCAN1_IT1 = 21 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 original = [{ svd = ["STM32H743"], irq = { FDCAN1_IT0 = 19, FDCAN1_IT1 = 21, FDCAN_CAL = 63 } }]
+
+# RM0433 table 99
+[FDCAN1.values]
+"TTTS.SWTDEL" = { TIM2_TRGO = 0, TIM3_TRGO = 1, ETH_PPS = 2, HRTIM1_DACTRG1 = 3 }
+"TTTS.EVTSEL" = { TIM2_TRGO = 0, TIM3_TRGO = 1, ETH_PPS = 2, HRTIM1_DACTRG1 = 3 }
 
 # RM0433 56.4.8: only FDCAN1 has time-triggered operation, also on a real MCU
 # all its registers with other reset value than 0 are 0 in FDCAN2
@@ -775,6 +1173,38 @@ block = "mdma_v1"
 base = 0x52000000
 irq = { MDMA = 122 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
+
+# RM0433 table 106. 27 and 28 are DSI, which no H743 has. SDMMC1 has two more triggers
+# (end of command and of buffer, RM0433 table 477), but the table doesn't have them.
+[MDMA.requests]
+DMA1_TCIF0 = 0
+DMA1_TCIF1 = 1
+DMA1_TCIF2 = 2
+DMA1_TCIF3 = 3
+DMA1_TCIF4 = 4
+DMA1_TCIF5 = 5
+DMA1_TCIF6 = 6
+DMA1_TCIF7 = 7
+DMA2_TCIF0 = 8
+DMA2_TCIF1 = 9
+DMA2_TCIF2 = 10
+DMA2_TCIF3 = 11
+DMA2_TCIF4 = 12
+DMA2_TCIF5 = 13
+DMA2_TCIF6 = 14
+DMA2_TCIF7 = 15
+LTDC_LI = 16
+JPEG_IFT = 17
+JPEG_IFNF = 18
+JPEG_OFT = 19
+JPEG_OFNE = 20
+JPEG_EOC = 21
+QUADSPI_FT = 22
+QUADSPI_TC = 23
+DMA2D_CTC = 24
+DMA2D_TC = 25
+DMA2D_TW = 26
+SDMMC1_DATAEND = 29
 
 [DMA2D]
 block = "dma2d_h7"
@@ -841,6 +1271,10 @@ base = 0x40017000
 irq = { DFSDM1_FLT0 = 110, DFSDM1_FLT1 = 111, DFSDM1_FLT2 = 112, DFSDM1_FLT3 = 113 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 original = [{ svd = ["STM32H743"], name = "DFSDM" }]
+
+# RM0433 table 252
+[DFSDM1.values]
+"FLTxCR1.JEXTSEL" = { TIM1_TRGO = 0, TIM1_TRGO2 = 1, TIM8_TRGO = 2, TIM8_TRGO2 = 3, TIM3_TRGO = 4, TIM4_TRGO = 5, TIM16_CC1 = 6, TIM6_TRGO = 7, TIM7_TRGO = 8, HRTIM1_ADCTRG1 = 9, HRTIM1_ADCTRG3 = 10, EXTI11 = 24, EXTI15 = 25, LPTIM1_OUT = 26, LPTIM2_OUT = 27, LPTIM3_OUT = 28 }
 
 [HRTIM1]
 block = "hrtim_v1"

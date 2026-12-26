@@ -15,10 +15,14 @@
 # Only what STM32H743 and STM32F407 have. In F407 bit 20 (TRBUFF) can't be written
 # (trial write, REV_ID 0x1001), its SVD and header have there ACK.
 #
+# Requests of streams belong to the chip.
+#
 # Names, bits and constants are verified in RM0433 Rev 9 and RM0090 Rev 23.
 
 description = "Direct memory access with streams"
 features = ["trbuff", "chsel"]
+channels = "SxCR"
+request = "SxCR.CHSEL"
 ref = "RM0433 15.5, RM0090 10.5"
 
 [[original]]

@@ -28,6 +28,49 @@ interrupts = 32
 [core.SYSTICK]
 reset_value = { CALIB = 0x40001770 }
 
+[memory]
+ref = "RM0091 2.1, 2.2, 2.3, 3.2.1, 3.2.2"
+
+[memory.FLASH]
+description = "Main memory"
+base = 0x08000000
+size = { 8 = "64K", B = "128K" }
+access = "rx"
+dma = ["DMA1"]
+sectors = [{ count = 64, size = "2K" }]
+program = [2]
+
+[memory.SRAM]
+description = "With parity"
+base = 0x20000000
+size = "16K"
+access = "rwx"
+dma = ["DMA1"]
+
+# only by 8 and 16 bits, the last 256 bytes belong to CAN when its clock is enabled
+[memory.USBRAM]
+description = "Packet memory of USB"
+base = 0x40006000
+size = "1K"
+access = "rw"
+dma = []
+peripheral = ["USB", "CAN"]
+ref = "RM0091 2.2.2, 30.3, 30.6.2"
+
+[memory.SYSTEM]
+description = "Bootloader of ST"
+base = 0x1FFFC800
+size = "12K"
+access = "rx"
+dma = ["DMA1"]
+
+[factory]
+UID = { address = 0x1FFFF7AC, size = 12, description = "Unique ID", ref = "RM0091 33.1" }
+FLASH_SIZE = { address = 0x1FFFF7CC, size = 2, description = "Size of flash in KB", ref = "RM0091 33.2" }
+VREFINT_CAL = { address = 0x1FFFF7BA, size = 2, temperature = 30, vdda = 3300, ref = "DS9826" }
+TS_CAL1 = { address = 0x1FFFF7B8, size = 2, temperature = 30, vdda = 3300, ref = "DS9826" }
+TS_CAL2 = { address = 0x1FFFF7C2, size = 2, temperature = 110, vdda = 3300, ref = "DS9826" }
+
 [RCC]
 block = "rcc_f0"
 base = 0x40021000
@@ -81,7 +124,7 @@ measured = "DEV_ID 0x448, REV_ID 0x2001"
 original = [{ svd = ["STM32F0x2"], irq = {} }]
 
 [GPIOA]
-block = "gpio_v2"
+block = "gpio_v2_f0"
 base = 0x48000000
 features = ["brr", "lckr", "afr"]
 reset_value = { MODER = 0x28000000, OSPEEDR = 0x0C000000, PUPDR = 0x24000000 }
@@ -89,25 +132,25 @@ measured = "DEV_ID 0x448, REV_ID 0x2001"
 original = [{ svd = ["STM32F0x2"], reset_value = { OSPEEDR = 0 } }]
 
 [GPIOB]
-block = "gpio_v2"
+block = "gpio_v2_f0"
 base = 0x48000400
 features = ["brr", "lckr", "afr"]
 measured = "DEV_ID 0x448, REV_ID 0x2001"
 
 [GPIOC]
-block = "gpio_v2"
+block = "gpio_v2_f0"
 base = 0x48000800
 features = ["brr", "afr"]
 measured = "DEV_ID 0x448, REV_ID 0x2001"
 
 [GPIOD]
-block = "gpio_v2"
+block = "gpio_v2_f0"
 base = 0x48000C00
 features = ["brr", "afr"]
 measured = "DEV_ID 0x448, REV_ID 0x2001"
 
 [GPIOE]
-block = "gpio_v2"
+block = "gpio_v2_f0"
 base = 0x48001000
 features = ["brr", "afr"]
 measured = "DEV_ID 0x448, REV_ID 0x2001"
@@ -115,7 +158,7 @@ measured = "DEV_ID 0x448, REV_ID 0x2001"
 # only pins 0 to 10, AFRL and AFRH can't be written, the only function is always
 # selected (trial write, DEV_ID 0x448, REV_ID 0x2001)
 [GPIOF]
-block = "gpio_v2"
+block = "gpio_v2_f0"
 base = 0x48001400
 features = ["brr", "afr"]
 measured = "DEV_ID 0x448, REV_ID 0x2001"
@@ -126,6 +169,56 @@ base = 0x40020000
 irq = { DMA1_CH1 = 9, DMA1_CH2_3 = 10, DMA1_CH4_5_6_7 = 11 }
 measured = "DEV_ID 0x448, REV_ID 0x2001"
 original = [{ svd = ["STM32F0x2"], irq = { DMA1_CH1 = 9 } }]
+
+# RM0091 table 30, channels are fixed or moved by SYSCFG.CFGR1. There is no selection of the
+# request, only one of the peripherals at a channel can have its DMA enabled.
+[DMA1.requests]
+ADC = { 1 = "ADC_DMA_RMP=CH1", 2 = "ADC_DMA_RMP=CH2" }
+SPI1_RX = { 2 = true }
+SPI1_TX = { 3 = true }
+SPI2_RX = { 4 = "SPI2_DMA_RMP=CH4_CH5", 6 = "SPI2_DMA_RMP=CH6_CH7" }
+SPI2_TX = { 5 = "SPI2_DMA_RMP=CH4_CH5", 7 = "SPI2_DMA_RMP=CH6_CH7" }
+USART1_RX = { 3 = "USART1_RX_DMA_RMP=CH3", 5 = "USART1_RX_DMA_RMP=CH5" }
+USART1_TX = { 2 = "USART1_TX_DMA_RMP=CH2", 4 = "USART1_TX_DMA_RMP=CH4" }
+USART2_RX = { 5 = "USART2_DMA_RMP=CH5_CH4", 6 = "USART2_DMA_RMP=CH6_CH7" }
+USART2_TX = { 4 = "USART2_DMA_RMP=CH5_CH4", 7 = "USART2_DMA_RMP=CH6_CH7" }
+USART3_RX = { 6 = "USART3_DMA_RMP=CH6_CH7", 3 = "USART3_DMA_RMP=CH3_CH2" }
+USART3_TX = { 7 = "USART3_DMA_RMP=CH6_CH7", 2 = "USART3_DMA_RMP=CH3_CH2" }
+USART4_RX = { 6 = true }
+USART4_TX = { 7 = true }
+I2C1_RX = { 3 = "I2C1_DMA_RMP=CH3_CH2", 7 = "I2C1_DMA_RMP=CH7_CH6" }
+I2C1_TX = { 2 = "I2C1_DMA_RMP=CH3_CH2", 6 = "I2C1_DMA_RMP=CH7_CH6" }
+I2C2_RX = { 5 = true }
+I2C2_TX = { 4 = true }
+DAC_CH1 = { 3 = true }
+DAC_CH2 = { 4 = true }
+TIM1_CH1 = { 2 = "TIM1_DMA_RMP=CH2_CH3_CH5", 6 = "TIM1_DMA_RMP=CH6" }
+TIM1_CH2 = { 3 = "TIM1_DMA_RMP=CH2_CH3_CH5", 6 = "TIM1_DMA_RMP=CH6" }
+TIM1_CH3 = { 5 = "TIM1_DMA_RMP=CH2_CH3_CH5", 6 = "TIM1_DMA_RMP=CH6" }
+TIM1_CH4 = { 4 = true }
+TIM1_UP = { 5 = true }
+TIM1_TRIG = { 4 = true }
+TIM1_COM = { 4 = true }
+TIM2_CH1 = { 5 = true }
+TIM2_CH2 = { 3 = "TIM2_DMA_RMP=CH3_CH4", 7 = "TIM2_DMA_RMP=CH7" }
+TIM2_CH3 = { 1 = true }
+TIM2_CH4 = { 4 = "TIM2_DMA_RMP=CH3_CH4", 7 = "TIM2_DMA_RMP=CH7" }
+TIM2_UP = { 2 = true }
+TIM3_CH1 = { 4 = "TIM3_DMA_RMP=CH4", 6 = "TIM3_DMA_RMP=CH6" }
+TIM3_CH3 = { 2 = true }
+TIM3_CH4 = { 3 = true }
+TIM3_UP = { 3 = true }
+TIM3_TRIG = { 4 = "TIM3_DMA_RMP=CH4", 6 = "TIM3_DMA_RMP=CH6" }
+TIM6_UP = { 3 = true }
+TIM7_UP = { 4 = true }
+TIM15_CH1 = { 5 = true }
+TIM15_UP = { 5 = true }
+TIM15_TRIG = { 5 = true }
+TIM15_COM = { 5 = true }
+TIM16_CH1 = { 3 = "TIM16_DMA_RMP=CH3, TIM16_DMA_RMP2=BY_RMP", 4 = "TIM16_DMA_RMP=CH4, TIM16_DMA_RMP2=BY_RMP", 6 = "TIM16_DMA_RMP2=CH6" }
+TIM16_UP = { 3 = "TIM16_DMA_RMP=CH3, TIM16_DMA_RMP2=BY_RMP", 4 = "TIM16_DMA_RMP=CH4, TIM16_DMA_RMP2=BY_RMP", 6 = "TIM16_DMA_RMP2=CH6" }
+TIM17_CH1 = { 1 = "TIM17_DMA_RMP=CH1, TIM17_DMA_RMP2=BY_RMP", 2 = "TIM17_DMA_RMP=CH2, TIM17_DMA_RMP2=BY_RMP", 7 = "TIM17_DMA_RMP2=CH7" }
+TIM17_UP = { 1 = "TIM17_DMA_RMP=CH1, TIM17_DMA_RMP2=BY_RMP", 2 = "TIM17_DMA_RMP=CH2, TIM17_DMA_RMP2=BY_RMP", 7 = "TIM17_DMA_RMP2=CH7" }
 
 [USART1]
 block = "usart_v2_f0"
@@ -310,6 +403,10 @@ block = "dac_v1"
 base = 0x40007400
 irq = { TIM6_DAC = 17 }
 measured = "DEV_ID 0x448, REV_ID 0x2001"
+
+# RM0091 table 52
+[DAC.values]
+"CR.TSEL" = { TIM6_TRGO = 0, TIM3_TRGO = 1, TIM7_TRGO = 2, TIM15_TRGO = 3, TIM2_TRGO = 4, EXTI9 = 6, SOFTWARE = 7 }
 
 [ADC]
 block = "adc_f0"

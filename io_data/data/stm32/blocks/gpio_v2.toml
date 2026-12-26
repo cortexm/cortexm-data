@@ -3,9 +3,17 @@
 # Derived from SVD files STM32F407, STM32L476 and STM32F303 of STMicroelectronics
 # (Apache-2.0), changed: fields renamed, constants and descriptions are ours.
 #
-# Names of fields: ST SVD files use two sets, MODER0/OSPEEDR0/PUPDR0/IDR0/ODR0
-# (older ones, 739 ports) and MODE0/OSPEED0/PUPD0/ID0/OD0 (newer ones, 885
-# ports). The more frequent one is used. Not verified in manuals yet.
+# Names of fields: ST uses two sets, both in manuals and in SVD files.
+# MODER0/OSPEEDR0/PUPDR0/IDR0/ODR0 are older (SVD of 739 ports, manuals of F0, F3,
+# F4, L1 and H743), MODE0/OSPEED0/PUPD0/ID0/OD0 are newer (SVD of 885 ports,
+# manuals of L4, L4+, G4 and U5). The newer one is used, it is more frequent.
+# Fields of AFRL and AFRH are AFSEL0 in manuals of F0, L4, L4+, G4 and U5, AFR0 in
+# the ones of F3 and H743.
+#
+# F0 and F3 have only three speeds, they use gpio_v2_f0.
+#
+# Bits and constants are verified in RM0433 Rev 9, RM0351 Rev 11, RM0090 Rev 23 and
+# RM0038 Rev 18.
 #
 # Features:
 #   brr: BRR, not in F407 and H743
@@ -16,7 +24,7 @@
 
 description = "General purpose I/O port"
 features = ["brr", "ascr", "lckr", "afr"]
-unverified = true
+ref = "RM0433 11.4, RM0351 8.5, RM0090 8.4, RM0038 7.4"
 
 [[original]]
 svd = ["STM32F303"]
@@ -82,7 +90,7 @@ header = ["stm32f303xc"]
 "AFRH.AFSEL15" = "AFRH7"
 
 [variants]
-f0_f3_l1 = ["brr", "lckr", "afr"]
+l1 = ["brr", "lckr", "afr"]
 f4_h7 = ["lckr", "afr"]
 l47 = ["brr", "ascr", "lckr", "afr"]
 

@@ -41,6 +41,70 @@ reset_value = { CALIB = 0x4000493E }
 [core.FPU]
 irq = { FPU = 81 }
 
+# F407xE and xG, who can access a memory is by the bus matrix (RM0090 figure 1)
+[memory]
+ref = "RM0090 2.1, 2.3, 3.4, 3.7.5, 5.1.2, DS8626 table 2"
+
+# which sizes can be programmed depends on the supply voltage
+[memory.FLASH]
+description = "Main memory"
+base = 0x08000000
+size = { E = "512K", G = "1M" }
+access = "rx"
+dma = ["DMA1", "DMA2"]
+sectors = [{ count = 4, size = "16K" }, { count = 1, size = "64K" }, { count = 7, size = "128K" }]
+program = [1, 2, 4, 8]
+
+[memory.SRAM1]
+base = 0x20000000
+size = "112K"
+access = "rwx"
+dma = ["DMA1", "DMA2", "ETH", "OTG_HS"]
+
+[memory.SRAM2]
+base = 0x2001C000
+size = "16K"
+access = "rwx"
+dma = ["DMA1", "DMA2", "ETH", "OTG_HS"]
+
+# only at the D-bus, so code can't run there
+[memory.CCM]
+description = "Core coupled memory"
+base = 0x10000000
+size = "64K"
+access = "rw"
+dma = []
+
+# at AHB1, which DMA1 can't access
+[memory.BKPSRAM]
+description = "Backup SRAM, writing needs PWR.CR.DBP"
+base = 0x40024000
+size = "4K"
+access = "rw"
+dma = ["DMA2"]
+backup = true
+
+[memory.SYSTEM]
+description = "Bootloader of ST"
+base = 0x1FFF0000
+size = "30K"
+access = "rx"
+dma = ["DMA1", "DMA2"]
+
+[memory.OTP]
+description = "16 blocks of 32 bytes and one lock byte for each of them"
+base = 0x1FFF7800
+size = 528
+access = "r"
+dma = ["DMA1", "DMA2"]
+
+[factory]
+UID = { address = 0x1FFF7A10, size = 12, description = "Unique ID", ref = "RM0090 39.1" }
+FLASH_SIZE = { address = 0x1FFF7A22, size = 2, description = "Size of flash in KB", ref = "RM0090 39.2" }
+VREFINT_CAL = { address = 0x1FFF7A2A, size = 2, temperature = 30, vdda = 3300, ref = "DS8626" }
+TS_CAL1 = { address = 0x1FFF7A2C, size = 2, temperature = 30, vdda = 3300, ref = "DS8626" }
+TS_CAL2 = { address = 0x1FFF7A2E, size = 2, temperature = 110, vdda = 3300, ref = "DS8626" }
+
 [RCC]
 block = "rcc_f4"
 base = 0x40023800
@@ -290,6 +354,10 @@ base = 0x40007400
 irq = { TIM6_DAC = 54 }
 measured = "DEV_ID 0x413, REV_ID 0x1001"
 
+# RM0090 table 76
+[DAC.values]
+"CR.TSEL" = { TIM6_TRGO = 0, TIM8_TRGO = 1, TIM7_TRGO = 2, TIM5_TRGO = 3, TIM2_TRGO = 4, TIM4_TRGO = 5, EXTI9 = 6, SOFTWARE = 7 }
+
 [RTC]
 block = "rtc_v2_f4"
 base = 0x40002800
@@ -305,6 +373,58 @@ irq = { DMA1_STREAM0 = 11, DMA1_STREAM1 = 12, DMA1_STREAM2 = 13, DMA1_STREAM3 = 
 measured = "DEV_ID 0x413, REV_ID 0x1001"
 original = [{ svd = ["STM32F407"], irq = { DMA1_Stream0 = 11, DMA1_Stream1 = 12, DMA1_Stream2 = 13, DMA1_Stream3 = 14, DMA1_Stream4 = 15, DMA1_Stream5 = 16, DMA1_Stream6 = 17, DMA1_Stream7 = 47 } }]
 
+# Request = { stream = channel in SxCR.CHSEL }, RM0090 tables 43 and 44. Without the
+# ones which are only in F42x and F43x (SAI1, SPI4 to SPI6, UART7, UART8), and
+# without CRYP and HASH.
+[DMA1.requests]
+SPI2_RX = { 3 = 0 }
+SPI2_TX = { 4 = 0 }
+SPI3_RX = { 0 = 0, 2 = 0 }
+SPI3_TX = { 5 = 0, 7 = 0 }
+I2S2EXT_RX = { 3 = 3 }
+I2S2EXT_TX = { 4 = 2 }
+I2S3EXT_RX = { 0 = 3, 2 = 2 }
+I2S3EXT_TX = { 5 = 2 }
+I2C1_RX = { 0 = 1, 5 = 1 }
+I2C1_TX = { 6 = 1, 7 = 1 }
+I2C2_RX = { 2 = 7, 3 = 7 }
+I2C2_TX = { 7 = 7 }
+I2C3_RX = { 2 = 3 }
+I2C3_TX = { 4 = 3 }
+USART2_RX = { 5 = 4 }
+USART2_TX = { 6 = 4 }
+USART3_RX = { 1 = 4 }
+USART3_TX = { 3 = 4, 4 = 7 }
+UART4_RX = { 2 = 4 }
+UART4_TX = { 4 = 4 }
+UART5_RX = { 0 = 4 }
+UART5_TX = { 7 = 4 }
+DAC_CH1 = { 5 = 7 }
+DAC_CH2 = { 6 = 7 }
+TIM2_CH1 = { 5 = 3 }
+TIM2_CH2 = { 6 = 3 }
+TIM2_CH3 = { 1 = 3 }
+TIM2_CH4 = { 6 = 3, 7 = 3 }
+TIM2_UP = { 1 = 3, 7 = 3 }
+TIM3_CH1 = { 4 = 5 }
+TIM3_CH2 = { 5 = 5 }
+TIM3_CH3 = { 7 = 5 }
+TIM3_CH4 = { 2 = 5 }
+TIM3_UP = { 2 = 5 }
+TIM3_TRIG = { 4 = 5 }
+TIM4_CH1 = { 0 = 2 }
+TIM4_CH2 = { 3 = 2 }
+TIM4_CH3 = { 7 = 2 }
+TIM4_UP = { 6 = 2 }
+TIM5_CH1 = { 2 = 6 }
+TIM5_CH2 = { 4 = 6 }
+TIM5_CH3 = { 0 = 6 }
+TIM5_CH4 = { 1 = 6, 3 = 6 }
+TIM5_UP = { 0 = 6, 6 = 6 }
+TIM5_TRIG = { 1 = 6, 3 = 6 }
+TIM6_UP = { 1 = 7 }
+TIM7_UP = { 2 = 1, 4 = 1 }
+
 [DMA2]
 block = "dma_v1"
 base = 0x40026400
@@ -312,6 +432,34 @@ features = ["chsel"]
 irq = { DMA2_STREAM0 = 56, DMA2_STREAM1 = 57, DMA2_STREAM2 = 58, DMA2_STREAM3 = 59, DMA2_STREAM4 = 60, DMA2_STREAM5 = 68, DMA2_STREAM6 = 69, DMA2_STREAM7 = 70 }
 measured = "DEV_ID 0x413, REV_ID 0x1001"
 original = [{ svd = ["STM32F407"], irq = { DMA2_Stream0 = 56, DMA2_Stream1 = 57, DMA2_Stream2 = 58, DMA2_Stream3 = 59, DMA2_Stream4 = 60, DMA2_Stream5 = 68, DMA2_Stream6 = 69, DMA2_Stream7 = 70 } }]
+
+[DMA2.requests]
+ADC1 = { 0 = 0, 4 = 0 }
+ADC2 = { 2 = 1, 3 = 1 }
+ADC3 = { 0 = 2, 1 = 2 }
+DCMI = { 1 = 1, 7 = 1 }
+SDIO = { 3 = 4, 6 = 4 }
+SPI1_RX = { 0 = 3, 2 = 3 }
+SPI1_TX = { 3 = 3, 5 = 3 }
+USART1_RX = { 2 = 4, 5 = 4 }
+USART1_TX = { 7 = 4 }
+USART6_RX = { 1 = 5, 2 = 5 }
+USART6_TX = { 6 = 5, 7 = 5 }
+TIM1_CH1 = { 1 = 6, 3 = 6, 6 = 0 }
+TIM1_CH2 = { 2 = 6, 6 = 0 }
+# the same stream has it at two channels
+TIM1_CH3 = { 6 = [0, 6] }
+TIM1_CH4 = { 4 = 6 }
+TIM1_UP = { 5 = 6 }
+TIM1_TRIG = { 0 = 6, 4 = 6 }
+TIM1_COM = { 4 = 6 }
+TIM8_CH1 = { 2 = [0, 7] }
+TIM8_CH2 = { 2 = 0, 3 = 7 }
+TIM8_CH3 = { 2 = 0, 4 = 7 }
+TIM8_CH4 = { 7 = 7 }
+TIM8_UP = { 1 = 7 }
+TIM8_TRIG = { 7 = 7 }
+TIM8_COM = { 7 = 7 }
 
 # filters of both CAN are in CAN1, so CAN2 needs also the clock of CAN1
 [CAN1]

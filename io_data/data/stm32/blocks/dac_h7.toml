@@ -7,7 +7,7 @@
 # is similar with TEN and 3 bits of TSEL one bit higher, the first generation
 # (F0 to F7, L1) has BOFF instead of MCR.
 #
-# Sources of triggers (TSEL) belong to the chip, they are not described yet.
+# Sources of triggers (TSEL) belong to the chip, constants are in its table.
 #
 # Names, bits and constants are verified in RM0433 Rev 9.
 

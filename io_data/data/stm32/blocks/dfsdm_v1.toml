@@ -12,8 +12,9 @@
 # reserved. Filter 0 doesn't have JSYNC and RSYNC (trial writes), the manual
 # doesn't say it.
 #
-# Names, bits and constants are verified in RM0433 Rev 9. Numbers of triggers
-# (JEXTSEL, RM0433 table 252) are without names yet.
+# Sources of triggers (JEXTSEL) belong to the chip, constants are in its table.
+#
+# Names, bits and constants are verified in RM0433 Rev 9.
 
 description = "Digital filter for sigma-delta modulators"
 ref = "RM0433 30.7, 30.8"

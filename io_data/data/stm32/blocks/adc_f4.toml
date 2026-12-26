@@ -8,8 +8,8 @@
 # one of F7 should be the same, they are not verified yet. Registers common for
 # all ADC are in adc_common_f4.
 #
-# Sources of triggers (EXTSEL, JEXTSEL) and channels belong to the chip, they
-# are not described yet.
+# Triggers (EXTSEL, JEXTSEL) are the same in all MCUs of RM0090. What is connected to
+# channels isn't described.
 #
 # Names, bits and constants are verified in RM0090 Rev 23.
 
@@ -74,10 +74,10 @@ DMA = { bits = { lsb = 8 }, description = "DMA of regular data, not in multi mod
 DDS = { bits = { lsb = 9 }, description = "DMA requests also after the last transfer of DMA" }
 EOCS = { bits = { lsb = 10 }, description = "When EOC is set", values = { SEQUENCE = 0, CONVERSION = 1 } }
 ALIGN = { bits = { lsb = 11 }, description = "Alignment of data", values = { RIGHT = 0, LEFT = 1 } }
-JEXTSEL = { bits = { lsb = 16, width = 4 }, description = "Trigger of injected conversions" }
+JEXTSEL = { bits = { lsb = 16, width = 4 }, description = "Trigger of injected conversions", values = { TIM1_CC4 = 0, TIM1_TRGO = 1, TIM2_CC1 = 2, TIM2_TRGO = 3, TIM3_CC2 = 4, TIM3_CC4 = 5, TIM4_CC1 = 6, TIM4_CC2 = 7, TIM4_CC3 = 8, TIM4_TRGO = 9, TIM5_CC4 = 10, TIM5_TRGO = 11, TIM8_CC2 = 12, TIM8_CC3 = 13, TIM8_CC4 = 14, EXTI15 = 15 } }
 JEXTEN = { bits = { lsb = 20, width = 2 }, description = "Edge of injected trigger", values = { NONE = 0, RISING = 1, FALLING = 2, BOTH = 3 } }
 JSWSTART = { bits = { lsb = 22 }, description = "Start injected conversions, cleared by hardware" }
-EXTSEL = { bits = { lsb = 24, width = 4 }, description = "Trigger of regular conversions" }
+EXTSEL = { bits = { lsb = 24, width = 4 }, description = "Trigger of regular conversions", values = { TIM1_CC1 = 0, TIM1_CC2 = 1, TIM1_CC3 = 2, TIM2_CC2 = 3, TIM2_CC3 = 4, TIM2_CC4 = 5, TIM2_TRGO = 6, TIM3_CC1 = 7, TIM3_TRGO = 8, TIM4_CC4 = 9, TIM5_CC1 = 10, TIM5_CC2 = 11, TIM5_CC3 = 12, TIM8_CC1 = 13, TIM8_TRGO = 14, EXTI11 = 15 } }
 EXTEN = { bits = { lsb = 28, width = 2 }, description = "Edge of regular trigger", values = { NONE = 0, RISING = 1, FALLING = 2, BOTH = 3 } }
 SWSTART = { bits = { lsb = 30 }, description = "Start regular conversions, cleared by hardware" }
 

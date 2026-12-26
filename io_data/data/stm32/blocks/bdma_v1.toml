@@ -11,14 +11,15 @@
 # it without CSELR, too, smaller F0 have only 5 channels. Only F09x and F030xC have CSELR.
 # F1 and L0 have this one, too, it is not verified in manuals yet.
 #
-# Requests of channels (CSELR.CxS) belong to the chip, they are not described
-# yet.
+# Requests of channels belong to the chip.
 #
 # Names, bits and constants are verified in RM0351 Rev 11, names and bits also in RM0038
 # Rev 18 (L1) and RM0091 Rev 10 (F0).
 
 description = "Direct memory access"
 features = ["cselr"]
+channels = "CCRx"
+request = "CSELR.CxS"
 ref = "RM0351 11.6, RM0038 11.4, RM0091 10.6"
 
 [variants]

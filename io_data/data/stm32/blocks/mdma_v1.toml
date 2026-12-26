@@ -7,11 +7,13 @@
 # By SVD files it is the same in the whole H7 (without H7R and H7S), no other
 # series has it. The other ones are not verified in manuals yet.
 #
-# Names, bits and constants are verified in RM0433 Rev 9. Triggers (TSEL) belong
-# to the chip, they are not described yet.
+# Names, bits and constants are verified in RM0433 Rev 9. Names of triggers (TSEL)
+# belong to the chip.
 
 description = "Master direct memory access"
 features = []
+channels = "CxCR"
+request = "CxTBR.TSEL"
 ref = "RM0433 14.5"
 
 [[original]]
@@ -98,8 +100,8 @@ SSIZE = { bits = { lsb = 4, width = 2 }, description = "Size of source data", va
 DSIZE = { bits = { lsb = 6, width = 2 }, description = "Size of destination data", values = { BITS8 = 0, BITS16 = 1, BITS32 = 2, BITS64 = 3 } }
 SINCOS = { bits = { lsb = 8, width = 2 }, description = "Step of source address", values = { BITS8 = 0, BITS16 = 1, BITS32 = 2, BITS64 = 3 } }
 DINCOS = { bits = { lsb = 10, width = 2 }, description = "Step of destination address", values = { BITS8 = 0, BITS16 = 1, BITS32 = 2, BITS64 = 3 } }
-SBURST = { bits = { lsb = 12, width = 3 }, description = "Burst of source, 2^SBURST beats" }
-DBURST = { bits = { lsb = 15, width = 3 }, description = "Burst of destination, 2^DBURST beats" }
+SBURST = { bits = { lsb = 12, width = 3 }, description = "Burst of source, in beats", values = { SINGLE = 0, INCR2 = 1, INCR4 = 2, INCR8 = 3, INCR16 = 4, INCR32 = 5, INCR64 = 6, INCR128 = 7 } }
+DBURST = { bits = { lsb = 15, width = 3 }, description = "Burst of destination, in beats", values = { SINGLE = 0, INCR2 = 1, INCR4 = 2, INCR8 = 3, INCR16 = 4, INCR32 = 5, INCR64 = 6, INCR128 = 7 } }
 TLEN = { bits = { lsb = 18, width = 7 }, description = "Number of bytes in buffer - 1" }
 PKE = { bits = { lsb = 25 }, description = "Pack or unpack data to the size of destination" }
 PAM = { bits = { lsb = 26, width = 2 }, description = "Alignment of data with different sizes, without PKE", values = { RIGHT = 0, RIGHT_SIGNED = 1, LEFT = 2 } }

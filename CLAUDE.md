@@ -10,7 +10,8 @@ STM32L476 (real MCUs are available for measuring). All peripherals of STM32H743
 STM32F072 are done and measured. STM32F030 and STM32F031 are done only by manuals, SVD and
 headers, they will be measured when a board is available. All cores of MCUs in the archive
 `svd-stm32` are done: M0, M3, M4 and M7 are measured, M0+, M33 and M55 are only by manuals
-and headers of ARM.
+and headers of ARM. All these chips have also memories, DMA requests and names of triggers, by
+manuals and datasheets (not measured).
 Headers for io are missing, see [Next step](#next-step).
 
 ## Why
@@ -26,7 +27,8 @@ correctly, and MCUs should only refer to it.
 ```
 vendor SVD, CMSIS headers --(import, compare)--> io-data
                                                  |-> pyswd (reads the data directly)
-                                                 |-> io (C++ .hpp, one per variant of block)
+                                                 |-> io (C++ .hpp, one per variant of block,
+                                                 |   and linker scripts)
                                                  `-> SVD (export for other tools, on demand)
 ```
 
@@ -58,6 +60,11 @@ docs/import/                     inputs for import, taken over into blocks one
 Already here:
 
 - `io_data/reader.py`: reads blocks and chips, all checks of the format
+- `io_data/memory.py`, `io_data/dma.py`: parts of the reader for memories and values
+  programmed by the vendor, and for DMA requests. `io_data/common.py`: helpers shared
+  by all of them. Consumers use only the reader: `Chip.memories(code)`,
+  `Chip.flash_codes`, `Chip.factory`, `Chip.dma_routes('USART1_TX')`,
+  `Chip.dma_requests('DMA1', 4)`
 - `io_data/export.py`: chip to SVD, with `<cpu>` and core peripherals when
   the core of the chip is described. `export(chip, core=False)` is only the vendor
   part, for comparison with SVD files of ST, which don't have any core
@@ -121,9 +128,10 @@ Already here:
   vendor peripherals only in `data/<vendor>`. DBGMCU belongs to ST, although
   it lies in the 0xE00xxxxx region.
 - Another vendor is another directory in `data/`.
-- Scope: start with the minimum (registers, chips, cores, interrupts), extend
-  only when a consumer needs it. Memories, flash, DEV_ID, DMA requests
-  and pins are out for now.
+- Scope: start with the minimum (registers, chips, cores, interrupts, memories, DMA
+  requests and triggers), extend only when a consumer needs it. DEV_ID, pins and
+  their alternate functions are out for now. Sections of a linker script and
+  anything else specific for C++ don't belong here at all, they are in io.
 
 ## Format (draft, to be verified by the pilot)
 
@@ -216,6 +224,9 @@ base = 0x48021000
   `bits = { width = 4 }`. Tables are merged in the same way as in chips, only
   `variants` are not taken over. Each block has its own headers in io, so SPI1
   and SPI4 of H743 have different types.
+- The same with another meaning of a constant: speeds of GPIO are `LOW`, `MEDIUM`,
+  `HIGH` (2) and `VERY_HIGH` (3) in F4, L1, L4 and H7, but `LOW`, `MEDIUM` and `HIGH`
+  (3) in F0 and F3, so they have `gpio_v2_f0`.
 - Array of fields: `bits = { lsb = 0, width = 2, count = 16 }` is `MODE0` to
   `MODE15`, optional `step` (default: width) and `first` (first number).
   `skip = [45]` are numbers which don't exist, their bits are reserved.
@@ -291,7 +302,9 @@ ADC12EN = { bits = { lsb = 5 }, peripheral = ["ADC1", "ADC2", "ADC12_COMMON"] }
 ```
 
 - More peripherals: the bit exists when the chip has at least one of them. Bits
-  without a peripheral (memories) are not linked and always exist.
+  which are not linked always exist.
+- Clock of a memory is linked in the same way by `memory = "BKPSRAM"`, and
+  `Chip.linked('BKPSRAM')` finds it.
 - `role` of a register (`enable` or `reset`) says what its linked bits do.
   `Chip.linked('SPI2')` finds them, so consumers don't need their own tables.
 - `incomplete = true` in a chip: not all its peripherals are described yet, all
@@ -306,6 +319,120 @@ ADC12EN = { bits = { lsb = 5 }, peripheral = ["ADC1", "ADC2", "ADC12_COMMON"] }
   don't have bits of missing GPIO. So "bit can be set" doesn't prove that the
   peripheral exists.
 - Generated header is shared by the whole series, so it has all bits.
+
+Memories are in the chip table, `[memory]` can have a `ref` for all of them:
+
+```toml
+[memory]
+ref = "RM0316 3.1, 3.2, 3.3, 4.2.1, 4.2.3, DS9118 table 2"
+
+[memory.FLASH]
+description = "Main memory"
+base = 0x08000000
+size = { B = "128K", C = "256K" }
+access = "rx"
+dma = ["DMA1", "DMA2"]
+sectors = [{ count = 128, size = "2K" }]
+program = [2]
+
+[memory.CCM]
+base = 0x10000000
+size = "8K"
+access = "rwx"
+dma = []
+```
+
+- `size` is a number of bytes, `"64K"` or `"1M"`. When it depends on the code of FLASH
+  size in the name of the device (STM32F303V**C**), it is a table with all codes. Each
+  table of sizes in a chip must have the same codes.
+- `access`: letters of `rwx`. FLASH, EEPROM and OTP are without `w`, they are written by
+  their peripheral.
+- `dma`: required list of all masters (DMA, ETH, USB, LTDC, ...) which can access it.
+  `[]` is none, so a missing answer can't be mistaken for it.
+- `aliases = [0x...]`: other addresses of the same memory. Bit-band and the remap of
+  address 0 aren't there.
+- `sectors`: what can be erased at once, from the beginning of each bank. Smaller size
+  has only the first ones. `program`: possible numbers of bytes written at once, the
+  first one is the smallest. `erased`: value of an erased byte, default is 0xFF (L1 has
+  0).
+- `banks = { count = 2, step = "1M" }`: size is of all banks together. Default step is
+  the size of one bank, a bigger one makes a hole (H743xG).
+- `backup = true`: it keeps its content by VBAT. `peripheral`: it belongs to it
+  (packets of USB, messages of FDCAN). None of these is counted to the sum of RAM
+  (`Memory.is_ram`). CCM, ITCM and DTCM are counted, in the same way as in datasheets
+  and in `docs/ram.toml`.
+- `spread = 2`: only 2 of each 4 bytes exist (USB packets of F303 and L152), `size` is
+  without the holes.
+- Overlap of memories, of their aliases, or with a peripheral is an error.
+
+Values programmed by the vendor:
+
+```toml
+[factory]
+UID = { address = 0x1FFFF7AC, size = 12, ref = "RM0316 34.1" }
+TS_CAL1 = { address = 0x1FFFF7B8, size = 2, temperature = 30, vdda = 3300, ref = "DS9118" }
+```
+
+- `temperature` (°C) and `vdda` (mV) are conditions of a calibration. `address` can be a
+  list, when the value isn't continuous (UID of L152).
+
+DMA requests are at the peripheral which selects them, DMA or DMAMUX:
+
+```toml
+# F407: stream = channel
+[DMA2.requests]
+USART1_TX = { 7 = 4 }
+TIM1_CH1 = { 1 = 6, 3 = 6, 6 = 0 }
+TIM1_CH3 = { 6 = [0, 6] }
+
+# F303: only one place, or by remap in SYSCFG
+[DMA1.requests]
+USART1_TX = { 4 = true }
+TIM16_UP = { 3 = "TIM16_DMA_RMP=DMA1_CH3", 6 = "TIM16_DMA_RMP=DMA1_CH6" }
+
+# H743: the number is valid for all channels
+[DMAMUX1]
+outputs = ["DMA1", "DMA2"]
+[DMAMUX1.requests]
+USART1_TX = 42
+```
+
+- Name of a request is the name of our peripheral and the signal: `USART1_TX`,
+  `TIM1_CH1`, `TIM1_UP`, or only the peripheral (`ADC1`). Unknown peripheral is an error.
+- Text is a list of settings `FIELD=CONSTANT` of SYSCFG, separated by a comma, all of them
+  are needed.
+- `outputs` of a multiplexer: its channels are divided to these DMA in their order.
+- The block says how channels are described: `channels = "SxCR"` is the array of them,
+  `request = "SxCR.CHSEL"` the field with the number (`CSELR.CxS` when it is in a shared
+  register), without it requests are fixed.
+- When all requests of a chip are only numbers, they are also constants of that field
+  automatically (`DMAREQ_ID`), they are not written twice.
+- `Chip.routes` are both directions: channels for a request, requests of a channel. Each
+  `Route` has all fields which must be set (`settings`).
+
+Constants which depend on the chip (sources of triggers and inputs) are in the chip:
+
+```toml
+# F303, only the first ones
+[ADC1.values]
+"CFGR.EXTSEL" = { TIM1_CC1 = 0, TIM1_CC2 = 1, TIM1_CC3 = 2, TIM2_CC2 = 3 }
+
+[ADC2]
+values = "ADC1"
+```
+
+- They are at the peripheral, `values = "ADC1"` are the same ones as at another one.
+- When the meaning is the same in all chips, constants are in the block. Having them at
+  both places is an error.
+- Names of sources: `TIM1_CC1`, `TIM1_TRGO`, `EXTI11`, `COMP1_OUT`, `LSE`, `RTC_WKUP`,
+  `SOFTWARE`, `GPIO` (the pin), `NONE`. When a number has two of them, it is one name
+  with a description.
+- Other common names: `CYCLES_1_5` (sampling, delays), `MV2100` (voltage levels), `OFF`,
+  `LEVEL1`, ... (brownout), `CK_INT_N2`, `DTS_DIV2_N6` (filters: clock and number of
+  samples).
+- Field which is a plain number (count, divider, address, channel, trim) has no
+  constants.
+- Two constants with the same value in one field are an error.
 
 Constants: data hold only the name of the value (`BIT8`), generator of io adds
 the name of the field: `Cr1::M0_BIT8`. Fields are in the same scope in C++, so
@@ -488,6 +615,11 @@ Open questions:
   original has it, ST never does.
 - The same with CMSIS headers (`tools/header.py`), when the header of the chip is
   available.
+- Memories and requests: overlap of memories, sectors which don't agree with the size,
+  request of an unknown peripheral, channel which doesn't exist, number which doesn't fit
+  into its field, constants of one field both in the block and in the chip. Sum of RAM of
+  each chip must agree with `docs/ram.toml`, or with `_RAM_BY_MANUAL` of the matrix
+  (`tests/test_memory.py`).
 
 ## Automatic import of other MCUs
 
@@ -679,14 +811,12 @@ verifies the format before other peripherals are imported.
 
 1. GPIO: `gpio_v2`, both chips are done and measured. SVD of L476 has 9 wrong
    reset values (copied from F4), F407 has a wrong `GPIOA.OSPEEDR` and not
-   existing GPIOJ and GPIOK. Remaining:
-   - names of fields in manuals
-   - `.hpp` for io
+   existing GPIOJ and GPIOK. Names of fields are verified: ST has two sets of them
+   (`MODER0` and `MODE0`), we use the newer one. Remaining is `.hpp` for io.
 2. SPI: F407 has generation 1 (`spi_v1`), L476 generation 2 (`spi_v2`), both
    are done and measured. SVD has wrong `CR2` (L476), wrong `I2SPR` and not
-   existing I2S registers in SPI1 (F407). Remaining:
-   - names of fields in manuals (`TIFRFE` or `FRE`)
-   - `.hpp` for io
+   existing I2S registers in SPI1 (F407). Names of fields are verified, `SR.FRE` is
+   `TIFRFE` only in SVD. Remaining is `.hpp` for io.
 3. STM32H743: GPIO and SPI (`spi_v3`) are done and measured. SVD has 31 wrong
    reset values of GPIO, wrong access of some SPI fields and not existing I2S
    in SPI4 to SPI6. The board is connected with `--under-reset`. Remaining is
@@ -1023,6 +1153,26 @@ verifies the format before other peripherals are imported.
        map
      - pins WKUP of F031, wake up lines 23 and 25 of EXTI in F030
      - whether F030x6 has what only F031 should have (TIM2, PVD, backup registers, I2S)
+     - unique ID and `TS_CAL2` of F030: neither RM0360 nor DS9773 has them, F031 does
+12. Memories, vendor values, DMA requests and names of triggers of all 10 chips are done by
+   manuals and datasheets, nothing of it was measured. Base addresses, unique IDs and sizes
+   of FLASH agree with CMSIS headers. What isn't known or is missing:
+   - H743: SRAM1 to SRAM3 are probably also at 0x10000000, but only the CMSIS header says it.
+     RM0399 has it for the Cortex-M4 of H745. Reading is enough to test it.
+   - H743: SDMMC1 has two more triggers of MDMA (end of command and of buffer, RM0433 table
+     477), but the table of triggers doesn't have their numbers.
+   - F072: RM0091 has channel 4 for `TIM1_CH3` in the description of `TIM1_DMA_RMP`, tables
+     29 and 30 have channel 5, as RM0360. Our data have 5.
+   - L476: triggers 3 to 5 of DFSDM (`JEXTSEL`) differ by the filter. An array of registers
+     has only one set of constants, so they are only in a comment.
+   - What is connected to `ITRx` of timers and to channels of ADC, and events of HRTIM
+     (tables 310, 314 and 315 of RM0433) have no names yet.
+   - `FLASH.ACR.WRHIGHFREQ` of H743 is only a number, its meaning depends on the voltage
+     scale, too.
+   - `ETH.DMACSR.RWT` of H743 has `rw` in all manuals, other flags of the register have
+     `rc_w1`. Its `write_action` is only a guess, it is the only `unverified = true`.
+   - `RCC.AHB3RSTR.CPURST` of H743 is only in the text of RM0433 (8.4.3), its position is by
+     RM0468.
 
 The hardest will be TIM, ADC and RCC (RCC is different on almost every series).
 

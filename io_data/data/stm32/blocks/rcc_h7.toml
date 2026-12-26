@@ -379,8 +379,9 @@ JPGDECRST = { bits = { lsb = 5 }, peripheral = "JPEG" }
 FMCRST = { bits = { lsb = 12 }, peripheral = "FMC" }
 QSPIRST = { bits = { lsb = 14 }, peripheral = ["QUADSPI", "DLYB_QUADSPI"] }
 SDMMC1RST = { bits = { lsb = 16 }, peripheral = ["SDMMC1", "DLYB_SDMMC1"] }
-# RM0433 doesn't have it, RM0468 (STM32H723) does
-CPURST = { bits = { lsb = 31 }, unverified = true }
+# RM0433 has it only in the text (8.4.3 and table 56), the register itself is
+# without it. The position is by RM0468 8.7.27 (STM32H723) and by SVD.
+CPURST = { bits = { lsb = 31 }, ref = "RM0433 8.4.3, RM0468 8.7.27" }
 
 [AHB1RSTR]
 description = "Reset of peripherals on AHB1"
@@ -586,9 +587,9 @@ CRYPTEN = { bits = { lsb = 4 }, peripheral = "CRYP" }
 HASHEN = { bits = { lsb = 5 }, peripheral = "HASH" }
 RNGEN = { bits = { lsb = 6 }, peripheral = "RNG" }
 SDMMC2EN = { bits = { lsb = 9 }, peripheral = ["SDMMC2", "DLYB_SDMMC2"] }
-SRAM1EN = { bits = { lsb = 29 } }
-SRAM2EN = { bits = { lsb = 30 } }
-SRAM3EN = { bits = { lsb = 31 } }
+SRAM1EN = { bits = { lsb = 29 }, memory = "SRAM1" }
+SRAM2EN = { bits = { lsb = 30 }, memory = "SRAM2" }
+SRAM3EN = { bits = { lsb = 31 }, memory = "SRAM3" }
 
 [AHB4ENR]
 description = "Clocks of peripherals and memories on AHB4"
@@ -610,7 +611,7 @@ CRCEN = { bits = { lsb = 19 }, peripheral = "CRC" }
 BDMAEN = { bits = { lsb = 21 }, peripheral = ["BDMA", "DMAMUX2"] }
 ADC3EN = { bits = { lsb = 24 }, peripheral = ["ADC3", "ADC3_COMMON"] }
 HSEMEN = { bits = { lsb = 25 }, peripheral = "HSEM" }
-BKPRAMEN = { bits = { lsb = 28 } }
+BKPRAMEN = { bits = { lsb = 28 }, memory = "BKPSRAM" }
 
 [APB3ENR]
 description = "Clocks of peripherals on APB3"

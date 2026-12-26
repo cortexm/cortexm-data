@@ -6,7 +6,7 @@
 # TIM10 and TIM11 of STM32L1: more than tim_v1_1ch, they have also external trigger (so
 # SMCR, but without slave mode) and OR.
 #
-# TI1_RMP selects other clocks in each timer, so it has no constants:
+# TI1_RMP selects other clocks in each timer, so its constants are in the chip table:
 #          TIM10                TIM11
 #   0      pin                  pin
 #   1      LSI                  MSI

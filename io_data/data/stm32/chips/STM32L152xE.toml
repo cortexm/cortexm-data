@@ -42,6 +42,63 @@ reset_value = { CALIB = 0x00000FA0 }
 [core.SCB]
 reset_value = { CPUID = 0x412FC230, ID_MMFR0 = 0x00000030, ID_MMFR2 = 0x00000000, ID_ISAR0 = 0x01141110, ID_ISAR4 = 0x01310102 }
 
+[memory]
+ref = "RM0038 2.1, 2.4, 2.5, 3.2, 3.4.2, 3.4.3, DS10002 table 2"
+
+# Erased cells are 0. A half page (128 bytes) is programmed at once, or one word.
+[memory.FLASH]
+description = "Main memory"
+base = 0x08000000
+size = "512K"
+access = "rx"
+dma = ["DMA1", "DMA2"]
+banks = { count = 2 }
+sectors = [{ count = 1024, size = 256 }]
+program = [4, 128]
+erased = 0
+
+# It can be written also by bytes and half words, the erase is then done by hardware
+[memory.EEPROM]
+description = "Data EEPROM"
+base = 0x08080000
+size = "16K"
+access = "rx"
+dma = ["DMA1", "DMA2"]
+banks = { count = 2 }
+program = [1, 2, 4, 8]
+erased = 0
+
+[memory.SRAM]
+base = 0x20000000
+size = "80K"
+access = "rwx"
+dma = ["DMA1", "DMA2"]
+
+[memory.USBRAM]
+description = "Packet memory of USB"
+base = 0x40006000
+size = 512
+access = "rw"
+dma = []
+peripheral = "USB"
+spread = 2
+ref = "RM0038 2.3, 24.5.3"
+
+[memory.SYSTEM]
+description = "Bootloader of ST"
+base = 0x1FF00000
+size = "8K"
+access = "rx"
+dma = ["DMA1", "DMA2"]
+banks = { count = 2 }
+
+[factory]
+UID = { address = [0x1FF800D0, 0x1FF800D4, 0x1FF800E4], size = 12, description = "Unique ID, in three words", ref = "RM0038 31.2" }
+FLASH_SIZE = { address = 0x1FF800CC, size = 2, description = "Size of flash in KB", ref = "RM0038 31.1.1" }
+VREFINT_CAL = { address = 0x1FF800F8, size = 2, temperature = 30, vdda = 3000, ref = "DS10002" }
+TS_CAL1 = { address = 0x1FF800FA, size = 2, temperature = 30, vdda = 3000, ref = "DS10002" }
+TS_CAL2 = { address = 0x1FF800FE, size = 2, temperature = 110, vdda = 3000, ref = "DS10002" }
+
 [RCC]
 block = "rcc_l1"
 base = 0x40023800
@@ -142,12 +199,64 @@ irq = { DMA1_CHANNEL1 = 11, DMA1_CHANNEL2 = 12, DMA1_CHANNEL3 = 13, DMA1_CHANNEL
 measured = "DEV_ID 0x437, REV_ID 0x1000"
 original = [{ svd = ["STM32L152"], irq = { DMA1_Channel1 = 11, DMA1_Channel2 = 12, DMA1_Channel3 = 13, DMA1_Channel4 = 14, DMA1_Channel5 = 15, DMA1_Channel6 = 16, DMA1_Channel7 = 17 } }]
 
+# RM0038 table 55. There is no selection of the request, only one of the peripherals at a
+# channel can have its DMA enabled.
+[DMA1.requests]
+ADC1 = { 1 = true }
+SPI1_RX = { 2 = true }
+SPI1_TX = { 3 = true }
+SPI2_RX = { 4 = true }
+SPI2_TX = { 5 = true }
+USART1_RX = { 5 = true }
+USART1_TX = { 4 = true }
+USART2_RX = { 6 = true }
+USART2_TX = { 7 = true }
+USART3_RX = { 3 = true }
+USART3_TX = { 2 = true }
+I2C1_RX = { 7 = true }
+I2C1_TX = { 6 = true }
+I2C2_RX = { 5 = true }
+I2C2_TX = { 4 = true }
+DAC_CH1 = { 2 = true }
+DAC_CH2 = { 3 = true }
+TIM2_CH1 = { 5 = true }
+TIM2_CH2 = { 7 = true }
+TIM2_CH3 = { 1 = true }
+TIM2_CH4 = { 7 = true }
+TIM2_UP = { 2 = true }
+TIM3_CH1 = { 6 = true }
+TIM3_CH3 = { 2 = true }
+TIM3_CH4 = { 3 = true }
+TIM3_UP = { 3 = true }
+TIM3_TRIG = { 6 = true }
+TIM4_CH1 = { 1 = true }
+TIM4_CH2 = { 4 = true }
+TIM4_CH3 = { 5 = true }
+TIM4_UP = { 7 = true }
+TIM6_UP = { 2 = true }
+TIM7_UP = { 3 = true }
+
 [DMA2]
 block = "bdma_v1_5ch"
 base = 0x40026400
 irq = { DMA2_CHANNEL1 = 50, DMA2_CHANNEL2 = 51, DMA2_CHANNEL3 = 52, DMA2_CHANNEL4 = 53, DMA2_CHANNEL5 = 54 }
 measured = "DEV_ID 0x437, REV_ID 0x1000"
 original = [{ svd = ["STM32L152"], irq = { DMA2_CH1 = 50, DMA2_CH2 = 51, DMA2_CH3 = 52, DMA2_CH4 = 53, DMA2_CH5 = 54 } }]
+
+# RM0038 table 56, without SDIO and AES
+[DMA2.requests]
+SPI3_RX = { 1 = true }
+SPI3_TX = { 2 = true }
+UART4_RX = { 3 = true }
+UART4_TX = { 5 = true }
+UART5_RX = { 2 = true }
+UART5_TX = { 1 = true }
+TIM5_CH1 = { 5 = true }
+TIM5_CH2 = { 4 = true }
+TIM5_CH3 = { 2 = true }
+TIM5_CH4 = { 1 = true }
+TIM5_UP = { 2 = true }
+TIM5_TRIG = { 1 = true }
 
 [USART1]
 block = "usart_v1"
@@ -275,12 +384,20 @@ irq = { TIM10 = 26 }
 measured = "DEV_ID 0x437, REV_ID 0x1000"
 original = [{ svd = ["STM32L152"], extra = ["CR2", "CCR2"] }]
 
+# RM0038 18.5.12, for TIM11 18.5.13
+[TIM10.values]
+"OR.TI1_RMP" = { GPIO = 0, LSI = 1, LSE = 2, RTC_WKUP = 3 }
+
 [TIM11]
 block = "tim_v1_1ch_l1"
 base = 0x40011000
 features = ["ch1", "etr"]
 irq = { TIM11 = 27 }
 measured = "DEV_ID 0x437, REV_ID 0x1000"
+
+# 3 is the pin, too
+[TIM11.values]
+"OR.TI1_RMP" = { GPIO = 0, MSI = 1, HSE_RTC = 2 }
 
 [ADC1]
 block = "adc_l1"
@@ -301,6 +418,10 @@ block = "dac_v1"
 base = 0x40007400
 irq = { DAC = 21 }
 measured = "DEV_ID 0x437, REV_ID 0x1000"
+
+# RM0038 table 68
+[DAC.values]
+"CR.TSEL" = { TIM6_TRGO = 0, TIM7_TRGO = 2, TIM9_TRGO = 3, TIM2_TRGO = 4, TIM4_TRGO = 5, EXTI9 = 6, SOFTWARE = 7 }
 
 [COMP]
 block = "comp_l1"

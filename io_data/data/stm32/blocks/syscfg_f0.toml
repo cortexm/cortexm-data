@@ -59,7 +59,9 @@ SPI2_DMA_RMP = { bits = { lsb = 24 }, description = "DMA requests of SPI2 RX and
 USART2_DMA_RMP = { bits = { lsb = 25 }, description = "DMA requests of USART2 RX and TX", values = { CH5_CH4 = 0, CH6_CH7 = 1 } }
 USART3_DMA_RMP = { bits = { lsb = 26 }, description = "DMA requests of USART3 RX and TX", values = { CH6_CH7 = 0, CH3_CH2 = 1 } }
 I2C1_DMA_RMP = { bits = { lsb = 27 }, description = "DMA requests of I2C1 RX and TX", values = { CH3_CH2 = 0, CH7_CH6 = 1 } }
-TIM1_DMA_RMP = { bits = { lsb = 28 }, description = "DMA requests of TIM1 channels 1 to 3", values = { CH2_CH3_CH4 = 0, CH6 = 1 } }
+# Description of the bit in RM0091 has channel 4 for TIM1_CH3, but tables 29 and 30 have
+# channel 5, the same as RM0360 for F030 (unverified, to be tested on a real MCU)
+TIM1_DMA_RMP = { bits = { lsb = 28 }, description = "DMA requests of TIM1 channels 1 to 3", values = { CH2_CH3_CH5 = 0, CH6 = 1 } }
 TIM2_DMA_RMP = { bits = { lsb = 29 }, description = "DMA requests of TIM2 channels 2 and 4", values = { CH3_CH4 = 0, CH7 = 1 } }
 TIM3_DMA_RMP = { bits = { lsb = 30 }, description = "DMA requests of TIM3 channel 1 and trigger", values = { CH4 = 0, CH6 = 1 } }
 

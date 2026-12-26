@@ -112,6 +112,8 @@ _RAM_BY_MANUAL = {
     **dict.fromkeys(['STM32U356', 'STM32U366'], 192),
     # DS12110 Rev 11: 384 + 32 + 16 + 64 + 128 (DTCM) + 64 (ITCM)
     'STM32H742': 688,
+    # DS12110 Rev 11: 512 + 128 + 128 + 32 + 64 + 128 (DTCM) + 64 (ITCM)
+    'STM32H743': 1056,
     # DS15208 Rev 1: 192 (ITCM) + 128 (DTCM) + 320 + 96
     **dict.fromkeys(['STM32H7P4', 'STM32H7P5'], 736),
     # DS14360 Rev 7 and DS14359 Rev 8: 456 + 32 + 64 (ITCM) + 64 (DTCM)
