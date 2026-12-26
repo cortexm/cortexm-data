@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm33.h and core_cm55.h of CMSIS 6.4.0 of ARM (Apache-2.0),
+# changed: size of IPR is from DDI0553B.z (ARMv8-M), descriptions are ours.
+#
+# The same as in ARMv7-M, but for up to 480 interrupts and with ITNS. CMSIS has IPR
+# with 496 bytes.
+
+include = ["nvic_v7m"]
+ref = "DDI0553B.z D1.2"
+
+[[original]]
+header = ["core_cm33", "core_cm55"]
+name = { "IPR*" = "IPR" }
+extra = ["IPR*"]
+
+[variants]
+v8m = []
+
+[ISER]
+count = 16
+
+[ICER]
+count = 16
+
+[ISPR]
+count = 16
+
+[ICPR]
+count = 16
+
+[IABR]
+count = 16
+original = []
+
+[ITNS]
+description = "Security of interrupts, only for secure software"
+address_offset = 0x280
+count = 16
+ITNS = { bits = { lsb = 0, width = 32 }, description = "Interrupt is non-secure" }
+
+[IPR]
+count = 120
+PRI = { original = [] }

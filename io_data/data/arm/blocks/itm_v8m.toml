@@ -1,0 +1,63 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm33.h and core_cm55.h of CMSIS 6.4.0 of ARM (Apache-2.0),
+# changed: bits and access by 100230_0100_08 (Cortex-M33) and 101051_0101_03
+# (Cortex-M55), descriptions are ours.
+#
+# It needs DEMCR.TRCENA. Both manuals don't have the lock (LAR and LSR).
+
+include = ["itm_v7m", "coresight_v8m"]
+ref = "100230_0100_08 10.1"
+LAR = false
+LSR = false
+
+[[original]]
+header = ["core_cm33", "core_cm55"]
+missing = ["PIDR?", "CIDR?", "DEVARCH.*", "DEVTYPE.*", "STIM*.STIMULUS"]
+# PORT is only for writing there, these fields are for reading
+access = ["STIM*"]
+extra = ["STIM*.FIFOREADY", "STIM*.DISABLED"]
+name = { "STIM*" = "PORT", "TCR.TXENA" = "DWTENA", "ITWRITE.ATVALID" = "ATREADY", "ITWRITE.AFREADY" = "AFVALID" }
+
+[variants]
+v8m = []
+
+[STIMx]
+ref = "100230_0100_08 10.1.1"
+STIMULUS = { description = "Data to send, when it is read, bit 0 says that the port can accept data and bit 1 that it is disabled" }
+
+[TPR]
+ref = "100230_0100_08 10.1.2"
+
+[TCR]
+ref = "DDI0553B.z D1.2.160"
+SWOENA = { access = "read-write" }
+STALLENA = { bits = { lsb = 5 }, description = "Stall the core when packets of DWT can't be sent, otherwise they are lost" }
+
+[ITREAD]
+description = "Integration test, read"
+address_offset = 0xEF0
+access = "read-only"
+ref = "100230_0100_08 10.1.5"
+ATREADY = { bits = { lsb = 0 }, description = "Input ATREADY" }
+AFVALID = { bits = { lsb = 1 }, description = "Input AFVALID" }
+
+[ITWRITE]
+description = "Integration test, write"
+address_offset = 0xEF8
+access = "write-only"
+ref = "100230_0100_08 10.1.4"
+ATVALID = { bits = { lsb = 0 }, description = "Output ATVALID" }
+AFREADY = { bits = { lsb = 1 }, description = "Output AFREADY" }
+
+[ITCTRL]
+description = "Integration mode"
+address_offset = 0xF00
+ref = "100230_0100_08 10.1.3"
+IME = { bits = { lsb = 0 }, description = "Enable the integration mode, ITREAD and ITWRITE then work" }
+
+[DEVARCH]
+reset_value = 0x47701A01
+
+[DEVTYPE]
+reset_value = 0x00000043

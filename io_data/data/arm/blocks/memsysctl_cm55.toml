@@ -1,0 +1,164 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm55.h of CMSIS 6.4.0 of ARM (Apache-2.0), changed: values, access
+# and reset values by 101051_0101_03 (Cortex-M55), direct cache access is added,
+# descriptions are ours.
+#
+# Direct cache access (DCADC*, DCAIC*) is apart in the manual, it is added here as it
+# has no own name.
+
+description = "Memory system control: caches, prefetcher, TCM and its gates (TGU)"
+ref = "101051_0101_03 5.11"
+
+# all registers can be written there, also ITGU_CFG and DTGU_CFG
+[[original]]
+header = ["core_cm55"]
+missing = ["DCADC*", "DCAIC*", "ITGU_LUT*.BLK", "DTGU_LUT*.BLK"]
+access = ["ITGU_CFG", "DTGU_CFG"]
+
+[variants]
+cm55 = []
+
+# without caches DCACTIVE and ICACTIVE are 0
+[MSCR]
+description = "Control of caches and of error correction"
+address_offset = 0x000
+ref = "101051_0101_03 5.14"
+reset_value = 0x00003008
+# ECCEN and EVECCFAULT depend on ECC, which is selected by the vendor
+reset_mask = 0xFFFFFFF5
+ECCEN = { bits = { lsb = 1 }, access = "read-only", description = "Error correction exists and is enabled" }
+FORCEWT = { bits = { lsb = 2 }, description = "Write-back regions are used as write-through" }
+EVECCFAULT = { bits = { lsb = 3 }, description = "Uncorrectable error in an evicted line makes a bus fault" }
+TECCCHKDIS = { bits = { lsb = 4 }, description = "Disable error correction of TCM, for initialization of its content" }
+DCACTIVE = { bits = { lsb = 12 }, description = "Data cache is active, otherwise it isn't used at all" }
+ICACTIVE = { bits = { lsb = 13 }, description = "Instruction cache is active, otherwise it isn't used at all" }
+DCCLEAN = { bits = { lsb = 16 }, description = "Data cache has no dirty lines" }
+CPWRDN = { bits = { lsb = 17 }, access = "read-only", description = "Caches are powered down or being invalidated" }
+
+# The manual says 0x61 (5.11), but reset values of its fields (5.16) are 0x165
+[PFCR]
+description = "Control of the prefetcher of the data cache"
+address_offset = 0x004
+ref = "101051_0101_03 5.16"
+reset_value = 0x00000061
+# bits which are the same in both of them
+reset_mask = 0xFFFFFEFB
+ENABLE = { bits = { lsb = 0 }, description = "Enable the prefetcher" }
+MIN_LA = { bits = { lsb = 1, width = 3 }, description = "Minimal number of prefetched lines of a stream" }
+MAX_LA = { bits = { lsb = 4, width = 3 }, description = "Maximal number of prefetched lines of a stream" }
+MAX_OS = { bits = { lsb = 7, width = 3 }, description = "Maximal number of requests at M-AXI, 1 to 6" }
+
+[ITCMCR]
+description = "Control of ITCM"
+address_offset = 0x010
+ref = "101051_0101_03 5.20"
+# selected by the vendor
+reset_mask = 0xFFFFFF86
+EN = { bits = { lsb = 0 }, description = "Enable TCM, otherwise software accesses M-AXI" }
+SZ = { bits = { lsb = 3, width = 4 }, access = "read-only", description = "Size is 512 B << SZ, 0 is no TCM" }
+
+[DTCMCR]
+description = "Control of DTCM"
+address_offset = 0x014
+ref = "101051_0101_03 5.20"
+# selected by the vendor
+reset_mask = 0xFFFFFF86
+EN = { bits = { lsb = 0 }, description = "Enable TCM, otherwise software accesses M-AXI" }
+SZ = { bits = { lsb = 3, width = 4 }, access = "read-only", description = "Size is 512 B << SZ, 0 is no TCM" }
+
+[PAHBCR]
+description = "Control of P-AHB, the bus of peripherals"
+address_offset = 0x018
+ref = "101051_0101_03 5.15"
+# selected by the vendor
+reset_mask = 0xFFFFFFF0
+EN = { bits = { lsb = 0 }, description = "Enable P-AHB, otherwise software accesses M-AXI" }
+SZ = { bits = { lsb = 1, width = 3 }, access = "read-only", description = "Size is 32 MB << SZ, 0 is no P-AHB" }
+
+[DCADCRR]
+description = "Direct access to the data cache, data"
+address_offset = 0x200
+access = "read-only"
+ref = "101051_0101_03 5.12.2"
+# content of the cache
+reset_mask = 0
+
+[DCAICRR]
+description = "Direct access to the instruction cache, data"
+address_offset = 0x204
+access = "read-only"
+ref = "101051_0101_03 5.12.2"
+# content of the cache
+reset_mask = 0
+
+# smaller caches don't have the highest bits of SET
+[DCADCLR]
+description = "Direct access to the data cache, location"
+address_offset = 0x210
+ref = "101051_0101_03 5.12.1"
+RAMTYPE = { bits = { lsb = 0 }, description = "Memory", values = { TAG = 0, DATA = 1 } }
+OFFSET = { bits = { lsb = 2, width = 3 }, description = "Word in the line" }
+SET = { bits = { lsb = 5, width = 9 }, description = "Index of the line" }
+WAY = { bits = { lsb = 30, width = 2 }, description = "Way of the cache" }
+
+[DCAICLR]
+description = "Direct access to the instruction cache, location"
+address_offset = 0x214
+ref = "101051_0101_03 5.12.1"
+RAMTYPE = { bits = { lsb = 0 }, description = "Memory", values = { TAG = 0, DATA = 1 } }
+OFFSET = { bits = { lsb = 2, width = 3 }, description = "Word in the line" }
+SET = { bits = { lsb = 5, width = 10 }, description = "Index of the line" }
+WAY = { bits = { lsb = 30 }, description = "Way of the cache" }
+
+[ITGU_CTRL]
+description = "Control of the gate of ITCM"
+address_offset = 0x500
+ref = "101051_0101_03 5.21.1"
+reset_value = 0x00000003
+DBFEN = { bits = { lsb = 0 }, description = "Access of software blocked by the gate makes a bus fault" }
+DEREN = { bits = { lsb = 1 }, description = "Access of S-AHB blocked by the gate ends with an error" }
+
+[ITGU_CFG]
+description = "Configuration of the gate of ITCM"
+address_offset = 0x504
+access = "read-only"
+ref = "101051_0101_03 5.21.2"
+# selected by the vendor
+reset_mask = 0
+BLKSZ = { bits = { lsb = 0, width = 4 }, description = "Size of a block is 32 B << BLKSZ" }
+NUMBLKS = { bits = { lsb = 8, width = 4 }, description = "Number of blocks is 1 << NUMBLKS" }
+PRESENT = { bits = { lsb = 31 }, description = "Gate exists" }
+
+[ITGU_LUT]
+description = "Security of blocks of ITCM"
+address_offset = 0x510
+count = 16
+ref = "101051_0101_03 5.21.3"
+BLK = { bits = { lsb = 0, width = 32 }, description = "Bit i of register n is for block 32 * n + i, 0 is secure and 1 is non-secure" }
+
+[DTGU_CTRL]
+description = "Control of the gate of DTCM"
+address_offset = 0x600
+ref = "101051_0101_03 5.21.1"
+reset_value = 0x00000003
+DBFEN = { bits = { lsb = 0 }, description = "Access of software blocked by the gate makes a bus fault" }
+DEREN = { bits = { lsb = 1 }, description = "Access of S-AHB blocked by the gate ends with an error" }
+
+[DTGU_CFG]
+description = "Configuration of the gate of DTCM"
+address_offset = 0x604
+access = "read-only"
+ref = "101051_0101_03 5.21.2"
+# selected by the vendor
+reset_mask = 0
+BLKSZ = { bits = { lsb = 0, width = 4 }, description = "Size of a block is 32 B << BLKSZ" }
+NUMBLKS = { bits = { lsb = 8, width = 4 }, description = "Number of blocks is 1 << NUMBLKS" }
+PRESENT = { bits = { lsb = 31 }, description = "Gate exists" }
+
+[DTGU_LUT]
+description = "Security of blocks of DTCM"
+address_offset = 0x610
+count = 16
+ref = "101051_0101_03 5.21.3"
+BLK = { bits = { lsb = 0, width = 32 }, description = "Bit i of register n is for block 32 * n + i, 0 is secure and 1 is non-secure" }

@@ -1,0 +1,194 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm3.h and core_cm4.h of CMSIS 6.4.0 of ARM (Apache-2.0),
+# changed: reset values and identification registers by 100166_0001_04 (Cortex-M4)
+# and 100165_0201_02 (Cortex-M3) added, descriptions are ours.
+#
+# Special version of TPIU for Cortex-M3 and M4, both have the same registers, only
+# PIDR0 and PIDR2 are different. Vendor can use another one instead of it.
+#
+# DBGMCU of STM32 enables its clock and pins. It needs also DEMCR.TRCENA.
+
+include = ["coresight_id"]
+description = "Trace port interface unit"
+ref = "100166_0001_04 11.3"
+
+[[original]]
+header = ["core_cm3", "core_cm4"]
+missing = ["PIDR?", "CIDR?", "SSPSR.SWIDTH", "CSPSR.CWIDTH", "DEVTYPE.SUBTYPE"]
+mask = ["DEVTYPE.SUBTYPE"]
+# bit 5 is ASYNCLKIN
+bits = { "DEVID.NRTRACEINPUT" = { width = 6 } }
+# two names of the same bit
+extra = ["ITATBCTR2.ATREADY2", "ITATBCTR0.ATREADY2"]
+name = { "ITATBCTR0.ATVALID1" = "ATREADY1" }
+
+[variants]
+cm3 = []
+
+[SSPSR]
+description = "Supported sizes of the parallel port"
+address_offset = 0x000
+access = "read-only"
+ref = "DDI0403E C1.10.2"
+# selected by the vendor
+reset_mask = 0
+SWIDTH = { bits = { lsb = 0, width = 32 }, description = "Bit n is the port of n + 1 bits" }
+
+[CSPSR]
+description = "Current size of the parallel port"
+address_offset = 0x004
+reset_value = 0x00000001
+ref = "DDI0403E C1.10.3"
+CWIDTH = { bits = { lsb = 0, width = 32 }, description = "Bit n is the port of n + 1 bits, only one bit can be 1" }
+
+[ACPR]
+description = "Prescaler of the asynchronous output"
+address_offset = 0x010
+ref = "100166_0001_04 11.3.2"
+PRESCALER = { bits = { lsb = 0, width = 13 }, description = "Divider of TRACECLKIN - 1" }
+
+[SPPR]
+description = "Protocol of the output"
+address_offset = 0x0F0
+reset_value = 0x00000001
+ref = "DDI0403E C1.10.5"
+
+[SPPR.TXMODE]
+description = "Protocol"
+bits = { lsb = 0, width = 2 }
+[SPPR.TXMODE.values]
+PARALLEL = { value = 0, description = "Parallel trace port" }
+MANCHESTER = { value = 1, description = "Asynchronous output SWO, Manchester encoding" }
+NRZ = { value = 2, description = "Asynchronous output SWO, NRZ encoding (UART)" }
+
+[FFSR]
+description = "Status of the formatter"
+address_offset = 0x300
+access = "read-only"
+reset_value = 0x00000008
+ref = "100166_0001_04 11.3.3"
+FLINPROG = { bits = { lsb = 0 }, description = "Flush is in progress, always 0" }
+FTSTOPPED = { bits = { lsb = 1 }, description = "Formatter is stopped, always 0" }
+TCPRESENT = { bits = { lsb = 2 }, description = "Pin TRACECTL exists, always 0" }
+FTNONSTOP = { bits = { lsb = 3 }, description = "Formatter can't be stopped, always 1" }
+
+[FFCR]
+description = "Control of the formatter"
+address_offset = 0x304
+reset_value = 0x00000102
+ref = "100166_0001_04 11.3.4"
+ENFCONT = { bits = { lsb = 1 }, description = "Enable the formatter, for SWO it can be turned off, then only ITM and DWT are sent" }
+TRIGIN = { bits = { lsb = 8 }, access = "read-only", description = "Triggers are inserted, always 1" }
+
+[FSCR]
+description = "Synchronization counter of the formatter"
+address_offset = 0x308
+access = "read-only"
+
+[TRIGGER]
+description = "Integration test, trigger input"
+address_offset = 0xEE8
+access = "read-only"
+ref = "100166_0001_04 11.3.5"
+TRIGGER = { bits = { lsb = 0 }, description = "Value of the input" }
+
+[FIFO0]
+description = "Integration test, data of ETM"
+address_offset = 0xEEC
+access = "read-only"
+ref = "100166_0001_04 11.3.6"
+# bits 31:24 are the state of inputs
+reset_mask = 0x00FFFFFF
+# data are discarded by reading
+read_action = "modify"
+ETM0 = { bits = { lsb = 0, width = 8 }, description = "Data of ETM, byte 0" }
+ETM1 = { bits = { lsb = 8, width = 8 }, description = "Data of ETM, byte 1" }
+ETM2 = { bits = { lsb = 16, width = 8 }, description = "Data of ETM, byte 2" }
+ETM_BYTECOUNT = { bits = { lsb = 24, width = 2 }, description = "Number of bytes of ETM since the last reading of FIFO0" }
+ETM_ATVALID = { bits = { lsb = 26 }, description = "Input ATVALID of ETM" }
+ITM_BYTECOUNT = { bits = { lsb = 27, width = 2 }, description = "Number of bytes of ITM since the last reading of FIFO1" }
+ITM_ATVALID = { bits = { lsb = 29 }, description = "Input ATVALID of ITM" }
+
+[ITATBCTR2]
+description = "Integration test, control 2 of the trace bus"
+address_offset = 0xEF0
+access = "read-only"
+ref = "100166_0001_04 11.3.7"
+ATREADY1 = { bits = { lsb = 0 }, description = "Value of outputs ATREADY of ETM and ITM" }
+
+[ITATBCTR0]
+description = "Integration test, control 0 of the trace bus"
+address_offset = 0xEF8
+access = "read-only"
+ref = "100166_0001_04 11.3.9"
+ATVALID1 = { bits = { lsb = 0 }, description = "Input ATVALID of ETM or ITM" }
+
+[FIFO1]
+description = "Integration test, data of ITM"
+address_offset = 0xEFC
+access = "read-only"
+ref = "100166_0001_04 11.3.8"
+# bits 31:24 are the state of inputs
+reset_mask = 0x00FFFFFF
+# data are discarded by reading
+read_action = "modify"
+ITM0 = { bits = { lsb = 0, width = 8 }, description = "Data of ITM, byte 0" }
+ITM1 = { bits = { lsb = 8, width = 8 }, description = "Data of ITM, byte 1" }
+ITM2 = { bits = { lsb = 16, width = 8 }, description = "Data of ITM, byte 2" }
+ETM_BYTECOUNT = { bits = { lsb = 24, width = 2 }, description = "Number of bytes of ETM since the last reading of FIFO0" }
+ETM_ATVALID = { bits = { lsb = 26 }, description = "Input ATVALID of ETM" }
+ITM_BYTECOUNT = { bits = { lsb = 27, width = 2 }, description = "Number of bytes of ITM since the last reading of FIFO1" }
+ITM_ATVALID = { bits = { lsb = 29 }, description = "Input ATVALID of ITM" }
+
+[ITCTRL]
+description = "Integration mode"
+address_offset = 0xF00
+ref = "100166_0001_04 11.3.10"
+
+[ITCTRL.MODE]
+description = "Mode of TPIU"
+bits = { lsb = 0, width = 2 }
+values = { NORMAL = 0, TEST = 1, DATA_TEST = 2 }
+
+[CLAIMSET]
+description = "Claim tag, set"
+address_offset = 0xFA0
+reset_value = 0x0000000F
+
+[CLAIMCLR]
+description = "Claim tag, clear"
+address_offset = 0xFA4
+
+[DEVID]
+description = "Configuration"
+address_offset = 0xFC8
+access = "read-only"
+# 0xCA0 without ETM
+reset_value = 0x00000CA1
+ref = "100166_0001_04 11.3.11"
+NRTRACEINPUT = { bits = { lsb = 0, width = 5 }, description = "Number of inputs - 1" }
+ASYNCLKIN = { bits = { lsb = 5 }, description = "TRACECLKIN can be asynchronous" }
+MINBUFSZ = { bits = { lsb = 6, width = 3 }, description = "Minimal size of the buffer, log2 of bytes" }
+PTINVALID = { bits = { lsb = 9 }, description = "Parallel port is not supported" }
+MANCVALID = { bits = { lsb = 10 }, description = "SWO with Manchester encoding is supported" }
+NRZVALID = { bits = { lsb = 11 }, description = "SWO with NRZ encoding is supported" }
+
+[DEVTYPE]
+description = "Type of the device, 0x11 is TPIU"
+address_offset = 0xFCC
+access = "read-only"
+reset_value = 0x00000011
+ref = "100166_0001_04 11.3.12"
+SUBTYPE = { bits = { lsb = 4, width = 4 }, description = "Subtype" }
+MAJORTYPE = { bits = { lsb = 0, width = 4 }, description = "Main type" }
+
+# value of Cortex-M4
+[PIDR0]
+reset_value = 0x000000A1
+
+[PIDR1]
+reset_value = 0x000000B9
+
+[CIDR1]
+reset_value = 0x00000090

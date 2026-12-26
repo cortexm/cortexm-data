@@ -12,7 +12,7 @@ ref = "DDI0403E C1.6"
 
 # DHCSR.S_* are at the same bits, but only for reading
 [[original]]
-header = ["core_cm7"]
+header = ["core_cm3", "core_cm4", "core_cm7"]
 extra = ["DHCSR.DBGKEY"]
 
 [variants]

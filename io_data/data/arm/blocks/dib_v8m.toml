@@ -1,0 +1,70 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm33.h of CMSIS 6.4.0 of ARM (Apache-2.0), changed: address of
+# DDEVTYPE and bits by DDI0553B.z (ARMv8-M), reset values by 100230_0100_08,
+# descriptions are ours.
+#
+# Identification at the end of SCS, PIDR and CIDR are in SCNSCB.
+#
+# DLAR and DLSR are optional and they are not in 100230_0100_08.
+
+description = "Debug identification block"
+ref = "DDI0553B.z D1.2"
+
+# DDEVARCH.PRESENT has the mask of 5 bits, DDEVTYPE has a wrong address (0x10)
+[[original]]
+header = ["core_cm33"]
+missing = ["DDEVTYPE"]
+extra = ["DDEVTYPE"]
+bits = { "DDEVARCH.PRESENT" = { width = 5 } }
+
+[variants]
+v8m = []
+
+[DLAR]
+description = "Lock access, software writes 0xC5ACCE55 to enable writing"
+address_offset = 0x00
+access = "write-only"
+ref = "DDI0553B.z D1.2.40"
+KEY = { bits = { lsb = 0, width = 32 }, description = "Key" }
+
+[DLSR]
+description = "Lock status, it is 0 for a debugger"
+address_offset = 0x04
+access = "read-only"
+ref = "DDI0553B.z D1.2.41"
+# it depends on who reads it
+reset_mask = 0
+SLI = { bits = { lsb = 0 }, description = "Lock exists" }
+SLK = { bits = { lsb = 1 }, description = "Writing is locked" }
+NTT = { bits = { lsb = 2 }, description = "DLAR has 8 bits, always 0" }
+
+[DAUTHSTATUS]
+description = "Authentication status"
+address_offset = 0x08
+access = "read-only"
+ref = "DDI0553B.z D1.2.21"
+# depends on enabled debug
+reset_mask = 0
+NSID = { bits = { lsb = 0, width = 2 }, description = "Non-secure invasive debug", values = { DISABLED = 2, ENABLED = 3 } }
+NSNID = { bits = { lsb = 2, width = 2 }, description = "Non-secure non-invasive debug", values = { DISABLED = 2, ENABLED = 3 } }
+SID = { bits = { lsb = 4, width = 2 }, description = "Secure invasive debug", values = { NONE = 0, DISABLED = 2, ENABLED = 3 } }
+SNID = { bits = { lsb = 6, width = 2 }, description = "Secure non-invasive debug", values = { NONE = 0, DISABLED = 2, ENABLED = 3 } }
+
+[DDEVARCH]
+description = "Architecture of the component"
+address_offset = 0x0C
+access = "read-only"
+reset_value = 0x47702A04
+ARCHPART = { bits = { lsb = 0, width = 12 }, description = "Part number of the architecture" }
+ARCHVER = { bits = { lsb = 12, width = 4 }, description = "Version of the architecture" }
+REVISION = { bits = { lsb = 16, width = 4 }, description = "Revision of the architecture" }
+PRESENT = { bits = { lsb = 20 }, description = "Register is implemented" }
+ARCHITECT = { bits = { lsb = 21, width = 11 }, description = "Architect, JEP106 code, 0x23B is ARM" }
+
+[DDEVTYPE]
+description = "Type of the component"
+address_offset = 0x1C
+access = "read-only"
+MAJOR = { bits = { lsb = 0, width = 4 }, description = "Major type, 0 is miscellaneous" }
+SUB = { bits = { lsb = 4, width = 4 }, description = "Subtype" }

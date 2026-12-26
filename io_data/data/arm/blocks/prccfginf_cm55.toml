@@ -1,0 +1,73 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm55.h of CMSIS 6.4.0 of ARM (Apache-2.0), changed: values of
+# CFGINFOSEL by 101051_0101_03 (Cortex-M55), descriptions are ours.
+#
+# Names of values are parameters which the vendor of the MCU selects.
+
+description = "Processor configuration information, what the vendor selected"
+ref = "101051_0101_03 5.18"
+
+[[original]]
+header = ["core_cm55"]
+missing = ["CFGINFOSEL.SEL", "CFGINFORD.DATA"]
+
+[variants]
+cm55 = []
+
+[CFGINFOSEL]
+description = "Selection of the parameter"
+address_offset = 0x00
+access = "write-only"
+ref = "101051_0101_03 5.18.1"
+
+# this field and CFGINFORD.DATA don't have any names in the manual
+[CFGINFOSEL.SEL]
+description = "Parameter which will be in CFGINFORD"
+bits = { lsb = 0, width = 32 }
+[CFGINFOSEL.SEL.values]
+ICACHESZ = 0x01
+DCACHESZ = 0x02
+ECC = 0x03
+FPU = 0x04
+MVE = 0x05
+SECEXT = 0x06
+CPIF = 0x07
+MPU_NS = 0x08
+MPU_S = 0x09
+SAU = 0x0A
+ITGU = 0x0B
+ITGUBLKSZ = 0x0C
+ITGUMAXBLKS = 0x0D
+DTGU = 0x0E
+DTGUBLKSZ = 0x0F
+DTGUMAXBLKS = 0x10
+NUMIRQ = 0x11
+IRQLVL = 0x12
+IRQTIER = { value = 0x20, description = "Interrupts 0 to 31, others are at next values up to 0x2F" }
+IRQDIS = { value = 0x30, description = "Interrupts 0 to 31, others are at next values up to 0x3F" }
+BUSPROT = 0x40
+LOCKSTEP = 0x41
+DBGLVL = 0x42
+ITM = 0x43
+ETM = 0x44
+PMC = 0x45
+PMCPROGSIZE = 0x46
+IWIC = 0x47
+WICLINES = 0x48
+CTI = 0x49
+RAR = 0x4A
+INITL1RSTDIS = 0x4B
+CFGMEMALIAS = 0x4C
+CDECP = 0x4D
+CDERTLID = 0x4E
+FLOPPARITY = 0x50
+IDCACHEID = 0x51
+
+[CFGINFORD]
+description = "Value of the selected parameter"
+address_offset = 0x04
+access = "read-only"
+ref = "101051_0101_03 5.18.2"
+reset_mask = 0
+DATA = { bits = { lsb = 0, width = 32 }, description = "Value" }

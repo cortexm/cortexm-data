@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: MIT
+#
+# By DDI0432C (Cortex-M0) and DDI0484C (Cortex-M0+), they differ only in PIDR0. CMSIS
+# headers don't have it. Descriptions are ours.
+#
+# Entries: SCS (SCNSCB in our data), DWT, BPU. Bit PRESENT is 0 when the vendor left
+# the component out. It can be read only by 32 bits.
+#
+# A vendor can change the identification. STM32F072 has PIDR0 0x40, PIDR1 0x04, PIDR2
+# 0x0A and PIDR4 0x00 (measured): JEP106 code 0x20 of ST and part number 0x440.
+
+include = ["ppb_rom_cm7"]
+ref = "DDI0432C 6.1.1"
+
+[variants]
+v6m = []
+
+[ENTRY]
+count = 3
+reset_value = [0xFFF0F003, 0xFFF02003, 0xFFF03003]
+
+# value of Cortex-M0
+[PIDR0]
+reset_value = 0x00000071
+
+[PIDR1]
+original = []

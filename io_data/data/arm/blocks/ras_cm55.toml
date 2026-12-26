@@ -1,0 +1,82 @@
+# SPDX-License-Identifier: MIT
+#
+# By 101051_0101_03 (Cortex-M55), core_cm55.h doesn't have it. Descriptions are ours.
+#
+# All registers are 0 without ECC. Only cold reset clears them. Errors of ECC are also
+# in ERRBNK, and a fault by them in SCB.RFSR.
+
+description = "Reliability, availability and serviceability, record of errors"
+ref = "101051_0101_03 11.6"
+
+[variants]
+cm55 = []
+
+[ERRFR0]
+description = "What the record supports"
+address_offset = 0x000
+access = "read-only"
+ref = "101051_0101_03 11.6.1"
+reset_value = 0x00000101
+ED = { bits = { lsb = 0, width = 2 }, description = "Error reporting, 1 is always enabled" }
+UE = { bits = { lsb = 8, width = 2 }, description = "Bus fault by uncorrectable errors, 1 is always enabled" }
+
+[ERRSTATUS0]
+description = "Status of the record"
+address_offset = 0x010
+ref = "101051_0101_03 11.6.2"
+SERR = { bits = { lsb = 0, width = 8 }, description = "Code of the error", values = { NONE = 0, TCM = 2, CACHE_DATA = 6, CACHE_TAG = 7 } }
+UET = { bits = { lsb = 20, width = 2 }, write_action = "oneToClear", description = "Type of the uncorrectable error", values = { UC = 0, UER = 3 } }
+POISON = { bits = { lsb = 22 }, description = "Bus fault by access to a location poisoned in ERRBNK.TEBR" }
+DE = { bits = { lsb = 23 }, write_action = "oneToClear", description = "Deferred error" }
+CE = { bits = { lsb = 24, width = 2 }, write_action = "oneToClear", description = "Corrected error, 2 is at least one" }
+MV = { bits = { lsb = 26 }, write_action = "oneToClear", description = "ERRMISC10 is valid" }
+OF = { bits = { lsb = 27 }, write_action = "oneToClear", description = "Overflow, more errors since V was cleared" }
+ER = { bits = { lsb = 28 }, write_action = "oneToClear", description = "Error made a bus fault" }
+UE = { bits = { lsb = 29 }, write_action = "oneToClear", description = "Uncorrectable error" }
+V = { bits = { lsb = 30 }, write_action = "oneToClear", description = "This register is valid" }
+AV = { bits = { lsb = 31 }, write_action = "oneToClear", description = "ERRADDR0 is valid" }
+
+[ERRADDR0]
+description = "Address of the error"
+address_offset = 0x018
+ref = "101051_0101_03 11.6.3"
+PADDR = { bits = { lsb = 0, width = 32 }, description = "Address" }
+
+[ERRADDR20]
+description = "Attributes of the address"
+address_offset = 0x01C
+access = "read-only"
+ref = "101051_0101_03 11.6.3"
+# state of the record, only bit 28 is always 1 by its description
+reset_mask = 0
+AI = { bits = { lsb = 29 }, description = "Address is not valid" }
+SI = { bits = { lsb = 30 }, description = "Security of the address is not known, it is always 1" }
+
+[ERRMISC10]
+description = "Source of the error"
+address_offset = 0x024
+access = "read-only"
+ref = "101051_0101_03 11.6.4"
+TYPE = { bits = { lsb = 0, width = 2 }, description = "Source", values = { ICACHE = 0, DCACHE = 1, TCM = 2, TCM_SAHB = 3 } }
+
+[ERRGSR0]
+description = "Which records are valid"
+address_offset = 0xE00
+access = "read-only"
+ref = "101051_0101_03 11.6.5"
+ERR0 = { bits = { lsb = 0 }, description = "Record 0 is valid" }
+
+[ERRIIDR]
+description = "Identification of the implementer"
+address_offset = 0xE10
+access = "read-only"
+ref = "101051_0101_03 11.6"
+reset_value = 0xD220043B
+
+[ERRDEVID]
+description = "Number of records"
+address_offset = 0xFC8
+access = "read-only"
+ref = "101051_0101_03 11.6.6"
+reset_value = 0x00000001
+NUM = { bits = { lsb = 0, width = 16 }, description = "Number of records, 0 without ECC" }

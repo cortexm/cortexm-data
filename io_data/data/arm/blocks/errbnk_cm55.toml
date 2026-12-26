@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm55.h of CMSIS 6.4.0 of ARM (Apache-2.0), changed: bits and reset
+# values by 101051_0101_03 (Cortex-M55), TEBRDATA is added, descriptions are ours.
+#
+# Registers are 0 without ECC. Only cold reset clears them.
+
+description = "Errors found by ECC of caches and TCM"
+ref = "101051_0101_03 5.13"
+
+# Macros *_VALID_Msk can't be used, a part of them is in a comment: "(1UL << )"
+[[original]]
+header = ["core_cm55"]
+missing = ["TEBRDATA?", "IEBR?.VALID", "DEBR?.VALID", "TEBR?.VALID"]
+
+[variants]
+cm55 = []
+
+[IEBR]
+description = "Error in the instruction cache"
+address_offset = 0x00
+count = 2
+ref = "101051_0101_03 5.13.1"
+VALID = { bits = { lsb = 0 }, description = "Record is valid" }
+LOCKED = { bits = { lsb = 1 }, description = "Record is locked by software, hardware can't change it" }
+LOCATION = { bits = { lsb = 2, width = 14 }, description = "Location: word in the line (4:2), index (14:5) and way (15), numbers are bits of the register" }
+BANK = { bits = { lsb = 16 }, description = "RAM with the error", values = { TAG = 0, DATA = 1 } }
+SWDEF = { bits = { lsb = 30, width = 2 }, description = "Free bits for software, cleared by a new record" }
+
+[DEBR]
+description = "Error in the data cache"
+address_offset = 0x10
+count = 2
+ref = "101051_0101_03 5.13.2"
+VALID = { bits = { lsb = 0 }, description = "Record is valid" }
+LOCKED = { bits = { lsb = 1 }, description = "Record is locked by software, hardware can't change it" }
+LOCATION = { bits = { lsb = 2, width = 14 }, description = "Location: word in the line, index and way" }
+BANK = { bits = { lsb = 16 }, description = "RAM with the error", values = { TAG = 0, DATA = 1 } }
+TYPE = { bits = { lsb = 17 }, description = "Type of the error", values = { CORRECTABLE = 0, UNCORRECTABLE = 1 } }
+SWDEF = { bits = { lsb = 30, width = 2 }, description = "Free bits for software, cleared by a new record" }
+
+[TEBR]
+description = "Error in TCM"
+address_offset = 0x20
+count = 2
+step = 8
+ref = "101051_0101_03 5.13.3"
+VALID = { bits = { lsb = 0 }, description = "Record is valid" }
+LOCKED = { bits = { lsb = 1 }, description = "Record is locked by software, hardware can't change it" }
+LOCATION = { bits = { lsb = 2, width = 22 }, description = "Location in TCM" }
+TYPE = { bits = { lsb = 27 }, description = "Type of the error", values = { CORRECTABLE = 0, UNCORRECTABLE = 1 } }
+POISON = { bits = { lsb = 28 }, description = "Access to the location makes a bus fault" }
+SWDEF = { bits = { lsb = 30, width = 2 }, description = "Free bits for software, cleared by a new record" }
+
+[TEBR.BANK]
+description = "RAM with the error"
+bits = { lsb = 24, width = 3 }
+[TEBR.BANK.values]
+DTCM0 = 0
+DTCM1 = 1
+DTCM2 = 2
+DTCM3 = 3
+ITCM = 4
+
+[TEBRDATA]
+description = "Data which are used instead of the wrong location in TCM"
+address_offset = 0x24
+count = 2
+step = 8
+access = "read-only"
+ref = "101051_0101_03 5.13.3.1"
+DATA = { bits = { lsb = 0, width = 32 }, description = "Data" }

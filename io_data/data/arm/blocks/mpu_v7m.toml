@@ -10,7 +10,7 @@ ref = "PM0253 4.6"
 
 # mask of all attributes together
 [[original]]
-header = ["core_cm7"]
+header = ["core_cm3", "core_cm4", "core_cm7"]
 extra = ["RASR.ATTRS"]
 
 [variants]

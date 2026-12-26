@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm55.h of CMSIS 6.4.0 of ARM (Apache-2.0), changed: descriptions
+# are ours.
+#
+# The same as mpu_v8m, only PXN is added by ARMv8.1-M.
+
+include = ["mpu_v8m"]
+original = []
+
+[variants]
+cm55 = []
+
+[RLAR]
+PXN = { bits = { lsb = 4 }, description = "Privileged software can't fetch instructions" }

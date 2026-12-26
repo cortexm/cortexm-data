@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm4.h of CMSIS 6.4.0 of ARM (Apache-2.0), changed: MVFR2 is
+# left out, 100166_0001_04 doesn't have it, reset values are from there.
+#
+# The same registers as FPv5, but only with single precision.
+
+include = ["fpu_v5"]
+description = "Floating point unit FPv4, single precision"
+ref = "PM0214 4.6"
+MVFR2 = false
+
+[[original]]
+header = ["core_cm4"]
+extra = ["MVFR2"]
+
+[variants]
+v4 = []
+
+[MVFR0]
+ref = "100166_0001_04 7.3.1"
+reset_value = 0x10110021
+
+[MVFR1]
+ref = "100166_0001_04 7.3.1"
+reset_value = 0x11000011

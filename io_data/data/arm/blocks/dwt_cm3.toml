@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm3.h and core_cm4.h of CMSIS 6.4.0 of ARM (Apache-2.0),
+# changed: reset values and identification registers by 100166_0001_04 (Cortex-M4)
+# and 100165_0201_02 (Cortex-M3), descriptions are ours.
+#
+# The same as DWT of Cortex-M7, but both the headers and the manuals don't have the
+# lock (LAR and LSR). A vendor can select a smaller unit with 1 comparator.
+
+include = ["dwt_v7m"]
+ref = "100166_0001_04 9.2"
+LAR = false
+LSR = false
+
+[[original]]
+header = ["core_cm3", "core_cm4"]
+missing = ["PIDR?", "CIDR?"]
+name = { "FUNCT*" = "FUNCTION*", "SLPCNT" = "SLEEPCNT" }
+
+[variants]
+cm3 = []
+
+[CTRL]
+ref = "DDI0403E C1.8.7"
+POSTPRESET = { original = [] }
+
+[MASKx]
+description = "Mask of the comparator, at most 15 bits"
+
+# LNK1ENA isn't in the manual. It is 1 only in the comparator 1, as in Cortex-M7
+# (STM32L152), other special fields are also only where Cortex-M7 has them.
+[FUNCTx]
+original = [{ ref = "100166_0001_04 9.2", reset_value = 0x00000000 }]
+
+[PIDR2]
+reset_value = 0x0000003B

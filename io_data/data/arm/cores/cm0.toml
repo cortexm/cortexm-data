@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm0.h of CMSIS 6.4.0 of ARM (Apache-2.0), changed: everything for
+# debug is added by DDI0419E (ARMv6-M architecture) and DDI0432C (Cortex-M0 r0p0).
+#
+# There is nothing with registers what a vendor can leave out, except SysTick and
+# debug, but all STM32 have them. Debug components can be accessed only by a
+# debugger.
+#
+# Measured on STM32F072 (DEV_ID 0x448, REV_ID 0x2001), also with trial writes. There
+# SYSTICK.CALIB is 0x40001770, and PPB_ROM has the identification of ST.
+
+description = "Cortex-M0"
+
+[[original]]
+header = ["core_cm0"]
+missing = ["DWT*", "BPU*", "SCNSCB*", "DCB*", "PPB_ROM*"]
+# core registers are not in memory
+unused = ["APSR_*", "IPSR_*", "XPSR_*", "CONTROL_*"]
+
+[DWT]
+block = "dwt_v6m"
+base = 0xE0001000
+
+[BPU]
+block = "bpu_v6m"
+base = 0xE0002000
+
+[SCNSCB]
+block = "scnscb_v6m"
+base = 0xE000E000
+
+[SYSTICK]
+block = "systick_v7m"
+base = 0xE000E010
+
+[NVIC]
+block = "nvic_v6m"
+base = 0xE000E100
+
+[SCB]
+block = "scb_v6m"
+base = 0xE000ED00
+reset_value = { CPUID = 0x410CC200 }
+
+[DCB]
+block = "dcb_v6m"
+base = 0xE000EDF0
+
+[PPB_ROM]
+block = "ppb_rom_v6m"
+base = 0xE00FF000

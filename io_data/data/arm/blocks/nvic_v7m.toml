@@ -17,7 +17,7 @@ ref = "PM0253 4.2"
 
 # all of them are whole registers there, IPR is an array of bytes
 [[original]]
-header = ["core_cm7"]
+header = ["core_cm3", "core_cm4", "core_cm7"]
 name = { "IPR*" = "IPR" }
 extra = ["IPR*"]
 

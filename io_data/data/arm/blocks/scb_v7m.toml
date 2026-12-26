@@ -1,0 +1,249 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm7.h and core_cm4.h of CMSIS 6.4.0 of ARM (Apache-2.0),
+# changed: bits and access by PM0214, PM0253 and DDI0403E, reset values added,
+# descriptions are ours.
+#
+# This block is only for include, it has what Cortex-M3, M4 and M7 have in common.
+# Each core has its own reset values of CPUID and ID_*. Cortex-M3 removes bits of
+# FPU, it doesn't have any.
+#
+# Vector table must be aligned to its size, rounded up to a power of 2.
+
+description = "System control block"
+ref = "DDI0403E B3.2"
+
+[[original]]
+header = ["core_cm3", "core_cm4"]
+# STIR is in NVIC, MVFR in FPU
+missing = [
+    "CPACR.CP1[01]", "MMFAR.ADDRESS", "BFAR.ADDRESS", "AFSR.AUXFAULT"]
+# SHPR is an array of bytes there
+extra = ["AIRCR.VECTKEYSTAT", "CFSR.*FAULTSR", "SHPR*"]
+name = { "SHPR?" = "SHPR" }
+
+[variants]
+v7m = []
+
+[CPUID]
+description = "Identification of the core"
+address_offset = 0x000
+access = "read-only"
+REVISION = { bits = { lsb = 0, width = 4 }, description = "Patch, p of rNpM" }
+PARTNO = { bits = { lsb = 4, width = 12 }, description = "Part number" }
+ARCHITECTURE = { bits = { lsb = 16, width = 4 }, description = "Architecture, always 0xF" }
+VARIANT = { bits = { lsb = 20, width = 4 }, description = "Revision, r of rNpM" }
+IMPLEMENTER = { bits = { lsb = 24, width = 8 }, description = "Implementer", values = { ARM = 0x41 } }
+
+[ICSR]
+description = "Interrupt control and state"
+address_offset = 0x004
+VECTACTIVE = { bits = { lsb = 0, width = 9 }, access = "read-only", description = "Number of the active exception, 0 is the thread mode" }
+RETTOBASE = { bits = { lsb = 11 }, access = "read-only", description = "No other exception is active" }
+VECTPENDING = { bits = { lsb = 12, width = 9 }, access = "read-only", description = "Number of the pending exception with the highest priority" }
+ISRPENDING = { bits = { lsb = 22 }, access = "read-only", description = "Some interrupt is pending" }
+ISRPREEMPT = { bits = { lsb = 23 }, access = "read-only", description = "Pending exception will be taken after leaving of debug state" }
+PENDSTCLR = { bits = { lsb = 25 }, access = "write-only", description = "Remove the pending state of SysTick" }
+PENDSTSET = { bits = { lsb = 26 }, write_action = "oneToSet", description = "SysTick is pending" }
+PENDSVCLR = { bits = { lsb = 27 }, access = "write-only", description = "Remove the pending state of PendSV" }
+PENDSVSET = { bits = { lsb = 28 }, write_action = "oneToSet", description = "PendSV is pending" }
+NMIPENDSET = { bits = { lsb = 31 }, write_action = "oneToSet", description = "NMI is pending" }
+
+[VTOR]
+description = "Vector table"
+address_offset = 0x008
+TBLOFF = { bits = { lsb = 7, width = 25 }, description = "Address of the vector table, bits 31:7" }
+
+# Bits 31:16 are VECTKEYSTAT when they are read (0xFA05)
+[AIRCR]
+description = "Application interrupt and reset control, write is ignored without the key"
+address_offset = 0x00C
+reset_value = 0xFA050000
+VECTRESET = { bits = { lsb = 0 }, access = "write-only", description = "Reserved for debug, must be 0" }
+VECTCLRACTIVE = { bits = { lsb = 1 }, access = "write-only", description = "Clear all active exceptions, only for debug, otherwise must be 0" }
+SYSRESETREQ = { bits = { lsb = 2 }, access = "write-only", description = "Request of system reset" }
+
+[AIRCR.PRIGROUP]
+description = "Number of the highest bit of subpriority, higher bits of priority are the group which can preempt"
+bits = { lsb = 8, width = 3 }
+
+[AIRCR.ENDIANNESS]
+description = "Endianness of data"
+bits = { lsb = 15 }
+access = "read-only"
+values = { LITTLE = 0, BIG = 1 }
+
+[AIRCR.VECTKEY]
+description = "Key for writing, it is read as 0xFA05"
+bits = { lsb = 16, width = 16 }
+values = { KEY = 0x05FA }
+
+[SCR]
+description = "System control, low power modes"
+address_offset = 0x010
+SLEEPONEXIT = { bits = { lsb = 1 }, description = "Sleep after return from the last interrupt" }
+SLEEPDEEP = { bits = { lsb = 2 }, description = "Deep sleep is used as the low power mode" }
+SEVONPEND = { bits = { lsb = 4 }, description = "Pending interrupt is an event for WFE, also a disabled one" }
+
+[CCR]
+description = "Configuration and control"
+address_offset = 0x014
+reset_value = 0x00000200
+NONBASETHRDENA = { bits = { lsb = 0 }, description = "Thread mode can be entered also with an active exception" }
+USERSETMPEND = { bits = { lsb = 1 }, description = "Unprivileged software can write STIR" }
+UNALIGN_TRP = { bits = { lsb = 3 }, description = "Fault by an unaligned access" }
+DIV_0_TRP = { bits = { lsb = 4 }, description = "Fault by division by 0" }
+BFHFNMIGN = { bits = { lsb = 8 }, description = "Ignore data bus faults in HardFault, NMI and with FAULTMASK" }
+STKALIGN = { bits = { lsb = 9 }, description = "Stack is aligned to 8 bytes by exceptions, otherwise to 4" }
+
+[SHPR1]
+description = "Priority of system handlers 4 to 6"
+address_offset = 0x018
+PRI_4 = { bits = { lsb = 0, width = 8 }, description = "Priority of MemManage" }
+PRI_5 = { bits = { lsb = 8, width = 8 }, description = "Priority of BusFault" }
+PRI_6 = { bits = { lsb = 16, width = 8 }, description = "Priority of UsageFault" }
+
+[SHPR2]
+description = "Priority of the system handler 11"
+address_offset = 0x01C
+PRI_11 = { bits = { lsb = 24, width = 8 }, description = "Priority of SVCall" }
+
+[SHPR3]
+description = "Priority of system handlers 12, 14 and 15"
+address_offset = 0x020
+ref = "DDI0403E B3.2.12"
+PRI_12 = { bits = { lsb = 0, width = 8 }, description = "Priority of DebugMonitor" }
+PRI_14 = { bits = { lsb = 16, width = 8 }, description = "Priority of PendSV" }
+PRI_15 = { bits = { lsb = 24, width = 8 }, description = "Priority of SysTick" }
+
+[SHCSR]
+description = "Control and state of system handlers"
+address_offset = 0x024
+MEMFAULTACT = { bits = { lsb = 0 }, description = "MemManage is active" }
+BUSFAULTACT = { bits = { lsb = 1 }, description = "BusFault is active" }
+USGFAULTACT = { bits = { lsb = 3 }, description = "UsageFault is active" }
+SVCALLACT = { bits = { lsb = 7 }, description = "SVCall is active" }
+MONITORACT = { bits = { lsb = 8 }, description = "DebugMonitor is active" }
+PENDSVACT = { bits = { lsb = 10 }, description = "PendSV is active" }
+SYSTICKACT = { bits = { lsb = 11 }, description = "SysTick is active" }
+USGFAULTPENDED = { bits = { lsb = 12 }, description = "UsageFault is pending" }
+MEMFAULTPENDED = { bits = { lsb = 13 }, description = "MemManage is pending" }
+BUSFAULTPENDED = { bits = { lsb = 14 }, description = "BusFault is pending" }
+SVCALLPENDED = { bits = { lsb = 15 }, description = "SVCall is pending" }
+MEMFAULTENA = { bits = { lsb = 16 }, description = "Enable MemManage" }
+BUSFAULTENA = { bits = { lsb = 17 }, description = "Enable BusFault" }
+USGFAULTENA = { bits = { lsb = 18 }, description = "Enable UsageFault" }
+
+# Its parts can be accessed alone: MMFSR (8 bits at 0x28), BFSR (8 bits at 0x29)
+# and UFSR (16 bits at 0x2A)
+[CFSR]
+description = "Status of configurable faults"
+address_offset = 0x028
+write_action = "oneToClear"
+IACCVIOL = { bits = { lsb = 0 }, description = "MemManage: fetch from a not allowed place" }
+DACCVIOL = { bits = { lsb = 1 }, description = "MemManage: load or store at a not allowed place, address is in MMFAR" }
+MUNSTKERR = { bits = { lsb = 3 }, description = "MemManage: by unstacking in return from an exception" }
+MSTKERR = { bits = { lsb = 4 }, description = "MemManage: by stacking in entry to an exception" }
+MLSPERR = { bits = { lsb = 5 }, description = "MemManage: by lazy saving of FPU registers" }
+MMARVALID = { bits = { lsb = 7 }, description = "Address in MMFAR is valid" }
+IBUSERR = { bits = { lsb = 8 }, description = "BusFault: by an instruction fetch" }
+PRECISERR = { bits = { lsb = 9 }, description = "BusFault: precise data error, address is in BFAR" }
+IMPRECISERR = { bits = { lsb = 10 }, description = "BusFault: imprecise data error" }
+UNSTKERR = { bits = { lsb = 11 }, description = "BusFault: by unstacking in return from an exception" }
+STKERR = { bits = { lsb = 12 }, description = "BusFault: by stacking in entry to an exception" }
+LSPERR = { bits = { lsb = 13 }, description = "BusFault: by lazy saving of FPU registers" }
+BFARVALID = { bits = { lsb = 15 }, description = "Address in BFAR is valid" }
+UNDEFINSTR = { bits = { lsb = 16 }, description = "UsageFault: undefined instruction" }
+INVSTATE = { bits = { lsb = 17 }, description = "UsageFault: illegal state of EPSR (not Thumb)" }
+INVPC = { bits = { lsb = 18 }, description = "UsageFault: wrong EXC_RETURN" }
+NOCP = { bits = { lsb = 19 }, description = "UsageFault: coprocessor (FPU) is missing or disabled" }
+UNALIGNED = { bits = { lsb = 24 }, description = "UsageFault: unaligned access" }
+DIVBYZERO = { bits = { lsb = 25 }, description = "UsageFault: division by 0" }
+
+[HFSR]
+description = "Status of HardFault"
+address_offset = 0x02C
+write_action = "oneToClear"
+VECTTBL = { bits = { lsb = 1 }, description = "Bus fault by reading of the vector table" }
+FORCED = { bits = { lsb = 30 }, description = "Another fault which couldn't be handled, its reason is in CFSR" }
+DEBUGEVT = { bits = { lsb = 31 }, description = "Debug event, only for debug" }
+
+[DFSR]
+description = "Status of debug events"
+address_offset = 0x030
+ref = "DDI0403E C1.6.1"
+# cleared only by power on, and a debugger sets them
+reset_mask = 0xFFFFFFE0
+write_action = "oneToClear"
+HALTED = { bits = { lsb = 0 }, description = "Halt request or step" }
+BKPT = { bits = { lsb = 1 }, description = "Breakpoint, by an instruction or by FPB" }
+DWTTRAP = { bits = { lsb = 2 }, description = "Match of a comparator of DWT" }
+VCATCH = { bits = { lsb = 3 }, description = "Vector catch, by DEMCR" }
+EXTERNAL = { bits = { lsb = 4 }, description = "External debug request" }
+
+[MMFAR]
+description = "Address of MemManage fault"
+address_offset = 0x034
+# unknown after reset
+reset_mask = 0
+ADDRESS = { bits = { lsb = 0, width = 32 }, description = "Address, valid with CFSR.MMARVALID" }
+
+[BFAR]
+description = "Address of BusFault"
+address_offset = 0x038
+# unknown after reset
+reset_mask = 0
+ADDRESS = { bits = { lsb = 0, width = 32 }, description = "Address, valid with CFSR.BFARVALID" }
+
+[AFSR]
+description = "Auxiliary fault status"
+address_offset = 0x03C
+AUXFAULT = { bits = { lsb = 0, width = 32 }, write_action = "oneToClear", description = "Input signals of the core, selected by the vendor" }
+
+# Fields of ID_* are in DDI0403E chapter B4, nobody needed them yet
+[ID_PFR]
+description = "Processor features"
+address_offset = 0x040
+count = 2
+access = "read-only"
+reset_value = [0x00000030, 0x00000200]
+
+# 0 without debug
+[ID_DFR]
+description = "Debug features"
+address_offset = 0x048
+access = "read-only"
+reset_value = 0x00100000
+
+[ID_AFR]
+description = "Auxiliary features"
+address_offset = 0x04C
+access = "read-only"
+
+[ID_MMFR]
+description = "Memory model features"
+address_offset = 0x050
+count = 4
+access = "read-only"
+reset_value = [0x00100030, 0x00000000, 0x01000000, 0x00000000]
+
+[ID_ISAR]
+description = "Instruction set attributes"
+address_offset = 0x060
+count = 5
+access = "read-only"
+
+[CPACR]
+description = "Access to coprocessors, both fields must be the same"
+address_offset = 0x088
+ref = "DDI0403E B3.2.20"
+
+[CPACR.CP10]
+description = "Access to FPU"
+bits = { lsb = 20, width = 2 }
+values = { DENIED = 0, PRIVILEGED = 1, FULL = 3 }
+
+[CPACR.CP11]
+description = "Access to FPU, the same value as CP10"
+bits = { lsb = 22, width = 2 }
+values = { DENIED = 0, PRIVILEGED = 1, FULL = 3 }

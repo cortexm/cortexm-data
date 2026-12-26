@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm55.h of CMSIS 6.4.0 of ARM (Apache-2.0), changed: reset values
+# by 101051_0101_03 (Cortex-M55), descriptions are ours.
+#
+# Registers are there also without FPU, when the core has only the integer part of
+# MVE. Reset values are for FPU and for MVE with floating point. MVFR1 is 0x12100111
+# with FPU and integer MVE, 0x12100011 without MVE. Only with integer MVE, MVFR0 is 1,
+# MVFR1 0x100 and MVFR2 0 (101051_0101_03 5.2.1).
+
+include = ["fpu_cm33"]
+description = "Floating point unit and vector extension (MVE)"
+ref = "101051_0101_03 15.2"
+
+[[original]]
+header = ["core_cm55"]
+missing = ["MVFR0.FPSHORTVEC", "MVFR0.FPEXCEPTRAP"]
+
+[variants]
+cm55 = []
+
+# LTPSIZE is always read as 4 (101051_0101_03 15.3)
+[FPDSCR]
+ref = "DDI0553B.z D1.2.102"
+reset_value = 0x00040000
+LTPSIZE = { bits = { lsb = 16, width = 3 }, access = "read-only", description = "Size of elements for tail predication, always 4 (not used)" }
+FZ16 = { bits = { lsb = 19 }, description = "Flush to zero in half precision" }
+
+[MVFR0]
+ref = "101051_0101_03 5.2"
+reset_value = 0x10110221
+
+[MVFR1]
+ref = "101051_0101_03 5.2"
+reset_value = 0x12100211
+FP16 = { bits = { lsb = 20, width = 4 }, description = "Half precision, 0 is not supported" }
+
+[MVFR1.MVE]
+description = "Vector extension"
+bits = { lsb = 8, width = 4 }
+values = { NONE = 0, INTEGER = 1, FLOAT = 2 }
+
+[MVFR2]
+ref = "101051_0101_03 5.2"

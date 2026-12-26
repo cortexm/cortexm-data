@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: MIT
+#
+# By 100230_0100_08 (Cortex-M33), core_cm33.h doesn't have it. Descriptions are ours.
+#
+# Entries: SCS (SCNSCB in our data), DWT, BPU, ITM, TPIU, ETM, CTI, MTB. Bit PRESENT is
+# 0 when the vendor left the component out. The one of TPIU is not in the manual, its
+# value is by the address of TPIU.
+
+include = ["ppb_rom_cm7"]
+ref = "100230_0100_08 9.1.3"
+
+[variants]
+cm33 = []
+
+[ENTRY]
+count = 8
+reset_value = [
+    0xFFF0F003, 0xFFF02003, 0xFFF03003, 0xFFF01003, 0xFFF41003, 0xFFF42003,
+    0xFFF43003, 0xFFF44003]
+
+[PIDR0]
+reset_value = 0x000000C9
+
+[PIDR1]
+original = []

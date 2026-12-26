@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm55.h of CMSIS 6.4.0 of ARM (Apache-2.0), changed: bits and
+# access by DDI0553B.z (ARMv8.1-M), descriptions are ours.
+#
+# Unprivileged debug and what is for PMU is only in ARMv8.1-M.
+
+include = ["dcb_v8m"]
+
+[[original]]
+header = ["core_cm55"]
+extra = ["DHCSR.DBGKEY"]
+
+[variants]
+cm55 = []
+
+[DHCSR]
+C_PMOV = { bits = { lsb = 6 }, description = "Halt at overflow of a counter of PMU" }
+S_NSUIDE = { bits = { lsb = 21 }, access = "read-only", description = "Unprivileged non-secure debug is enabled" }
+S_SUIDE = { bits = { lsb = 22 }, access = "read-only", description = "Unprivileged secure debug is enabled" }
+S_FPD = { bits = { lsb = 23 }, access = "read-only", description = "Debugger can't access registers of FPU and MVE, they are secure or powered down" }
+
+[DEMCR]
+UMON_EN = { bits = { lsb = 21 }, description = "Enable DebugMonitor only for unprivileged software" }
+MONPRKEY = { bits = { lsb = 23 }, description = "It must be written as 0, otherwise the write to MON_PEND and MON_REQ is ignored" }
+
+[DSCEMCR]
+description = "Set and clear of bits in DEMCR"
+address_offset = 0x10
+access = "write-only"
+ref = "DDI0553B.z D1.2.50"
+SET_MON_PEND = { bits = { lsb = 1 }, description = "Set MON_PEND, by writing 1" }
+SET_MON_REQ = { bits = { lsb = 3 }, description = "Set MON_REQ, by writing 1" }
+CLR_MON_PEND = { bits = { lsb = 17 }, description = "Clear MON_PEND, by writing 1" }
+CLR_MON_REQ = { bits = { lsb = 19 }, description = "Clear MON_REQ, by writing 1" }
+
+[DAUTHCTRL]
+FSDMA = { bits = { lsb = 8 }, description = "Secure DebugMonitor can be enabled without secure invasive debug" }
+UIDAPEN = { bits = { lsb = 9 }, description = "Enable unprivileged access of a debugger to some private peripherals" }
+UIDEN = { bits = { lsb = 10 }, description = "Enable unprivileged invasive debug" }

@@ -1,0 +1,67 @@
+# SPDX-License-Identifier: MIT
+#
+# By DDI0403E and 100166_0001_04 (Cortex-M4), core_cm3.h and core_cm4.h don't have
+# it. Descriptions are ours.
+#
+# Comparators 0 to 5 are for instructions, 6 and 7 for literals (data loaded from
+# code). They work only below 0x20000000. A vendor can select a smaller unit with 2
+# comparators and without remapping.
+
+include = ["coresight_id"]
+description = "Flash patch and breakpoint unit, version 1"
+ref = "DDI0403E C1.11"
+
+[[original]]
+ref = "DDI0403E C1.11.2"
+prefix = "FP_"
+
+[variants]
+v1 = []
+
+[CTRL]
+description = "Control"
+address_offset = 0x000
+reset_value = 0x00000260
+ref = "DDI0403E C1.11.3"
+ENABLE = { bits = { lsb = 0 }, description = "Enable the unit" }
+KEY = { bits = { lsb = 1 }, description = "It must be written as 1, otherwise the write is ignored" }
+NUM_CODE = { bits = { lsb = 4, width = 4 }, access = "read-only", description = "Number of instruction comparators" }
+NUM_LIT = { bits = { lsb = 8, width = 4 }, access = "read-only", description = "Number of literal comparators" }
+NUM_CODE_6_4 = { bits = { lsb = 12, width = 3 }, access = "read-only", description = "Number of instruction comparators, bits 6:4" }
+REV = { bits = { lsb = 28, width = 4 }, access = "read-only", description = "Version - 1" }
+
+[REMAP]
+description = "Address of the table with replacements"
+address_offset = 0x004
+ref = "DDI0403E C1.11.4"
+# REMAP is unknown after reset, RMPSPT is selected by the vendor
+reset_mask = 0
+REMAP = { bits = { lsb = 5, width = 24 }, description = "Address in SRAM (0x20000000), bits 28:5" }
+RMPSPT = { bits = { lsb = 29 }, access = "read-only", description = "Remapping is supported" }
+
+[COMPx]
+description = "Comparator"
+address_offset = 0x008
+count = 8
+ref = "DDI0403E C1.11.5"
+# only ENABLE has a defined value
+reset_mask = 0x00000001
+ENABLE = { bits = { lsb = 0 }, description = "Enable the comparator" }
+COMP = { bits = { lsb = 2, width = 27 }, description = "Address, bits 28:2" }
+
+[COMPx.REPLACE]
+description = "Action, only for instruction comparators"
+bits = { lsb = 30, width = 2 }
+[COMPx.REPLACE.values]
+REMAP = { value = 0, description = "Use the word from the table at REMAP" }
+LOWER = { value = 1, description = "Breakpoint at the lower halfword" }
+UPPER = { value = 2, description = "Breakpoint at the upper halfword" }
+BOTH = { value = 3, description = "Breakpoint at both halfwords" }
+
+[PIDR0]
+ref = "100166_0001_04 8.3.3"
+reset_value = 0x00000003
+
+[PIDR2]
+ref = "100166_0001_04 8.3.3"
+reset_value = 0x0000002B

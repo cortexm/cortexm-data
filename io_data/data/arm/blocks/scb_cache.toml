@@ -1,0 +1,133 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm7.h of CMSIS 6.4.0 of ARM (Apache-2.0), changed: bits and
+# access by PM0253, CTR.ERG by core_cm7.h, reset values added, descriptions are
+# ours.
+#
+# This block is only for include, it has the part of SCB for caches, which is the
+# same in Cortex-M7, M33 and M55. Reset values are of Cortex-M7.
+
+description = "Control of caches in the system control block"
+ref = "PM0253 4.3"
+
+[variants]
+cache = []
+
+[CLIDR]
+description = "Cache levels"
+address_offset = 0x078
+access = "read-only"
+reset_value = 0x09000003
+
+[CLIDR.CL]
+description = "Type of cache at the level"
+bits = { lsb = 0, width = 3, count = 7, first = 1 }
+values = { NONE = 0, INSTRUCTION = 1, DATA = 2, SEPARATE = 3 }
+
+[CLIDR.LOUIS]
+description = "Level of unification of inner shareable, always 0"
+bits = { lsb = 21, width = 3 }
+
+[CLIDR.LOC]
+description = "Level of coherency"
+bits = { lsb = 24, width = 3 }
+
+[CLIDR.LOU]
+description = "Level of unification"
+bits = { lsb = 27, width = 3 }
+
+[CTR]
+description = "Cache type"
+address_offset = 0x07C
+access = "read-only"
+reset_value = 0x8303C003
+IMINLINE = { bits = { lsb = 0, width = 4 }, description = "Line of the instruction cache, log2 of words" }
+DMINLINE = { bits = { lsb = 16, width = 4 }, description = "Line of the data cache, log2 of words" }
+ERG = { bits = { lsb = 20, width = 4 }, description = "Granule of exclusive access, log2 of words, 0 is the whole memory" }
+CWG = { bits = { lsb = 24, width = 4 }, description = "Granule of write back, log2 of words" }
+FORMAT = { bits = { lsb = 29, width = 3 }, description = "Format of this register, 4 is ARMv7 and ARMv8-M" }
+
+[CCSIDR]
+description = "Size of the cache selected by CSSELR"
+address_offset = 0x080
+access = "read-only"
+# CSSELR is unknown after reset. Caches of 16 KB have 0xF00FE019 (data) and
+# 0xF01FE009 (instructions), other sizes are in DDI0489F table 3-7.
+reset_mask = 0
+LINESIZE = { bits = { lsb = 0, width = 3 }, description = "Line of the cache, log2 of words - 2" }
+ASSOCIATIVITY = { bits = { lsb = 3, width = 10 }, description = "Number of ways - 1" }
+NUMSETS = { bits = { lsb = 13, width = 15 }, description = "Number of sets - 1" }
+WA = { bits = { lsb = 28 }, description = "Write allocation is supported" }
+RA = { bits = { lsb = 29 }, description = "Read allocation is supported" }
+WB = { bits = { lsb = 30 }, description = "Write back is supported" }
+WT = { bits = { lsb = 31 }, description = "Write through is supported" }
+
+[CSSELR]
+description = "Selection of the cache in CCSIDR"
+address_offset = 0x084
+# unknown after reset
+reset_mask = 0
+IND = { bits = { lsb = 0 }, description = "Selected cache", values = { DATA = 0, INSTRUCTION = 1 } }
+LEVEL = { bits = { lsb = 1, width = 3 }, access = "read-only", description = "Level of the cache - 1, always 0" }
+
+[ICIALLU]
+description = "Invalidate the whole instruction cache, value is ignored"
+address_offset = 0x250
+access = "write-only"
+ref = "PM0253 4.8"
+
+[ICIMVAU]
+description = "Invalidate the instruction cache by address, to the point of unification"
+address_offset = 0x258
+access = "write-only"
+MVA = { bits = { lsb = 0, width = 32 }, description = "Address" }
+
+[DCIMVAC]
+description = "Invalidate the data cache by address, to the point of coherency"
+address_offset = 0x25C
+access = "write-only"
+MVA = { bits = { lsb = 0, width = 32 }, description = "Address" }
+
+[DCISW]
+description = "Invalidate the data cache by set and way"
+address_offset = 0x260
+access = "write-only"
+SET = { bits = { lsb = 5, width = 9 }, description = "Set" }
+WAY = { bits = { lsb = 30, width = 2 }, description = "Way" }
+
+[DCCMVAU]
+description = "Clean the data cache by address, to the point of unification"
+address_offset = 0x264
+access = "write-only"
+MVA = { bits = { lsb = 0, width = 32 }, description = "Address" }
+
+[DCCMVAC]
+description = "Clean the data cache by address, to the point of coherency"
+address_offset = 0x268
+access = "write-only"
+MVA = { bits = { lsb = 0, width = 32 }, description = "Address" }
+
+[DCCSW]
+description = "Clean the data cache by set and way"
+address_offset = 0x26C
+access = "write-only"
+SET = { bits = { lsb = 5, width = 9 }, description = "Set" }
+WAY = { bits = { lsb = 30, width = 2 }, description = "Way" }
+
+[DCCIMVAC]
+description = "Clean and invalidate the data cache by address, to the point of coherency"
+address_offset = 0x270
+access = "write-only"
+MVA = { bits = { lsb = 0, width = 32 }, description = "Address" }
+
+[DCCISW]
+description = "Clean and invalidate the data cache by set and way"
+address_offset = 0x274
+access = "write-only"
+SET = { bits = { lsb = 5, width = 9 }, description = "Set" }
+WAY = { bits = { lsb = 30, width = 2 }, description = "Way" }
+
+[BPIALL]
+description = "Invalidate the branch predictor, not implemented in Cortex-M7 and M55"
+address_offset = 0x278
+access = "write-only"

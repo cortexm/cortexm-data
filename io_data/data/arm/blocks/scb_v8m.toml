@@ -1,0 +1,99 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm33.h and core_cm55.h of CMSIS 6.4.0 of ARM (Apache-2.0),
+# changed: bits and access by DDI0553B.z (ARMv8-M), reset values added, descriptions
+# are ours.
+#
+# This block is only for include, it has what Cortex-M33 and M55 have in common.
+# Each core has its own reset values of CPUID and ID_*.
+#
+# With TrustZone most of registers have a copy for each security state. Secure
+# software (and a debugger) sees the non-secure one at an address which is higher by
+# 0x20000. Bits which are only for secure software are 0 for the other one.
+#
+# SFSR and SFAR are in SAU, which only a core with TrustZone has.
+
+include = ["scb_v7m", "scb_cache"]
+description = "System control block"
+ref = "DDI0553B.z D1.1"
+
+[variants]
+v8m = []
+
+[ICSR]
+ref = "DDI0553B.z D1.2.126"
+NMIPENDSET = false
+STTNS = { bits = { lsb = 24 }, description = "SysTick is non-secure, only when the core has one timer for both states" }
+PENDNMICLR = { bits = { lsb = 30 }, access = "write-only", description = "Remove the pending state of NMI" }
+PENDNMISET = { bits = { lsb = 31 }, write_action = "oneToSet", description = "NMI is pending" }
+
+[VTOR]
+# selected by the vendor
+reset_mask = 0x0000007F
+
+[AIRCR]
+ref = "DDI0553B.z D1.2.3"
+VECTRESET = false
+SYSRESETREQS = { bits = { lsb = 3 }, description = "Only secure software can request system reset" }
+BFHFNMINS = { bits = { lsb = 13 }, description = "BusFault, HardFault and NMI are non-secure" }
+PRIS = { bits = { lsb = 14 }, description = "Priorities of non-secure exceptions are moved to the lower half" }
+
+[SCR]
+SLEEPDEEPS = { bits = { lsb = 3 }, description = "Only secure software can change SLEEPDEEP" }
+
+# Bits 0 and 9 are reserved and always 1, stack is always aligned to 8 bytes
+[CCR]
+ref = "DDI0553B.z D1.2.9"
+reset_value = 0x00000201
+NONBASETHRDENA = false
+STKALIGN = false
+STKOFHFNMIGN = { bits = { lsb = 10 }, description = "Ignore overflow of the stack in HardFault, NMI and with FAULTMASK" }
+DC = { bits = { lsb = 16 }, description = "Enable the data cache" }
+IC = { bits = { lsb = 17 }, description = "Enable the instruction cache" }
+BP = { bits = { lsb = 18 }, description = "Enable branch prediction" }
+
+[SHPR1]
+description = "Priority of system handlers 4 to 7"
+ref = "DDI0553B.z D1.2.234"
+PRI_7 = { bits = { lsb = 24, width = 8 }, description = "Priority of SecureFault" }
+
+[SHPR2]
+ref = "DDI0553B.z D1.2.235"
+
+[SHPR3]
+ref = "DDI0553B.z D1.2.236"
+
+[SHCSR]
+ref = "DDI0553B.z D1.2.233"
+HARDFAULTACT = { bits = { lsb = 2 }, description = "HardFault is active" }
+SECUREFAULTACT = { bits = { lsb = 4 }, description = "SecureFault is active" }
+NMIACT = { bits = { lsb = 5 }, description = "NMI is active" }
+SECUREFAULTENA = { bits = { lsb = 19 }, description = "Enable SecureFault" }
+SECUREFAULTPENDED = { bits = { lsb = 20 }, description = "SecureFault is pending" }
+HARDFAULTPENDED = { bits = { lsb = 21 }, description = "HardFault is pending" }
+
+[CFSR]
+STKOF = { bits = { lsb = 20 }, description = "UsageFault: overflow of the stack, below MSPLIM or PSPLIM" }
+
+[DFSR]
+ref = "DDI0553B.z D1.2"
+
+[ID_ISAR]
+count = 6
+
+[CPACR]
+description = "Access to coprocessors, CP10 and CP11 must be the same"
+ref = "DDI0553B.z D1.2"
+
+[CPACR.CP]
+description = "Access to the coprocessor"
+bits = { lsb = 0, width = 2, count = 8 }
+values = { DENIED = 0, PRIVILEGED = 1, FULL = 3 }
+
+[NSACR]
+description = "Access to coprocessors by non-secure software"
+address_offset = 0x08C
+ref = "DDI0553B.z D1.2.181"
+CP = { bits = { lsb = 0, count = 8 }, description = "Non-secure software can use the coprocessor" }
+CP10 = { bits = { lsb = 10 }, description = "Non-secure software can use FPU" }
+CP11 = { bits = { lsb = 11 }, description = "The same value as CP10" }

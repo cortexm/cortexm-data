@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm3.h and core_cm4.h of CMSIS 6.4.0 of ARM (Apache-2.0),
+# changed: identification registers and reset values by 100166_0001_04 (Cortex-M4)
+# and 100165_0201_02 (Cortex-M3) added, descriptions are ours.
+#
+# Beginning and end of the system control space (SCS), in the middle are all other
+# peripherals of the core. Cortex-M3 and M4 have the same registers.
+
+include = ["coresight_id"]
+description = "System control registers which are not in SCB"
+ref = "100166_0001_04 4.1"
+
+[[original]]
+header = ["core_cm3", "core_cm4"]
+missing = ["PIDR?", "CIDR?"]
+
+[variants]
+cm3 = []
+
+[ICTR]
+description = "Number of interrupts"
+address_offset = 0x004
+access = "read-only"
+ref = "100166_0001_04 6.2.2"
+# selected by the vendor
+reset_mask = 0xFFFFFFF0
+INTLINESNUM = { bits = { lsb = 0, width = 4 }, description = "Number of interrupts / 32 - 1, rounded up" }
+
+# Cortex-M3 has it since r2p0
+[ACTLR]
+description = "Auxiliary control, disables parts of the core"
+address_offset = 0x008
+ref = "100166_0001_04 4.2"
+DISMCYCINT = { bits = { lsb = 0 }, description = "Don't interrupt instructions which take more cycles (LDM, STM, multiply, divide)" }
+DISDEFWBUF = { bits = { lsb = 1 }, description = "Disable the write buffer in the default memory map, all bus faults are then precise" }
+DISFOLD = { bits = { lsb = 2 }, description = "Disable folding of IT instructions" }
+DISFPCA = { bits = { lsb = 8 }, description = "Disable automatic update of CONTROL.FPCA, should be 0" }
+DISOOFP = { bits = { lsb = 9 }, description = "Disable completing of FPU instructions out of order with integer ones" }
+
+# PIDR0 is 0 without FPU, a core with FPU has 0x0C

@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm55.h of CMSIS 6.4.0 of ARM (Apache-2.0), changed: reset masks by
+# 101051_0101_03 (Cortex-M55), descriptions are ours.
+#
+# Software copies masks from here to EWIC before sleep, and events from EWIC back
+# after wake up, when the hardware doesn't do it (EWIC.ASCR).
+
+description = "External wakeup interrupt controller, access to the state of interrupts in the core"
+ref = "101051_0101_03 5.22"
+
+[variants]
+cm55 = []
+
+[EVENTSPR]
+description = "Set pending events"
+address_offset = 0x00
+access = "write-only"
+ref = "101051_0101_03 5.22.1"
+EVENT = { bits = { lsb = 0 }, description = "Event RXEV" }
+NMI = { bits = { lsb = 1 }, description = "NMI" }
+EDBGREQ = { bits = { lsb = 2 }, description = "External debug request" }
+
+[EVENTMASKA]
+description = "Which events wake up the core, without interrupts"
+address_offset = 0x80
+access = "read-only"
+ref = "101051_0101_03 5.22.2"
+# state of the core
+reset_mask = 0xFFFFFFF8
+EVENT = { bits = { lsb = 0 }, description = "Event RXEV, when the core sleeps by WFE" }
+NMI = { bits = { lsb = 1 }, description = "NMI" }
+EDBGREQ = { bits = { lsb = 2 }, description = "External debug request" }
+
+[EVENTMASK]
+description = "Which interrupts wake up the core"
+address_offset = 0x84
+count = 15
+access = "read-only"
+ref = "101051_0101_03 5.22.2"
+# state of the core
+reset_mask = 0
+IRQ = { bits = { lsb = 0, width = 32 }, description = "Bit i of register n is for interrupt 32 * n + i" }

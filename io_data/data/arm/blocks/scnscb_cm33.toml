@@ -1,0 +1,60 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm33.h of CMSIS 6.4.0 of ARM (Apache-2.0), changed: bits of ACTLR,
+# identification registers and reset values by 100230_0100_08 added, descriptions
+# are ours.
+#
+# Beginning and end of the system control space (SCS), in the middle are all other
+# peripherals of the core. DLAR, DLSR, DAUTHSTATUS, DDEVARCH and DDEVTYPE from the end
+# are in DIB.
+
+include = ["coresight_id"]
+description = "System control registers which are not in SCB"
+ref = "100230_0100_08 3.1"
+
+[[original]]
+header = ["core_cm33"]
+missing = ["PIDR?", "CIDR?", "ACTLR.*"]
+
+[variants]
+cm33 = []
+
+[ICTR]
+description = "Number of interrupts"
+address_offset = 0x004
+access = "read-only"
+ref = "100230_0100_08 5.1.2"
+# selected by the vendor
+reset_mask = 0xFFFFFFF0
+INTLINESNUM = { bits = { lsb = 0, width = 4 }, description = "Number of interrupts / 32 - 1, rounded up" }
+
+[ACTLR]
+description = "Auxiliary control, disables parts of the core"
+address_offset = 0x008
+ref = "100230_0100_08 3.4"
+DISMCYCINT = { bits = { lsb = 0 }, description = "Don't interrupt instructions which take more cycles (LDM, STM, multiply, divide)" }
+DISFOLD = { bits = { lsb = 2 }, description = "Disable dual issue of instructions" }
+DISOOFP = { bits = { lsb = 9 }, description = "Disable completing of FPU instructions out of order with integer ones" }
+FPEXCODIS = { bits = { lsb = 10 }, description = "Disable outputs of FPU exceptions" }
+DISITMATBFLUSH = { bits = { lsb = 12 }, description = "Disable flush of trace from ITM and DWT" }
+SBIST = { bits = { lsb = 13 }, description = "Used by software tests of the core, must be 0" }
+EXTEXCLALL = { bits = { lsb = 29 }, description = "All exclusive accesses use the external monitor, also out of shareable memory" }
+
+# ARMv8-M has also bits of coprocessors 0 to 7 there
+[CPPWR]
+description = "Power of coprocessors, only for secure software"
+address_offset = 0x00C
+ref = "DDI0553B.z D1.2.15"
+SU10 = { bits = { lsb = 20 }, description = "State of FPU can be lost, when it is powered down" }
+SUS10 = { bits = { lsb = 21 }, description = "Only secure software can change SU10" }
+SU11 = { bits = { lsb = 22 }, description = "The same value as SU10" }
+SUS11 = { bits = { lsb = 23 }, description = "The same value as SUS10" }
+
+[PIDR0]
+reset_value = 0x00000021
+
+[PIDR1]
+reset_value = 0x000000BD
+
+[CIDR1]
+reset_value = 0x00000090

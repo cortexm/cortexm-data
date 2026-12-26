@@ -1,0 +1,103 @@
+# SPDX-License-Identifier: MIT
+#
+# Identification registers of debug components of ARMv8-M cores. This block is only
+# for include, components have their own reset values.
+#
+# Only ROM tables don't have DEVARCH and DEVTYPE, they include coresight_id. It isn't
+# included here because of the limit of levels, so registers from it are here again.
+
+description = "Identification of a CoreSight component"
+ref = "DDI0553B.z D1.2"
+
+[variants]
+all = []
+
+[DEVARCH]
+description = "Architecture of the component"
+address_offset = 0xFBC
+access = "read-only"
+ARCHPART = { bits = { lsb = 0, width = 12 }, description = "Part number of the architecture" }
+ARCHVER = { bits = { lsb = 12, width = 4 }, description = "Version of the architecture" }
+REVISION = { bits = { lsb = 16, width = 4 }, description = "Revision of the architecture" }
+PRESENT = { bits = { lsb = 20 }, description = "Register is implemented" }
+ARCHITECT = { bits = { lsb = 21, width = 11 }, description = "Architect, JEP106 code, 0x23B is ARM" }
+
+[DEVTYPE]
+description = "Type of the component"
+address_offset = 0xFCC
+access = "read-only"
+MAJOR = { bits = { lsb = 0, width = 4 }, description = "Major type, 0 is miscellaneous" }
+SUB = { bits = { lsb = 4, width = 4 }, description = "Subtype" }
+
+[PIDR4]
+description = "Peripheral identification, 4"
+address_offset = 0xFD0
+access = "read-only"
+reset_value = 0x00000004
+JEP106CON = { bits = { lsb = 0, width = 4 }, description = "JEP106 continuation code" }
+KCOUNT4 = { bits = { lsb = 4, width = 4 }, description = "Size of registers, 0 is 4 KB" }
+
+# value of Cortex-M33, M55 has 0x22
+[PIDR0]
+description = "Peripheral identification, 0"
+address_offset = 0xFE0
+access = "read-only"
+reset_value = 0x00000021
+PARTNUM = { bits = { lsb = 0, width = 8 }, description = "Part number, bits 7:0" }
+
+[PIDR1]
+description = "Peripheral identification, 1"
+address_offset = 0xFE4
+access = "read-only"
+reset_value = 0x000000BD
+PARTNUM = { bits = { lsb = 0, width = 4 }, description = "Part number, bits 11:8" }
+JEP106ID = { bits = { lsb = 4, width = 4 }, description = "JEP106 code, bits 3:0" }
+
+[PIDR2]
+description = "Peripheral identification, 2"
+address_offset = 0xFE8
+access = "read-only"
+reset_value = 0x0000000B
+JEP106ID = { bits = { lsb = 0, width = 3 }, description = "JEP106 code, bits 6:4" }
+JEDEC = { bits = { lsb = 3 }, description = "JEP106 code is used" }
+REVISION = { bits = { lsb = 4, width = 4 }, description = "Revision of the component" }
+
+[PIDR3]
+description = "Peripheral identification, 3"
+address_offset = 0xFEC
+access = "read-only"
+CMOD = { bits = { lsb = 0, width = 4 }, description = "Modified by the customer" }
+REVAND = { bits = { lsb = 4, width = 4 }, description = "Metal fix" }
+
+[CIDR0]
+description = "Component identification, 0"
+address_offset = 0xFF0
+access = "read-only"
+reset_value = 0x0000000D
+PREAMBLE = { bits = { lsb = 0, width = 8 }, description = "Preamble, bits 7:0" }
+
+[CIDR1]
+description = "Component identification, 1"
+address_offset = 0xFF4
+access = "read-only"
+reset_value = 0x00000090
+PREAMBLE = { bits = { lsb = 0, width = 4 }, description = "Preamble, bits 11:8" }
+
+[CIDR1.CLASS]
+description = "Class of the component"
+bits = { lsb = 4, width = 4 }
+values = { ROM_TABLE = 0x1, DEBUG = 0x9, GENERIC = 0xE }
+
+[CIDR2]
+description = "Component identification, 2"
+address_offset = 0xFF8
+access = "read-only"
+reset_value = 0x00000005
+PREAMBLE = { bits = { lsb = 0, width = 8 }, description = "Preamble, bits 19:12" }
+
+[CIDR3]
+description = "Component identification, 3"
+address_offset = 0xFFC
+access = "read-only"
+reset_value = 0x000000B1
+PREAMBLE = { bits = { lsb = 0, width = 8 }, description = "Preamble, bits 27:20" }

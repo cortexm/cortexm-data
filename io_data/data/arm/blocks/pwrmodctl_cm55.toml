@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm55.h of CMSIS 6.4.0 of ARM (Apache-2.0), changed: values and
+# reset values by 101051_0101_03 (Cortex-M55), descriptions are ours.
+
+description = "Power mode control, how deep parts of the core can sleep"
+ref = "101051_0101_03 5.17"
+
+[variants]
+cm55 = []
+
+[CPDLPSTATE]
+description = "Low power states of the core"
+address_offset = 0x00
+ref = "101051_0101_03 5.17.1"
+reset_value = 0x00000333
+
+[CPDLPSTATE.CLPSTATE]
+description = "The core itself (PDCORE)"
+bits = { lsb = 0, width = 2 }
+values = { ON = 0, ON_CLKOFF = 1, RET = 2, OFF = 3 }
+
+[CPDLPSTATE.ELPSTATE]
+description = "FPU and MVE (PDEPU)"
+bits = { lsb = 4, width = 2 }
+values = { ON = 0, ON_CLKOFF = 1, RET = 2, OFF = 3 }
+
+[CPDLPSTATE.RLPSTATE]
+description = "Memories of caches (PDRAMS), other values are reserved"
+bits = { lsb = 8, width = 2 }
+values = { ON = 0, OFF = 3 }
+
+[DPDLPSTATE]
+description = "Low power state of debug"
+address_offset = 0x04
+ref = "101051_0101_03 5.17.2"
+reset_value = 0x00000003
+
+[DPDLPSTATE.DLPSTATE]
+description = "Debug components (PDDEBUG), 2 is reserved"
+bits = { lsb = 0, width = 2 }
+values = { ON = 0, ON_CLKOFF = 1, OFF = 3 }

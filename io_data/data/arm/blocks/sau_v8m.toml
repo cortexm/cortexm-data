@@ -1,0 +1,78 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm33.h and core_cm55.h of CMSIS 6.4.0 of ARM (Apache-2.0),
+# changed: reset values by 100230_0100_08 and 101051_0101_03 added, descriptions are
+# ours.
+#
+# Only for secure software, for others it is 0. Memory out of regions is secure. A
+# vendor can also have fixed regions by IDAU, the more secure of both is used.
+#
+# Number of regions is selected by the vendor: 0, 4 or 8.
+
+description = "Security attribution unit"
+ref = "100230_0100_08 4.2"
+
+[[original]]
+header = ["core_cm33", "core_cm55"]
+missing = ["SFAR.ADDRESS"]
+
+[variants]
+v8m = []
+
+[CTRL]
+description = "Control"
+address_offset = 0x00
+ENABLE = { bits = { lsb = 0 }, description = "Enable SAU" }
+ALLNS = { bits = { lsb = 1 }, description = "All memory is non-secure when SAU is disabled, otherwise secure" }
+
+[TYPE]
+description = "Number of regions"
+address_offset = 0x04
+access = "read-only"
+# selected by the vendor
+reset_mask = 0xFFFFFF00
+SREGION = { bits = { lsb = 0, width = 8 }, description = "Number of regions" }
+
+[RNR]
+description = "Number of the region in RBAR and RLAR"
+address_offset = 0x08
+# unknown after reset
+reset_mask = 0xFFFFFF00
+REGION = { bits = { lsb = 0, width = 8 }, description = "Number of the region" }
+
+[RBAR]
+description = "Address of the region"
+address_offset = 0x0C
+# unknown after reset
+reset_mask = 0x0000001F
+BADDR = { bits = { lsb = 5, width = 27 }, description = "The first address, bits 31:5" }
+
+[RLAR]
+description = "End of the region"
+address_offset = 0x10
+# only ENABLE is defined after reset (DDI0553B.z D1.2.227)
+reset_mask = 0x00000001
+ENABLE = { bits = { lsb = 0 }, description = "Enable the region" }
+NSC = { bits = { lsb = 1 }, description = "Region is secure and can be called by non-secure software, otherwise it is non-secure" }
+LADDR = { bits = { lsb = 5, width = 27 }, description = "The last address, bits 31:5, bits 4:0 are 0x1F" }
+
+[SFSR]
+description = "Status of SecureFault"
+address_offset = 0x14
+ref = "DDI0553B.z D1.2.232"
+write_action = "oneToClear"
+INVEP = { bits = { lsb = 0 }, description = "Secure function was called out of its entry point (SG)" }
+INVIS = { bits = { lsb = 1 }, description = "Wrong integrity signature on the stack" }
+INVER = { bits = { lsb = 2 }, description = "Wrong EXC_RETURN" }
+AUVIOL = { bits = { lsb = 3 }, description = "Non-secure access to secure memory, address is in SFAR" }
+INVTRAN = { bits = { lsb = 4 }, description = "Branch from secure to non-secure state without the right instruction" }
+LSPERR = { bits = { lsb = 5 }, description = "Security violation by lazy saving of FPU registers" }
+SFARVALID = { bits = { lsb = 6 }, description = "Address in SFAR is valid" }
+LSERR = { bits = { lsb = 7 }, description = "Error of lazy saving of FPU registers" }
+
+[SFAR]
+description = "Address of SecureFault"
+address_offset = 0x18
+# unknown after reset
+reset_mask = 0
+ADDRESS = { bits = { lsb = 0, width = 32 }, description = "Address, valid with SFSR.SFARVALID" }

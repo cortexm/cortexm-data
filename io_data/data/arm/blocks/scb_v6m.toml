@@ -1,0 +1,133 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm0.h and core_cm0plus.h of CMSIS 6.4.0 of ARM (Apache-2.0),
+# changed: bits and access by DDI0419E (ARMv6-M architecture), reset values and
+# DFSR added, descriptions are ours.
+#
+# All registers can be accessed only by 32 bits. Reset value of CPUID is in core
+# tables. Some registers of ARMv7-M are missing: all faults end in HardFault and
+# only 2 bits of each priority exist.
+#
+# SHCSR and DFSR are a part of the debug extension.
+
+description = "System control block of ARMv6-M"
+ref = "DDI0419E B3.2"
+features = ["vtor"]
+
+[[original]]
+header = ["core_cm0", "core_cm0plus"]
+missing = ["DFSR*"]
+# SHPR is an array of 2 registers there, without fields
+extra = ["AIRCR.VECTKEYSTAT"]
+name = { "SHPR?" = "SHPR" }
+
+[variants]
+cm0 = []
+cm0plus = ["vtor"]
+
+[CPUID]
+description = "Identification of the core"
+address_offset = 0x000
+access = "read-only"
+ref = "DDI0419E B3.2.3"
+REVISION = { bits = { lsb = 0, width = 4 }, description = "Patch, p of rNpM" }
+ARCHITECTURE = { bits = { lsb = 16, width = 4 }, description = "Architecture, 0xC is ARMv6-M" }
+VARIANT = { bits = { lsb = 20, width = 4 }, description = "Revision, r of rNpM" }
+IMPLEMENTER = { bits = { lsb = 24, width = 8 }, description = "Implementer", values = { ARM = 0x41 } }
+
+[CPUID.PARTNO]
+description = "Part number"
+bits = { lsb = 4, width = 12 }
+values = { CORTEX_M0 = 0xC20, CORTEX_M0PLUS = 0xC60 }
+
+[ICSR]
+description = "Interrupt control and state"
+address_offset = 0x004
+ref = "DDI0419E B3.2.4"
+VECTACTIVE = { bits = { lsb = 0, width = 9 }, access = "read-only", description = "Number of the active exception, 0 is the thread mode, only with the debug extension" }
+VECTPENDING = { bits = { lsb = 12, width = 9 }, access = "read-only", description = "Number of the pending exception with the highest priority" }
+ISRPENDING = { bits = { lsb = 22 }, access = "read-only", description = "Some interrupt is pending, only with the debug extension" }
+ISRPREEMPT = { bits = { lsb = 23 }, access = "read-only", description = "Pending exception will be taken after leaving of debug state" }
+PENDSTCLR = { bits = { lsb = 25 }, access = "write-only", description = "Remove the pending state of SysTick" }
+PENDSTSET = { bits = { lsb = 26 }, write_action = "oneToSet", description = "SysTick is pending" }
+PENDSVCLR = { bits = { lsb = 27 }, access = "write-only", description = "Remove the pending state of PendSV" }
+PENDSVSET = { bits = { lsb = 28 }, write_action = "oneToSet", description = "PendSV is pending" }
+NMIPENDSET = { bits = { lsb = 31 }, write_action = "oneToSet", description = "NMI is pending" }
+
+# DDI0419E has bits 31:7, Cortex-M0+ only 31:8 (DDI0484C 4.2)
+[VTOR]
+description = "Vector table"
+address_offset = 0x008
+feature = "vtor"
+ref = "DDI0484C 4.2"
+TBLOFF = { bits = { lsb = 8, width = 24 }, description = "Address of the vector table, bits 31:8" }
+
+[AIRCR]
+description = "Application interrupt and reset control, write is ignored without the key"
+address_offset = 0x00C
+ref = "DDI0419E B3.2.6"
+# bits 31:16 are unknown when they are read
+reset_mask = 0x0000FFFF
+VECTCLRACTIVE = { bits = { lsb = 1 }, access = "write-only", description = "Clear all active exceptions, only for a debugger, otherwise must be 0" }
+SYSRESETREQ = { bits = { lsb = 2 }, access = "write-only", description = "Request of system reset" }
+
+[AIRCR.ENDIANNESS]
+description = "Endianness of data"
+bits = { lsb = 15 }
+access = "read-only"
+values = { LITTLE = 0, BIG = 1 }
+
+[AIRCR.VECTKEY]
+description = "Key for writing"
+bits = { lsb = 16, width = 16 }
+access = "write-only"
+values = { KEY = 0x05FA }
+
+[SCR]
+description = "System control, low power modes"
+address_offset = 0x010
+ref = "DDI0419E B3.2.7"
+SLEEPONEXIT = { bits = { lsb = 1 }, description = "Sleep after return from the last interrupt" }
+SLEEPDEEP = { bits = { lsb = 2 }, description = "Deep sleep is used as the low power mode" }
+SEVONPEND = { bits = { lsb = 4 }, description = "Pending interrupt is an event for WFE, also a disabled one" }
+
+[CCR]
+description = "Configuration and control"
+address_offset = 0x014
+access = "read-only"
+reset_value = 0x00000208
+ref = "DDI0419E B3.2.8"
+UNALIGN_TRP = { bits = { lsb = 3 }, description = "Fault by an unaligned access, always 1" }
+STKALIGN = { bits = { lsb = 9 }, description = "Stack is aligned to 8 bytes by exceptions, always 1" }
+
+[SHPR2]
+description = "Priority of the system handler 11"
+address_offset = 0x01C
+ref = "DDI0419E B3.2.9"
+PRI_11 = { bits = { lsb = 30, width = 2 }, description = "Priority of SVCall" }
+
+[SHPR3]
+description = "Priority of system handlers 14 and 15"
+address_offset = 0x020
+ref = "DDI0419E B3.2.10"
+PRI_14 = { bits = { lsb = 22, width = 2 }, description = "Priority of PendSV" }
+PRI_15 = { bits = { lsb = 30, width = 2 }, description = "Priority of SysTick" }
+
+[SHCSR]
+description = "Control and state of system handlers"
+address_offset = 0x024
+ref = "DDI0419E C1.6.1"
+SVCALLPENDED = { bits = { lsb = 15 }, description = "SVCall is pending" }
+
+[DFSR]
+description = "Status of debug events"
+address_offset = 0x030
+ref = "DDI0419E C1.6.2"
+# cleared only by power on, and a debugger sets them
+reset_mask = 0xFFFFFFE0
+write_action = "oneToClear"
+HALTED = { bits = { lsb = 0 }, description = "Halt request or step" }
+BKPT = { bits = { lsb = 1 }, description = "Breakpoint, by an instruction or by BPU" }
+DWTTRAP = { bits = { lsb = 2 }, description = "Match of a comparator of DWT" }
+VCATCH = { bits = { lsb = 3 }, description = "Vector catch, by DEMCR" }
+EXTERNAL = { bits = { lsb = 4 }, description = "External debug request" }

@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm55.h of CMSIS 6.4.0 of ARM (Apache-2.0), changed:
+# identification registers and reset values by 101051_0101_03 added, descriptions are
+# ours.
+#
+# Everything else is in scnscb_cm33. ARMv8.1-M and core_cm55.h call it ICB
+# (implementation control block).
+
+include = ["scnscb_cm33"]
+ref = "101051_0101_03 5.8"
+
+# the core table has the name of the peripheral (ICB)
+[[original]]
+header = ["core_cm55"]
+missing = ["PIDR?", "CIDR?"]
+
+[variants]
+cm55 = []
+
+[ICTR]
+ref = "101051_0101_03 5.10"
+
+[ACTLR]
+ref = "101051_0101_03 5.9"
+DISMCYCINT = false
+DISOOFP = false
+SBIST = false
+EXTEXCLALL = false
+DISLOLEP = { bits = { lsb = 3 }, description = "Disable prediction of the end of low overhead loops" }
+DISLO = { bits = { lsb = 4 }, description = "Disable low overhead loops" }
+DISLOBR = { bits = { lsb = 5 }, description = "Disable branch prediction by low overhead loops" }
+DISOLAPS = { bits = { lsb = 6 }, description = "Disable overlapping of scalar instructions with vector ones" }
+DISOLAP = { bits = { lsb = 7 }, description = "Disable overlapping of all instructions" }
+DISNWAMODE = { bits = { lsb = 11 }, description = "Disable the mode without write allocation" }
+EVENTBUSEN_S = { bits = { lsb = 13 }, description = "Only secure software can change EVENTBUSEN" }
+EVENTBUSEN = { bits = { lsb = 14 }, description = "Enable outputs of events of PMU" }
+DISCRITAXIRUR = { bits = { lsb = 15 }, description = "Critical reads wait for other reads at AXI" }
+DISDI = { bits = { lsb = 16, width = 2 }, description = "Disable dual issue of arithmetic instructions (bit 0) and swapping of lanes (bit 1)" }
+DISCRITAXIRUW = { bits = { lsb = 27 }, description = "Critical reads wait for writes at AXI" }
+
+[PIDR0]
+reset_value = 0x00000022
+
+# table 16-3 of the manual has 0x0D
+[PIDR1]
+ref = "101051_0101_03 5.1"

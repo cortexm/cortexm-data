@@ -1,0 +1,125 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm33.h and core_cm55.h of CMSIS 6.4.0 of ARM (Apache-2.0),
+# changed: bits and reset values by 100230_0100_08 (Cortex-M33) and 101051_0101_03
+# (Cortex-M55), descriptions are ours.
+#
+# Special version of TPIU for Cortex-M33 and M55, a vendor can use another one
+# instead of it. Inputs: 1 is ETM, 2 is ITM. It needs also DEMCR.TRCENA.
+
+include = ["tpiu_cm3"]
+ref = "100230_0100_08 B.3"
+FSCR = false
+FIFO0 = false
+FIFO1 = false
+
+# ATVALID has the mask of 2 bits. Two names of the same bit are there twice, 1S and
+# 2S.
+[[original]]
+header = ["core_cm33", "core_cm55"]
+missing = [
+    "PIDR?", "CIDR?", "SSPSR.SWIDTH", "CSPSR.CWIDTH", "DEVTYPE.SUBTYPE",
+    "ITFTTD0.ATB_IF1_DATA2", "ITFTTD1.ATB_IF2_DATA2"]
+mask = ["DEVTYPE.SUBTYPE", "ITFTTD0.ATB_IF1_DATA2", "ITFTTD1.ATB_IF2_DATA2"]
+extra = ["ITATBCTR?.*2S"]
+name = { "ITATBCTR0.ATVALID1S" = "ATREADY1S", "ITATBCTR0.AFREADY1S" = "AFVALID1S", "CLAIMSET.CLAIMSET" = "SET", "CLAIMCLR.CLAIMCLR" = "CLR" }
+bits = { "ITFTTD?.*ATVALID" = { width = 2 } }
+
+[variants]
+v8m = []
+
+[ACPR]
+ref = "100230_0100_08 B.3"
+
+[FFSR]
+ref = "100230_0100_08 B.3"
+
+[FFCR]
+ref = "100230_0100_08 B.3"
+FONMAN = { bits = { lsb = 6 }, description = "Flush the FIFO, it is 0 again when the flush is done" }
+
+[PSCR]
+description = "Period of synchronization packets"
+address_offset = 0x308
+ref = "100230_0100_08 B.3"
+PSCOUNT = { bits = { lsb = 0, width = 5 }, description = "Period is 2^PSCOUNT bytes, 0 is off, at least 4 in Cortex-M33 and 7 in M55, at most 16" }
+
+[TRIGGER]
+ref = "100230_0100_08 B.3"
+
+[ITFTTD0]
+description = "Integration test, data of the input 1"
+address_offset = 0xEEC
+access = "read-only"
+ref = "100230_0100_08 B.3"
+# bits 31:24 are the state of inputs
+reset_mask = 0x00FFFFFF
+# data are discarded by reading
+read_action = "modify"
+ATB_IF1_DATA0 = { bits = { lsb = 0, width = 8 }, description = "Data of the input 1, byte 0" }
+ATB_IF1_DATA1 = { bits = { lsb = 8, width = 8 }, description = "Data of the input 1, byte 1" }
+ATB_IF1_DATA2 = { bits = { lsb = 16, width = 8 }, description = "Data of the input 1, byte 2" }
+ATB_IF1_BYTECOUNT = { bits = { lsb = 24, width = 2 }, description = "Number of bytes of the input 1 since the last reading" }
+ATB_IF1_ATVALID = { bits = { lsb = 26 }, description = "Signal ATVALID of the input 1" }
+ATB_IF2_BYTECOUNT = { bits = { lsb = 27, width = 2 }, description = "Number of bytes of the input 2 since the last reading" }
+ATB_IF2_ATVALID = { bits = { lsb = 29 }, description = "Signal ATVALID of the input 2" }
+
+[ITATBCTR2]
+access = "read-write"
+ref = "100230_0100_08 B.3"
+ATREADY1 = false
+ATREADY1S = { bits = { lsb = 0 }, description = "Value of ATREADY for both inputs" }
+AFVALID1S = { bits = { lsb = 1 }, description = "Value of AFVALID for both inputs" }
+
+[ITATBCTR0]
+ref = "100230_0100_08 B.3"
+ATVALID1 = false
+ATVALID1S = { bits = { lsb = 0 }, description = "ATVALID of inputs, OR of both" }
+AFREADY1S = { bits = { lsb = 1 }, description = "AFREADY of inputs, OR of both" }
+
+[ITFTTD1]
+description = "Integration test, data of the input 2"
+address_offset = 0xEFC
+access = "read-only"
+ref = "100230_0100_08 B.3"
+# bits 31:24 are the state of inputs
+reset_mask = 0x00FFFFFF
+# data are discarded by reading
+read_action = "modify"
+ATB_IF2_DATA0 = { bits = { lsb = 0, width = 8 }, description = "Data of the input 2, byte 0" }
+ATB_IF2_DATA1 = { bits = { lsb = 8, width = 8 }, description = "Data of the input 2, byte 1" }
+ATB_IF2_DATA2 = { bits = { lsb = 16, width = 8 }, description = "Data of the input 2, byte 2" }
+ATB_IF1_BYTECOUNT = { bits = { lsb = 24, width = 2 }, description = "Number of bytes of the input 1 since the last reading" }
+ATB_IF1_ATVALID = { bits = { lsb = 26 }, description = "Signal ATVALID of the input 1" }
+ATB_IF2_BYTECOUNT = { bits = { lsb = 27, width = 2 }, description = "Number of bytes of the input 2 since the last reading" }
+ATB_IF2_ATVALID = { bits = { lsb = 29 }, description = "Signal ATVALID of the input 2" }
+
+[ITCTRL]
+ref = "100230_0100_08 B.3"
+
+[CLAIMSET]
+ref = "100230_0100_08 B.3"
+write_action = "oneToSet"
+CLAIMSET = { bits = { lsb = 0, width = 4 }, description = "Set the bit, reading gives which bits exist" }
+
+[CLAIMCLR]
+ref = "100230_0100_08 B.3"
+write_action = "oneToClear"
+CLAIMCLR = { bits = { lsb = 0, width = 4 }, description = "Clear the bit, reading gives the tag" }
+
+[DEVID]
+# 0xCA0 without ETM
+ref = "100230_0100_08 B.3"
+NRTRACEINPUT = { bits = { lsb = 0, width = 6 }, description = "Number of inputs, 0x20 is one and 0x21 are two" }
+ASYNCLKIN = false
+MINBUFSZ = false
+FIFOSZ = { bits = { lsb = 6, width = 3 }, description = "Size of the FIFO, log2 of bytes" }
+
+[DEVTYPE]
+ref = "100230_0100_08 B.3"
+
+[PIDR0]
+reset_value = 0x00000021
+
+[PIDR1]
+reset_value = 0x000000BD

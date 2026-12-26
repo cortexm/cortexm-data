@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: MIT
+#
+# By DDI0419E (ARMv6-M architecture), CMSIS headers don't have it. Descriptions are
+# ours.
+#
+# Only a debugger can access it, for software of the core it doesn't have to exist.
+# Only power on resets it, but system reset clears DEMCR.DWTENA.
+
+description = "Debug control block of ARMv6-M"
+ref = "DDI0419E C1.6"
+
+[variants]
+v6m = []
+
+[DHCSR]
+description = "Halting debug control and status, 0xA05F must be written to bits 31:16"
+address_offset = 0x00
+ref = "DDI0419E C1.6.3"
+# changed by a debugger, S_* depend on the state of the core
+reset_mask = 0
+C_DEBUGEN = { bits = { lsb = 0 }, description = "Enable halting debug" }
+C_HALT = { bits = { lsb = 1 }, description = "Halt request" }
+C_STEP = { bits = { lsb = 2 }, description = "Step one instruction" }
+C_MASKINTS = { bits = { lsb = 3 }, description = "Mask PendSV, SysTick and interrupts, only when halted" }
+S_REGRDY = { bits = { lsb = 16 }, access = "read-only", description = "Transfer by DCRSR is done" }
+S_HALT = { bits = { lsb = 17 }, access = "read-only", description = "Core is halted" }
+S_SLEEP = { bits = { lsb = 18 }, access = "read-only", description = "Core is sleeping" }
+S_LOCKUP = { bits = { lsb = 19 }, access = "read-only", description = "Core is locked up" }
+S_RETIRE_ST = { bits = { lsb = 24 }, access = "read-only", read_action = "modify", description = "Instruction was done since the last reading, cleared by reading" }
+S_RESET_ST = { bits = { lsb = 25 }, access = "read-only", read_action = "modify", description = "Core was reset since the last reading, cleared by reading" }
+
+[DCRSR]
+description = "Transfer of a core register, only when halted"
+address_offset = 0x04
+access = "write-only"
+ref = "DDI0419E C1.6.4"
+REGSEL = { bits = { lsb = 0, width = 5 }, description = "Core register" }
+REGWNR = { bits = { lsb = 16 }, description = "Direction", values = { READ = 0, WRITE = 1 } }
+
+[DCRDR]
+description = "Data of a core register"
+address_offset = 0x08
+ref = "DDI0419E C1.6.5"
+# unknown after reset
+reset_mask = 0
+DBGTMP = { bits = { lsb = 0, width = 32 }, description = "Data" }
+
+[DEMCR]
+description = "Debug exception and monitor control"
+address_offset = 0x0C
+ref = "DDI0419E C1.6.6"
+# changed by a debugger
+reset_mask = 0xFEFFFBFE
+VC_CORERESET = { bits = { lsb = 0 }, description = "Halt at reset" }
+VC_HARDERR = { bits = { lsb = 10 }, description = "Halt at HardFault" }
+DWTENA = { bits = { lsb = 24 }, description = "Enable DWT, it is TRCENA of ARMv7-M" }

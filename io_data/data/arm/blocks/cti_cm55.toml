@@ -1,0 +1,82 @@
+# SPDX-License-Identifier: MIT
+#
+# By 101051_0101_03 (Cortex-M55), core_cm55.h doesn't have it. Names of registers are
+# from cti_v1, descriptions are ours.
+#
+# Nearly the same as cti_cm33, it doesn't include it only because of the limit of
+# levels.
+
+include = ["cti_v1", "coresight_v8m"]
+ref = "101051_0101_03 20.2"
+CLAIMSET = false
+CLAIMCLR = false
+LAR = false
+LSR = false
+AUTHSTAT = false
+
+[variants]
+cm55 = []
+
+# INEN6 and INEN7 are reserved
+[INENx]
+count = 6
+
+[TRGISTS]
+original = [{ ref = "101051_0101_03 20.2", name = "CTI_TRIGINSTATUS" }]
+
+[TRGOSTS]
+original = [{ ref = "101051_0101_03 20.2", name = "CTI_TRIGOUTSTATUS" }]
+
+[CHINSTS]
+original = [{ ref = "101051_0101_03 20.2", name = "CTI_CHINSTATUS" }]
+
+[CHOUTSTS]
+original = [{ ref = "101051_0101_03 20.2", name = "CTI_CHOUTSTATUS" }]
+
+[GATE]
+original = [{ ref = "101051_0101_03 20.2", name = "CTI_CHANNELGATE" }]
+
+[ITCHOUT]
+description = "Integration test, channel outputs"
+address_offset = 0xEE4
+access = "write-only"
+CTCHOUT = { bits = { lsb = 0, width = 4 }, description = "Values of outputs" }
+
+[ITTRIGOUT]
+description = "Integration test, trigger outputs"
+address_offset = 0xEE8
+access = "write-only"
+CTTRIGOUT = { bits = { lsb = 0, width = 8 }, description = "Values of outputs" }
+
+[ITCHIN]
+description = "Integration test, channel inputs"
+address_offset = 0xEF4
+access = "read-only"
+CTCHIN = { bits = { lsb = 0, width = 4 }, description = "Values of inputs" }
+
+[ITTRIGIN]
+description = "Integration test, trigger inputs"
+address_offset = 0xEF8
+access = "read-only"
+CTTRIGIN = { bits = { lsb = 0, width = 8 }, description = "Values of inputs" }
+
+[ITCTRL]
+description = "Integration mode"
+address_offset = 0xF00
+IME = { bits = { lsb = 0 }, description = "Enable the integration mode, registers for integration tests then work" }
+original = [{ ref = "101051_0101_03 20.2", name = "CTI_ITCONTROL" }]
+
+[DEVARCH]
+reset_value = 0x47701A14
+
+[DEVID]
+reset_value = 0x01040800
+INOUT = { bits = { lsb = 24, width = 2 }, description = "Gates of channels, 1 is for both directions" }
+
+# fields are MAJORTYPE and SUBTYPE from cti_v1
+[DEVTYPE]
+MAJOR = false
+SUB = false
+
+[PIDR0]
+reset_value = 0x00000022

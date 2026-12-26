@@ -8,7 +8,9 @@ description = "System timer"
 ref = "PM0253 4.4"
 
 [[original]]
-header = ["core_cm7"]
+header = [
+    "core_cm0", "core_cm0plus", "core_cm3", "core_cm4", "core_cm7",
+    "core_cm33", "core_cm55"]
 name = { "CSR" = "CTRL", "RVR" = "LOAD", "CVR" = "VAL" }
 
 [[original]]

@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm55.h of CMSIS 6.4.0 of ARM (Apache-2.0), changed: reset values by
+# 101051_0101_03 (Cortex-M55), descriptions are ours.
+
+description = "Observation of NVIC and MPU for software test libraries"
+ref = "101051_0101_03 5.23"
+
+[variants]
+cm55 = []
+
+[STLNVICPENDOR]
+description = "Pending exception with the highest priority"
+address_offset = 0x00
+access = "read-only"
+ref = "101051_0101_03 5.23.1"
+INTNUM = { bits = { lsb = 0, width = 9 }, description = "Number of the exception" }
+PRIORITY = { bits = { lsb = 9, width = 8 }, description = "Its priority, 0 for exceptions with a fixed one" }
+TARGET = { bits = { lsb = 17 }, description = "Its security state" }
+VALID = { bits = { lsb = 18 }, description = "Other fields are valid" }
+
+[STLNVICACTVOR]
+description = "Active exception with the highest priority"
+address_offset = 0x04
+access = "read-only"
+ref = "101051_0101_03 5.23.1"
+INTNUM = { bits = { lsb = 0, width = 9 }, description = "Number of the exception" }
+PRIORITY = { bits = { lsb = 9, width = 8 }, description = "Its priority, 0 for exceptions with a fixed one" }
+TARGET = { bits = { lsb = 17 }, description = "Its security state" }
+VALID = { bits = { lsb = 18 }, description = "Other fields are valid" }
+
+[STLIDMPUSR]
+description = "Address to be observed in MPU"
+address_offset = 0x10
+ref = "101051_0101_03 5.23.2"
+DATA = { bits = { lsb = 1 }, description = "Observe data accesses" }
+INSTR = { bits = { lsb = 2 }, description = "Observe fetches of instructions" }
+ADDR = { bits = { lsb = 5, width = 27 }, description = "Bits 31:5 of the address" }
+
+[STLIMPUOR]
+description = "Result of MPU for instructions"
+address_offset = 0x14
+access = "read-only"
+ref = "101051_0101_03 5.23.2"
+ATTR = { bits = { lsb = 0, width = 9 }, description = "Attributes of the memory" }
+HITREGION = { bits = { lsb = 9, width = 8 }, description = "Region of MPU" }
+
+[STLD0MPUOR]
+description = "Result of MPU for data, channel 0"
+address_offset = 0x18
+access = "read-only"
+ref = "101051_0101_03 5.23.2"
+ATTR = { bits = { lsb = 0, width = 9 }, description = "Attributes of the memory" }
+HITREGION = { bits = { lsb = 9, width = 8 }, description = "Region of MPU" }
+
+[STLD1MPUOR]
+description = "Result of MPU for data, channel 1"
+address_offset = 0x1C
+access = "read-only"
+ref = "101051_0101_03 5.23.2"
+ATTR = { bits = { lsb = 0, width = 9 }, description = "Attributes of the memory" }
+HITREGION = { bits = { lsb = 9, width = 8 }, description = "Region of MPU" }

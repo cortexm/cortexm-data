@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm33.h of CMSIS 6.4.0 of ARM (Apache-2.0), changed: reset values
+# by 100230_0100_08 (Cortex-M33), descriptions are ours.
+#
+# The same registers as in ARMv7-M, FPCCR has more bits. Only single precision.
+
+include = ["fpu_v5"]
+description = "Floating point unit FPv5, single precision, with TrustZone"
+ref = "100230_0100_08 6.3.1"
+
+[variants]
+cm33 = []
+
+# It is 0xC0000004 for secure software and 0xC0000000 for non-secure one
+[FPCCR]
+ref = "DDI0553B.z D1.2.100"
+reset_value = 0xC0000004
+S = { bits = { lsb = 2 }, description = "State was secure when the frame was allocated" }
+SFRDY = { bits = { lsb = 7 }, description = "SecureFault could be pending when the frame was allocated" }
+SPLIMVIOL = { bits = { lsb = 9 }, description = "Frame is over the limit of the stack, registers are not saved" }
+UFRDY = { bits = { lsb = 10 }, description = "UsageFault could be pending when the frame was allocated" }
+TS = { bits = { lsb = 26 }, description = "FPU registers have secure data, callee saved ones are stacked by exceptions, too" }
+CLRONRETS = { bits = { lsb = 27 }, description = "Only secure software can change CLRONRET" }
+CLRONRET = { bits = { lsb = 28 }, description = "Clear caller saved registers at return from an exception" }
+LSPENS = { bits = { lsb = 29 }, description = "Only secure software can change LSPEN" }
+
+[MVFR0]
+ref = "100230_0100_08 3.2"
+reset_value = 0x10110021
+
+[MVFR1]
+ref = "100230_0100_08 3.2"
+reset_value = 0x11000011
+
+[MVFR2]
+ref = "100230_0100_08 3.2"

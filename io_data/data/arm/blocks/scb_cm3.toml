@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm3.h of CMSIS 6.4.0 of ARM (Apache-2.0), changed: reset values
+# by 100165_0201_02 (Cortex-M3 r2p1), descriptions are ours.
+#
+# Everything else is in scb_v7m. Older revisions are different (100165_0201_02
+# 1.6): VTOR has only bits 29:7 before r2p1 and CCR.STKALIGN is 0 after reset
+# before r2p0. Chips with them must override reset values.
+
+include = ["scb_v7m"]
+
+[variants]
+cm3 = []
+
+[CPUID]
+ref = "100165_0201_02 4.3"
+reset_value = 0x412FC231
+PARTNO = { values = { CORTEX_M3 = 0xC23 } }
+
+# it doesn't have FPU
+[CFSR]
+MLSPERR = false
+LSPERR = false
+
+[ID_PFR]
+ref = "100165_0201_02 4.1"
+
+[ID_DFR]
+ref = "100165_0201_02 4.1"
+
+[ID_AFR]
+ref = "100165_0201_02 4.1"
+
+[ID_MMFR]
+ref = "100165_0201_02 4.1"
+
+[ID_ISAR]
+ref = "100165_0201_02 4.1"
+reset_value = [0x01100110, 0x02111000, 0x21112231, 0x01111110, 0x01310132]
+
+[CPACR]
+description = "Access to coprocessors, Cortex-M3 doesn't have any"
+CP10 = false
+CP11 = false

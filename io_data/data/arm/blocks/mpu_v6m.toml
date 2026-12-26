@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm0plus.h of CMSIS 6.4.0 of ARM (Apache-2.0), changed: reset
+# values by DDI0419E (ARMv6-M architecture) added, descriptions are ours.
+#
+# The same as MPU of ARMv7-M, but regions have at least 256 B, there are no aliases
+# of RBAR and RASR, and the type of memory is given only by C and B.
+
+include = ["mpu_v7m"]
+description = "Memory protection unit of ARMv6-M"
+ref = "DDI0419E B3.5"
+
+# mask of all attributes together, and TEX which must be 0
+[[original]]
+header = ["core_cm0plus"]
+extra = ["RASR.ATTRS", "RASR.TEX"]
+
+[variants]
+v6m = []
+
+[RBAR]
+aliases = { RBAR_A1 = false, RBAR_A2 = false, RBAR_A3 = false }
+ADDR = { bits = { lsb = 8, width = 24 }, description = "Address, bits 31:8" }
+
+[RASR]
+aliases = { RASR_A1 = false, RASR_A2 = false, RASR_A3 = false }
+SIZE = { description = "Size is 2 << SIZE, at least 7 (256 B)" }
+TEX = false

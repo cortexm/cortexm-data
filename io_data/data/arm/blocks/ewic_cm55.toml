@@ -1,0 +1,173 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm55.h of CMSIS 6.4.0 of ARM (Apache-2.0), changed: names without
+# the prefix EWIC_, reset values and CoreSight registers by 101051_0101_03
+# (Cortex-M55), descriptions are ours.
+
+include = ["coresight_v8m"]
+description = "External wakeup interrupt controller, wakes up the core which is powered down"
+ref = "101051_0101_03 A.2"
+
+# The manual has the prefix too. Macros of EWIC_ISA begin with the prefix of this
+# block.
+[[original]]
+header = ["core_cm55"]
+missing = [
+    "PIDR?", "CIDR?", "DEVARCH*", "DEVTYPE*", "ITCTRL", "CLAIM*", "DEVAFF?", "LAR",
+    "LSR", "AUTHSTATUS", "DEVID*", "CLRMASK.*"]
+name = { "CR" = "EWIC_CR", "ASCR" = "EWIC_ASCR", "CLRMASK" = "EWIC_CLRMASK", "NUMID" = "EWIC_NUMID", "MASKA" = "EWIC_MASKA", "MASK*" = "EWIC_MASKN", "PENDA" = "EWIC_PENDA", "PEND*" = "EWIC_PENDN", "PSR" = "EWIC_PSR" }
+
+[variants]
+cm55 = []
+
+[CR]
+description = "Control"
+address_offset = 0x000
+ref = "101051_0101_03 A.2.1"
+EN = { bits = { lsb = 0 }, description = "Enable the controller" }
+
+[ASCR]
+description = "What is done by hardware before sleep and after wake up"
+address_offset = 0x004
+ref = "101051_0101_03 A.2.2"
+reset_value = 0x00000003
+ASPD = { bits = { lsb = 0 }, description = "Copy masks from the core before sleep" }
+ASPU = { bits = { lsb = 1 }, description = "Copy pending events to the core after wake up" }
+
+[CLRMASK]
+description = "Any write clears all masks (MASKA and MASKn)"
+address_offset = 0x008
+access = "write-only"
+ref = "101051_0101_03 A.2.3"
+
+[NUMID]
+description = "Number of events"
+address_offset = 0x00C
+access = "read-only"
+ref = "101051_0101_03 A.2.4"
+# selected by the vendor
+reset_mask = 0xFFFF0000
+NUMEVENT = { bits = { lsb = 0, width = 16 }, description = "Number of supported events" }
+
+[MASKA]
+description = "Which events wake up the core, without interrupts"
+address_offset = 0x200
+ref = "101051_0101_03 A.2.5"
+reset_mask = 0xFFFFFFF8
+EVENT = { bits = { lsb = 0 }, description = "Event RXEV, when the core sleeps by WFE" }
+NMI = { bits = { lsb = 1 }, description = "NMI" }
+EDBGREQ = { bits = { lsb = 2 }, description = "External debug request" }
+
+[MASK]
+description = "Which interrupts wake up the core"
+address_offset = 0x204
+count = 15
+ref = "101051_0101_03 A.2.5"
+# unknown after reset
+reset_mask = 0
+IRQ = { bits = { lsb = 0, width = 32 }, description = "Bit i of register n is for interrupt 32 * n + i" }
+
+[PENDA]
+description = "Pending events, without interrupts"
+address_offset = 0x400
+access = "read-only"
+ref = "101051_0101_03 A.2.6"
+reset_mask = 0xFFFFFFF8
+EVENT = { bits = { lsb = 0 }, description = "Event RXEV" }
+NMI = { bits = { lsb = 1 }, description = "NMI" }
+EDBGREQ = { bits = { lsb = 2 }, description = "External debug request" }
+
+[PEND]
+description = "Pending interrupts"
+address_offset = 0x404
+count = 15
+ref = "101051_0101_03 A.2.6"
+# unknown after reset
+reset_mask = 0
+IRQ = { bits = { lsb = 0, width = 32 }, description = "Bit i of register n is for interrupt 32 * n + i" }
+
+[PSR]
+description = "Which registers with pending events are not 0"
+address_offset = 0x600
+access = "read-only"
+ref = "101051_0101_03 A.2.7"
+reset_mask = 0xFFFF0000
+NZA = { bits = { lsb = 0 }, description = "PENDA is not 0" }
+NZ = { bits = { lsb = 1, width = 15 }, description = "Bit n of the field is for PENDn" }
+
+[ITCTRL]
+description = "Integration mode"
+address_offset = 0xF00
+access = "read-only"
+ref = "101051_0101_03 A.2.8"
+
+[CLAIMSET]
+description = "Set claim tag"
+address_offset = 0xFA0
+ref = "101051_0101_03 A.2.9"
+reset_value = 0x0000000F
+write_action = "oneToSet"
+SET = { bits = { lsb = 0, width = 4 }, description = "Set the bit, reading gives which bits exist" }
+
+[CLAIMCLR]
+description = "Clear claim tag"
+address_offset = 0xFA4
+ref = "101051_0101_03 A.2.10"
+write_action = "oneToClear"
+CLR = { bits = { lsb = 0, width = 4 }, description = "Clear the bit, reading gives the tag" }
+
+[DEVAFF0]
+description = "Affinity of the device, bits 31:0"
+address_offset = 0xFA8
+access = "read-only"
+ref = "101051_0101_03 A.2.8"
+reset_value = 0x80000000
+
+[DEVAFF1]
+description = "Affinity of the device, bits 63:32"
+address_offset = 0xFAC
+access = "read-only"
+ref = "101051_0101_03 A.2.8"
+
+[LAR]
+description = "Lock access, not used"
+address_offset = 0xFB0
+access = "write-only"
+ref = "101051_0101_03 A.2.8"
+
+[LSR]
+description = "Lock status, 0 is no lock"
+address_offset = 0xFB4
+access = "read-only"
+ref = "101051_0101_03 A.2.8"
+
+[AUTHSTATUS]
+description = "Status of debug authentication, not used"
+address_offset = 0xFB8
+access = "read-only"
+ref = "101051_0101_03 A.2.8"
+
+[DEVARCH]
+ref = "101051_0101_03 A.2.8"
+reset_value = 0x47700A07
+
+[DEVID2]
+description = "Configuration of the device 2"
+address_offset = 0xFC0
+access = "read-only"
+ref = "101051_0101_03 A.2.8"
+
+[DEVID1]
+description = "Configuration of the device 1"
+address_offset = 0xFC4
+access = "read-only"
+ref = "101051_0101_03 A.2.8"
+
+[DEVID]
+description = "Configuration of the device"
+address_offset = 0xFC8
+access = "read-only"
+ref = "101051_0101_03 A.2.8"
+
+[PIDR0]
+reset_value = 0x00000022

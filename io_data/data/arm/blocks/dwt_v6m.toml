@@ -1,0 +1,76 @@
+# SPDX-License-Identifier: MIT
+#
+# By DDI0419E (ARMv6-M architecture) and DDI0432C (Cortex-M0), Cortex-M0+ is the
+# same (DDI0484C). CMSIS headers don't have it. Descriptions are ours.
+#
+# It needs DEMCR.DWTENA. Only a debugger can access it. A vendor can select 0 to 2
+# comparators, CTRL has the value for 2 of them.
+
+include = ["coresight_id"]
+description = "Data watchpoint unit of ARMv6-M"
+ref = "DDI0419E C1.7.3"
+
+[[original]]
+ref = "DDI0419E C1.7.3"
+prefix = "DWT_"
+
+[variants]
+v6m = []
+
+[CTRL]
+description = "Number of comparators"
+address_offset = 0x000
+access = "read-only"
+reset_value = 0x20000000
+# reserved bits are not defined
+reset_mask = 0xF0000000
+NUMCOMP = { bits = { lsb = 28, width = 4 }, description = "Number of comparators" }
+
+[PCSR]
+description = "Sample of PC"
+address_offset = 0x01C
+access = "read-only"
+reset_mask = 0
+EIASAMPLE = { bits = { lsb = 0, width = 32 }, description = "Address of an instruction, 0xFFFFFFFF when the core is halted" }
+
+[COMPx]
+description = "Value of the comparator"
+address_offset = 0x020
+count = 2
+step = 0x10
+# unknown after reset
+reset_mask = 0
+COMP = { bits = { lsb = 0, width = 32 }, description = "Address of an instruction or of data" }
+
+[MASKx]
+description = "Mask of the comparator"
+address_offset = 0x024
+count = 2
+step = 0x10
+# unknown after reset
+reset_mask = 0xFFFFFFE0
+MASK = { bits = { lsb = 0, width = 5 }, description = "Number of ignored bits of the address" }
+
+[FUNCTIONx]
+description = "Function of the comparator"
+address_offset = 0x028
+count = 2
+step = 0x10
+# cleared only by power on
+reset_mask = 0
+MATCHED = { bits = { lsb = 24 }, access = "read-only", read_action = "modify", description = "Comparator has matched, cleared by reading" }
+
+[FUNCTIONx.FUNCTION]
+description = "What halts the core"
+bits = { lsb = 0, width = 4 }
+ref = "DDI0419E C1.7.1"
+[FUNCTIONx.FUNCTION.values]
+DISABLED = { value = 0, description = "Comparator is disabled" }
+PC = { value = 4, description = "Fetch of the instruction" }
+READ = { value = 5, description = "Read of data" }
+WRITE = { value = 6, description = "Write of data" }
+READ_WRITE = { value = 7, description = "Read or write of data" }
+
+[PIDR0]
+ref = "DDI0432C 6.1.3"
+reset_value = 0x0000000A

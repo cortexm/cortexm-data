@@ -10,6 +10,25 @@ incomplete = true
 # enabled in RCC_AHB1ENR (measured on DEV_ID 0x413, REV_ID 0x1001)
 original = [{ svd = ["STM32F407"], extra = ["GPIOJ", "GPIOK"] }]
 
+# r0p1 (ES0182), number of interrupts and priority bits by RM0090 12.1.1. The core
+# was measured (DEV_ID 0x413, REV_ID 0x1001).
+[core]
+block = "cm4"
+features = ["fpu", "mpu", "etm"]
+priority_bits = 4
+interrupts = 82
+
+[core.SCNSCB]
+reset_value = { ICTR = 0x00000002 }
+
+# External clock is HCLK / 8. RM0090 12.1.2 says only 18750 (TENMS), SKEW is
+# measured (DEV_ID 0x413, REV_ID 0x1001).
+[core.SYSTICK]
+reset_value = { CALIB = 0x4000493E }
+
+[core.FPU]
+irq = { FPU = 81 }
+
 [GPIOA]
 block = "gpio_v2"
 base = 0x40020000

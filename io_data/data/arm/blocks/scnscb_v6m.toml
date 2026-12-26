@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: MIT
+#
+# By DDI0432C (Cortex-M0) and DDI0484C (Cortex-M0+), both have the same values.
+# CMSIS headers don't have it. Descriptions are ours.
+#
+# Only identification of the system control space (SCS). Cortex-M0+ has also ACTLR
+# at 0x008, but it is always 0, so it isn't here. There is no ICTR.
+
+include = ["coresight_id"]
+description = "Identification of the system control space"
+ref = "DDI0432C 6.1.2"
+
+[variants]
+v6m = []
+
+[PIDR0]
+reset_value = 0x00000008

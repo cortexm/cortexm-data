@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: MIT
+#
+# By DDI0419E (ARMv6-M architecture) and DDI0432C (Cortex-M0), Cortex-M0+ is the
+# same (DDI0484C). CMSIS headers don't have it. Descriptions are ours.
+#
+# Only breakpoints below 0x20000000, nothing can be remapped as in FPB of ARMv7-M.
+# Only a debugger can access it. A vendor can select 0 to 4 comparators, CTRL has the
+# value for 4 of them.
+
+include = ["coresight_id"]
+description = "Breakpoint unit of ARMv6-M"
+ref = "DDI0419E C1.8.2"
+
+[[original]]
+ref = "DDI0419E C1.8.2"
+prefix = "BP_"
+
+[variants]
+v6m = []
+
+[CTRL]
+description = "Control"
+address_offset = 0x000
+reset_value = 0x00000040
+ENABLE = { bits = { lsb = 0 }, description = "Enable the unit" }
+KEY = { bits = { lsb = 1 }, description = "It must be written as 1, otherwise the write is ignored" }
+NUM_CODE = { bits = { lsb = 4, width = 4 }, access = "read-only", description = "Number of comparators" }
+
+[COMPx]
+description = "Comparator"
+address_offset = 0x008
+count = 4
+# only ENABLE has a defined value
+reset_mask = 0x00000001
+ENABLE = { bits = { lsb = 0 }, description = "Enable the comparator" }
+COMP = { bits = { lsb = 2, width = 27 }, description = "Address, bits 28:2" }
+
+[COMPx.BP_MATCH]
+description = "Halfword with the breakpoint"
+bits = { lsb = 30, width = 2 }
+values = { NONE = 0, LOWER = 1, UPPER = 2, BOTH = 3 }
+
+[PIDR0]
+ref = "DDI0432C 6.1.4"
+reset_value = 0x0000000B

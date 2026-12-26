@@ -1,0 +1,129 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm55.h of CMSIS 6.4.0 of ARM (Apache-2.0), changed: reset values,
+# bits of AFSR and RFSR by 101051_0101_03 (Cortex-M55 r1p1), descriptions are ours.
+#
+# Everything else is in scb_v8m. ITCM, DTCM and caches are controlled by MEMSYSCTL.
+
+include = ["scb_v8m"]
+description = "System control block, with control of caches"
+ref = "101051_0101_03 5.1"
+
+[[original]]
+header = ["core_cm55"]
+# STIR is in NVIC, MVFR in FPU
+missing = [
+    "AFSR.*", "BFAR.ADDRESS", "CLIDR.CL[1-7]", "CLIDR.LOUIS", "CLIDR.ICB",
+    "CPACR.CP*", "MMFAR.ADDRESS"]
+# SHPR is an array of bytes there, SFSR and SFAR are in SAU
+extra = ["AIRCR.VECTKEYSTAT", "CFSR.*FAULTSR", "SHPR*", "SFSR*", "SFAR*"]
+name = { "SHPR?" = "SHPR", "CLIDR.LOU" = "LOUU" }
+
+[variants]
+cm55 = []
+
+# r1p1, also r1p2 has this value in its manual
+[CPUID]
+ref = "101051_0101_03 5.4"
+reset_value = 0x411FD221
+PARTNO = { values = { CORTEX_M55 = 0xD22 } }
+
+[AIRCR]
+DIT = { bits = { lsb = 4 }, description = "Time of instructions doesn't depend on data" }
+IESB = { bits = { lsb = 5 }, description = "Implicit error synchronization barrier at entry to an exception and return from it" }
+
+[CCR]
+LOB = { bits = { lsb = 19 }, description = "Enable loop and branch info cache, low overhead loops" }
+TRD = { bits = { lsb = 20 }, description = "Thread mode can't be re-entered in secure state, SecureFault is made instead" }
+
+[DFSR]
+reset_mask = 0xFFFFFFC0
+PMU = { bits = { lsb = 5 }, description = "Overflow of a counter of PMU" }
+
+# *TYPE is 0 for SLVERR and 1 for DECERR
+[AFSR]
+description = "Source of BusFault, IBUSERR, PRECISERR and IMPRECISERR of CFSR say which bits are valid"
+ref = "101051_0101_03 5.3"
+write_action = "oneToClear"
+AUXFAULT = false
+IITCM = { bits = { lsb = 0 }, description = "Imprecise fault at ITCM" }
+IDTCM = { bits = { lsb = 1 }, description = "Imprecise fault at DTCM" }
+IPAHB = { bits = { lsb = 2 }, description = "Imprecise fault at P-AHB" }
+IMAXI = { bits = { lsb = 3 }, description = "Imprecise fault at M-AXI" }
+IEPPB = { bits = { lsb = 4 }, description = "Imprecise fault at the external private peripheral bus" }
+IMAXITYPE = { bits = { lsb = 6 }, description = "Type of the imprecise fault at M-AXI", values = { SLVERR = 0, DECERR = 1 } }
+IECC = { bits = { lsb = 7 }, description = "Imprecise fault by an ECC error" }
+IPOISON = { bits = { lsb = 9 }, description = "Imprecise fault by poisoned data" }
+PITCM = { bits = { lsb = 10 }, description = "Precise fault at ITCM" }
+PDTCM = { bits = { lsb = 11 }, description = "Precise fault at DTCM" }
+PPAHB = { bits = { lsb = 12 }, description = "Precise fault at P-AHB" }
+PMAXI = { bits = { lsb = 13 }, description = "Precise fault at M-AXI" }
+PEPPB = { bits = { lsb = 14 }, description = "Precise fault at the external private peripheral bus" }
+PIPPB = { bits = { lsb = 15 }, description = "Precise fault at the internal private peripheral bus" }
+PMAXITYPE = { bits = { lsb = 16 }, description = "Type of the precise fault at M-AXI", values = { SLVERR = 0, DECERR = 1 } }
+PECC = { bits = { lsb = 17 }, description = "Precise fault by an ECC error" }
+PTGU = { bits = { lsb = 18 }, description = "Precise fault by a TCM gate" }
+PPOISON = { bits = { lsb = 19 }, description = "Precise fault by poisoned data" }
+FITCM = { bits = { lsb = 21 }, description = "Fault of a fetch at ITCM" }
+FDTCM = { bits = { lsb = 22 }, description = "Fault of a fetch at DTCM" }
+FMAXI = { bits = { lsb = 24 }, description = "Fault of a fetch at M-AXI" }
+FMAXITYPE = { bits = { lsb = 27 }, description = "Type of the fault of a fetch at M-AXI", values = { SLVERR = 0, DECERR = 1 } }
+FECC = { bits = { lsb = 28 }, description = "Fault of a fetch by an ECC error" }
+FTGU = { bits = { lsb = 29 }, description = "Fault of a fetch by a TCM gate" }
+FPOISON = { bits = { lsb = 30 }, description = "Fault of a fetch by poisoned data" }
+
+# Bits 7:4 of ID_PFR1 are 0 without TrustZone
+[ID_PFR]
+reset_value = [0x20000030, 0x00000230]
+reset_mask = 0xFFFFFF0F
+
+# with halting debug
+[ID_DFR]
+reset_value = 0x10200000
+MPROFDBG = { bits = { lsb = 20, width = 4 }, description = "Debug of the M profile, 0 is not supported" }
+UDE = { bits = { lsb = 28, width = 4 }, description = "Unprivileged debug, 0 is not supported" }
+
+# selected by the vendor
+[ID_AFR]
+reset_mask = 0
+
+[ID_MMFR]
+reset_value = [0x00111040, 0x00000000, 0x01000000, 0x00000011]
+
+# without coprocessors, ID_ISAR0 is 0x01143110 with them
+[ID_ISAR]
+reset_value = [
+    0x01103110, 0x02212000, 0x20232232, 0x01111131, 0x01310132, 0x00000000]
+
+# depends on caches selected by the vendor, 0 without them
+[CLIDR]
+ref = "101051_0101_03 5.6.1"
+reset_mask = 0
+ICB = { bits = { lsb = 30, width = 2 }, description = "Inner cache boundary, 0 is not disclosed" }
+
+# 0 without caches
+[CTR]
+reset_mask = 0
+
+[CCSIDR]
+ref = "101051_0101_03 5.6.3"
+
+[CSSELR]
+ref = "101051_0101_03 5.6.2"
+reset_mask = 0xFFFFFFFF
+
+[RFSR]
+description = "Status of RAS faults"
+address_offset = 0x204
+ref = "101051_0101_03 11.6.7"
+# UET, IS and V are unknown after reset
+reset_mask = 0x0000FFFC
+IS = { bits = { lsb = 16, width = 15 }, description = "Source of the error", values = { ICACHE = 0, DCACHE = 1, TCM = 2 } }
+V = { bits = { lsb = 31 }, write_action = "oneToClear", description = "Register is valid", original = [{ ref = "101051_0101_03 11.6.7", name = "VALID" }] }
+
+[RFSR.UET]
+description = "Type of the error"
+bits = { lsb = 0, width = 2 }
+[RFSR.UET.values]
+UC = { value = 0, description = "Uncontainable, exception is imprecise" }
+UER = { value = 3, description = "Recoverable, exception is precise" }

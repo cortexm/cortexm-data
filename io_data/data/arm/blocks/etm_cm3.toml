@@ -1,0 +1,274 @@
+# SPDX-License-Identifier: MIT
+#
+# By 100165_0201_02 (Cortex-M3 r2p1), core_cm3.h doesn't have it. Names of fields are
+# ours, the manual has only descriptions of them.
+#
+# Registers without fields are only in the ETM architecture specification
+# (ARM IHI 0014), which wasn't used.
+#
+# Registers can be written only when CR.PROG and SR.PROG are 1, CR.PROG is changed
+# alone.
+
+include = ["coresight_id"]
+description = "Embedded trace macrocell ETMv3.5"
+ref = "100165_0201_02 10.3"
+
+[[original]]
+ref = "100165_0201_02 10.3.2"
+prefix = "ETM"
+
+[variants]
+cm3 = []
+
+[CR]
+description = "Main control"
+address_offset = 0x000
+reset_value = 0x00000411
+ref = "100165_0201_02 10.3.3"
+POWERDOWN = { bits = { lsb = 0 }, description = "ETM is powered down, most registers can't be written" }
+PORTSIZE = { bits = { lsb = 4, width = 3 }, description = "Size of the port, no function" }
+STALL = { bits = { lsb = 7 }, description = "Stall the core when FIFO is nearly full" }
+BRANCHOUT = { bits = { lsb = 8 }, description = "Send addresses of all branches" }
+DBGRQ = { bits = { lsb = 9 }, description = "Halt the core by the trigger event" }
+PROG = { bits = { lsb = 10 }, description = "Programming, tracing is stopped" }
+ETMEN = { bits = { lsb = 11 }, description = "Enable the output of ETM" }
+PORTMODE_2 = { bits = { lsb = 13 }, description = "Mode of the port, bit 2, no function" }
+PORTMODE = { bits = { lsb = 16, width = 2 }, description = "Mode of the port, bits 1:0, no function" }
+PORTSIZE_3 = { bits = { lsb = 21 }, description = "Size of the port, bit 3, no function" }
+TSEN = { bits = { lsb = 28 }, description = "Send timestamps" }
+
+# EXTIN is 0 to 2, it is selected by the vendor
+[CCR]
+description = "Configuration code"
+address_offset = 0x004
+access = "read-only"
+reset_value = 0x8C842000
+ref = "100165_0201_02 10.3.4"
+ADDRCMP = { bits = { lsb = 0, width = 4 }, description = "Number of pairs of address comparators" }
+DATACMP = { bits = { lsb = 4, width = 4 }, description = "Number of data value comparators" }
+MMDEC = { bits = { lsb = 8, width = 5 }, description = "Number of memory map decoders" }
+COUNTERS = { bits = { lsb = 13, width = 3 }, description = "Number of counters" }
+SEQUENCER = { bits = { lsb = 16 }, description = "Sequencer exists" }
+EXTIN = { bits = { lsb = 17, width = 3 }, description = "Number of external inputs" }
+EXTOUT = { bits = { lsb = 20, width = 3 }, description = "Number of external outputs" }
+FIFOFULL = { bits = { lsb = 23 }, description = "Logic for stalling of the core exists" }
+CIDCMP = { bits = { lsb = 24, width = 2 }, description = "Number of context ID comparators" }
+STARTSTOP = { bits = { lsb = 26 }, description = "Start/stop block exists" }
+MMACCESS = { bits = { lsb = 27 }, description = "Registers can be accessed in memory" }
+IDR = { bits = { lsb = 31 }, description = "Register IDR exists" }
+
+[TRIGGER]
+description = "Trigger event"
+address_offset = 0x008
+# unknown after reset
+reset_mask = 0
+
+[SR]
+description = "Status"
+address_offset = 0x010
+# unknown after reset
+reset_mask = 0
+ref = "100165_0201_02 10.3.1"
+PROG = { bits = { lsb = 1 }, access = "read-only", description = "Programming is active, registers can be written" }
+
+[SCR]
+description = "System configuration"
+address_offset = 0x014
+access = "read-only"
+reset_value = 0x00020D09
+ref = "100165_0201_02 10.3.5"
+MAXPORTSIZE = { bits = { lsb = 0, width = 3 }, description = "Maximal size of the port, bits 2:0" }
+FIFOFULL = { bits = { lsb = 8 }, description = "Stalling of the core is supported" }
+MAXPORTSIZE_3 = { bits = { lsb = 9 }, description = "Maximal size of the port, bit 3" }
+PORTSIZE = { bits = { lsb = 10 }, description = "Selected size of the port is supported" }
+PORTMODE = { bits = { lsb = 11 }, description = "Selected mode of the port is supported" }
+CORES = { bits = { lsb = 12, width = 3 }, description = "Number of cores - 1" }
+NOFETCHCMP = { bits = { lsb = 17 }, description = "Comparison of fetches is not supported" }
+
+[TEEVR]
+description = "Event which enables trace"
+address_offset = 0x020
+# unknown after reset
+reset_mask = 0
+
+[TECR1]
+description = "Control of enabling of trace"
+address_offset = 0x024
+# unknown after reset
+reset_mask = 0
+ref = "100165_0201_02 10.3.6"
+STARTSTOP = { bits = { lsb = 25 }, description = "Trace is controlled by the start/stop block" }
+
+[FFLR]
+description = "Level of FIFO which stalls the core"
+address_offset = 0x02C
+# unknown after reset
+reset_mask = 0
+
+[CNTRLDVR1]
+description = "Reload value of the free running counter"
+address_offset = 0x140
+# unknown after reset
+reset_mask = 0
+
+[SYNCFR]
+description = "Period of synchronization"
+address_offset = 0x1E0
+access = "read-only"
+reset_value = 0x00000400
+
+[IDR]
+description = "Identification"
+address_offset = 0x1E4
+access = "read-only"
+reset_value = 0x4114F253
+ref = "100165_0201_02 10.3.7"
+REVISION = { bits = { lsb = 0, width = 4 }, description = "Revision" }
+MINOR = { bits = { lsb = 4, width = 4 }, description = "Minor version of the architecture" }
+MAJOR = { bits = { lsb = 8, width = 4 }, description = "Major version of the architecture - 1" }
+FAMILY = { bits = { lsb = 12, width = 4 }, description = "Family of the core, 15 is not here" }
+LOADPC = { bits = { lsb = 16 }, description = "Load of PC is the first in data trace, 0 without data trace" }
+THUMB32 = { bits = { lsb = 18 }, description = "Thumb instruction of 32 bits is traced as one" }
+SECURITY = { bits = { lsb = 19 }, description = "Security extension is supported" }
+BRANCHENC = { bits = { lsb = 20 }, description = "Alternative encoding of branches" }
+IMPLEMENTER = { bits = { lsb = 24, width = 8 }, description = "Implementer", values = { ARM = 0x41 } }
+
+[CCER]
+description = "Configuration code, extension"
+address_offset = 0x1E8
+access = "read-only"
+reset_value = 0x18541800
+ref = "100165_0201_02 10.3.8"
+EXTINSEL = { bits = { lsb = 0, width = 3 }, description = "Number of selectors of extended inputs" }
+EXTINBUS = { bits = { lsb = 3, width = 8 }, description = "Size of the bus of extended inputs" }
+READABLE = { bits = { lsb = 11 }, description = "All registers can be read" }
+NODATACMP = { bits = { lsb = 12 }, description = "Comparison of data addresses is not supported" }
+INSTRUMENTATION = { bits = { lsb = 13, width = 3 }, description = "Number of instrumentation resources" }
+DWTINPUTS = { bits = { lsb = 16, width = 4 }, description = "Number of inputs from DWT" }
+STARTSTOPDWT = { bits = { lsb = 20 }, description = "Start/stop block uses inputs from DWT" }
+EIBCR = { bits = { lsb = 21 }, description = "Register EIBCR exists" }
+TIMESTAMP = { bits = { lsb = 22 }, description = "Timestamps are supported" }
+REDUCEDCNT = { bits = { lsb = 27 }, description = "Counter 1 has reduced functions" }
+TSENC = { bits = { lsb = 28 }, description = "Encoding of timestamps, 1 is a binary number" }
+TSSIZE = { bits = { lsb = 29 }, description = "Size of timestamps, 0 is 48 bits" }
+
+[TESSEICR]
+description = "Inputs from DWT which start and stop trace"
+address_offset = 0x1F0
+# unknown after reset
+reset_mask = 0
+ref = "100165_0201_02 10.3.9"
+START = { bits = { lsb = 0, width = 4 }, description = "Start trace, one bit for each input" }
+STOP = { bits = { lsb = 16, width = 4 }, description = "Stop trace, one bit for each input" }
+
+[TSEVR]
+description = "Event which sends a timestamp"
+address_offset = 0x1F8
+# unknown after reset
+reset_mask = 0
+
+[TRACEIDR]
+description = "Identifier of the trace source"
+address_offset = 0x200
+
+[IDR2]
+description = "Identification, 2"
+address_offset = 0x208
+access = "read-only"
+
+[PDSR]
+description = "Power down status"
+address_offset = 0x314
+access = "read-only"
+reset_value = 0x00000001
+ref = "100165_0201_02 10.3.10"
+POWERUP = { bits = { lsb = 0 }, description = "Registers can be accessed, always 1" }
+
+[ITMISCIN]
+description = "Integration test, inputs"
+address_offset = 0xEE0
+access = "read-only"
+# state of signals
+reset_mask = 0
+ref = "100165_0201_02 10.3.11"
+EXTIN = { bits = { lsb = 0, width = 2 }, description = "External inputs" }
+COREHALT = { bits = { lsb = 4 }, description = "Input COREHALT" }
+
+[ITTRIGOUT]
+description = "Integration test, trigger output"
+address_offset = 0xEE8
+access = "write-only"
+ref = "100165_0201_02 10.3.12"
+TRIGGER = { bits = { lsb = 0 }, description = "Value of the output" }
+
+[ITATBCTR2]
+description = "Integration test, control 2 of the trace bus"
+address_offset = 0xEF0
+access = "read-only"
+# state of signals
+reset_mask = 0
+ref = "100165_0201_02 10.3.13"
+ATREADY = { bits = { lsb = 0 }, description = "Input ATREADY" }
+
+[ITATBCTR0]
+description = "Integration test, control 0 of the trace bus"
+address_offset = 0xEF8
+access = "write-only"
+ref = "100165_0201_02 10.3.14"
+ATVALID = { bits = { lsb = 0 }, description = "Output ATVALID" }
+
+[ITCTRL]
+description = "Integration mode"
+address_offset = 0xF00
+ref = "100165_0201_02 10.3.12"
+ENABLE = { bits = { lsb = 0 }, description = "Enable integration test registers" }
+
+[CLAIMSET]
+description = "Claim tag, set"
+address_offset = 0xFA0
+# not in the manual
+reset_mask = 0
+
+[CLAIMCLR]
+description = "Claim tag, clear"
+address_offset = 0xFA4
+# not in the manual
+reset_mask = 0
+
+[LAR]
+description = "Lock access, software writes 0xC5ACCE55 to enable writing"
+address_offset = 0xFB0
+access = "write-only"
+original = [{ ref = "100165_0201_02 10.3.2", access = "read-write" }]
+
+[LSR]
+description = "Lock status, STM32L152 has 3 there also for a debugger"
+address_offset = 0xFB4
+access = "read-only"
+# it depends on who reads it
+reset_mask = 0
+
+[AUTHSTATUS]
+description = "Authentication status"
+address_offset = 0xFB8
+access = "read-only"
+# not in the manual
+reset_mask = 0
+
+[DEVTYPE]
+description = "Type of the device"
+address_offset = 0xFCC
+access = "read-only"
+reset_value = 0x00000013
+
+[PIDR0]
+reset_value = 0x00000024
+
+[PIDR1]
+reset_value = 0x000000B9
+
+[PIDR2]
+reset_value = 0x0000003B
+
+[CIDR1]
+reset_value = 0x00000090

@@ -1,0 +1,66 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm33.h of CMSIS 6.4.0 of ARM (Apache-2.0), changed: bits and
+# access by DDI0553B.z (ARMv8-M), descriptions are ours.
+
+include = ["dcb_v7m"]
+ref = "DDI0553B.z D1.2"
+
+# DHCSR.S_* are at the same bits as DBGKEY, but only for reading. UMON_EN and
+# MONPRKEY are only in ARMv8.1-M (DDI0553B.z D1.2.37).
+[[original]]
+header = ["core_cm33"]
+extra = ["DHCSR.DBGKEY", "DEMCR.UMON_EN", "DEMCR.MONPRKEY"]
+
+[variants]
+v8m = []
+
+[DHCSR]
+ref = "DDI0553B.z D1.2.39"
+S_SDE = { bits = { lsb = 20 }, access = "read-only", description = "Secure debug is enabled" }
+S_RESTART_ST = { bits = { lsb = 26 }, access = "read-only", read_action = "modify", description = "Core has left debug state since the last reading, cleared by reading" }
+
+[DEMCR]
+ref = "DDI0553B.z D1.2.37"
+VC_SFERR = { bits = { lsb = 11 }, description = "Halt at SecureFault" }
+SDME = { bits = { lsb = 20 }, access = "read-only", description = "DebugMonitor is secure" }
+
+[DAUTHCTRL]
+description = "Control of secure debug, only for secure software"
+address_offset = 0x14
+ref = "DDI0553B.z D1.2.20"
+INTSPIDEN = { bits = { lsb = 1 }, description = "Enable secure invasive debug, for SPIDENSEL = REGISTER" }
+INTSPNIDEN = { bits = { lsb = 3 }, description = "Enable secure non-invasive debug, for SPNIDENSEL = REGISTER" }
+
+[DAUTHCTRL.SPIDENSEL]
+description = "What enables secure invasive debug"
+bits = { lsb = 0 }
+[DAUTHCTRL.SPIDENSEL.values]
+SIGNAL = { value = 0, description = "Input signal SPIDEN, selected by the vendor" }
+REGISTER = { value = 1, description = "INTSPIDEN" }
+
+[DAUTHCTRL.SPNIDENSEL]
+description = "What enables secure non-invasive debug"
+bits = { lsb = 2 }
+[DAUTHCTRL.SPNIDENSEL.values]
+SIGNAL = { value = 0, description = "Input signal SPNIDEN, selected by the vendor" }
+REGISTER = { value = 1, description = "INTSPNIDEN" }
+
+[DSCSR]
+description = "Security state for a debugger"
+address_offset = 0x18
+ref = "DDI0553B.z D1.2.51"
+# CDS is the state of the core
+reset_mask = 0xFFFCFFFF
+SBRSELEN = { bits = { lsb = 0 }, description = "SBRSEL selects which copy of registers a debugger sees, otherwise the state of the core does" }
+CDSKEY = { bits = { lsb = 17 }, description = "It must be written as 0, otherwise the write to CDS is ignored" }
+
+[DSCSR.SBRSEL]
+description = "Copy of registers for a debugger"
+bits = { lsb = 1 }
+values = { NON_SECURE = 0, SECURE = 1 }
+
+[DSCSR.CDS]
+description = "Security state of the core"
+bits = { lsb = 16 }
+values = { NON_SECURE = 0, SECURE = 1 }

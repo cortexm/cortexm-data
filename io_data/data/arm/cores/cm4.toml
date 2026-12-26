@@ -1,0 +1,82 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm4.h of CMSIS 6.4.0 of ARM (Apache-2.0), changed: FPB and
+# PPB_ROM are added by 100166_0001_04 (Cortex-M4 r0p1).
+#
+# Features are what a vendor can leave out, see cm7.toml. etm is only for consumers,
+# its registers are not described: they are in the manual of ETM-M4 (DDI0440), which
+# wasn't used.
+#
+# Vendor can also leave out or reduce FPB, DWT, ITM and TPIU, all STM32 have them.
+#
+# Measured on STM32F303 (DEV_ID 0x422, REV_ID 0x1003), STM32F407 (DEV_ID 0x413, REV_ID
+# 0x1001) and STM32L476 (DEV_ID 0x415, REV_ID 0x1007), all of them are r0p1 and have
+# the same values and writable bits:
+# - Identification of PPB_ROM is of ST: PIDR0 and PIDR1 have DEV_ID, PIDR2 is 0x0A and
+#   PIDR4 is 0. Its entries for TPIU and ETM have the bit PRESENT.
+# - ITM and ETM have a lock which is valid also for a debugger (LSR is 3), registers
+#   of ITM can be written after the key 0xC5ACCE55 in LAR.
+
+description = "Cortex-M4"
+features = ["fpu", "mpu", "etm"]
+
+[[original]]
+header = ["core_cm4"]
+missing = ["FPB*", "PPB_ROM*"]
+# core registers are not in memory, MVFR2 is only in FPv5
+unused = ["APSR_*", "IPSR_*", "XPSR_*", "CONTROL_*", "FPU_MVFR2_*"]
+
+[ITM]
+block = "itm_v7m"
+base = 0xE0000000
+reset_value = { PIDR2 = 0x0000003B }
+
+[DWT]
+block = "dwt_cm3"
+base = 0xE0001000
+
+[FPB]
+block = "fpb_v1"
+base = 0xE0002000
+
+# value of PIDR0 with FPU, it is 0 without it
+[SCNSCB]
+block = "scnscb_cm3"
+base = 0xE000E000
+reset_value = { PIDR0 = 0x0000000C }
+
+# 100166_0001_04 4.1
+[SYSTICK]
+block = "systick_v7m"
+base = 0xE000E010
+reset_value = { CSR = 0x00000000 }
+
+[NVIC]
+block = "nvic_v7m"
+base = 0xE000E100
+
+[SCB]
+block = "scb_cm4"
+base = 0xE000ED00
+
+[MPU]
+block = "mpu_v7m"
+base = 0xE000ED90
+feature = "mpu"
+
+[DCB]
+block = "dcb_v7m"
+base = 0xE000EDF0
+
+[FPU]
+block = "fpu_v4"
+base = 0xE000EF30
+feature = "fpu"
+
+[TPIU]
+block = "tpiu_cm3"
+base = 0xE0040000
+
+[PPB_ROM]
+block = "ppb_rom_cm3"
+base = 0xE00FF000

@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm55.h of CMSIS 6.4.0 of ARM (Apache-2.0), changed: values by
+# DDI0553B.z (ARMv8.1-M) and 101051_0101_03, descriptions are ours.
+
+include = ["dib_v8m"]
+ref = "101051_0101_03 16.1.4"
+DLAR = false
+DLSR = false
+
+[[original]]
+header = ["core_cm55"]
+bits = { "DDEVARCH.PRESENT" = { width = 5 } }
+
+[variants]
+cm55 = []
+
+[DAUTHSTATUS]
+NSUID = { bits = { lsb = 16, width = 2 }, description = "Non-secure unprivileged invasive debug", values = { NONE = 0, DISABLED = 2, ENABLED = 3 } }
+NSUNID = { bits = { lsb = 18, width = 2 }, description = "Non-secure unprivileged non-invasive debug", values = { NONE = 0, DISABLED = 2, ENABLED = 3 } }
+SUID = { bits = { lsb = 20, width = 2 }, description = "Secure unprivileged invasive debug", values = { NONE = 0, DISABLED = 2, ENABLED = 3 } }
+SUNID = { bits = { lsb = 22, width = 2 }, description = "Secure unprivileged non-invasive debug", values = { NONE = 0, DISABLED = 2, ENABLED = 3 } }

@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm4.h of CMSIS 6.4.0 of ARM (Apache-2.0), changed: reset values
+# by 100166_0001_04 (Cortex-M4 r0p1), descriptions are ours.
+#
+# Everything else is in scb_v7m.
+
+include = ["scb_v7m"]
+ref = "PM0214 4.4"
+
+[variants]
+cm4 = []
+
+[CPUID]
+ref = "100166_0001_04 4.3"
+reset_value = 0x410FC241
+ARCHITECTURE = { original = [{ ref = "PM0214 4.4.2", name = "CONSTANT" }] }
+PARTNO = { values = { CORTEX_M4 = 0xC24 } }
+
+[VTOR]
+# PM0214 has only bits 29:9, core_cm4.h and DDI0403E 31:7
+TBLOFF = { original = [{ ref = "PM0214 4.4.4", lsb = 9, width = 21 }] }
+
+[SHPR3]
+PRI_12 = { original = [{ ref = "PM0214 4.4.8", missing = true }] }
+
+[ID_PFR]
+ref = "100166_0001_04 4.1"
+
+[ID_DFR]
+ref = "100166_0001_04 4.1"
+
+[ID_AFR]
+ref = "100166_0001_04 4.1"
+
+[ID_MMFR]
+ref = "100166_0001_04 4.1"
+
+# ID_ISAR0 is 0x01101110 in STM32F303, F407 and L476, by the manual coprocessor
+# instructions (bits 19:16) are supported
+[ID_ISAR]
+ref = "100166_0001_04 4.1"
+reset_value = [0x01101110, 0x02112000, 0x21232231, 0x01111131, 0x01310132]
+original = [{ ref = "100166_0001_04 4.1", reset_value = { ID_ISAR0 = 0x01141110 } }]
+
+[CPACR]
+ref = "PM0214 4.6.1"

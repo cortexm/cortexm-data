@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm33.h of CMSIS 6.4.0 of ARM (Apache-2.0), changed: reset values
+# by 100230_0100_08 (Cortex-M33 r1p0), descriptions are ours.
+#
+# Everything else is in scb_v8m. Cortex-M33 doesn't have any caches, a vendor can
+# add them out of the core.
+
+include = ["scb_v8m"]
+ref = "100230_0100_08 3.1"
+
+[[original]]
+header = ["core_cm33"]
+# STIR is in NVIC, MVFR in FPU
+missing = [
+    "AFSR.AUXFAULT", "BFAR.ADDRESS", "CLIDR.CL[1-7]", "CLIDR.LOUIS", "CPACR.CP*",
+    "MMFAR.ADDRESS", "NSACR.CP[1-7]"]
+# SHPR is an array of bytes there, SFSR and SFAR are in SAU. The manual doesn't have
+# registers which control caches.
+extra = [
+    "AIRCR.VECTKEYSTAT", "CFSR.*FAULTSR", "SHPR*", "SFSR*", "SFAR*", "ICIALLU",
+    "ICIMVAU", "DCIMVAC", "DCISW*", "DCCMVAU", "DCCMVAC", "DCCSW*", "DCCIMVAC",
+    "DCCISW*", "BPIALL"]
+name = { "SHPR?" = "SHPR", "CLIDR.LOU" = "LOUU", "NSACR.CP0" = "CPN" }
+
+[variants]
+cm33 = []
+
+ICIALLU = false
+ICIMVAU = false
+DCIMVAC = false
+DCISW = false
+DCCMVAU = false
+DCCMVAC = false
+DCCSW = false
+DCCIMVAC = false
+DCCISW = false
+BPIALL = false
+
+# r1p0
+[CPUID]
+reset_value = 0x411FD210
+PARTNO = { values = { CORTEX_M33 = 0xD21 } }
+
+# Bits 7:4 of ID_PFR1 are 0 without TrustZone. With it the manual has 3 in 3.1 and
+# 1 in 3.2.
+[ID_PFR]
+reset_value = [0x00000030, 0x00000210]
+reset_mask = 0xFFFFFF0F
+
+# 0 with minimal debug
+[ID_DFR]
+reset_value = 0x00200000
+
+# selected by the vendor
+[ID_AFR]
+reset_mask = 0
+
+[ID_MMFR]
+reset_value = [0x00101F40, 0x00000000, 0x01000000, 0x00000000]
+
+# Without coprocessors and with DSP: ID_ISAR0 is 0x01141110 with coprocessors,
+# ID_ISAR1 is 0x02211000 without DSP, some fields of ID_ISAR2 and ID_ISAR3 are then
+# also different.
+[ID_ISAR]
+reset_value = [
+    0x01101110, 0x02212000, 0x20232232, 0x01111131, 0x01310132, 0x00000000]
+
+# without caches
+[CLIDR]
+reset_value = 0x00000000
+reset_mask = 0
+
+# Table 3-2 of the manual has 0x8000C000, table 3-1 has 0x8303C003 with caches and
+# 0 without them
+[CTR]
+reset_value = 0x8000C000
+reset_mask = 0
+
+[CSSELR]
+reset_mask = 0xFFFFFFFF

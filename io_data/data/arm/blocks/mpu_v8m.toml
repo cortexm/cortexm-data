@@ -1,0 +1,79 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm33.h and core_cm55.h of CMSIS 6.4.0 of ARM (Apache-2.0),
+# changed: values by DDI0553B.z (ARMv8-M), aliases are described only once,
+# descriptions are ours.
+#
+# Region is from BASE to LIMIT, both are aligned to 32 B, regions can't overlap.
+# With TrustZone each security state has its own MPU.
+#
+# Number of regions is selected by the vendor: 0, 4, 8, 12 or 16.
+
+include = ["mpu_v7m"]
+ref = "DDI0553B.z D1.2"
+RASR = false
+
+# RLAR.PXN is only in ARMv8.1-M (DDI0553B.z D1.2)
+[[original]]
+header = ["core_cm33"]
+extra = ["RLAR.PXN"]
+
+[variants]
+v8m = []
+
+[TYPE]
+# selected by the vendor
+reset_mask = 0xFFFF00FF
+
+[RNR]
+description = "Number of the region in RBAR and RLAR"
+
+# RBAR_A1 to RBAR_A3 are for the next regions, their number is RNR with bits 1:0
+# replaced by 1 to 3
+[RBAR]
+description = "Address and attributes of the region"
+# unknown after reset
+reset_mask = 0
+REGION = false
+VALID = false
+ADDR = false
+XN = { bits = { lsb = 0 }, description = "Instructions can't be fetched" }
+BASE = { bits = { lsb = 5, width = 27 }, description = "The first address, bits 31:5" }
+
+[RBAR.AP]
+description = "Access of privileged and unprivileged software"
+bits = { lsb = 1, width = 2 }
+[RBAR.AP.values]
+PRIV_RW = { value = 0, description = "Only privileged can read and write" }
+RW = { value = 1, description = "Full access" }
+PRIV_RO = { value = 2, description = "Only privileged can read" }
+RO = { value = 3, description = "Read only for both" }
+
+[RBAR.SH]
+description = "Shareability, for normal memory"
+bits = { lsb = 3, width = 2 }
+values = { NONE = 0, OUTER = 2, INNER = 3 }
+
+[RLAR]
+description = "End of the region"
+address_offset = 0x10
+aliases = { RLAR_A1 = 0x18, RLAR_A2 = 0x20, RLAR_A3 = 0x28 }
+# only EN is defined after reset
+reset_mask = 0x00000001
+EN = { bits = { lsb = 0 }, description = "Enable the region" }
+ATTRINDX = { bits = { lsb = 1, width = 3 }, description = "Attributes, number of ATTR in MAIR0 and MAIR1" }
+LIMIT = { bits = { lsb = 5, width = 27 }, description = "The last address, bits 31:5, bits 4:0 are 0x1F" }
+
+[MAIR0]
+description = "Attributes of memory, 0 to 3"
+address_offset = 0x30
+# unknown after reset
+reset_mask = 0
+ATTR = { bits = { lsb = 0, width = 8, count = 4 }, description = "Attributes, outer in bits 7:4 and inner in bits 3:0, 0 in bits 7:4 is device memory" }
+
+[MAIR1]
+description = "Attributes of memory, 4 to 7"
+address_offset = 0x34
+# unknown after reset
+reset_mask = 0
+ATTR = { bits = { lsb = 0, width = 8, count = 4, first = 4 }, description = "Attributes, outer in bits 7:4 and inner in bits 3:0, 0 in bits 7:4 is device memory" }

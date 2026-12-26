@@ -4,7 +4,9 @@
 # bits by RM0433, reset values added, descriptions are ours.
 #
 # It needs DEMCR.TRCENA. LAR and LSR are not in RM0433, only in core_cm7.h and in
-# DDI0489F 12.3. STM32H743 doesn't have the lock, LSR is always 0.
+# DDI0489F 12.3. STM32H743 doesn't have the lock, LSR is always 0. STM32L152
+# (Cortex-M3 r2p0) has it and it is valid for a debugger, too: LSR is 3 after reset
+# and nothing can be written before the key.
 #
 # Only power on resets it, system reset and the NRST pin don't (STM32H743).
 
@@ -13,7 +15,7 @@ description = "Instrumentation trace macrocell"
 ref = "RM0433 60.6.3"
 
 [[original]]
-header = ["core_cm7"]
+header = ["core_cm3", "core_cm4", "core_cm7"]
 missing = ["PIDR?", "CIDR?"]
 # reading says if the port is ready
 access = ["STIM*"]
@@ -41,6 +43,7 @@ description = "Privileges of stimulus ports"
 address_offset = 0xE40
 PRIVMASK = { bits = { lsb = 0, width = 4 }, description = "Only for privileged software, one bit for 8 ports" }
 
+# SWOENA can be written in STM32L152 (Cortex-M3 r2p0)
 [TCR]
 description = "Control"
 address_offset = 0xE80
@@ -75,7 +78,7 @@ address_offset = 0xFB0
 access = "write-only"
 
 [LSR]
-description = "Lock status, it is 0 for a debugger"
+description = "Lock status, it can be 0 for a debugger"
 address_offset = 0xFB4
 access = "read-only"
 # it depends on who reads it

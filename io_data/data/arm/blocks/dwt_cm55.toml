@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm55.h of CMSIS 6.4.0 of ARM (Apache-2.0), changed: reset values
+# by 101051_0101_03 (Cortex-M55), VMASKx by DDI0553B.z (ARMv8.1-M), descriptions are
+# ours.
+#
+# Reset values are for the full unit (8 comparators) with trace of ITM. The reduced
+# one has 4 of them, without VMASK3, CTRL is 0x40000000 and FUNCTION3 0xD0000000.
+# Comparators 4 to 7 don't support trace and values of data.
+
+include = ["dwt_v8m"]
+ref = "101051_0101_03 19.5"
+
+[[original]]
+header = ["core_cm55"]
+missing = ["PIDR?", "CIDR?", "DEVARCH.*", "DEVTYPE.*"]
+
+[variants]
+cm55 = []
+
+[CTRL]
+reset_value = 0x80000000
+
+[COMPx]
+count = 8
+
+[FUNCTIONx]
+count = 8
+reset_value = [
+    0x58000000, 0xF0000000, 0x50000000, 0xF0000000, 0x50000000, 0xD0000000,
+    0x50000000, 0xD0000000]
+
+# only comparators 1 and 3 have it
+[VMASKx]
+description = "Mask for comparison of the value of data"
+address_offset = 0x03C
+count = 3
+step = 0x10
+first = 1
+skip = [2]
+ref = "DDI0553B.z D1.2.78"
+# unknown after reset
+reset_mask = 0
+VMASK = { bits = { lsb = 0, width = 32 }, description = "Bits which are ignored" }
+
+[DEVARCH]
+reset_value = 0x47711A02
+
+[PIDR0]
+reset_value = 0x00000022

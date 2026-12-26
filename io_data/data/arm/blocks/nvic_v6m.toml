@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm0.h and core_cm0plus.h of CMSIS 6.4.0 of ARM (Apache-2.0),
+# changed: fields by DDI0419E (ARMv6-M architecture) and reset values added,
+# descriptions are ours.
+#
+# At most 32 interrupts. Bits and priorities of interrupts which the chip doesn't
+# have are 0 and can't be written. IPRm has priorities of interrupts 4 * m to
+# 4 * m + 3. All registers can be accessed only by 32 bits.
+#
+# Numbers in names of the first four registers are ours, for the same names as in
+# ARMv7-M.
+
+description = "Nested vectored interrupt controller of ARMv6-M"
+ref = "DDI0419E B3.4"
+
+# all of them are whole registers there
+[[original]]
+header = ["core_cm0", "core_cm0plus"]
+missing = ["I[SC][EP]R0.*", "IPR?.PRI*"]
+
+[[original]]
+ref = "DDI0419E B3.4.2"
+prefix = "NVIC_"
+
+[variants]
+v6m = []
+
+[ISER]
+description = "Enable of interrupts"
+address_offset = 0x000
+count = 1
+write_action = "oneToSet"
+SETENA = { bits = { lsb = 0, width = 32 }, description = "Enable, reading gives enabled interrupts" }
+
+[ICER]
+description = "Disable of interrupts"
+address_offset = 0x080
+count = 1
+write_action = "oneToClear"
+CLRENA = { bits = { lsb = 0, width = 32 }, description = "Disable, reading gives enabled interrupts" }
+
+[ISPR]
+description = "Set of pending interrupts"
+address_offset = 0x100
+count = 1
+write_action = "oneToSet"
+SETPEND = { bits = { lsb = 0, width = 32 }, description = "Set the pending state, reading gives pending interrupts" }
+
+[ICPR]
+description = "Clear of pending interrupts"
+address_offset = 0x180
+count = 1
+write_action = "oneToClear"
+CLRPEND = { bits = { lsb = 0, width = 32 }, description = "Clear the pending state, reading gives pending interrupts" }
+
+# Only bits 7:6 of each priority exist. The field has 8 bits as in ARMv7-M.
+[IPR]
+description = "Priority of interrupts"
+address_offset = 0x300
+count = 8
+PRI = { bits = { lsb = 0, width = 8, count = 4 }, description = "Priority, a lower value is a higher priority" }

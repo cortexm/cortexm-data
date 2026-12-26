@@ -1,0 +1,83 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from core_cm33.h of CMSIS 6.4.0 of ARM (Apache-2.0), changed: values and
+# access by DDI0553B.z (ARMv8-M), reset values by 100230_0100_08 (Cortex-M33),
+# descriptions are ours.
+#
+# It needs DEMCR.TRCENA. Counters are the same as in ARMv7-M, comparators are
+# different: without masks, ranges are made by two comparators.
+#
+# Reset values are for the full unit (4 comparators) with trace of ITM. The reduced
+# one has 2 of them, CTRL 0x20000000 and FUNCTION1 0xF0000000 (100230_0100_08
+# 11.2). Values of CTRL there have only 7 digits.
+
+include = ["dwt_common", "coresight_v8m"]
+description = "Data watchpoint and trace unit"
+ref = "100230_0100_08 11.2"
+
+# registers COMPx don't have fields there, FUNCTIONx have them only once
+[[original]]
+header = ["core_cm33"]
+missing = ["PIDR?", "CIDR?", "DEVARCH.*", "DEVTYPE.*"]
+
+[variants]
+v8m = []
+
+[CTRL]
+ref = "DDI0553B.z D1.2.58"
+CYCDISS = { bits = { lsb = 23 }, description = "CYCCNT doesn't count in secure state" }
+
+[SLEEPCNT]
+description = "Counter of cycles in sleep"
+address_offset = 0x010
+reset_mask = 0xFFFFFF00
+SLEEPCNT = { bits = { lsb = 0, width = 8 }, description = "Counter" }
+
+[FUNCTIONx]
+description = "Function of the comparator"
+address_offset = 0x028
+count = 4
+step = 0x10
+ref = "DDI0553B.z D1.2.64"
+reset_value = [0x58000000, 0xD0000000, 0x50000000, 0xF0000000]
+# ACTION and DATAVSIZE are unknown after reset (DDI0553B.z)
+reset_mask = 0xFFFFF3CF
+MATCHED = { bits = { lsb = 24 }, access = "read-only", read_action = "modify", description = "Comparator has matched, cleared by reading" }
+ID = { bits = { lsb = 27, width = 5 }, access = "read-only", description = "What the comparator supports" }
+
+[FUNCTIONx.MATCH]
+description = "What is compared"
+bits = { lsb = 0, width = 4 }
+[FUNCTIONx.MATCH.values]
+DISABLED = 0
+CYCLE = { value = 1, description = "CYCCNT" }
+INSTRUCTION = { value = 2, description = "Address of an instruction" }
+INSTRUCTION_LIMIT = { value = 3, description = "End of the range of instructions, its beginning is in the previous comparator" }
+ADDRESS = { value = 4, description = "Address of data, reads and writes" }
+ADDRESS_WRITE = { value = 5, description = "Address of data, writes" }
+ADDRESS_READ = { value = 6, description = "Address of data, reads" }
+ADDRESS_LIMIT = { value = 7, description = "End of the range of data, its beginning is in the previous comparator" }
+VALUE = { value = 8, description = "Value of data, reads and writes" }
+VALUE_WRITE = { value = 9, description = "Value of data, writes" }
+VALUE_READ = { value = 10, description = "Value of data, reads" }
+VALUE_LINKED = { value = 11, description = "Value of data at the address in the previous comparator" }
+TRACE = { value = 12, description = "Address of data, the value is traced, reads and writes" }
+TRACE_WRITE = { value = 13, description = "Address of data, the value is traced, writes" }
+TRACE_READ = { value = 14, description = "Address of data, the value is traced, reads" }
+
+[FUNCTIONx.ACTION]
+description = "Action, kind of the packet depends on MATCH"
+bits = { lsb = 4, width = 2 }
+[FUNCTIONx.ACTION.values]
+TRIGGER = { value = 0, description = "Only the output signal CMPMATCH" }
+DEBUG = { value = 1, description = "Debug event" }
+PACKET_MATCH = { value = 2, description = "Packet with the match or with the value of data" }
+PACKET_ADDRESS = { value = 3, description = "Packet with the address of data or with PC" }
+
+[FUNCTIONx.DATAVSIZE]
+description = "Size of the compared object, HALFWORD for addresses of instructions"
+bits = { lsb = 10, width = 2 }
+values = { BYTE = 0, HALFWORD = 1, WORD = 2 }
+
+[DEVARCH]
+reset_value = 0x47701A02

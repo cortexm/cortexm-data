@@ -10,6 +10,24 @@ description = "STM32L476"
 # not all peripherals are here yet
 incomplete = true
 
+# r0p1 (stm32l476xx.h), number of interrupts and priority bits by RM0351 13.1. The
+# core was measured (DEV_ID 0x415, REV_ID 0x1007).
+[core]
+block = "cm4"
+features = ["fpu", "mpu", "etm"]
+priority_bits = 4
+interrupts = 82
+
+[core.SCNSCB]
+reset_value = { ICTR = 0x00000002 }
+
+# external clock is HCLK / 8, value is by RM0351 13.2
+[core.SYSTICK]
+reset_value = { CALIB = 0x4000270F }
+
+[core.FPU]
+irq = { FPU = 81 }
+
 [GPIOA]
 block = "gpio_v2"
 base = 0x48000000

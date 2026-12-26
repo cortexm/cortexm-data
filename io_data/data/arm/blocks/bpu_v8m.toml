@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: MIT
+#
+# By 100230_0100_08 (Cortex-M33) and 101051_0101_03 (Cortex-M55), CMSIS headers don't
+# have it. Descriptions are ours.
+#
+# The same as the version 2 of FPB in Cortex-M7, but with DEVARCH and without the
+# lock. A vendor can select 4 or 8 comparators, CTRL is 0x10000040 with 4 of them.
+
+include = ["fpb_v2", "coresight_v8m"]
+description = "Breakpoint unit"
+ref = "100230_0100_08 13.2"
+LAR = false
+LSR = false
+
+[variants]
+v8m = []
+
+[DEVARCH]
+reset_value = 0x47701A03
