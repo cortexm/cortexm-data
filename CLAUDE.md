@@ -979,8 +979,9 @@ verifies the format before other peripherals are imported.
      have them: `CR3.UCESM` of USART1 and USART2, `OPM` of TIM14, `TI1S` and `COMDE` of
      TIM15, `COMDE` of TIM16 and TIM17, `OCxCE` of TIM14 to TIM17, FMP of PA9 and PA10.
    - GPIOF has only pins 0 to 10 and its `AFRL` and `AFRH` can't be written.
-   - Option bytes were only read. Levels of `PWR.CR.PLS` are only in the datasheet, which
-     is not in `../_doc` (errata neither).
+   - Option bytes were only read. Levels of `PWR.CR.PLS` are only in the datasheet (DS9826).
+   - Errata is ES0223. `CAN.MCR.TTCM` must stay 0, the time triggered mode isn't supported
+     (2.14.1), and `LCKR` bits 7:0 lock also bits 15:8 of `OTYPER` (2.2.2).
 
 The hardest will be TIM, ADC and RCC (RCC is different on almost every series).
 

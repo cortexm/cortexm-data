@@ -6,8 +6,9 @@
 # PWR of STM32F07x and F09x, similar to pwr_f3. Smaller F0 have only some pins WKUP. In
 # F0x8 with external supply of the core PVD doesn't exist and VREFINTRDY is useful.
 #
-# Names, bits and constants are verified in RM0091 Rev 10. Levels of PVD are only in
-# the datasheet, so PLS has no constants.
+# Names, bits and constants are verified in RM0091 Rev 10. Levels of PVD are typical
+# ones of the rising edge by DS9826 Rev 6 table 27 (STM32F072), the falling edge is
+# 100 mV lower. They are the same as in pwr_f3.
 
 description = "Power control"
 features = []
@@ -28,7 +29,7 @@ PDDS = { bits = { lsb = 1 }, description = "Mode after WFI or WFE with SLEEPDEEP
 CWUF = { bits = { lsb = 2 }, access = "write-only", write_action = "oneToClear", description = "Clear CSR.WUF" }
 CSBF = { bits = { lsb = 3 }, access = "write-only", write_action = "oneToClear", description = "Clear CSR.SBF" }
 PVDE = { bits = { lsb = 4 }, description = "Monitoring of VDD (PVD)" }
-PLS = { bits = { lsb = 5, width = 3 }, description = "Level of PVD, higher value is higher voltage" }
+PLS = { bits = { lsb = 5, width = 3 }, description = "Level of PVD", values = { MV2200 = 0, MV2300 = 1, MV2400 = 2, MV2500 = 3, MV2600 = 4, MV2700 = 5, MV2800 = 6, MV2900 = 7 } }
 DBP = { bits = { lsb = 8 }, description = "Registers of RTC domain can be written" }
 
 [CSR]
