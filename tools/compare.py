@@ -212,6 +212,26 @@ def _join(parts):
     return base, irq, registers
 
 
+def _split(vendor, bases):
+    """Divide vendor peripheral to more of ours, each is up to the next one
+
+    Dict bases has {our name: base address}. All interrupts are at the first
+    one.
+    """
+    _, irq, registers = vendor
+    first = vendor[0]
+    result = {name: (base, {}, {}) for name, base in bases.items()}
+    order = sorted(bases, key=bases.get)
+    result[order[0]] = first, irq, {}
+    for offset, items in registers.items():
+        name = max(
+            (name for name in order if bases[name] <= first + offset),
+            key=bases.get, default=order[0])
+        base = result[name][0]
+        result[name][2][first + offset - base] = items
+    return result
+
+
 def compare(ours, vendor, names=None, offsets=None):
     """List of Difference between two SVD documents
 
@@ -221,9 +241,21 @@ def compare(ours, vendor, names=None, offsets=None):
     """
     ours, vendor = _peripherals(ours), _peripherals(vendor)
     result = []
+    divided = collections.defaultdict(dict)
+    for name, vendor_name in (names or {}).items():
+        if isinstance(vendor_name, str) and name in ours:
+            divided[vendor_name][name] = ours[name][0]
     for name, vendor_name in (names or {}).items():
         parts = [vendor_name] if isinstance(vendor_name, str) else vendor_name
-        if all(part in vendor for part in parts):
+        if len(parts) == 1 and len(divided[parts[0]]) > 1:
+            # more our peripherals are one in the original
+            if parts[0] in vendor:
+                vendor.update(
+                    _split(vendor.pop(parts[0]), divided[parts[0]]))
+            if name in vendor:
+                result.append(
+                    Difference(name, None, None, 'name', name, vendor_name))
+        elif all(part in vendor for part in parts):
             vendor[name] = _join([vendor.pop(part) for part in parts])
             result.append(
                 Difference(name, None, None, 'name', name, vendor_name))
@@ -390,18 +422,19 @@ def main():
     data = _reader.Data()
     failed = False
     for name in args.chips or data.chip_names():
+        chip = data.chip(name)
         paths = glob.glob(
-            os.path.join(args.svd_dir, '**', f'{name}.svd'), recursive=True)
+            os.path.join(args.svd_dir, '**', f'{chip.svd}.svd'),
+            recursive=True)
         if len(paths) != 1:
             sys.exit(f"{name}: {len(paths)} SVD files found")
-        chip = data.chip(name)
         differences = compare(
             # SVD files of ST don't have peripherals of the core
             _export.export(chip, core=False), _svd.load(paths[0]),
-            renamed(chip, name), moved(chip, name))
+            renamed(chip, chip.svd), moved(chip, chip.svd))
         unknown = [
             item for item in differences
-            if not is_intended(chip, name, item)]
+            if not is_intended(chip, chip.svd, item)]
         print(
             f"{name}: {len(chip.peripherals)} peripherals,"
             f" {len(differences) - len(unknown)} intended differences,"

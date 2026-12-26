@@ -36,7 +36,7 @@ _FIELD = _COMMON | {
     'values', 'peripheral'}
 _BITS = {'lsb', 'width', 'count', 'step', 'first', 'skip'}
 _VALUE = _COMMON | {'description', 'value', 'feature'}
-_CHIP = _COMMON | {'description', 'include', 'incomplete', 'core'}
+_CHIP = _COMMON | {'description', 'include', 'incomplete', 'core', 'svd'}
 _PERIPHERAL = _COMMON | {
     'block', 'base', 'features', 'reset_value', 'irq', 'measured'}
 _CORE = _COMMON | {'description', 'features'}
@@ -275,6 +275,9 @@ class Chip:
 
     Incomplete chip doesn't have all its peripherals described yet, so fields
     linked to unknown peripherals are kept.
+
+    Name of the vendor SVD file (svd) is another one when one file describes
+    more chips: STM32F303 is for STM32F303x8, STM32F303xC and STM32F303xE.
     """
     name: str
     description: str
@@ -282,6 +285,7 @@ class Chip:
     original: tuple = ()
     incomplete: bool = False
     core: Core | None = None
+    svd: str = ''
 
     @property
     def all_peripherals(self):
@@ -931,13 +935,16 @@ class Data:
         if not isinstance(incomplete, bool):
             raise DataError(f"{name}: 'incomplete' must be true or false")
         existing = None if incomplete else frozenset(items)
+        svd = attributes.get('svd', name)
+        if not isinstance(svd, str) or not svd:
+            raise DataError(f"{name}: 'svd' must be a name of a file")
         core = None
         if 'core' in attributes:
             core = self._core(attributes['core'], f"{name}.core")
         chip = Chip(
             name, attributes.get('description', ''),
             self._peripherals(vendor, items, existing, name),
-            _original(attributes, name, shared=True), incomplete, core)
+            _original(attributes, name, shared=True), incomplete, core, svd)
         if core:
             both = chip.peripherals.keys() & core.peripherals.keys()
             if both:

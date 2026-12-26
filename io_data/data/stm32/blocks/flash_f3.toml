@@ -1,0 +1,114 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F303 of STMicroelectronics (Apache-2.0), changed:
+# names and access fixed, constants and descriptions are ours.
+#
+# Flash with pages of 2 KB, programmed by 16 bits (F0 and F1 have a similar one, not
+# verified yet). Option bytes are at 0x1FFFF800.
+#
+# Names, bits and constants are verified in RM0316 Rev 10.
+
+description = "Interface of flash memory"
+features = []
+ref = "RM0316 4.5"
+
+[[original]]
+svd = ["STM32F303"]
+missing = ["ACR.HLFCYA"]
+extra = ["OBR.LEVEL2_PROT"]
+width = { "OBR.RDPRT" = 1 }
+reset_value = { OBR = 0xFFFFFF02 }
+
+[original.name]
+"SR.WRPRTERR" = "WRPRT"
+"CR.OBL_LAUNCH" = "FORCE_OPTLOAD"
+"OBR.RDPRT" = "LEVEL1_PROT"
+"OBR.NBOOT1" = "BOOT1"
+"OBR.SRAM_PE" = "SRAM_PARITY_CHECK"
+
+[[original]]
+header = ["stm32f303xc"]
+extra = ["OBR.USER", "OBR.USER_5_3"]
+name = { "SR.WRPRTERR" = "WRPERR", "OBR.WDG_SW" = "IWDG_SW" }
+
+[variants]
+f303 = []
+
+[ACR]
+description = "Access control"
+address_offset = 0x00
+reset_value = 0x00000030
+LATENCY = { bits = { lsb = 0, width = 3 }, description = "Number of wait states, one for each 24 MHz of HCLK", values = { WS0 = 0, WS1 = 1, WS2 = 2 } }
+HLFCYA = { bits = { lsb = 3 }, description = "Half cycle access" }
+PRFTBE = { bits = { lsb = 4 }, description = "Prefetch buffer" }
+PRFTBS = { bits = { lsb = 5 }, access = "read-only", description = "Prefetch buffer is enabled" }
+
+[KEYR]
+description = "Unlock CR, by 0x45670123 and 0xCDEF89AB. After a wrong one it is locked until reset"
+address_offset = 0x04
+access = "write-only"
+FKEYR = { bits = { lsb = 0, width = 32 } }
+
+[OPTKEYR]
+description = "Unlock option bytes (CR.OPTWRE), by 0x45670123 and 0xCDEF89AB"
+address_offset = 0x08
+access = "write-only"
+OPTKEYR = { bits = { lsb = 0, width = 32 } }
+
+[SR]
+description = "Status"
+address_offset = 0x0C
+write_action = "oneToClear"
+BSY = { bits = { lsb = 0 }, access = "read-only", description = "Operation is running" }
+PGERR = { bits = { lsb = 2 }, description = "Programmed address wasn't erased" }
+WRPRTERR = { bits = { lsb = 4 }, description = "Protected from writing" }
+EOP = { bits = { lsb = 5 }, description = "Operation finished" }
+
+[CR]
+description = "Control, locked"
+address_offset = 0x10
+reset_value = 0x00000080
+PG = { bits = { lsb = 0 }, description = "Programming" }
+PER = { bits = { lsb = 1 }, description = "Erase of page" }
+MER = { bits = { lsb = 2 }, description = "Erase of all pages" }
+OPTPG = { bits = { lsb = 4 }, description = "Programming of option bytes" }
+OPTER = { bits = { lsb = 5 }, description = "Erase of option bytes" }
+STRT = { bits = { lsb = 6 }, write_action = "oneToSet", description = "Start erase, cleared by hardware" }
+LOCK = { bits = { lsb = 7 }, write_action = "oneToSet", description = "CR is locked, unlocked by KEYR" }
+OPTWRE = { bits = { lsb = 9 }, description = "Option bytes are unlocked, set by OPTKEYR" }
+ERRIE = { bits = { lsb = 10 }, description = "Interrupt by PGERR and WRPRTERR" }
+EOPIE = { bits = { lsb = 12 }, description = "Interrupt by EOP" }
+OBL_LAUNCH = { bits = { lsb = 13 }, write_action = "oneToSet", description = "Load option bytes, it resets MCU" }
+
+[AR]
+description = "Address in the erased page, changed by hardware when flash is programmed"
+address_offset = 0x14
+access = "write-only"
+FAR = { bits = { lsb = 0, width = 32 } }
+
+# Loaded from the option bytes after reset, reset value is the one of options from
+# factory.
+[OBR]
+description = "Option bytes"
+address_offset = 0x1C
+access = "read-only"
+reset_value = 0xFFFFFF00
+# reserved bits aren't defined
+reset_mask = 0xFFFF7707
+OPTERR = { bits = { lsb = 0 }, description = "Option byte and its complement don't match" }
+RDPRT = { bits = { lsb = 1, width = 2 }, description = "Read protection", values = { LEVEL0 = { value = 0, description = "None" }, LEVEL1 = 1, LEVEL2 = { value = 3, description = "Permanent, without debug" } } }
+WDG_SW = { bits = { lsb = 8 }, description = "IWDG is started by", values = { HARDWARE = 0, SOFTWARE = 1 } }
+NRST_STOP = { bits = { lsb = 9 }, description = "Entering Stop mode", values = { RESET = 0, NO_RESET = 1 } }
+NRST_STDBY = { bits = { lsb = 10 }, description = "Entering Standby mode", values = { RESET = 0, NO_RESET = 1 } }
+NBOOT1 = { bits = { lsb = 12 }, description = "Boot with pin BOOT0", values = { SRAM = 0, SYSTEM = 1 } }
+VDDA_MONITOR = { bits = { lsb = 13 }, description = "Monitoring of VDDA" }
+SRAM_PE = { bits = { lsb = 14 }, description = "Parity check of SRAM", values = { ENABLED = 0, DISABLED = 1 } }
+DATA0 = { bits = { lsb = 16, width = 8 }, description = "User data" }
+DATA1 = { bits = { lsb = 24, width = 8 }, description = "User data" }
+
+[WRPR]
+description = "Write protection from option bytes, 0 is protected"
+address_offset = 0x20
+access = "read-only"
+reset_value = 0xFFFFFFFF
+WRP = { bits = { lsb = 0, width = 32 }, description = "Each bit is for 2 pages, the last one for all from page 62" }

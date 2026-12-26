@@ -630,6 +630,44 @@ P2RST = { bits = { lsb = 2 }, peripheral = "P2" }
                 not _compare.is_intended(chip, 'CHIP1', item)
                 for item in differences), unknown)
 
+    def test_compare_divided(self):
+        """One peripheral of the original is more of ours"""
+        self._write(
+            'blocks/other_v1',
+            '[variants]\nall = []\n[OTHER]\naddress_offset = 0\n')
+        self._write(
+            'blocks/joined_v1',
+            'include = ["test_v1"]\n[variants]\nall = ["extra"]\n'
+            '[OTHER]\naddress_offset = 8\n')
+        note = 'original = [{ svd = ["JOINED"], name = "P1_P2" }]\n'
+        self._write('chips/CHIP2', (
+            'svd = "JOINED"\n'
+            '[P1]\nblock = "test_v1"\nbase = 0x1000\nfeatures = ["extra"]\n'
+            'irq = { P1 = 5 }\n' + note
+            + '[P2]\nblock = "other_v1"\nbase = 0x1008\n' + note))
+        self._write('chips/CHIP3', (
+            '[P1_P2]\nblock = "joined_v1"\nbase = 0x1000\n'
+            'features = ["extra"]\nirq = { P1 = 5 }\n'))
+        chip = self._chip('CHIP2')
+        differences = _compare.compare(
+            _export.export(chip), _export.export(self._chip('CHIP3')),
+            _compare.renamed(chip, chip.svd))
+        self.assertEqual(differences, [
+            _compare.Difference(name, None, None, 'name', name, 'P1_P2')
+            for name in ('P1', 'P2')])
+        self.assertTrue(all(
+            _compare.is_intended(chip, chip.svd, item)
+            for item in differences))
+
+    def test_svd_name(self):
+        """Name of the SVD file is the one of the chip, or is given"""
+        self.assertEqual(self._chip().svd, 'CHIP1')
+        self._write('chips/CHIP2', 'svd = "FILE"\n' + BASE)
+        self.assertEqual(self._chip('CHIP2').svd, 'FILE')
+        self._write('chips/CHIP2', 'svd = 1\n' + BASE)
+        with self.assertRaisesRegex(_reader.DataError, "'svd'"):
+            self._chip('CHIP2')
+
     def test_compare_extra(self):
         self._write('chips/CHIP2', BASE)
         vendor = _export.export(self._chip('CHIP2'))

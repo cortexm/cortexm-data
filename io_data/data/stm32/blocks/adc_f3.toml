@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L476 and STM32F303 of STMicroelectronics
+# (Apache-2.0), changed: see adc_l4.
+#
+# 12 bit ADC of F3 (F302, F303, F334 are not verified yet, F37x has another one).
+# The same as adc_l4, but without oversampling, channel 0, deep power down and JQDIS,
+# with other sampling times and with ADVREGEN of 2 bits. Registers common for two ADC
+# are in adc_common_f3.
+#
+# Names, bits and constants are verified in RM0316 Rev 10.
+
+include = ["adc_l4"]
+ref = "RM0316 15.5"
+CFGR2 = false
+
+[[original]]
+svd = ["STM32F303"]
+reset_value = { CR = 0, TR2 = 0x0FFF0000, TR3 = 0x0FFF0000 }
+
+[original.name]
+"CFGR.AWD1CH" = "AWDCH1CH"
+"SQR1.L" = "L3"
+"DR.RDATA" = "REGULARDATA"
+"OFR1.OFFSET*" = "OFFSET1*"
+"OFR2.OFFSET*" = "OFFSET2*"
+"OFR3.OFFSET*" = "OFFSET3*"
+"OFR4.OFFSET*" = "OFFSET4*"
+"JDR1.JDATA" = "JDATA1"
+"JDR2.JDATA" = "JDATA2"
+"JDR3.JDATA" = "JDATA3"
+"JDR4.JDATA" = "JDATA4"
+"DIFSEL.DIFSEL" = "DIFSEL_1_15"
+"DIFSEL.DIFSEL_18_16" = "DIFSEL_16_18"
+
+# AUTOFF and SMP0 can be written (DEV_ID 0x422, REV_ID 0x1003), but the manual has them
+# reserved
+[[original]]
+header = ["stm32f303xc"]
+missing = ["DIFSEL.DIFSEL_18_16"]
+extra = ["CFGR.AUTOFF", "SMPR1.SMP0"]
+bits = { "DIFSEL.DIFSEL" = { width = 18 } }
+name = { "OFR1.OFFSET*" = "OFFSET1*", "OFR2.OFFSET*" = "OFFSET2*", "OFR3.OFFSET*" = "OFFSET3*", "OFR4.OFFSET*" = "OFFSET4*" }
+
+[variants]
+f303 = []
+
+[CR]
+reset_value = 0x20000000
+DEEPPWD = false
+ADVREGEN = { bits = { lsb = 28, width = 2 }, description = "Voltage regulator, changed only through INTERMEDIATE", values = { INTERMEDIATE = 0, ENABLED = 1, DISABLED = 2 } }
+
+[CFGR]
+reset_value = 0
+JQDIS = false
+
+[SMPR1]
+description = "Sampling time of channels 1 to 9"
+
+[SMPR1.SMP]
+bits = { lsb = 3, width = 3, count = 9, first = 1 }
+values = { CYCLES_2_5 = 1, CYCLES_6_5 = false, CYCLES_12_5 = false, CYCLES_24_5 = false, CYCLES_47_5 = false, CYCLES_92_5 = false, CYCLES_247_5 = false, CYCLES_640_5 = false, CYCLES_1_5 = 0, CYCLES_4_5 = 2, CYCLES_7_5 = 3, CYCLES_19_5 = 4, CYCLES_61_5 = 5, CYCLES_181_5 = 6, CYCLES_601_5 = 7 }
+
+[SMPR2.SMP]
+values = { CYCLES_2_5 = 1, CYCLES_6_5 = false, CYCLES_12_5 = false, CYCLES_24_5 = false, CYCLES_47_5 = false, CYCLES_92_5 = false, CYCLES_247_5 = false, CYCLES_640_5 = false, CYCLES_1_5 = 0, CYCLES_4_5 = 2, CYCLES_7_5 = 3, CYCLES_19_5 = 4, CYCLES_61_5 = 5, CYCLES_181_5 = 6, CYCLES_601_5 = 7 }
+
+[AWD2CR]
+AWD2CH = { bits = { lsb = 1, width = 18 }, description = "Bit for each guarded channel, from channel 1" }
+
+[AWD3CR]
+AWD3CH = { bits = { lsb = 1, width = 18 }, description = "Bit for each guarded channel, from channel 1" }
+
+[DIFSEL]
+DIFSEL = { bits = { lsb = 1, width = 15 }, description = "Bit for each differential channel, from channel 1, channel 15 of ADC1 is only single-ended" }
+DIFSEL_18_16 = { bits = { lsb = 16, width = 3 }, access = "read-only", description = "Channels 16 to 18 are only single-ended" }

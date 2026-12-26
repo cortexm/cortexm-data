@@ -1,0 +1,107 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F303 of STMicroelectronics (Apache-2.0), changed:
+# comparators and amplifiers are other peripherals, names and access fixed,
+# constants and descriptions are ours.
+#
+# SYSCFG of STM32F303xB and xC. Smaller ones have also CFGR3 with DMA requests and
+# DAC2_CH1_DMA_RMP, xD and xE have CFGR4 with triggers of ADC, 16 pages of CCM RAM
+# and I2C3_FMP. SVD has all of them.
+#
+# Names, bits and constants are verified in RM0316 Rev 10.
+
+description = "System configuration"
+features = []
+ref = "RM0316 12.1"
+
+[[original]]
+svd = ["STM32F303"]
+prefix = "SYSCFG_"
+reset_value = { CFGR1 = 0 }
+
+[original.name]
+"CFGR1.TIM1_ITR3_RMP" = "TIM1_ITR_RMP"
+"CFGR1.DAC1_TRIG_RMP" = "DAC_TRIG_RMP"
+"CFGR1.ADC2_DMA_RMP" = "ADC24_DMA_RMP"
+"CFGR1.TIM6_DAC1_CH1_DMA_RMP" = "TIM6_DAC1_DMA_RMP"
+"CFGR1.TIM7_DAC1_CH2_DMA_RMP" = "TIM7_DAC2_DMA_RMP"
+"CFGR1.I2C*_FMP" = "I2C*_FM"
+"CFGR1.FPU_IE" = "FPU_IT"
+"CFGR2.LOCKUP_LOCK" = "LOCUP_LOCK"
+"CFGR2.BYP_ADDR_PAR" = "BYP_ADD_PAR"
+
+[[original]]
+header = ["stm32f303xc"]
+extra = ["CFGR1.DMA_RMP_4_1"]
+
+[original.name]
+"CFGR1.DAC1_TRIG_RMP" = "DAC1_TRIG1_RMP"
+"CFGR1.ADC2_DMA_RMP" = "ADC24_DMA_RMP"
+"CFGR1.TIM6_DAC1_CH1_DMA_RMP" = "TIM6DAC1CH1_DMA_RMP"
+"CFGR1.TIM7_DAC1_CH2_DMA_RMP" = "TIM7DAC1CH2_DMA_RMP"
+"RCR.PAGE?_WP" = "PAGE*"
+"CFGR2.SRAM_PEF" = "SRAM_PE"
+
+[variants]
+f303xc = []
+
+[CFGR1]
+description = "Configuration 1"
+address_offset = 0x00
+reset_value = 0x7C000000
+# MEM_MODE is selected by pin BOOT0 and option NBOOT1
+reset_mask = 0xFFFFFFF8
+MEM_MODE = { bits = { lsb = 0, width = 2 }, description = "What is mapped at address 0", values = { FLASH = 0, SYSTEM = 1, SRAM = 3 } }
+USB_IT_RMP = { bits = { lsb = 5 }, description = "Interrupts of USB", values = { SHARED = { value = 0, description = "19, 20 (shared with CAN) and 42" }, OWN = { value = 1, description = "74, 75 and 76" } } }
+TIM1_ITR3_RMP = { bits = { lsb = 6 }, description = "Input ITR3 of TIM1", values = { TIM4_TRGO = 0, TIM17_OC = 1 } }
+DAC1_TRIG_RMP = { bits = { lsb = 7 }, description = "Trigger 1 of DAC1", values = { TIM8_TRGO = 0, TIM3_TRGO = 1 } }
+ADC2_DMA_RMP = { bits = { lsb = 8 }, description = "DMA requests of ADC2 and ADC4", values = { DMA2_CH1_CH2 = 0, DMA2_CH3_CH4 = 1 } }
+TIM16_DMA_RMP = { bits = { lsb = 11 }, description = "DMA requests of TIM16", values = { DMA1_CH3 = 0, DMA1_CH6 = 1 } }
+TIM17_DMA_RMP = { bits = { lsb = 12 }, description = "DMA requests of TIM17", values = { DMA1_CH1 = 0, DMA1_CH7 = 1 } }
+TIM6_DAC1_CH1_DMA_RMP = { bits = { lsb = 13 }, description = "DMA requests of TIM6 and DAC1 channel 1", values = { DMA2_CH3 = 0, DMA1_CH3 = 1 } }
+TIM7_DAC1_CH2_DMA_RMP = { bits = { lsb = 14 }, description = "DMA requests of TIM7 and DAC1 channel 2", values = { DMA2_CH4 = 0, DMA1_CH4 = 1 } }
+I2C_PB6_FMP = { bits = { lsb = 16 }, description = "Fast mode plus of pin PB6" }
+I2C_PB7_FMP = { bits = { lsb = 17 }, description = "Fast mode plus of pin PB7" }
+I2C_PB8_FMP = { bits = { lsb = 18 }, description = "Fast mode plus of pin PB8" }
+I2C_PB9_FMP = { bits = { lsb = 19 }, description = "Fast mode plus of pin PB9" }
+I2C1_FMP = { bits = { lsb = 20 }, description = "Fast mode plus of pins of I2C1" }
+I2C2_FMP = { bits = { lsb = 21 }, description = "Fast mode plus of pins of I2C2" }
+ENCODER_MODE = { bits = { lsb = 22, width = 2 }, description = "Inputs IC1 and IC2 of TIM15 are taken from another timer", values = { NONE = 0, TIM2 = 1, TIM3 = 2, TIM4 = 3 } }
+FPU_IE = { bits = { lsb = 26, width = 6 }, description = "Interrupts of FPU, from bit 0: invalid operation, division by zero, underflow, overflow, denormal input, inexact" }
+
+# System reset should disable the protection, but in STM32F303xB and xC only power off
+# does (ES0204 2.2.5, measured on DEV_ID 0x422, REV_ID 0x1003).
+[RCR]
+description = "Protection of CCM RAM from writing, only reset disables it"
+address_offset = 0x04
+write_action = "oneToSet"
+PAGEx_WP = { bits = { lsb = 0, count = 8 }, description = "Page of 1 KB" }
+
+[EXTICR1]
+description = "Port of EXTI lines 0 to 3"
+address_offset = 0x08
+EXTI = { bits = { lsb = 0, width = 4, count = 4 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5 } }
+
+[EXTICR2]
+description = "Port of EXTI lines 4 to 7"
+address_offset = 0x0C
+EXTI = { bits = { lsb = 0, width = 4, count = 4, first = 4 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5 } }
+
+[EXTICR3]
+description = "Port of EXTI lines 8 to 11"
+address_offset = 0x10
+EXTI = { bits = { lsb = 0, width = 4, count = 4, first = 8 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5 } }
+
+[EXTICR4]
+description = "Port of EXTI lines 12 to 15"
+address_offset = 0x14
+EXTI = { bits = { lsb = 0, width = 4, count = 4, first = 12 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5 } }
+
+[CFGR2]
+description = "Errors connected to break of timers, only reset disconnects them"
+address_offset = 0x18
+LOCKUP_LOCK = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Lockup of the core" }
+SRAM_PARITY_LOCK = { bits = { lsb = 1 }, write_action = "oneToSet", description = "Parity error of SRAM" }
+PVD_LOCK = { bits = { lsb = 2 }, write_action = "oneToSet", description = "PVD, its configuration in PWR is locked" }
+BYP_ADDR_PAR = { bits = { lsb = 4 }, write_action = "oneToSet", description = "Parity of SRAM without bit 29 of address, for code loaded to SRAM and then run at address 0" }
+SRAM_PEF = { bits = { lsb = 8 }, write_action = "oneToClear", description = "Parity error of SRAM was detected" }

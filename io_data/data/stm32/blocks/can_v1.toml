@@ -8,27 +8,28 @@
 # two of them (F1, F2, F4, F7, L49x), they share 28 banks and FMR.CANSB divides
 # them, it will be another block.
 #
-# Names, bits and constants are verified in RM0351 Rev 11.
+# Names, bits and constants are verified in RM0351 Rev 11, names and bits also in
+# RM0316 Rev 10 (F303).
 
 description = "Controller area network"
 features = []
-ref = "RM0351 46.9"
+ref = "RM0351 46.9, RM0316 31.9"
 
 # SVD describes two CAN with 28 banks, the manual has bits 27:14 and CANSB
 # reserved in MCU with one CAN
 [[original]]
-svd = ["STM32L476"]
+svd = ["STM32L476", "STM32F303"]
 extra = [
-    "FMR.CANSB", "FM1R.FBM1[4-9]", "FM1R.FBM2?", "FS1R.FSC1[4-9]", "FS1R.FSC2?",
+    "FMR.CANSB", "FMR.CAN2SB", "FM1R.FBM1[4-9]", "FM1R.FBM2?", "FS1R.FSC1[4-9]", "FS1R.FSC2?",
     "FFA1R.FFA1[4-9]", "FFA1R.FFA2?", "FA1R.FACT1[4-9]", "FA1R.FACT2?",
     "F1[4-9]R?", "F2?R?"]
 
 [[original]]
-header = ["stm32l476xx"]
+header = ["stm32l476xx", "stm32f303xc"]
 missing = ["MCR.DBF"]
 
 [variants]
-l476 = []
+f3_l476 = []
 
 [MCR]
 description = "Master control"

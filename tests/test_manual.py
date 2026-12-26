@@ -113,6 +113,18 @@ class TestManual(unittest.TestCase):
                 (text % offset).splitlines(), 'TEST')
             self.assertEqual(register['offset'], 0x1C)
 
+    def test_read_instances_in_name(self):
+        """Numbers of instances can be in the parentheses or behind them"""
+        for title in (
+                '(TESTx_DR, x=1..4)', '(TESTx_DR, x=12 or 34)',
+                '(TESTx_DR)(x = 1 to 4)'):
+            with self.subTest(title):
+                register, = _manual.read((
+                    f'9.1.1      TEST data register {title}\n'
+                    'Address offset: 0x01C\n').splitlines(), 'TESTx')
+                self.assertEqual(
+                    (register['name'], register['offset']), ('DR', 0x1C))
+
     def test_read_more_registers_in_section(self):
         """Registers without own section, divided only by headings"""
         text = (

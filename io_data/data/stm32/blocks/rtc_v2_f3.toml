@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32F303 of STMicroelectronics
+# (Apache-2.0), changed: see rtc_v2.
+#
+# RTC of F3 (F0 has a similar one, not verified yet): rtc_v2 with three tampers
+# controlled by TAFCR instead of TAMPCR, which can also drive pins PC13 to PC15, and
+# with 16 backup registers. It has no timestamp by an internal event and no OR.
+#
+# STM32F303x6 and x8 don't have tamper 3 and have only 5 backup registers.
+#
+# Names, bits and constants are verified in RM0316 Rev 10.
+
+include = ["rtc_v2"]
+ref = "RM0316 27.6"
+TAMPCR = false
+OR = false
+
+# registers behind BKP15R can't be written (trial write, DEV_ID 0x422, REV_ID 0x1003)
+[[original]]
+svd = ["STM32F303"]
+extra = ["BKP1[6-9]R", "BKP[23]?R"]
+access = { "CR.ADD1H" = "read-write", "CR.SUB1H" = "read-write", "ISR.SHPF" = "read-write" }
+name = { "CR.WUCKSEL" = "WCKSEL" }
+
+[variants]
+f303xc = []
+
+[CR]
+ITSE = false
+
+[ISR]
+ITSF = false
+
+[TAFCR]
+description = "Tamper and alternate functions"
+address_offset = 0x40
+TAMPxE = { bits = { lsb = [0, 3, 5], first = 1 }, description = "Enable" }
+TAMPIE = { bits = { lsb = 2 }, description = "Interrupt by all tampers" }
+TAMPTS = { bits = { lsb = 7 }, description = "Save timestamp" }
+TAMPFREQ = { bits = { lsb = 8, width = 3 }, description = "Sampling frequency", values = { DIV32768 = 0, DIV16384 = 1, DIV8192 = 2, DIV4096 = 3, DIV2048 = 4, DIV1024 = 5, DIV512 = 6, DIV256 = 7 } }
+TAMPFLT = { bits = { lsb = 11, width = 2 }, description = "Number of samples of active level, or detection of edge", values = { EDGE = 0, SAMPLES2 = 1, SAMPLES4 = 2, SAMPLES8 = 3 } }
+TAMPPRCH = { bits = { lsb = 13, width = 2 }, description = "Precharge before sampling", values = { CYCLES1 = 0, CYCLES2 = 1, CYCLES4 = 2, CYCLES8 = 3 } }
+TAMPPUDIS = { bits = { lsb = 15 }, description = "Disable precharge" }
+PCxVALUE = { bits = { lsb = 18, count = 3, step = 2, first = 13 }, description = "Output level with PCxMODE. PC13VALUE is also type of alarm output, 0 is open drain and 1 push-pull" }
+PCxMODE = { bits = { lsb = 19, count = 3, step = 2, first = 13 }, description = "Pin is an output also in Standby mode, PC14 and PC15 only when LSE is off, PC13 only without functions of RTC" }
+
+[TAFCR.TAMPxTRG]
+description = "Active level or edge, LOW is a rising edge when TAMPFLT is EDGE"
+bits = { lsb = [1, 4, 6], first = 1 }
+values = { LOW = 0, HIGH = 1 }
+
+[BKPxR]
+count = 16

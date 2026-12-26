@@ -5,17 +5,19 @@
 #
 # The same as crc_v3, but with 8 bits of IDR.
 #
-# Names, bits and constants are verified in RM0351 Rev 11.
+# Names, bits and constants are verified in RM0351 Rev 11, names and bits also in
+# RM0316 Rev 10 (F303).
 
 include = ["crc_v3"]
-ref = "RM0351 15.4"
+ref = "RM0351 15.4, RM0316 6.4"
 original = [
     { svd = ["STM32L476"], access = { "CR.RESET" = "write-only" }, name = { "POL.POL" = "POLYNOMIALCOEFFICIENTS" } },
-    { header = ["stm32l476xx"], name = { "INIT.CRC_INIT" = "INIT" } },
+    { svd = ["STM32F303"], name = { "INIT.CRC_INIT" = "INIT" } },
+    { header = ["stm32l476xx", "stm32f303xc"], name = { "INIT.CRC_INIT" = "INIT" } },
 ]
 
 [variants]
-l4 = []
+f3_l4 = []
 
 [IDR.IDR]
 bits = { width = 8 }

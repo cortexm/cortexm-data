@@ -24,17 +24,20 @@
 #   dma: DMA requests
 #   dma_ch2: DMA request of channel 2 (TIM15 doesn't have it)
 #   break: break input, dead time, complementary output, repetition counter
-#   bkf: filter of the break input (TIM15 to TIM17 of L476 don't have it)
+#   bkf: filter of the break input (TIM15 to TIM17 of L476 and F303 don't have it)
 #   break2: the second break input
+#   sbif: flag of the system break, not in F303
 #   af: alternate function options (AF1, AF2)
 #   tisel: selection of timer inputs
 #   ts5: 5 bits of TS (TS_4_3)
 #   occs: OCxREF can be cleared also by OCREF_CLR, not only by ETRF
 #   or: options of L4 (OR1, OR2, OR3), the last two are predecessors of AF1 and
 #     AF2
+#   or_f3: options of F3 (OR in TIM1, TIM8 and TIM16)
+#   occe: TIM15 to TIM17 of F3 have OCxCE without ETR, for OCREF_CLR
 #
-# Only what STM32H743 and STM32L476 have. Older timers don't have UIFREMAP and
-# the highest bits of SMS and OCxM.
+# Only what STM32H743, STM32L476 and STM32F303xC have. Older timers don't have
+# UIFREMAP and the highest bits of SMS and OCxM.
 #
 # Fields in two parts are described as two fields, as in SVD: SMS and SMS_3, TS
 # and TS_4_3, OCxM and OCxM_3. Constants are for the lower part, when the
@@ -48,11 +51,12 @@
 # What is connected to ITRx, ETRSEL, TIxSEL and TIx_RMP belongs to the chip, it
 # is not described yet. Filters (ICxF, ETF, BKF) have no constants, only numbers.
 #
-# Names, bits and constants are verified in RM0433 Rev 9 and RM0351 Rev 11.
+# Names, bits and constants are verified in RM0433 Rev 9 and RM0351 Rev 11, names and
+# bits also in RM0316 Rev 10.
 
 description = "Timer, general purpose 16 bit"
-features = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "bkf", "break2", "af", "tisel", "ts5", "occs", "or"]
-ref = "RM0433 38.4, 39.4, 40.4, 40.5, 41.5, 41.6, 42.4, RM0351 30.4, 31.4, 32.6, 32.7, 33.4"
+features = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "bkf", "break2", "af", "tisel", "ts5", "occs", "or", "sbif", "occe", "or_f3"]
+ref = "RM0433 38.4, 39.4, 40.4, 40.5, 41.5, 41.6, 42.4, RM0351 30.4, 31.4, 32.6, 32.7, 33.4, RM0316 20.4, 21.4, 22.4, 23.5, 23.6"
 
 # each timer has its own name of the break of DFSDM1
 [[original]]
@@ -100,7 +104,39 @@ reset_value = { ARR = 0, OR2 = 0 }
 "OR2.BKDFBKE" = ["BKDFBK0E", "BKDFBK1E", "BKDFBK2E"]
 "OR3.BK2DFBKE" = ["BK2DFBK0E", "BK2DFBK3E"]
 
+# CC2DE of TIM15 and COMDE of TIM16 and TIM17 can be written, but the manual doesn't
+# have them. BKF of TIM15 to TIM17 can't, OC1CE and OC2CE can, OR of TIM1 and TIM8 is at
+# 0x50 (trial writes, DEV_ID 0x422, REV_ID 0x1003).
+[[original]]
+svd = ["STM32F303"]
+missing = ["OR.TI1_RMP", "CNT_ALTERNATE", "CCMR1_OUTPUT.OC[12]CE"]
+extra = [
+    "BDTR.BKF", "DIER.CC2DE", "DIER.TIE", "DIER.COMDE", "DIER.TDE", "SR.TIF", "EGR.TG",
+    "CNT.CNTH", "CNT.CNT_OR_UIFCPY", "ARR.ARRH", "CCR?.CCR?H"]
+access = { "CNT.UIFCPY" = "read-write" }
+reset_value = { ARR = 0 }
+width = { "CNT.CNT" = 16, "ARR.ARR" = 16, "CCR?.CCR?" = 16, "DMAR.DMAB" = 16 }
+
+[original.name]
+"SMCR.SMS_3" = "SMS3"
+"SR.CC?IF" = "C*IF"
+"CCMR1_INPUT.IC?PSC" = "IC*PCS"
+"CCMR2_OUTPUT.OC4CE" = "O24CE"
+"CNT.CNT" = "CNTL"
+"CNT.UIFCPY" = "CNT_OR_UIFCPY"
+"ARR.ARR" = "ARRL"
+"CCR?.CCR?" = "CCR*L"
+"CCMR3" = "CCMR3_OUTPUT"
+"OR.ETR_ADC1_RMP" = ["TIM1_ETR_ADC1_RMP", "TIM8_ETR_ADC2_RMP"]
+"OR.ETR_ADC4_RMP" = ["TIM1_ETR_ADC4_RMP", "TIM8_ETR_ADC3_RMP"]
+
+[[original]]
+header = ["stm32f303xc"]
+missing = ["OR.ETR_ADC?_RMP"]
+extra = ["OR.ETR_RMP"]
+
 [variants]
+f3 = ["ch1", "ch2", "ch34", "updown", "slave", "occs", "etr", "trgo", "dma", "dma_ch2"]
 h743 = ["ch1", "ch2", "ch34", "updown", "slave", "ts5", "etr", "trgo", "dma", "dma_ch2", "af", "tisel"]
 l4 = ["ch1", "ch2", "ch34", "updown", "slave", "occs", "etr", "trgo", "dma", "dma_ch2", "or"]
 
@@ -241,7 +277,7 @@ CC1OF = { bits = { lsb = 9 }, feature = "ch1", description = "Capture 1 when CC1
 CC2OF = { bits = { lsb = 10 }, feature = "ch2", description = "Capture 2 when CC2IF was already set" }
 CC3OF = { bits = { lsb = 11 }, feature = "ch34", description = "Capture 3 when CC3IF was already set" }
 CC4OF = { bits = { lsb = 12 }, feature = "ch34", description = "Capture 4 when CC4IF was already set" }
-SBIF = { bits = { lsb = 13 }, feature = "break2", description = "System break" }
+SBIF = { bits = { lsb = 13 }, feature = "sbif", description = "System break" }
 CC5IF = { bits = { lsb = 16 }, feature = "ch56", description = "Compare 5" }
 CC6IF = { bits = { lsb = 17 }, feature = "ch56", description = "Compare 6" }
 

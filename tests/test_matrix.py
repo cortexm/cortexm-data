@@ -163,6 +163,22 @@ class TestCells(unittest.TestCase):
         self.assertEqual(marks['SPI'], '★')
         self.assertEqual(marks['ETH'], '–')
 
+    def test_state(self):
+        """Chip only for some sizes of FLASH doesn't finish the line"""
+        def chip(name, svd, incomplete=False):
+            return types.SimpleNamespace(
+                name=name, svd=svd, incomplete=incomplete)
+        for chips, expected in (
+                ([], '·'),
+                ([chip('OTHER', 'OTHER')], '·'),
+                ([chip('A', 'A')], '✓'),
+                ([chip('A', 'A', incomplete=True)], '◐'),
+                ([chip('AxC', 'A')], '◐')):
+            with self.subTest(chips):
+                self.assertEqual(matrix.state_of({'A'}, chips), expected)
+        # dual core MCU has one SVD file for each core
+        self.assertEqual(matrix.state_of({'A', 'B'}, [chip('A', 'A')]), '◐')
+
     def test_ranks(self):
         """The same usage has the same rank"""
         self.assertEqual(

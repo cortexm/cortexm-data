@@ -1,0 +1,71 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F303 of STMicroelectronics (Apache-2.0), changed:
+# names by the manual, constants and descriptions are ours.
+#
+# Registers are reset only by power on, not by a system reset. Timers which the
+# manual doesn't have in STM32F303xB and xC (SVD has them) are left out.
+#
+# Names, bits and constants are verified in RM0316 Rev 10.
+
+description = "Debug support"
+features = []
+ref = "RM0316 33.16"
+
+# extra timers are the ones of F37x
+[[original]]
+svd = ["STM32F303"]
+missing = ["APB2_FZ.DBG_TIM[18]_STOP"]
+extra = ["APB1_FZ.DBG_TIM5_STOP", "APB1_FZ.DBG_TIM1[238]_STOP", "APB1_FZ.DBG_TIMER14_STOP", "APB2_FZ.DBG_TIM19_STOP"]
+reset_value = { IDCODE = 0 }
+name = { "APB?_FZ" = "APB*FZ", "APB1_FZ.DBG_I2C?_SMBUS_TIMEOUT" = "I2C*_SMBUS_TIMEOUT", "APB2_FZ.DBG_TIM17_STOP" = "DBG_TIM17_STO" }
+
+[[original]]
+header = ["stm32f303xc"]
+name = { "APB?_FZ" = "APB*FZ" }
+
+[variants]
+f303xc = []
+
+[IDCODE]
+description = "Identification of MCU"
+address_offset = 0x00
+access = "read-only"
+reset_value = 0x00000422
+reset_mask = 0x00000FFF
+ref = "RM0316 33.6.1"
+DEV_ID = { bits = { lsb = 0, width = 12 }, description = "Device, 0x438 in STM32F303x6 and x8, 0x446 in xD and xE" }
+REV_ID = { bits = { lsb = 16, width = 16 }, description = "Revision" }
+
+[CR]
+description = "Configuration"
+address_offset = 0x04
+DBG_SLEEP = { bits = { lsb = 0 }, description = "Clocks run in Sleep mode" }
+DBG_STOP = { bits = { lsb = 1 }, description = "Clocks run in Stop mode" }
+DBG_STANDBY = { bits = { lsb = 2 }, description = "Clocks run and power is kept in Standby mode" }
+TRACE_IOEN = { bits = { lsb = 5 }, description = "Trace pins" }
+TRACE_MODE = { bits = { lsb = 6, width = 2 }, description = "Mode of trace pins", values = { ASYNCHRONOUS = 0, SYNCHRONOUS_1 = { value = 1, description = "One data pin" }, SYNCHRONOUS_2 = { value = 2, description = "Two data pins" }, SYNCHRONOUS_4 = { value = 3, description = "Four data pins" } } }
+
+[APB1_FZ]
+description = "Peripherals of APB1 stopped when the core is halted"
+address_offset = 0x08
+DBG_TIM2_STOP = { bits = { lsb = 0 } }
+DBG_TIM3_STOP = { bits = { lsb = 1 } }
+DBG_TIM4_STOP = { bits = { lsb = 2 } }
+DBG_TIM6_STOP = { bits = { lsb = 4 } }
+DBG_TIM7_STOP = { bits = { lsb = 5 } }
+DBG_RTC_STOP = { bits = { lsb = 10 } }
+DBG_WWDG_STOP = { bits = { lsb = 11 } }
+DBG_IWDG_STOP = { bits = { lsb = 12 } }
+DBG_I2C1_SMBUS_TIMEOUT = { bits = { lsb = 21 } }
+DBG_I2C2_SMBUS_TIMEOUT = { bits = { lsb = 22 } }
+DBG_CAN_STOP = { bits = { lsb = 25 }, description = "Only receive registers" }
+
+[APB2_FZ]
+description = "Peripherals of APB2 stopped when the core is halted"
+address_offset = 0x0C
+DBG_TIM1_STOP = { bits = { lsb = 0 } }
+DBG_TIM8_STOP = { bits = { lsb = 1 } }
+DBG_TIM15_STOP = { bits = { lsb = 2 } }
+DBG_TIM16_STOP = { bits = { lsb = 3 } }
+DBG_TIM17_STOP = { bits = { lsb = 4 } }

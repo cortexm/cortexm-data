@@ -1,0 +1,164 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F303 of STMicroelectronics (Apache-2.0), changed:
+# own peripheral, names by the manual, constants and descriptions are ours.
+#
+# All comparators are one peripheral, each has one register. They are in the address
+# space of SYSCFG and have its clock. Interrupts are by EXTI, lines 21, 22 and 29
+# to 33.
+#
+# STM32F303xB and xC. Only they have the hysteresis, the mode, the window mode and the
+# selection of the non-inverting input. SVD has them, although it describes xD and
+# xE. Smaller MCUs have only COMP2, COMP4 and COMP6 with INMSEL of 4 bits.
+#
+# Names, bits and constants are verified in RM0316 Rev 10.
+
+description = "Comparators"
+features = []
+ref = "RM0316 17.5"
+
+[[original]]
+svd = ["STM32F303"]
+access = { "COMP2_CSR.OUT" = "read-write" }
+
+[original.name]
+"COMP1_CSR.INP_DAC" = "COMP1_INP_DAC"
+"COMP2_CSR.WINMODE" = "COMP2INMSEL"
+"COMP4_CSR.WINMODE" = "COM4WINMODE"
+"COMP6_CSR.WINMODE" = "COM6WINMODE"
+"COMP?_CSR.EN" = ["COMP1EN", "COMP2EN", "COMP3EN", "COMP4EN", "COMP5EN", "COMP6EN", "COMP7EN"]
+"COMP?_CSR.MODE" = ["COMP1MODE", "COMP2MODE", "COMP3MODE", "COMP4MODE", "COMP5MODE", "COMP6MODE", "COMP7MODE"]
+"COMP?_CSR.INMSEL" = ["COMP1INSEL", "COMP2INSEL", "COMP3INSEL", "COMP4INSEL", "COMP5INSEL", "COMP6INSEL", "COMP7INSEL"]
+"COMP?_CSR.INPSEL" = ["COMP2INPSEL", "COMP3INPSEL", "COMP4INPSEL", "COMP5INPSEL", "COMP6INPSEL", "COMP7INPSEL"]
+"COMP?_CSR.OUTSEL" = ["COMP1_OUT_SEL", "COMP2_OUT_SEL", "COMP3_OUT_SEL", "COMP4_OUT_SEL", "COMP5_OUT_SEL", "COMP6_OUT_SEL", "COMP7_OUT_SEL"]
+"COMP?_CSR.POL" = ["COMP1POL", "COMP2POL", "COMP3POL", "COMP4POL", "COMP5POL", "COMP6POL", "COMP7POL"]
+"COMP?_CSR.HYST" = ["COMP1HYST", "COMP2HYST", "COMP3HYST", "COMP4HYST", "COMP5HYST", "COMP6HYST", "COMP7HYST"]
+"COMP?_CSR.BLANKING" = ["COMP1_BLANKING", "COMP2_BLANKING", "COMP3_BLANKING", "COMP4_BLANKING", "COMP5_BLANKING", "COMP6_BLANKING", "COMP7_BLANKING"]
+"COMP?_CSR.OUT" = ["COMP1OUT", "COMP2OUT", "COMP3OUT", "COMP4OUT", "COMP5OUT", "COMP6OUT", "COMP7OUT"]
+"COMP?_CSR.LOCK" = ["COMP1LOCK", "COMP2LOCK", "COMP3LOCK", "COMP4LOCK", "COMP5LOCK", "COMP6LOCK", "COMP7LOCK"]
+
+# BLANKING has 3 bits, INP_DAC is only in COMP1 and WINMODE only in COMP2, COMP4 and
+# COMP6 (trial writes, DEV_ID 0x422, REV_ID 0x1003)
+[[original]]
+header = ["stm32f303xc"]
+missing = ["COMP?_CSR.BLANKING"]
+extra = [
+    "COMP1_CSR.COMPXNONINSEL", "COMP[1357]_CSR.COMPXWNDWEN",
+    "COMP[2-7]_CSR.COMPXSW1", "COMP?_CSR.COMP*BLANKING"]
+
+[original.name]
+"COMP?_CSR.EN" = "COMPXEN"
+"COMP?_CSR.INP_DAC" = "COMPXSW1"
+"COMP?_CSR.MODE" = "COMPXMODE"
+"COMP?_CSR.INMSEL" = "COMPXINSEL"
+"COMP?_CSR.INPSEL" = "COMPXNONINSEL"
+"COMP?_CSR.WINMODE" = "COMPXWNDWEN"
+"COMP?_CSR.OUTSEL" = "COMPXOUTSEL"
+"COMP?_CSR.POL" = "COMPXPOL"
+"COMP?_CSR.HYST" = "COMPXHYST"
+"COMP?_CSR.OUT" = "COMPXOUT"
+"COMP?_CSR.LOCK" = "COMPXLOCK"
+
+[variants]
+f303xc = []
+
+[COMP1_CSR]
+description = "COMP1"
+address_offset = 0x00
+EN = { bits = { lsb = 0 }, description = "Enable" }
+INP_DAC = { bits = { lsb = 1 }, description = "Non-inverting input is connected to PA4, output of DAC1 channel 1" }
+MODE = { bits = { lsb = 2, width = 2 }, description = "Speed and consumption", values = { HIGH = 0, MEDIUM = 1, LOW = 2, ULTRA_LOW = 3 } }
+INMSEL = { bits = { lsb = 4, width = 3 }, description = "Inverting input", values = { QUARTER_VREF = 0, HALF_VREF = 1, THREE_QUARTERS_VREF = 2, VREF = 3, DAC1_CH1 = { value = 4, description = "Or pin PA4" }, DAC1_CH2 = { value = 5, description = "Or pin PA5" }, INM1 = { value = 6, description = "PA0" } } }
+OUTSEL = { bits = { lsb = 10, width = 4 }, description = "Input of a timer connected to the output", values = { NONE = 0, TIM1_BRK = 1, TIM1_BRK2 = 2, TIM8_BRK = 3, TIM8_BRK2 = 4, TIM1_BRK2_TIM8_BRK2 = 5, TIM1_OCREF_CLR = 6, TIM1_IC1 = 7, TIM2_IC4 = 8, TIM2_OCREF_CLR = 9, TIM3_IC1 = 10, TIM3_OCREF_CLR = 11 } }
+POL = { bits = { lsb = 15 }, description = "Polarity of output", values = { NORMAL = 0, INVERTED = 1 } }
+HYST = { bits = { lsb = 16, width = 2 }, description = "Hysteresis", values = { NONE = 0, LOW = 1, MEDIUM = 2, HIGH = 3 } }
+BLANKING = { bits = { lsb = 18, width = 3 }, description = "Signal which blanks the output", values = { NONE = 0, TIM1_OC5 = 1, TIM2_OC3 = 2, TIM3_OC3 = 3 } }
+OUT = { bits = { lsb = 30 }, access = "read-only", description = "Output" }
+LOCK = { bits = { lsb = 31 }, write_action = "oneToSet", description = "Register is read-only until reset" }
+
+[COMP2_CSR]
+description = "COMP2"
+address_offset = 0x04
+EN = { bits = { lsb = 0 }, description = "Enable" }
+MODE = { bits = { lsb = 2, width = 2 }, description = "Speed and consumption", values = { HIGH = 0, MEDIUM = 1, LOW = 2, ULTRA_LOW = 3 } }
+INMSEL = { bits = { lsb = 4, width = 3 }, description = "Inverting input", values = { QUARTER_VREF = 0, HALF_VREF = 1, THREE_QUARTERS_VREF = 2, VREF = 3, DAC1_CH1 = { value = 4, description = "Or pin PA4" }, DAC1_CH2 = { value = 5, description = "Or pin PA5" }, INM1 = { value = 6, description = "PA2" } } }
+INPSEL = { bits = { lsb = 7 }, description = "Non-inverting input", values = { INP1 = { value = 0, description = "PA7" }, INP2 = { value = 1, description = "PA3" } } }
+WINMODE = { bits = { lsb = 9 }, description = "Window mode, non-inverting input is the one of COMP1" }
+OUTSEL = { bits = { lsb = 10, width = 4 }, description = "Input of a timer connected to the output", values = { NONE = 0, TIM1_BRK = 1, TIM1_BRK2 = 2, TIM8_BRK = 3, TIM8_BRK2 = 4, TIM1_BRK2_TIM8_BRK2 = 5, TIM1_OCREF_CLR = 6, TIM1_IC1 = 7, TIM2_IC4 = 8, TIM2_OCREF_CLR = 9, TIM3_IC1 = 10, TIM3_OCREF_CLR = 11 } }
+POL = { bits = { lsb = 15 }, description = "Polarity of output", values = { NORMAL = 0, INVERTED = 1 } }
+HYST = { bits = { lsb = 16, width = 2 }, description = "Hysteresis", values = { NONE = 0, LOW = 1, MEDIUM = 2, HIGH = 3 } }
+BLANKING = { bits = { lsb = 18, width = 3 }, description = "Signal which blanks the output", values = { NONE = 0, TIM1_OC5 = 1, TIM2_OC3 = 2, TIM3_OC3 = 3 } }
+OUT = { bits = { lsb = 30 }, access = "read-only", description = "Output" }
+LOCK = { bits = { lsb = 31 }, write_action = "oneToSet", description = "Register is read-only until reset" }
+
+[COMP3_CSR]
+description = "COMP3"
+address_offset = 0x08
+EN = { bits = { lsb = 0 }, description = "Enable" }
+MODE = { bits = { lsb = 2, width = 2 }, description = "Speed and consumption", values = { HIGH = 0, MEDIUM = 1, LOW = 2, ULTRA_LOW = 3 } }
+INMSEL = { bits = { lsb = 4, width = 3 }, description = "Inverting input", values = { QUARTER_VREF = 0, HALF_VREF = 1, THREE_QUARTERS_VREF = 2, VREF = 3, DAC1_CH1 = { value = 4, description = "Or pin PA4" }, DAC1_CH2 = { value = 5, description = "Or pin PA5" }, INM1 = { value = 6, description = "PD15" }, INM2 = { value = 7, description = "PB12" } } }
+INPSEL = { bits = { lsb = 7 }, description = "Non-inverting input", values = { INP1 = { value = 0, description = "PB14" }, INP2 = { value = 1, description = "PD14" } } }
+OUTSEL = { bits = { lsb = 10, width = 4 }, description = "Input of a timer connected to the output", values = { NONE = 0, TIM1_BRK = 1, TIM1_BRK2 = 2, TIM8_BRK = 3, TIM8_BRK2 = 4, TIM1_BRK2_TIM8_BRK2 = 5, TIM1_OCREF_CLR = 6, TIM4_IC1 = 7, TIM3_IC2 = 8, TIM2_OCREF_CLR = 9, TIM15_IC1 = 10, TIM15_BRK = 11 } }
+POL = { bits = { lsb = 15 }, description = "Polarity of output", values = { NORMAL = 0, INVERTED = 1 } }
+HYST = { bits = { lsb = 16, width = 2 }, description = "Hysteresis", values = { NONE = 0, LOW = 1, MEDIUM = 2, HIGH = 3 } }
+BLANKING = { bits = { lsb = 18, width = 3 }, description = "Signal which blanks the output", values = { NONE = 0, TIM1_OC5 = 1, TIM2_OC4 = 3 } }
+OUT = { bits = { lsb = 30 }, access = "read-only", description = "Output" }
+LOCK = { bits = { lsb = 31 }, write_action = "oneToSet", description = "Register is read-only until reset" }
+
+[COMP4_CSR]
+description = "COMP4"
+address_offset = 0x0C
+EN = { bits = { lsb = 0 }, description = "Enable" }
+MODE = { bits = { lsb = 2, width = 2 }, description = "Speed and consumption", values = { HIGH = 0, MEDIUM = 1, LOW = 2, ULTRA_LOW = 3 } }
+INMSEL = { bits = { lsb = 4, width = 3 }, description = "Inverting input", values = { QUARTER_VREF = 0, HALF_VREF = 1, THREE_QUARTERS_VREF = 2, VREF = 3, DAC1_CH1 = { value = 4, description = "Or pin PA4" }, DAC1_CH2 = { value = 5, description = "Or pin PA5" }, INM1 = { value = 6, description = "PE8" }, INM2 = { value = 7, description = "PB2" } } }
+INPSEL = { bits = { lsb = 7 }, description = "Non-inverting input", values = { INP1 = { value = 0, description = "PB0" }, INP2 = { value = 1, description = "PE7" } } }
+WINMODE = { bits = { lsb = 9 }, description = "Window mode, non-inverting input is the one of COMP3" }
+OUTSEL = { bits = { lsb = 10, width = 4 }, description = "Input of a timer connected to the output", values = { NONE = 0, TIM1_BRK = 1, TIM1_BRK2 = 2, TIM8_BRK = 3, TIM8_BRK2 = 4, TIM1_BRK2_TIM8_BRK2 = 5, TIM3_IC3 = 6, TIM8_OCREF_CLR = 7, TIM15_IC2 = 8, TIM4_IC2 = 9, TIM15_OCREF_CLR = 10, TIM3_OCREF_CLR = 11 } }
+POL = { bits = { lsb = 15 }, description = "Polarity of output", values = { NORMAL = 0, INVERTED = 1 } }
+HYST = { bits = { lsb = 16, width = 2 }, description = "Hysteresis", values = { NONE = 0, LOW = 1, MEDIUM = 2, HIGH = 3 } }
+BLANKING = { bits = { lsb = 18, width = 3 }, description = "Signal which blanks the output", values = { NONE = 0, TIM3_OC4 = 1, TIM8_OC5 = 2, TIM15_OC1 = 3 } }
+OUT = { bits = { lsb = 30 }, access = "read-only", description = "Output" }
+LOCK = { bits = { lsb = 31 }, write_action = "oneToSet", description = "Register is read-only until reset" }
+
+[COMP5_CSR]
+description = "COMP5"
+address_offset = 0x10
+EN = { bits = { lsb = 0 }, description = "Enable" }
+MODE = { bits = { lsb = 2, width = 2 }, description = "Speed and consumption", values = { HIGH = 0, MEDIUM = 1, LOW = 2, ULTRA_LOW = 3 } }
+INMSEL = { bits = { lsb = 4, width = 3 }, description = "Inverting input", values = { QUARTER_VREF = 0, HALF_VREF = 1, THREE_QUARTERS_VREF = 2, VREF = 3, DAC1_CH1 = { value = 4, description = "Or pin PA4" }, DAC1_CH2 = { value = 5, description = "Or pin PA5" }, INM1 = { value = 6, description = "PD13" }, INM2 = { value = 7, description = "PB10" } } }
+INPSEL = { bits = { lsb = 7 }, description = "Non-inverting input", values = { INP1 = { value = 0, description = "PD12" }, INP2 = { value = 1, description = "PB13" } } }
+OUTSEL = { bits = { lsb = 10, width = 4 }, description = "Input of a timer connected to the output", values = { NONE = 0, TIM1_BRK = 1, TIM1_BRK2 = 2, TIM8_BRK = 3, TIM8_BRK2 = 4, TIM1_BRK2_TIM8_BRK2 = 5, TIM2_IC1 = 6, TIM8_OCREF_CLR = 7, TIM17_IC1 = 8, TIM4_IC3 = 9, TIM16_BRK = 10, TIM3_OCREF_CLR = 11 } }
+POL = { bits = { lsb = 15 }, description = "Polarity of output", values = { NORMAL = 0, INVERTED = 1 } }
+HYST = { bits = { lsb = 16, width = 2 }, description = "Hysteresis", values = { NONE = 0, LOW = 1, MEDIUM = 2, HIGH = 3 } }
+BLANKING = { bits = { lsb = 18, width = 3 }, description = "Signal which blanks the output", values = { NONE = 0, TIM8_OC5 = 2, TIM3_OC3 = 3 } }
+OUT = { bits = { lsb = 30 }, access = "read-only", description = "Output" }
+LOCK = { bits = { lsb = 31 }, write_action = "oneToSet", description = "Register is read-only until reset" }
+
+[COMP6_CSR]
+description = "COMP6"
+address_offset = 0x14
+EN = { bits = { lsb = 0 }, description = "Enable" }
+MODE = { bits = { lsb = 2, width = 2 }, description = "Speed and consumption", values = { HIGH = 0, MEDIUM = 1, LOW = 2, ULTRA_LOW = 3 } }
+INMSEL = { bits = { lsb = 4, width = 3 }, description = "Inverting input", values = { QUARTER_VREF = 0, HALF_VREF = 1, THREE_QUARTERS_VREF = 2, VREF = 3, DAC1_CH1 = { value = 4, description = "Or pin PA4" }, DAC1_CH2 = { value = 5, description = "Or pin PA5" }, INM1 = { value = 6, description = "PD10" }, INM2 = { value = 7, description = "PB15" } } }
+INPSEL = { bits = { lsb = 7 }, description = "Non-inverting input", values = { INP1 = { value = 0, description = "PD11" }, INP2 = { value = 1, description = "PB11" } } }
+WINMODE = { bits = { lsb = 9 }, description = "Window mode, non-inverting input is the one of COMP5" }
+OUTSEL = { bits = { lsb = 10, width = 4 }, description = "Input of a timer connected to the output", values = { NONE = 0, TIM1_BRK = 1, TIM1_BRK2 = 2, TIM8_BRK = 3, TIM8_BRK2 = 4, TIM1_BRK2_TIM8_BRK2 = 5, TIM2_IC2 = 6, TIM8_OCREF_CLR = 7, TIM2_OCREF_CLR = 8, TIM16_OCREF_CLR = 9, TIM16_IC1 = 10, TIM4_IC4 = 11 } }
+POL = { bits = { lsb = 15 }, description = "Polarity of output", values = { NORMAL = 0, INVERTED = 1 } }
+HYST = { bits = { lsb = 16, width = 2 }, description = "Hysteresis", values = { NONE = 0, LOW = 1, MEDIUM = 2, HIGH = 3 } }
+BLANKING = { bits = { lsb = 18, width = 3 }, description = "Signal which blanks the output", values = { NONE = 0, TIM8_OC5 = 2, TIM2_OC4 = 3, TIM15_OC2 = 4 } }
+OUT = { bits = { lsb = 30 }, access = "read-only", description = "Output" }
+LOCK = { bits = { lsb = 31 }, write_action = "oneToSet", description = "Register is read-only until reset" }
+
+[COMP7_CSR]
+description = "COMP7"
+address_offset = 0x18
+EN = { bits = { lsb = 0 }, description = "Enable" }
+MODE = { bits = { lsb = 2, width = 2 }, description = "Speed and consumption", values = { HIGH = 0, MEDIUM = 1, LOW = 2, ULTRA_LOW = 3 } }
+INMSEL = { bits = { lsb = 4, width = 3 }, description = "Inverting input", values = { QUARTER_VREF = 0, HALF_VREF = 1, THREE_QUARTERS_VREF = 2, VREF = 3, DAC1_CH1 = { value = 4, description = "Or pin PA4" }, DAC1_CH2 = { value = 5, description = "Or pin PA5" }, INM1 = { value = 6, description = "PC0" } } }
+INPSEL = { bits = { lsb = 7 }, description = "Non-inverting input", values = { INP1 = { value = 0, description = "PA0" }, INP2 = { value = 1, description = "PC1" } } }
+OUTSEL = { bits = { lsb = 10, width = 4 }, description = "Input of a timer connected to the output", values = { NONE = 0, TIM1_BRK = 1, TIM1_BRK2 = 2, TIM8_BRK = 3, TIM8_BRK2 = 4, TIM1_BRK2_TIM8_BRK2 = 5, TIM1_OCREF_CLR = 6, TIM8_OCREF_CLR = 7, TIM2_IC3 = 8, TIM1_IC2 = 9, TIM17_OCREF_CLR = 10, TIM17_BRK = 11 } }
+POL = { bits = { lsb = 15 }, description = "Polarity of output", values = { NORMAL = 0, INVERTED = 1 } }
+HYST = { bits = { lsb = 16, width = 2 }, description = "Hysteresis", values = { NONE = 0, LOW = 1, MEDIUM = 2, HIGH = 3 } }
+BLANKING = { bits = { lsb = 18, width = 3 }, description = "Signal which blanks the output", values = { NONE = 0, TIM1_OC5 = 1, TIM8_OC5 = 2, TIM15_OC2 = 4 } }
+OUT = { bits = { lsb = 30 }, access = "read-only", description = "Output" }
+LOCK = { bits = { lsb = 31 }, write_action = "oneToSet", description = "Register is read-only until reset" }

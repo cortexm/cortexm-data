@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32F303 of STMicroelectronics
+# (Apache-2.0), changed: see adc_common_h7.
+#
+# Registers common for two ADC of F3, ADC1 (master) and ADC2 (slave), or ADC3 and
+# ADC4. The same as adc_common_h7, only without CDR2, with own configuration of DMA
+# and with the divider of clock in RCC.
+#
+# Names, bits and constants are verified in RM0316 Rev 10.
+
+include = ["adc_common_h7"]
+ref = "RM0316 15.6"
+# there is no 32 bit data register
+CDR2 = false
+
+[[original]]
+svd = ["STM32F303"]
+name = { "CSR.ADRDY_MST" = "ADDRDY_MST", "CCR.DUAL" = "MULT" }
+
+[variants]
+f303 = []
+
+[CCR]
+DAMDF = false
+PRESC = false
+DMACFG = { bits = { lsb = 13 }, description = "Mode of DMA in dual mode", values = { ONE_SHOT = 0, CIRCULAR = 1 } }
+MDMA = { bits = { lsb = 14, width = 2 }, description = "DMA in dual mode, by resolution of data", values = { DISABLED = 0, BITS12_10 = 2, BITS8_6 = 3 } }

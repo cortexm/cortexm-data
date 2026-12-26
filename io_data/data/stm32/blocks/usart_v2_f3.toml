@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L476, STM32H743 and STM32F303 of STMicroelectronics
+# (Apache-2.0), changed: see usart_v2.
+#
+# The same as usart_v2, but without data of 7 bits (M1) and without UCESM. It is in
+# STM32F303xB and xC, the manual has M1 only for xD and xE (RM0316 table 160). Trial
+# writes agree (DEV_ID 0x422, REV_ID 0x1003).
+#
+# Synchronous and smartcard bits can't be written in UART4 and UART5, except of
+# CR1.EOBIE and RTOR.BLEN. The manual has them reserved there.
+#
+# Names, bits and constants are verified in RM0316 Rev 10.
+
+include = ["usart_v2"]
+ref = "RM0316 29.8"
+
+# bits of synchronous and smartcard mode are also in UART4 and UART5
+[[original]]
+svd = ["STM32F303"]
+extra = [
+    "CR1.EOBIE", "CR2.LBCL", "CR2.CPHA", "CR2.CPOL", "CR2.CLKEN", "CR2.ADD4",
+    "CR3.NACK", "CR3.SCEN", "CR3.SCARCNT", "BRR.DIV_MANTISSA", "GTPR.GT",
+    "RTOR.BLEN", "ISR.EOBF", "ICR.EOBCF"]
+width = { "CR2.ADD" = 4, "BRR.BRR" = 4 }
+access = { RQR = "read-write", ICR = "read-write" }
+
+[original.name]
+"CR1.M0" = "M"
+"CR2.ADD" = "ADD0"
+"BRR.BRR" = "DIV_FRACTION"
+"ISR.NE" = "NF"
+"ICR.NECF" = "NCF"
+
+# bit 25 of ISR isn't 1 after reset (measured)
+[[original]]
+ref = "RM0316 29.8.8, 29.8.9"
+name = { "ISR.NE" = "NF", "ICR.NECF" = "NCF" }
+reset_value = { ISR = 0x020000C0 }
+
+[[original]]
+header = ["stm32f303xc"]
+missing = ["BRR.BRR"]
+extra = ["BRR.DIV_FRACTION", "BRR.DIV_MANTISSA"]
+name = { "CR1.M0" = "M", "CR2.ABRMOD" = "ABRMODE", "ICR.NECF" = "NCF" }
+
+[variants]
+f303xc = ["uart", "sync", "smartcard"]
+
+[CR1]
+M1 = false
+
+[CR1.M0]
+description = "Length of data with parity, 9 bits. 8 bits without it"
+
+[CR3]
+UCESM = false

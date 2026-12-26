@@ -7,8 +7,8 @@
 # H7, where BDMA is a similar one (bdma_h7) with 8 channels numbered from 0 and
 # with double buffer mode. DMA with streams and FIFO is dma_v1.
 #
-# F0, F1, F3, L0 and L1 have this one, too, some of them without CSELR and with
-# only 5 channels in DMA2. It is not verified in manuals yet.
+# F3 has it without CSELR and with only 5 channels in DMA2 (bdma_v1_5ch). F0, F1, L0
+# and L1 have this one, too, it is not verified in manuals yet.
 #
 # Requests of channels (CSELR.CxS) belong to the chip, they are not described
 # yet.
@@ -20,6 +20,7 @@ features = ["cselr"]
 ref = "RM0351 11.6"
 
 [variants]
+f3 = []
 l4 = ["cselr"]
 
 [ISR]

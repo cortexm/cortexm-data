@@ -1,0 +1,99 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F303 of STMicroelectronics (Apache-2.0), changed:
+# arrays, constants and descriptions are ours.
+#
+# Lines of STM32F303xB and xC (RM0316 14.2.6). Configurable ones have an edge, a
+# software trigger and a pending bit:
+#   0 to 15 pins, 16 PVD, 17 RTC alarms, 18 USB, 19 RTC tamper and timestamp, 20 RTC
+#   wake up timer, 21 COMP1, 22 COMP2, 29 to 33 COMP3 to COMP7
+# Internal ones have only masks, their interrupt is enabled after reset:
+#   23 I2C1, 24 I2C2, 25 USART1, 26 USART2, 28 USART3, 34 UART4, 35 UART5
+# Line 27 (I2C3) is only in xD and xE, but it has its bits also here.
+#
+# Names, bits and constants are verified in RM0316 Rev 10.
+
+description = "Extended interrupts and events"
+features = []
+ref = "RM0316 14.3"
+
+# IMR2 to PR2 are 8 bytes before the right addresses in SVD, they were found by trial
+# writes (DEV_ID 0x422, REV_ID 0x1003)
+[[original]]
+svd = ["STM32F303"]
+address_offset = { IMR2 = 0x18, EMR2 = 0x1C, RTSR2 = 0x20, FTSR2 = 0x24, SWIER2 = 0x28, PR2 = 0x2C }
+
+# line 27 is I2C3
+[[original]]
+header = ["stm32f303xc"]
+missing = ["IMR1.MR27", "EMR1.MR27"]
+extra = ["IMR?.IM", "EMR2.EM"]
+
+[variants]
+f303xc = []
+
+[IMR1]
+description = "Interrupts of lines 0 to 31"
+address_offset = 0x00
+reset_value = 0x1F800000
+MR = { bits = { lsb = 0, count = 32 } }
+
+[EMR1]
+description = "Events of lines 0 to 31"
+address_offset = 0x04
+MR = { bits = { lsb = 0, count = 32 } }
+
+[RTSR1]
+description = "Rising edge of lines 0 to 22 and 29 to 31"
+address_offset = 0x08
+TR = { bits = { lsb = 0, count = 32, skip = [23, 24, 25, 26, 27, 28] } }
+
+[FTSR1]
+description = "Falling edge of lines 0 to 22 and 29 to 31"
+address_offset = 0x0C
+TR = { bits = { lsb = 0, count = 32, skip = [23, 24, 25, 26, 27, 28] } }
+
+[SWIER1]
+description = "Software trigger of lines 0 to 22 and 29 to 31, by writing 1, cleared together with PR1"
+address_offset = 0x10
+SWIER = { bits = { lsb = 0, count = 32, skip = [23, 24, 25, 26, 27, 28] } }
+
+[PR1]
+description = "Pending lines 0 to 22 and 29 to 31, cleared by writing 1"
+address_offset = 0x14
+write_action = "oneToClear"
+PR = { bits = { lsb = 0, count = 32, skip = [23, 24, 25, 26, 27, 28] } }
+
+[IMR2]
+description = "Interrupts of lines 32 to 35"
+address_offset = 0x20
+reset_value = 0x0000000C
+# reserved bits are 0 (measured, DEV_ID 0x422, REV_ID 0x1003)
+original = [{ ref = "RM0316 14.3.7", svd = ["STM32F303"], reset_value = 0xFFFFFFFC }]
+MR = { bits = { lsb = 0, count = 4, first = 32 } }
+
+[EMR2]
+description = "Events of lines 32 to 35"
+address_offset = 0x24
+MR = { bits = { lsb = 0, count = 4, first = 32 } }
+
+[RTSR2]
+description = "Rising edge of lines 32 and 33"
+address_offset = 0x28
+TR = { bits = { lsb = 0, count = 2, first = 32 } }
+
+[FTSR2]
+description = "Falling edge of lines 32 and 33"
+address_offset = 0x2C
+TR = { bits = { lsb = 0, count = 2, first = 32 } }
+
+[SWIER2]
+description = "Software trigger of lines 32 and 33, by writing 1, cleared together with PR2"
+address_offset = 0x30
+SWIER = { bits = { lsb = 0, count = 2, first = 32 } }
+
+[PR2]
+description = "Pending lines 32 and 33, cleared by writing 1"
+address_offset = 0x34
+write_action = "oneToClear"
+PR = { bits = { lsb = 0, count = 2, first = 32 } }

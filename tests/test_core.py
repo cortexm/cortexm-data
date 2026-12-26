@@ -215,6 +215,18 @@ class TestCore(unittest.TestCase):
         self.assertIn('core cm7 r0p0 [mpu icache], 10 interrupts', text)
         self.assertIn('e000ed10 MPU', text)
 
+    def test_name_in_any_case(self):
+        """Names of some chips have lower case letters"""
+        for name in ('STM32F303xC', 'stm32f303xc', 'STM32F303XC'):
+            with self.subTest(name):
+                output = io.StringIO()
+                with contextlib.redirect_stdout(output):
+                    _cli.main(['chip', name])
+                self.assertTrue(
+                    output.getvalue().startswith('STM32F303xC: '))
+        with self.assertRaisesRegex(SystemExit, 'unknown chip'):
+            _cli.main(['chip', 'STM32F303'])
+
 
 class TestCoreHeader(unittest.TestCase):
     """Header of a core has other names of types and access than ST"""

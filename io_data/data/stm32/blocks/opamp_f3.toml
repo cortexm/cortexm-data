@@ -1,0 +1,59 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F303 of STMicroelectronics (Apache-2.0), changed:
+# own peripheral, array of registers, constants and descriptions are ours.
+#
+# All amplifiers are one peripheral, each has one register. They are in the address
+# space of SYSCFG and have its clock. Smaller STM32F303x6 and x8 have only OPAMP2.
+# Pins of inputs in descriptions are in the order of OPAMP1 to OPAMP4.
+#
+# Names, bits and constants are verified in RM0316 Rev 10.
+
+description = "Operational amplifiers"
+features = []
+ref = "RM0316 18.4"
+
+# CFGR3 is only in STM32F303x6 and x8, CFGR4 in xD and xE. They are behind OPAMP.
+[[original]]
+svd = ["STM32F303"]
+extra = ["SYSCFG_CFGR[34]"]
+name = { "OPAMP?_CSR.OPAMPEN" = ["OPAMP1_EN", "OPAMP2EN", "OPAMP3EN", "OPAMP4EN"] }
+
+[[original]]
+header = ["stm32f303xc"]
+
+[original.name]
+"OPAMP?_CSR.OPAMPEN" = "OPAMPXEN"
+"OPAMP?_CSR.FORCE_VP" = "FORCEVP"
+"OPAMP?_CSR.V?_SEL" = "V*SEL"
+"OPAMP?_CSR.TCM_EN" = "TCMEN"
+"OPAMP?_CSR.V?S_SEL" = "V*SSEL"
+"OPAMP?_CSR.PGA_GAIN" = "PGGAIN"
+"OPAMP?_CSR.USER_TRIM" = "USERTRIM"
+
+[variants]
+f303 = []
+
+[OPAMPx_CSR]
+description = "Control and status"
+address_offset = 0x00
+count = 4
+first = 1
+# trimming is from factory, OUTCAL isn't defined
+reset_mask = 0x8007FFFF
+OPAMPEN = { bits = { lsb = 0 }, description = "Enable" }
+FORCE_VP = { bits = { lsb = 1 }, description = "Non-inverting input is connected to the reference voltage of calibration" }
+VP_SEL = { bits = { lsb = 2, width = 2 }, description = "Non-inverting input", values = { VP0 = { value = 0, description = "PA7, PD14, PB13, PD11" }, VP1 = { value = 1, description = "PA5, PB14, PA5, PB11" }, VP2 = { value = 2, description = "PA3, PB0, PA1, PA4" }, VP3 = { value = 3, description = "PA1, PA7, PB0, PB13" } } }
+VM_SEL = { bits = { lsb = 5, width = 2 }, description = "Inverting input", values = { VM0 = { value = 0, description = "PC5, PC5, PB10, PB10" }, VM1 = { value = 1, description = "PA3, PA5, PB2, PD8" }, PGA = { value = 2, description = "Feedback by resistors, gain by PGA_GAIN" }, FOLLOWER = 3 } }
+TCM_EN = { bits = { lsb = 7 }, description = "Inputs are switched to VPS_SEL and VMS_SEL by TIM1 channel 6" }
+VMS_SEL = { bits = { lsb = 8 }, description = "Secondary inverting input", values = { VM0 = { value = 0, description = "PC5, PC5, PB10, PB10" }, VM1 = { value = 1, description = "PA3, PA5, PB2, PD8" } } }
+VPS_SEL = { bits = { lsb = 9, width = 2 }, description = "Secondary non-inverting input", values = { VP0 = { value = 0, description = "PA7, PD14, PB13, PD11" }, VP1 = { value = 1, description = "PA5, PB14, PA5, PB11" }, VP2 = { value = 2, description = "PA3, PB0, PA1, PA4" }, VP3 = { value = 3, description = "PA1, PA7, PB0, PB13" } } }
+CALON = { bits = { lsb = 11 }, description = "Calibration mode" }
+CALSEL = { bits = { lsb = 12, width = 2 }, description = "Reference voltage of calibration, part of VDDA", values = { VDDA_3_3 = { value = 0, description = "3.3 %" }, VDDA_10 = { value = 1, description = "10 %" }, VDDA_50 = { value = 2, description = "50 %" }, VDDA_90 = { value = 3, description = "90 %" } } }
+PGA_GAIN = { bits = { lsb = 14, width = 4 }, description = "Gain in PGA mode, 4 to 7 are the same as 0 to 3", values = { GAIN_2 = 0, GAIN_4 = 1, GAIN_8 = 2, GAIN_16 = 3, GAIN_2_VM0 = { value = 8, description = "Feedback is connected to pin VM0, for a filter" }, GAIN_4_VM0 = 9, GAIN_8_VM0 = 10, GAIN_16_VM0 = 11, GAIN_2_VM1 = { value = 12, description = "Feedback is connected to pin VM1, for a filter" }, GAIN_4_VM1 = 13, GAIN_8_VM1 = 14, GAIN_16_VM1 = 15 } }
+USER_TRIM = { bits = { lsb = 18 }, description = "Used trimming", values = { FACTORY = 0, USER = { value = 1, description = "Values written to TRIMOFFSETP and TRIMOFFSETN" } } }
+TRIMOFFSETP = { bits = { lsb = 19, width = 5 }, description = "Trimming of PMOS pair" }
+TRIMOFFSETN = { bits = { lsb = 24, width = 5 }, description = "Trimming of NMOS pair" }
+TSTREF = { bits = { lsb = 29 }, description = "Reference voltage of calibration, 0 is output" }
+OUTCAL = { bits = { lsb = 30 }, access = "read-only", description = "Result of comparison in calibration mode" }
+LOCK = { bits = { lsb = 31 }, write_action = "oneToSet", description = "Register is read-only until reset" }

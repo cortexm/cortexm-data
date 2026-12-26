@@ -162,7 +162,7 @@ def read(lines, prefix):
     lines = list(lines)
     # instances can be behind: (TIMx_CR1)(x = 2 to 5)
     head = re.compile(
-        rf'\((?P<prefix>{prefix})_(?P<name>[A-Za-z0-9_]+)\)'
+        rf'\((?P<prefix>{prefix})_(?P<name>[A-Za-z0-9_]+)(?:,\s*x\s*=[^)]*)?\)'
         r'\s*(?:\(x\s*=[^)]*\))?\s*(?P<rest>.*)$')
     registers = []
     register = section = None

@@ -6,10 +6,11 @@
 # The first generation (F2, F4, ...): as dac_l4, but with BOFF instead of modes,
 # without calibration and sample and hold mode. Some MCUs have only channel 1.
 #
-# Names, bits and constants are verified in RM0090 Rev 23.
+# Names, bits and constants are verified in RM0090 Rev 23, names and bits also in
+# RM0316 Rev 10 (F303, it has BOFF2 only in the table of CR).
 
 include = ["dac_l4"]
-ref = "RM0090 14.5"
+ref = "RM0090 14.5, RM0316 16.10"
 original = []
 # another name
 SWTRGR = false
@@ -21,7 +22,7 @@ SHHR = false
 SHRR = false
 
 [variants]
-f4 = []
+f3_f4 = []
 
 [CR]
 CEN = false

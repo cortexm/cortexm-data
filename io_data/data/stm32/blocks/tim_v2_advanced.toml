@@ -10,8 +10,9 @@ include = ["tim_v2"]
 description = "Timer, advanced"
 
 [variants]
-h743 = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "ts5", "etr", "trgo", "dma", "dma_ch2", "break", "bkf", "break2", "af", "tisel"]
-l4 = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "occs", "etr", "trgo", "dma", "dma_ch2", "break", "bkf", "break2", "or"]
+f3 = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "occs", "etr", "trgo", "dma", "dma_ch2", "break", "bkf", "break2", "or_f3"]
+h743 = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "ts5", "etr", "trgo", "dma", "dma_ch2", "break", "bkf", "break2", "sbif", "af", "tisel"]
+l4 = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "occs", "etr", "trgo", "dma", "dma_ch2", "break", "bkf", "break2", "sbif", "or"]
 
 [RCR.REP]
 bits = { width = 16 }
@@ -28,6 +29,15 @@ reset_value = 0x00000001
 TI1_RMP = { bits = { lsb = 4, width = 1 } }
 ETR_ADC1_RMP = { bits = { lsb = 0, width = 2 }, description = "Analog watchdog of ADC1 (in TIM8 of ADC2) which is ORed with ETR, 0 is none", original = [{ ref = "RM0351 30.4.24", name = "ETR_ADC2_RMP" }] }
 ETR_ADC3_RMP = { bits = { lsb = 2, width = 2 }, description = "Analog watchdog of ADC3 which is ORed with ETR, 0 is none" }
+
+# Names are the ones of TIM1, TIM8 has other ADC
+[OR]
+description = "Options, sources of inputs"
+address_offset = 0x50
+feature = "or_f3"
+original = [{ svd = ["STM32F303"], address_offset = 0x60 }]
+ETR_ADC1_RMP = { bits = { lsb = 0, width = 2 }, description = "Analog watchdog of ADC1 (in TIM8 of ADC2) which is ORed with ETR, 0 is none", original = [{ ref = "RM0316 20.4.23", name = "TIM1_ETR_ADC1_RMP" }, { ref = "RM0316 20.4.23", name = "TIM8_ETR_ADC2_RMP" }] }
+ETR_ADC4_RMP = { bits = { lsb = 2, width = 2 }, description = "Analog watchdog of ADC4 (in TIM8 of ADC3) which is ORed with ETR, 0 is none", original = [{ ref = "RM0316 20.4.23", name = "TIM1_ETR_ADC4_RMP" }, { ref = "RM0316 20.4.23", name = "TIM8_ETR_ADC3_RMP" }] }
 
 [OR2]
 reset_value = 0x00000001

@@ -5,8 +5,8 @@
 # ours.
 #
 # The second generation: the same as usart_v3, only without FIFO, prescaler and
-# synchronous slave. F0, F3, F7 and L0 have it, too, it is not verified in their
-# manuals yet.
+# synchronous slave. F0, F7 and L0 have it, too, it is not verified in their manuals
+# yet. The one of F303xB and xC is usart_v2_f3.
 #
 # L49x and L4Ax have also TCBGT and its bits (smartcard).
 #

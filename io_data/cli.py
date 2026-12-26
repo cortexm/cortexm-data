@@ -36,6 +36,12 @@ def _print_chip(chip):
             ' '.join(chip.unknown_peripherals()) or '-')
 
 
+def _chip(data, name):
+    """Chip by its name in any letter case (STM32F303xC)"""
+    names = {item.upper(): item for item in data.chip_names()}
+    return data.chip(names.get(name.upper(), name))
+
+
 def main(arguments=None):
     """Entry point of the command"""
     parser = argparse.ArgumentParser(
@@ -54,9 +60,9 @@ def main(arguments=None):
         if args.command == 'list':
             print('\n'.join(data.chip_names()))
         elif args.command == 'chip':
-            _print_chip(data.chip(args.chip.upper()))
+            _print_chip(_chip(data, args.chip))
         else:
-            document = _export.export(data.chip(args.chip.upper()))
+            document = _export.export(_chip(data, args.chip))
             if args.output:
                 _svd.save(document, args.output)
             else:

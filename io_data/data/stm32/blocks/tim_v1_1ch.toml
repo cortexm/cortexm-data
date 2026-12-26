@@ -9,7 +9,7 @@
 
 include = ["tim_v1"]
 description = "Timer, one channel"
-features = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "bkf", "break2", "af", "tisel", "ts5", "occs", "or", "ti1_rmp"]
+features = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "bkf", "break2", "af", "tisel", "ts5", "occs", "or", "sbif", "ti1_rmp"]
 # it would be empty
 CR2 = false
 

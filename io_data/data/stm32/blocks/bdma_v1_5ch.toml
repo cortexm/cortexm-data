@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L476 and STM32F303 of STMicroelectronics
+# (Apache-2.0), changed: see bdma_v1.
+#
+# The same as bdma_v1, but with 5 channels (DMA2 of F3).
+#
+# Names, bits and constants are verified in RM0316 Rev 10.
+
+include = ["bdma_v1"]
+description = "Direct memory access, 5 channels"
+ref = "RM0316 13.6"
+
+# channels 6 and 7 can't be written (trial write, DEV_ID 0x422, REV_ID 0x1003)
+[[original]]
+svd = ["STM32F303"]
+extra = ["ISR.*[67]", "IFCR.*[67]", "CCR[67]", "CNDTR[67]", "CPAR[67]", "CMAR[67]"]
+
+[variants]
+f3 = []
+
+[ISR]
+GIF = { bits = { count = 5 } }
+TCIF = { bits = { count = 5 } }
+HTIF = { bits = { count = 5 } }
+TEIF = { bits = { count = 5 } }
+
+[IFCR]
+CGIF = { bits = { count = 5 } }
+CTCIF = { bits = { count = 5 } }
+CHTIF = { bits = { count = 5 } }
+CTEIF = { bits = { count = 5 } }
+
+[CCRx]
+count = 5
+
+[CNDTRx]
+count = 5
+
+[CPARx]
+count = 5
+
+[CMARx]
+count = 5
+
+[CSELR]
+CxS = { bits = { count = 5 } }

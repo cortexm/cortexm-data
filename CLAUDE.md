@@ -6,8 +6,8 @@ are just an input for import and a reference for comparison.
 
 Status (2026-12-26): pilot of the format is in progress on STM32F407 and
 STM32L476 (real MCUs are available for measuring). All peripherals of STM32H743
-(RAMECC is only by the manual), STM32L476 and STM32F407 are done and measured. All
-cores of MCUs in the archive `svd-stm32` are done: M0, M3,
+(RAMECC is only by the manual), STM32L476, STM32F407 and STM32F303xB/xC are done and
+measured. All cores of MCUs in the archive `svd-stm32` are done: M0, M3,
 M4 and M7 are measured, M0+, M33 and M55 are only by manuals and headers of ARM.
 Headers for io are missing, see [Next step](#next-step).
 
@@ -266,6 +266,9 @@ base = 0x48021000
   constant.
 - Include either a common base of the series or another chip, at most 2-3
   levels. There must be a command which prints the expanded chip table.
+- One SVD file can be for more different MCUs. Each of them has its own table and
+  the name of the file is in it: `svd = "STM32F303"` in `STM32F303xC`. Default is the
+  name of the chip. Notes for the comparison (`svd = [...]`) use the name of the file.
 - Dual core MCU has a separate chip table for each core (H745 CM7 and CM4), as
   ST has separate SVD files. Private peripherals of both cores have the same
   addresses, so they can't be in one table.
@@ -356,6 +359,9 @@ bigger differences (`otg_h7`):
 
 - `name` at a peripheral is a list when the original divides it to more of them:
   `name = ["OTG1_HS_GLOBAL", "OTG1_HS_HOST", ...]`.
+- The same `name` at more peripherals when the original has them as one:
+  `name = "SYSCFG_COMP_OPAMP"` at `SYSCFG`, `COMP` and `OPAMP` of F303. Registers are
+  divided by our base addresses, all its interrupts belong to the first one.
 - `address_offset = { HCCHAR12 = 0x678 }` at the block: wrong addresses of
   registers in the original.
 - `name = "DFSDMx_CR1", address_offset = 0xA0, step = 4` at a register: also its
@@ -429,8 +435,10 @@ Open questions:
   the revision. Only other reset values can be noted (`measured`).
 - Features with a value (number of channels of TIM or DMA). Now it is another
   block with other `count` (`dmamux_h7_d3`).
-- Granularity of chip tables (SVD name or device) and mapping device -> chip
-  for pyswd (1 769 devices, 213 SVD files, now in `devices.json`).
+- Granularity of chip tables and mapping device -> chip for pyswd (1 769 devices, 213
+  SVD files, now in `devices.json`). SVD name isn't enough: STM32F303 are three
+  different MCUs, so there is `STM32F303xC` with `svd`. How a device finds its chip
+  is not decided.
 - Versioning of the format and of the package.
 
 ## Rules for data
@@ -878,6 +886,28 @@ verifies the format before other peripherals are imported.
      clock), so Ethernet can be tested without PHY.
    - Don't write `HPRE` of `RCC.CFGR` in trials, ST-Link lost the connection. It was
      recovered with `--under-reset`.
+8. All peripherals of STM32F303xB and xC are done and measured (REV_ID 0x1003), verified
+   in RM0316, all differences from SVD and from the CMSIS header have notes. Blocks with
+   suffix `_f3` are for this MCU, other F3 were not verified yet.
+   - The name STM32F303 is shared by three different MCUs: x6 and x8 (DEV_ID 0x438), xB
+     and xC (0x422), xD and xE (0x446). There is one SVD file for all of them and it
+     describes xD and xE, so it has I2C3, SPI4, TIM20, FMC, GPIOG and GPIOH too. CMSIS has
+     a header for each of them. The other two are not described.
+   - Measured by `... -m tools.measure STM32F303xC '.*'`. Only `WWDG.CR` and `WWDG.SR`
+     differ (the counter runs) and `CAN.MSR`, which depends on the pin RX.
+   - `SYSCFG.RCR` (protection of CCM RAM) is cleared only by power off, not by a system
+     reset (ES0204 2.2.5, measured), so it differs after trial writes.
+   - SVD has SYSCFG, COMP and OPAMP as one peripheral, wrong addresses of `IMR2` to `PR2`
+     of EXTI and of `OR` of TIM1 and TIM8, reset values of `ARR` of all timers, of
+     `ADC.CR`, `TR2` and `TR3`, of GPIOA and GPIOB, TIM2 with 16 bits, `RQR` and `ICR` of
+     USART with a wrong access, and no `RCC.CFGR.PLLSRC` as xB and xC have it.
+   - RM0316 has a wrong reset value of `EXTI.IMR2` (0xFFFFFFFC, measured 0xC) and of
+     `USART.ISR` (0x020000C0, measured 0xC0).
+   - USART doesn't have `CR1.M1` and `CR3.UCESM`, only xD and xE do (trial writes).
+   - Some bits can be written, although the manual has them reserved, so our data don't
+     have them: `ADC.CFGR` bit 15, `ADC.SMPR1` bits of channel 0, `CC2DE` of TIM15,
+     `COMDE` of TIM16. TIM20, I2C3 and SPI4 read 0, GPIOG, GPIOH and FMC end with bus
+     error.
 
 The hardest will be TIM, ADC and RCC (RCC is different on almost every series).
 

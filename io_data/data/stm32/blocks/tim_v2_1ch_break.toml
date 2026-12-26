@@ -9,8 +9,19 @@ include = ["tim_v2"]
 description = "Timer, one channel with complementary output"
 
 [variants]
+f3 = ["ch1", "dma", "break", "occe", "or_f3"]
 h743 = ["ch1", "dma", "break", "bkf", "af", "tisel"]
 l4 = ["ch1", "dma", "break", "or"]
+
+[CCMR1_OUTPUT]
+OC1CE = { feature = "occe", description = "Clear output by OCREF_CLR" }
+
+# only TIM16
+[OR]
+description = "Options, sources of inputs"
+address_offset = 0x50
+feature = "or_f3"
+TI1_RMP = { bits = { lsb = 0, width = 2 }, description = "Source of TI1", values = { GPIO = 0, RTC = 1, HSE_DIV32 = 2, MCO = 3 } }
 
 [AF1]
 reset_value = 0x00000001

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0 AND MIT
 #
-# Derived from SVD files STM32F407 and STM32L476 of STMicroelectronics
+# Derived from SVD files STM32F407, STM32L476 and STM32F303 of STMicroelectronics
 # (Apache-2.0), changed: fields renamed, constants and descriptions are ours.
 #
 # Names of fields: ST SVD files use two sets, MODER0/OSPEEDR0/PUPDR0/IDR0/ODR0
@@ -11,7 +11,38 @@ description = "General purpose I/O port"
 features = ["brr", "ascr"]
 unverified = true
 
+[[original]]
+svd = ["STM32F303"]
+
+[original.name]
+"MODER.MODE*" = "MODER*"
+"OSPEEDR.OSPEED*" = "OSPEEDR*"
+"PUPDR.PUPD*" = "PUPDR*"
+"IDR.ID*" = "IDR*"
+"ODR.OD*" = "ODR*"
+"AFRL.AFSEL*" = "AFRL*"
+"AFRH.AFSEL*" = "AFRH*"
+
+# the header has also the names of the first F3, AFRH is numbered from 0
+[[original]]
+header = ["stm32f303xc"]
+
+[original.name]
+"MODER.MODE*" = "MODER*"
+"OSPEEDR.OSPEED*" = "OSPEEDR*"
+"PUPDR.PUPD*" = "PUPDR*"
+"AFRL.AFSEL*" = "AFRL*"
+"AFRH.AFSEL8" = "AFRH0"
+"AFRH.AFSEL9" = "AFRH1"
+"AFRH.AFSEL10" = "AFRH2"
+"AFRH.AFSEL11" = "AFRH3"
+"AFRH.AFSEL12" = "AFRH4"
+"AFRH.AFSEL13" = "AFRH5"
+"AFRH.AFSEL14" = "AFRH6"
+"AFRH.AFSEL15" = "AFRH7"
+
 [variants]
+f3 = ["brr"]
 f4 = []
 l47 = ["brr", "ascr"]
 

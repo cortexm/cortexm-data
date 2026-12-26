@@ -1,0 +1,99 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F303 of STMicroelectronics (Apache-2.0), changed:
+# array of endpoints, access, constants and descriptions are ours.
+#
+# Full speed USB device with a packet memory out of this block: 512 B at 0x40006000 in
+# STM32F303xB and xC, each its 16 bits are at an address which is a multiple of 4.
+# The table of buffers (BTABLE) is there. Newer MCUs, also STM32F303xD and xE, have LPM
+# (LPMCSR, bits L1xxx) and another access to the memory.
+#
+# Registers have 16 bits, they are read as 32 bits.
+#
+# Names, bits and constants are verified in RM0316 Rev 10.
+
+description = "Full speed USB device"
+features = []
+ref = "RM0316 32.6"
+
+[[original]]
+svd = ["STM32F303"]
+prefix = "USB_"
+extra = ["DADDR.ADD[1-6]"]
+width = { "DADDR.ADD" = 1 }
+name = { "CNTR.LP_MODE" = "LPMODE" }
+
+[variants]
+f303xc = []
+
+# Hardware changes these registers, too. A bit which is not to be changed is
+# written as 1 (CTR_xx) or as 0 (STAT_xx, DTOG_xx).
+[EPxR]
+description = "Endpoint"
+address_offset = 0x00
+count = 8
+EA = { bits = { lsb = 0, width = 4 }, description = "Address of endpoint" }
+STAT_TX = { bits = { lsb = 4, width = 2 }, write_action = "oneToToggle", description = "Response to IN, changed to NAK by each transmitted packet", values = { DISABLED = 0, STALL = 1, NAK = 2, VALID = 3 } }
+DTOG_TX = { bits = { lsb = 6 }, write_action = "oneToToggle", description = "DATA0 or DATA1 of the next transmitted packet, or used buffer" }
+CTR_TX = { bits = { lsb = 7 }, write_action = "zeroToClear", description = "Packet was transmitted" }
+EP_KIND = { bits = { lsb = 8 }, description = "Double buffer of a bulk endpoint, or only an empty OUT packet is accepted by a control one" }
+EP_TYPE = { bits = { lsb = 9, width = 2 }, description = "Type of endpoint", values = { BULK = 0, CONTROL = 1, ISO = 2, INTERRUPT = 3 } }
+SETUP = { bits = { lsb = 11 }, access = "read-only", description = "Received packet is SETUP" }
+STAT_RX = { bits = { lsb = 12, width = 2 }, write_action = "oneToToggle", description = "Response to OUT, changed to NAK by each received packet", values = { DISABLED = 0, STALL = 1, NAK = 2, VALID = 3 } }
+DTOG_RX = { bits = { lsb = 14 }, write_action = "oneToToggle", description = "DATA0 or DATA1 of the next received packet, or used buffer" }
+CTR_RX = { bits = { lsb = 15 }, write_action = "zeroToClear", description = "Packet was received" }
+
+[CNTR]
+description = "Control and interrupts"
+address_offset = 0x40
+reset_value = 0x00000003
+FRES = { bits = { lsb = 0 }, description = "Reset, the same as by the host" }
+PDWN = { bits = { lsb = 1 }, description = "Transceiver is off" }
+LP_MODE = { bits = { lsb = 2 }, description = "Low-power mode in suspend, cleared by wake up" }
+FSUSP = { bits = { lsb = 3 }, description = "Suspend, set after ISTR.SUSP" }
+RESUME = { bits = { lsb = 4 }, description = "Signal resume to the host, for 1 to 15 ms" }
+ESOFM = { bits = { lsb = 8 }, description = "Interrupt by ISTR.ESOF" }
+SOFM = { bits = { lsb = 9 }, description = "Interrupt by ISTR.SOF" }
+RESETM = { bits = { lsb = 10 }, description = "Interrupt by ISTR.RESET" }
+SUSPM = { bits = { lsb = 11 }, description = "Interrupt by ISTR.SUSP" }
+WKUPM = { bits = { lsb = 12 }, description = "Interrupt by ISTR.WKUP" }
+ERRM = { bits = { lsb = 13 }, description = "Interrupt by ISTR.ERR" }
+PMAOVRM = { bits = { lsb = 14 }, description = "Interrupt by ISTR.PMAOVR" }
+CTRM = { bits = { lsb = 15 }, description = "Interrupt by ISTR.CTR" }
+
+[ISTR]
+description = "Interrupt status, cleared by writing 0"
+address_offset = 0x44
+EP_ID = { bits = { lsb = 0, width = 4 }, access = "read-only", description = "Number of the register of endpoint which has CTR" }
+DIR = { bits = { lsb = 4 }, access = "read-only", description = "Direction of CTR", values = { IN = 0, OUT = { value = 1, description = "Or both" } } }
+ESOF = { bits = { lsb = 8 }, write_action = "zeroToClear", description = "Expected SOF was not received" }
+SOF = { bits = { lsb = 9 }, write_action = "zeroToClear", description = "Start of frame" }
+RESET = { bits = { lsb = 10 }, write_action = "zeroToClear", description = "Reset by the host" }
+SUSP = { bits = { lsb = 11 }, write_action = "zeroToClear", description = "Nothing was received for 3 ms" }
+WKUP = { bits = { lsb = 12 }, write_action = "zeroToClear", description = "Activity in suspend" }
+ERR = { bits = { lsb = 13 }, write_action = "zeroToClear", description = "Error of the last packet" }
+PMAOVR = { bits = { lsb = 14 }, write_action = "zeroToClear", description = "Packet memory was not ready in time" }
+CTR = { bits = { lsb = 15 }, access = "read-only", description = "Packet was transferred, cleared in EPxR" }
+
+[FNR]
+description = "Number of frame"
+address_offset = 0x48
+access = "read-only"
+# state of pins and the last number aren't defined
+reset_mask = 0xFFFFF000
+FN = { bits = { lsb = 0, width = 11 }, description = "Number from the last SOF" }
+LSOF = { bits = { lsb = 11, width = 2 }, description = "Number of lost SOF" }
+LCK = { bits = { lsb = 13 }, description = "Two SOF were received after reset or resume" }
+RXDM = { bits = { lsb = 14 }, description = "State of pin D-" }
+RXDP = { bits = { lsb = 15 }, description = "State of pin D+" }
+
+[DADDR]
+description = "Address of device"
+address_offset = 0x4C
+ADD = { bits = { lsb = 0, width = 7 }, description = "Address from the host" }
+EF = { bits = { lsb = 7 }, description = "Enable" }
+
+[BTABLE]
+description = "Table of buffers"
+address_offset = 0x50
+BTABLE = { bits = { lsb = 3, width = 13 }, description = "Offset in packet memory in multiples of 8 B, as USB sees it" }

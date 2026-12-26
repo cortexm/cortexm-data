@@ -1,14 +1,15 @@
 # SPDX-License-Identifier: Apache-2.0 AND MIT
 #
-# Derived from SVD file STM32L476 of STMicroelectronics (Apache-2.0), changed:
-# field renamed, constants and descriptions are ours.
+# Derived from SVD files STM32L476 and STM32F303 of STMicroelectronics
+# (Apache-2.0), changed: field renamed, constants and descriptions are ours.
 #
 # The second generation: with FIFO, frame has 4 to 16 bits (DS). Names of
 # fields are the ones used in most SVD files, not verified in manuals yet.
-# I2S registers (feature) will be added with the first chip which has them.
+# Features:
+#   i2s: I2S mode, not in L4
 
 description = "Serial peripheral interface"
-features = []
+features = ["i2s"]
 unverified = true
 
 # CHSIDE and UDR are flags of I2S, which L476 doesn't have
@@ -17,7 +18,18 @@ header = ["stm32l476xx"]
 extra = ["SR.CHSIDE", "SR.UDR"]
 name = { "SR.TIFRFE" = "FRE", "CR2.LDMA_?X" = "LDMA*X" }
 
+[[original]]
+header = ["stm32f303xc"]
+name = { "SR.TIFRFE" = "FRE", "CR2.LDMA_?X" = "LDMA*X" }
+
+# I2S registers of SPI1 can't be written (trial write, DEV_ID 0x422, REV_ID 0x1003)
+[[original]]
+svd = ["STM32F303"]
+extra = ["SR.CHSIDE", "SR.UDR", "I2SCFGR", "I2SPR"]
+reset_value = { I2SPR = 0x10 }
+
 [variants]
+f3 = ["i2s"]
 l4 = []
 
 [CR1]
@@ -187,6 +199,19 @@ description = "TX buffer empty"
 bits = { lsb = 1 }
 access = "read-only"
 
+[SR.CHSIDE]
+description = "Channel side"
+bits = { lsb = 2 }
+access = "read-only"
+feature = "i2s"
+values = { LEFT = 0, RIGHT = 1 }
+
+[SR.UDR]
+description = "Underrun"
+bits = { lsb = 3 }
+access = "read-only"
+feature = "i2s"
+
 [SR.CRCERR]
 description = "CRC error, cleared by writing 0"
 bits = { lsb = 4 }
@@ -260,3 +285,64 @@ access = "read-only"
 [TXCRCR.TXCRC]
 description = "CRC of transmitted data"
 bits = { lsb = 0, width = 16 }
+
+[I2SCFGR]
+description = "I2S configuration register"
+address_offset = 0x1C
+feature = "i2s"
+
+[I2SCFGR.CHLEN]
+description = "Channel length"
+bits = { lsb = 0 }
+values = { BIT16 = 0, BIT32 = 1 }
+
+[I2SCFGR.DATLEN]
+description = "Data length"
+bits = { lsb = 1, width = 2 }
+values = { BIT16 = 0, BIT24 = 1, BIT32 = 2 }
+
+[I2SCFGR.CKPOL]
+description = "Clock polarity when idle"
+bits = { lsb = 3 }
+values = { IDLE_LOW = 0, IDLE_HIGH = 1 }
+
+[I2SCFGR.I2SSTD]
+description = "I2S standard"
+bits = { lsb = 4, width = 2 }
+values = { PHILIPS = 0, MSB = 1, LSB = 2, PCM = 3 }
+
+[I2SCFGR.PCMSYNC]
+description = "PCM frame synchronization"
+bits = { lsb = 7 }
+values = { SHORT = 0, LONG = 1 }
+
+[I2SCFGR.I2SCFG]
+description = "I2S configuration mode"
+bits = { lsb = 8, width = 2 }
+values = { SLAVE_TX = 0, SLAVE_RX = 1, MASTER_TX = 2, MASTER_RX = 3 }
+
+[I2SCFGR.I2SE]
+description = "I2S enable"
+bits = { lsb = 10 }
+
+[I2SCFGR.I2SMOD]
+description = "I2S mode is used instead of SPI"
+bits = { lsb = 11 }
+
+[I2SPR]
+description = "I2S prescaler register"
+address_offset = 0x20
+reset_value = 0x0002
+feature = "i2s"
+
+[I2SPR.I2SDIV]
+description = "I2S linear prescaler"
+bits = { lsb = 0, width = 8 }
+
+[I2SPR.ODD]
+description = "Odd factor of prescaler, divider is 2 * I2SDIV + ODD"
+bits = { lsb = 8 }
+
+[I2SPR.MCKOE]
+description = "Master clock output enable"
+bits = { lsb = 9 }

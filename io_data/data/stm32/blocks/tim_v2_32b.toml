@@ -10,6 +10,7 @@ include = ["tim_v2"]
 description = "Timer, general purpose 32 bit"
 
 [variants]
+f3 = ["ch1", "ch2", "ch34", "updown", "slave", "occs", "etr", "trgo", "dma", "dma_ch2"]
 h743 = ["ch1", "ch2", "ch34", "updown", "slave", "ts5", "etr", "trgo", "dma", "dma_ch2", "af", "tisel"]
 l4 = ["ch1", "ch2", "ch34", "updown", "slave", "occs", "etr", "trgo", "dma", "dma_ch2", "or"]
 
