@@ -26,6 +26,8 @@ CR2 = false
 
 [variants]
 l1 = ["ch1", "etr"]
+# only in imported chips, by CMSIS headers
+l1xxb = ["ch1"]
 
 [SMCR]
 description = "External trigger"

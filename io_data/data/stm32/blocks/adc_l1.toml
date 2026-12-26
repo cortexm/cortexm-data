@@ -42,6 +42,8 @@ header = ["stm32l152xe"]
 
 [variants]
 l1xxe = ["bank2"]
+# only in imported chips, by CMSIS headers
+l1xxc = []
 
 [SR]
 description = "Flags, cleared by writing 0"

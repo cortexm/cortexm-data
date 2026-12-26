@@ -72,6 +72,8 @@ f07x = ["hsi48", "pll_hsi", "mco_div", "usart2sw"]
 f03x = ["mco_div"]
 f030x8 = []
 f030xc = ["pll_hsi", "mco_div"]
+# only in imported chips, by CMSIS headers
+f04x = ["hsi48", "pll_hsi", "mco_div"]
 
 [CR]
 description = "Control register of clock sources"

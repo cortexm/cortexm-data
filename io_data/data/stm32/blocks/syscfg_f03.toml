@@ -47,6 +47,8 @@ f03x = ["dma_rmp", "fmp", "pvd"]
 f030x6 = ["dma_rmp", "fmp"]
 f030x8 = ["dma_rmp"]
 f030xc = ["fmp"]
+# only in imported chips, by CMSIS headers
+f051 = ["dma_rmp", "pvd"]
 
 [CFGR1]
 ADC_DMA_RMP = { feature = "dma_rmp" }

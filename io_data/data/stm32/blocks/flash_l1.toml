@@ -35,6 +35,10 @@ name = { "OBR.NBFB2" = "NRST_BFB2", "WRPR?.WRP?" = "WRP" }
 
 [variants]
 l1xxe = ["bank2", "wrpr2", "wrpr3", "wrpr4"]
+# only in imported chips, by CMSIS headers
+l1xxd = ["bank2", "wrpr2", "wrpr3"]
+l1xxc = ["wrpr2"]
+l1xxb = []
 
 [ACR]
 description = "Access control"

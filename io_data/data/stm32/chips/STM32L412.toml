@@ -1,0 +1,333 @@
+# SPDX-License-Identifier: Apache-2.0 AND BSD-3-Clause AND MIT
+#
+# Derived from SVD file STM32L412, CMSIS header stm32l412xx (Apache-2.0)
+# and STM32_open_pin_data (BSD-3-Clause) of STMicroelectronics, changed:
+# blocks are the ones of other chips.
+#
+# Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
+# something here must change imported to "changed", then it isn't written again.
+#
+# Not described, no block is similar enough:
+#     RTC at 0x40002800: rtc_v2 differs in 223 of SVD and 226 of header
+#     TAMP at 0x40003400
+#     USB at 0x40006800: usb_v1 differs in 75 of SVD and 48 of header
+#     PWR at 0x40007000: pwr_l4 differs in 81 of SVD and 108 of header
+#     LPTIM1 at 0x40007C00: lptim_v1 differs in 14 of SVD and 8 of header
+#     LPTIM2 at 0x40009400: lptim_v1 differs in 14 of SVD and 8 of header
+#     RCC at 0x40021000: rcc_l4 differs in 128 of SVD and 120 of header
+#     FLASH at 0x40022000: flash_l4 differs in 12 of SVD and 32 of header
+#     TSC at 0x40024000: tsc_v1 differs in 18 of SVD and 73 of header
+#     DBGMCU at 0xE0042000: dbgmcu_l4 differs in 7 of SVD and 7 of header
+
+description = "STM32L412x8, STM32L412xB"
+imported = true
+incomplete = true
+
+[core]
+block = "cm4"
+features = ["fpu", "mpu", "etm"]
+priority_bits = 4
+interrupts = 83
+
+[core.SCNSCB]
+reset_value = { ICTR = 0x00000002 }
+
+[core.SYSTICK]
+reset_value = { CALIB = 0x4000270F }
+
+[core.FPU]
+irq = { FPU = 81 }
+
+# as STM32L476.TIM2, differences: 14 in SVD
+[TIM2]
+block = "tim_v2_32b"
+base = 0x40000000
+features = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "occs", "or"]
+irq = { TIM2 = 28 }
+
+[TIM2.values]
+"OR1.TI4_RMP" = { GPIO = 0, COMP1_OUT = 1, COMP2_OUT = 2, COMP1_OR_COMP2 = 3 }
+"OR2.ETRSEL" = { OR1 = 0, COMP1_OUT = 1, COMP2_OUT = 2 }
+
+# as STM32L476.TIM6, differences: 2 in SVD
+[TIM6]
+block = "tim_v2_basic"
+base = 0x40001000
+features = ["trgo", "dma"]
+irq = { TIM6 = 54 }
+
+# as STM32L476.WWDG
+[WWDG]
+block = "wwdg_v1"
+base = 0x40002C00
+irq = { WWDG = 0 }
+
+# as STM32L476.IWDG
+[IWDG]
+block = "iwdg_v2"
+base = 0x40003000
+
+# as STM32L476.SPI2
+[SPI2]
+block = "spi_v2"
+base = 0x40003800
+irq = { SPI2 = 36 }
+
+# as STM32L476.USART2, differences: 1 in SVD, 3 in header
+[USART2]
+block = "usart_v2"
+base = 0x40004400
+features = ["uart", "sync", "smartcard"]
+irq = { USART2 = 38 }
+
+# as STM32L476.USART3, differences: 1 in SVD, 3 in header
+[USART3]
+block = "usart_v2"
+base = 0x40004800
+features = ["uart", "sync", "smartcard"]
+irq = { USART3 = 39 }
+
+# as STM32L476.I2C1
+[I2C1]
+block = "i2c_v2"
+base = 0x40005400
+features = ["wakeup", "smbus"]
+irq = { I2C1_EV = 31, I2C1_ER = 32 }
+
+# as STM32L476.I2C2
+[I2C2]
+block = "i2c_v2"
+base = 0x40005800
+features = ["wakeup", "smbus"]
+irq = { I2C2_EV = 33, I2C2_ER = 34 }
+
+# as STM32L476.I2C3
+[I2C3]
+block = "i2c_v2"
+base = 0x40005C00
+features = ["wakeup", "smbus"]
+irq = { I2C3_EV = 72, I2C3_ER = 73 }
+
+# as STM32F072.CRS, differences: 2 in header
+[CRS]
+block = "crs_f0"
+base = 0x40006000
+irq = { CRS = 82 }
+
+# as STM32L476.OPAMP, differences: 3 in header
+[OPAMP]
+block = "opamp_l4"
+base = 0x40007800
+
+# as STM32L476.LPUART1, differences: 1 in SVD, 3 in header
+[LPUART1]
+block = "lpuart_v2"
+base = 0x40008000
+irq = { LPUART1 = 70 }
+
+# as STM32L476.SYSCFG, differences: 2 in SVD, 17 in header
+[SYSCFG]
+block = "syscfg_l4"
+base = 0x40010000
+
+# as STM32L476.COMP, differences: 5 in header
+[COMP]
+block = "comp_l4"
+base = 0x40010200
+irq = { COMP = 64 }
+
+# as STM32L476.EXTI, differences: 26 in header
+[EXTI]
+block = "exti_l4"
+base = 0x40010400
+irq = { PVD_PVM = 1, EXTI0 = 6, EXTI1 = 7, EXTI2 = 8, EXTI3 = 9, EXTI4 = 10, EXTI9_5 = 23, EXTI15_10 = 40 }
+
+# as STM32L476.FIREWALL
+[FIREWALL]
+block = "firewall_l4"
+base = 0x40011C00
+
+# as STM32L476.TIM1, differences: 19 in SVD
+[TIM1]
+block = "tim_v2_advanced"
+base = 0x40012C00
+features = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "bkf", "break2", "occs", "or", "sbif"]
+irq = { TIM1_BRK_TIM15 = 24, TIM1_UP_TIM16 = 25, TIM1_TRG_COM = 26, TIM1_CC = 27 }
+
+[TIM1.values]
+"OR1.TI1_RMP" = { GPIO = 0, COMP1_OUT = 1 }
+"OR1.ETR_ADC1_RMP" = { NONE = 0, ADC1_AWD1 = 1, ADC1_AWD2 = 2, ADC1_AWD3 = 3 }
+"OR1.ETR_ADC3_RMP" = { NONE = 0 }
+"OR2.ETRSEL" = { OR1 = 0, COMP1_OUT = 1, COMP2_OUT = 2 }
+
+# as STM32L476.SPI1
+[SPI1]
+block = "spi_v2"
+base = 0x40013000
+irq = { SPI1 = 35 }
+
+# as STM32L476.USART1, differences: 1 in SVD, 3 in header
+[USART1]
+block = "usart_v2"
+base = 0x40013800
+features = ["uart", "sync", "smartcard"]
+irq = { USART1 = 37 }
+
+# as STM32F303xC.TIM15, differences: 11 in SVD, 3 in header
+[TIM15]
+block = "tim_v2_2ch_break"
+base = 0x40014000
+features = ["ch1", "ch2", "slave", "trgo", "dma", "break", "occe"]
+irq = { TIM1_BRK_TIM15 = 24 }
+
+# as STM32L476.TIM16, differences: 5 in SVD
+[TIM16]
+block = "tim_v2_1ch_break"
+base = 0x40014400
+features = ["ch1", "dma", "break", "or"]
+irq = { TIM1_UP_TIM16 = 25 }
+
+[TIM16.values]
+"OR1.TI1_RMP" = { GPIO = 0, LSI = 1, LSE = 2, RTC_WKUP = 3 }
+
+# as STM32L476.DMA1
+[DMA1]
+block = "bdma_v1"
+base = 0x40020000
+features = ["cselr"]
+irq = { DMA1_CH1 = 11, DMA1_CH2 = 12, DMA1_CH3 = 13, DMA1_CH4 = 14, DMA1_CH5 = 15, DMA1_CH6 = 16, DMA1_CH7 = 17 }
+
+[DMA1.requests]
+ADC1 = { 1 = 0 }
+ADC2 = { 2 = 0 }
+SPI1_RX = { 2 = 1 }
+SPI1_TX = { 3 = 1 }
+SPI2_RX = { 4 = 1 }
+SPI2_TX = { 5 = 1 }
+USART1_RX = { 5 = 2 }
+USART1_TX = { 4 = 2 }
+USART2_RX = { 6 = 2 }
+USART2_TX = { 7 = 2 }
+USART3_RX = { 3 = 2 }
+USART3_TX = { 2 = 2 }
+I2C1_RX = { 7 = 3 }
+I2C1_TX = { 6 = 3 }
+I2C2_RX = { 5 = 3 }
+I2C2_TX = { 4 = 3 }
+I2C3_RX = { 3 = 3 }
+I2C3_TX = { 2 = 3 }
+QUADSPI = { 5 = 5 }
+TIM1_CH1 = { 2 = 7 }
+TIM1_CH2 = { 3 = 7 }
+TIM1_CH3 = { 7 = 7 }
+TIM1_CH4 = { 4 = 7 }
+TIM1_UP = { 6 = 7 }
+TIM1_TRIG = { 4 = 7 }
+TIM1_COM = { 4 = 7 }
+TIM2_CH1 = { 5 = 4 }
+TIM2_CH2 = { 7 = 4 }
+TIM2_CH3 = { 1 = 4 }
+TIM2_CH4 = { 7 = 4 }
+TIM2_UP = { 2 = 4 }
+TIM6_UP = { 3 = 6 }
+TIM15_CH1 = { 5 = 7 }
+TIM15_UP = { 5 = 7 }
+TIM15_TRIG = { 5 = 7 }
+TIM15_COM = { 5 = 7 }
+TIM16_CH1 = { 3 = 4, 6 = 4 }
+TIM16_UP = { 3 = 4, 6 = 4 }
+
+# as STM32L476.DMA2
+[DMA2]
+block = "bdma_v1"
+base = 0x40020400
+features = ["cselr"]
+irq = { DMA2_CH1 = 56, DMA2_CH2 = 57, DMA2_CH3 = 58, DMA2_CH4 = 59, DMA2_CH5 = 60, DMA2_CH6 = 68, DMA2_CH7 = 69 }
+
+[DMA2.requests]
+ADC1 = { 3 = 0 }
+ADC2 = { 4 = 0 }
+USART1_RX = { 7 = 2 }
+USART1_TX = { 6 = 2 }
+SPI1_RX = { 3 = 4 }
+SPI1_TX = { 4 = 4 }
+QUADSPI = { 7 = 3 }
+TIM6_UP = { 4 = 3 }
+LPUART1_RX = { 7 = 4 }
+LPUART1_TX = { 6 = 4 }
+I2C1_RX = { 6 = 5 }
+I2C1_TX = { 7 = 5 }
+
+# as STM32L476.CRC
+[CRC]
+block = "crc_v2"
+base = 0x40023000
+
+# as STM32H743.GPIOA
+[GPIOA]
+block = "gpio_v2"
+base = 0x48000000
+features = ["brr", "lckr", "afr"]
+reset_value = { MODER = 0xABFFFFFF, OSPEEDR = 0x0C000000, PUPDR = 0x64000000 }
+
+# as STM32H743.GPIOB
+[GPIOB]
+block = "gpio_v2"
+base = 0x48000400
+features = ["brr", "lckr", "afr"]
+reset_value = { MODER = 0xFFFFFEBF, OSPEEDR = 0x000000C0, PUPDR = 0x00000100 }
+
+# as STM32H743.GPIOC
+[GPIOC]
+block = "gpio_v2"
+base = 0x48000800
+features = ["brr", "lckr", "afr"]
+reset_value = { MODER = 0xFFFFFFFF }
+
+# as STM32H743.GPIOD
+[GPIOD]
+block = "gpio_v2"
+base = 0x48000C00
+features = ["brr", "lckr", "afr"]
+reset_value = { MODER = 0xFFFFFFFF }
+
+# as STM32H743.GPIOH
+[GPIOH]
+block = "gpio_v2"
+base = 0x48001C00
+features = ["brr", "lckr", "afr"]
+reset_value = { MODER = 0xFFFFFFFF }
+
+# as STM32L476.ADC1, differences: 9 in SVD, 1 in header
+[ADC1]
+block = "adc_l4"
+base = 0x50040000
+irq = { ADC1_2 = 18 }
+
+[ADC1.values]
+"CFGR.EXTSEL" = { TIM1_CC1 = 0, TIM1_CC2 = 1, TIM1_CC3 = 2, TIM2_CC2 = 3, EXTI11 = 6, TIM1_TRGO = 9, TIM1_TRGO2 = 10, TIM2_TRGO = 11, TIM6_TRGO = 13, TIM15_TRGO = 14 }
+"JSQR.JEXTSEL" = { TIM1_TRGO = 0, TIM1_CC4 = 1, TIM2_TRGO = 2, TIM2_CC1 = 3, EXTI15 = 6, TIM1_TRGO2 = 8, TIM6_TRGO = 14, TIM15_TRGO = 15 }
+
+# as STM32L476.ADC2, differences: 9 in SVD, 1 in header
+[ADC2]
+block = "adc_l4"
+base = 0x50040100
+irq = { ADC1_2 = 18 }
+values = "ADC1"
+
+# as STM32L476.ADC123_COMMON, differences: 1 in header
+[ADC12_COMMON]
+block = "adc_common_l4"
+base = 0x50040300
+
+# as STM32L476.RNG
+[RNG]
+block = "rng_v1"
+base = 0x50060800
+irq = { RNG = 80 }
+
+# as STM32L476.QUADSPI, differences: 4 in SVD, 3 in header
+[QUADSPI]
+block = "quadspi_v1_l4"
+base = 0xA0001000
+irq = { QUADSPI = 71 }

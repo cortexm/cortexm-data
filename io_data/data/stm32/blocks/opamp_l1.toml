@@ -30,6 +30,8 @@ name = { "CSR.OPA_RANGE" = "AOP_RANGE", "OTR.OA?_OPT_OFFSET_TRIM_*" = "AO*_OPT_O
 
 [variants]
 l1 = []
+# only in imported chips, by CMSIS headers
+l1xxd = ["opamp3"]
 
 [CSR]
 description = "Control and status"

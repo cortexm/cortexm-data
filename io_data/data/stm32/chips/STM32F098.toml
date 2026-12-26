@@ -1,0 +1,346 @@
+# SPDX-License-Identifier: Apache-2.0 AND BSD-3-Clause AND MIT
+#
+# Derived from SVD file STM32F0x8, CMSIS header stm32f098xx (Apache-2.0)
+# and STM32_open_pin_data (BSD-3-Clause) of STMicroelectronics, changed:
+# blocks are the ones of other chips.
+#
+# Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
+# something here must change imported to "changed", then it isn't written again.
+#
+# Not described, no block is similar enough:
+#     SYSCFG at 0x40010000: syscfg_f0 differs in 89 of header
+#     COMP at 0x4001001C: comp_f0 differs in 32 of header
+
+description = "STM32F098xC"
+imported = true
+incomplete = true
+svd = "STM32F0x8"
+
+[core]
+block = "cm0"
+priority_bits = 2
+interrupts = 32
+
+[core.SYSTICK]
+reset_value = { CALIB = 0x40001770 }
+
+# as STM32F072.TIM2
+[TIM2]
+block = "tim_v1_32b"
+base = 0x40000000
+features = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "occs"]
+irq = { TIM2 = 15 }
+
+# as STM32F072.TIM3
+[TIM3]
+block = "tim_v1"
+base = 0x40000400
+features = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "occs"]
+irq = { TIM3 = 16 }
+
+# as STM32F072.TIM6
+[TIM6]
+block = "tim_v1_basic"
+base = 0x40001000
+features = ["trgo", "dma"]
+irq = { TIM6_DAC = 17 }
+
+# as STM32F072.TIM7
+[TIM7]
+block = "tim_v1_basic"
+base = 0x40001400
+features = ["trgo", "dma"]
+irq = { TIM7 = 18 }
+
+# as STM32F072.TIM14
+[TIM14]
+block = "tim_v1_1ch_f0"
+base = 0x40002000
+features = ["ch1"]
+irq = { TIM14 = 19 }
+
+# as STM32F072.RTC, differences: 10 in SVD
+[RTC]
+block = "rtc_v2_f0"
+base = 0x40002800
+irq = { RTC = 2 }
+
+# as STM32F072.WWDG
+[WWDG]
+block = "wwdg_v1"
+base = 0x40002C00
+irq = { WWDG = 0 }
+
+# as STM32F072.IWDG
+[IWDG]
+block = "iwdg_v2"
+base = 0x40003000
+
+# as STM32F072.SPI2
+[SPI2]
+block = "spi_v2"
+base = 0x40003800
+features = ["i2s"]
+irq = { SPI2 = 26 }
+
+# as STM32F072.USART2
+[USART2]
+block = "usart_v2_f0"
+base = 0x40004400
+features = ["uart", "sync", "smartcard"]
+irq = { USART2 = 28 }
+
+# as STM32F072.USART3
+[USART3]
+block = "usart_v2_f0_basic"
+base = 0x40004800
+features = ["sync"]
+irq = { USART3_8 = 29 }
+
+# as STM32F072.USART4
+[USART4]
+block = "usart_v2_f0_basic"
+base = 0x40004C00
+features = ["sync"]
+irq = { USART3_8 = 29 }
+
+# as STM32F072.USART2
+[USART5]
+block = "usart_v2_f0"
+base = 0x40005000
+features = ["uart", "sync", "smartcard"]
+irq = { USART3_8 = 29 }
+
+# as STM32F072.I2C1
+[I2C1]
+block = "i2c_v2"
+base = 0x40005400
+features = ["wakeup", "smbus"]
+irq = { I2C1 = 23 }
+
+# as STM32F072.I2C2
+[I2C2]
+block = "i2c_v2"
+base = 0x40005800
+irq = { I2C2 = 24 }
+
+# as STM32F072.CAN
+[CAN]
+block = "can_v1"
+base = 0x40006400
+irq = { CEC_CAN = 30 }
+
+# as STM32F072.CRS
+[CRS]
+block = "crs_f0"
+base = 0x40006C00
+irq = { RCC_CRS = 4 }
+
+# as STM32F072.PWR, differences: 3 in header
+[PWR]
+block = "pwr_f0"
+base = 0x40007000
+irq = { PVD = 1 }
+
+# as STM32F072.DAC
+[DAC]
+block = "dac_v1"
+base = 0x40007400
+irq = { TIM6_DAC = 17 }
+
+[DAC.values]
+"CR.TSEL" = { TIM6_TRGO = 0, TIM3_TRGO = 1, TIM7_TRGO = 2, TIM15_TRGO = 3, TIM2_TRGO = 4, EXTI9 = 6, SOFTWARE = 7 }
+
+# as STM32F072.CEC
+[CEC]
+block = "cec_v2"
+base = 0x40007800
+irq = { CEC_CAN = 30 }
+
+# as STM32F072.EXTI, differences: 4 in SVD, 6 in header
+[EXTI]
+block = "exti_f0"
+base = 0x40010400
+irq = { EXTI0_1 = 5, EXTI2_3 = 6, EXTI4_15 = 7 }
+
+# as STM32F072.USART2
+[USART6]
+block = "usart_v2_f0"
+base = 0x40011400
+features = ["uart", "sync", "smartcard"]
+irq = { USART3_8 = 29 }
+
+# as STM32F072.USART2
+[USART7]
+block = "usart_v2_f0"
+base = 0x40011800
+features = ["uart", "sync", "smartcard"]
+irq = { USART3_8 = 29 }
+
+# as STM32F072.USART2
+[USART8]
+block = "usart_v2_f0"
+base = 0x40011C00
+features = ["uart", "sync", "smartcard"]
+irq = { USART3_8 = 29 }
+
+# as STM32F072.ADC
+[ADC]
+block = "adc_f0"
+base = 0x40012400
+features = ["vbat"]
+irq = { ADC_COMP = 12 }
+
+# as STM32F072.ADC_COMMON
+[ADC_COMMON]
+block = "adc_common_f0"
+base = 0x40012708
+features = ["vbat"]
+
+# as STM32F072.TIM1
+[TIM1]
+block = "tim_v1_advanced"
+base = 0x40012C00
+features = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "occs"]
+irq = { TIM1_BRK_UP_TRG_COM = 13, TIM1_CC = 14 }
+
+# as STM32F072.SPI1
+[SPI1]
+block = "spi_v2"
+base = 0x40013000
+features = ["i2s"]
+irq = { SPI1 = 25 }
+
+# as STM32F072.USART1
+[USART1]
+block = "usart_v2_f0"
+base = 0x40013800
+features = ["uart", "sync", "smartcard"]
+irq = { USART1 = 27 }
+
+# as STM32F072.TIM15
+[TIM15]
+block = "tim_v1_2ch_break"
+base = 0x40014000
+features = ["ch1", "ch2", "slave", "trgo", "dma", "dma_ch2", "break"]
+irq = { TIM15 = 20 }
+
+# as STM32F072.TIM16
+[TIM16]
+block = "tim_v1_1ch_break"
+base = 0x40014400
+features = ["ch1", "dma", "break"]
+irq = { TIM16 = 21 }
+
+# as STM32F072.TIM17
+[TIM17]
+block = "tim_v1_1ch_break"
+base = 0x40014800
+features = ["ch1", "dma", "break"]
+irq = { TIM17 = 22 }
+
+# as STM32F072.DBGMCU
+[DBGMCU]
+block = "dbgmcu_f0"
+base = 0x40015800
+reset_value = { IDCODE = 0x00000442 }
+
+# as STM32F072.DMA1
+[DMA1]
+block = "bdma_v1"
+base = 0x40020000
+features = ["cselr"]
+irq = { DMA1_CH1 = 9, DMA1_CH2_3_DMA2_CH1_2 = 10, DMA1_CH4_7_DMA2_CH3_5 = 11 }
+
+[DMA1.requests]
+SPI1_RX = { 2 = true }
+SPI1_TX = { 3 = true }
+USART4_RX = { 6 = true }
+USART4_TX = { 7 = true }
+I2C2_RX = { 5 = true }
+I2C2_TX = { 4 = true }
+DAC_CH1 = { 3 = true }
+DAC_CH2 = { 4 = true }
+TIM1_CH4 = { 4 = true }
+TIM1_UP = { 5 = true }
+TIM1_TRIG = { 4 = true }
+TIM1_COM = { 4 = true }
+TIM2_CH1 = { 5 = true }
+TIM2_CH3 = { 1 = true }
+TIM2_UP = { 2 = true }
+TIM3_CH3 = { 2 = true }
+TIM3_CH4 = { 3 = true }
+TIM3_UP = { 3 = true }
+TIM6_UP = { 3 = true }
+TIM7_UP = { 4 = true }
+TIM15_CH1 = { 5 = true }
+TIM15_UP = { 5 = true }
+TIM15_TRIG = { 5 = true }
+TIM15_COM = { 5 = true }
+
+# as STM32F303xC.DMA2, differences: 8 in header
+[DMA2]
+block = "bdma_v1_5ch"
+base = 0x40020400
+irq = { DMA1_CH2_3_DMA2_CH1_2 = 10, DMA1_CH4_7_DMA2_CH3_5 = 11 }
+
+# as STM32F072.RCC, differences: 3 in SVD, 16 in header
+[RCC]
+block = "rcc_f0"
+base = 0x40021000
+features = ["hsi48", "pll_hsi", "mco_div", "usart2sw"]
+irq = { RCC_CRS = 4 }
+
+# as STM32F072.FLASH, differences: 5 in header
+[FLASH]
+block = "flash_f0"
+base = 0x40022000
+irq = { FLASH = 3 }
+
+# as STM32F072.CRC
+[CRC]
+block = "crc_v2"
+base = 0x40023000
+
+# as STM32F072.TSC
+[TSC]
+block = "tsc_v1"
+base = 0x40024000
+irq = { TSC = 8 }
+
+# as STM32F072.GPIOA
+[GPIOA]
+block = "gpio_v2_f0"
+base = 0x48000000
+features = ["brr", "lckr", "afr"]
+reset_value = { MODER = 0x28000000, OSPEEDR = 0x0C000000, PUPDR = 0x24000000 }
+
+# as STM32F072.GPIOB
+[GPIOB]
+block = "gpio_v2_f0"
+base = 0x48000400
+features = ["brr", "lckr", "afr"]
+
+# as STM32F072.GPIOC
+[GPIOC]
+block = "gpio_v2_f0"
+base = 0x48000800
+features = ["brr", "afr"]
+
+# as STM32F072.GPIOD
+[GPIOD]
+block = "gpio_v2_f0"
+base = 0x48000C00
+features = ["brr", "afr"]
+
+# as STM32F072.GPIOE
+[GPIOE]
+block = "gpio_v2_f0"
+base = 0x48001000
+features = ["brr", "afr"]
+
+# as STM32F072.GPIOF
+[GPIOF]
+block = "gpio_v2_f0"
+base = 0x48001400
+features = ["brr", "afr"]

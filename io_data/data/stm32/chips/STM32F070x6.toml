@@ -1,0 +1,214 @@
+# SPDX-License-Identifier: Apache-2.0 AND BSD-3-Clause AND MIT
+#
+# Derived from SVD file STM32F0x0, CMSIS header stm32f070x6 (Apache-2.0)
+# and STM32_open_pin_data (BSD-3-Clause) of STMicroelectronics, changed:
+# blocks are the ones of other chips.
+#
+# Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
+# something here must change imported to "changed", then it isn't written again.
+
+description = "STM32F070x6"
+imported = true
+svd = "STM32F0x0"
+
+[core]
+block = "cm0"
+priority_bits = 2
+interrupts = 32
+
+[core.SYSTICK]
+reset_value = { CALIB = 0x40001770 }
+
+# as STM32F030x6.TIM3
+[TIM3]
+block = "tim_v1"
+base = 0x40000400
+features = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "occs"]
+irq = { TIM3 = 16 }
+
+# as STM32F030x6.TIM14
+[TIM14]
+block = "tim_v1_1ch_f0"
+base = 0x40002000
+features = ["ch1"]
+irq = { TIM14 = 19 }
+
+# as STM32F030x6.RTC
+[RTC]
+block = "rtc_v2_f03"
+base = 0x40002800
+irq = { RTC = 2 }
+
+# as STM32F030x6.WWDG
+[WWDG]
+block = "wwdg_v1"
+base = 0x40002C00
+irq = { WWDG = 0 }
+
+# as STM32F030x6.IWDG
+[IWDG]
+block = "iwdg_v2"
+base = 0x40003000
+
+# as STM32F030xC.USART2
+[USART2]
+block = "usart_v2_f030"
+base = 0x40004400
+features = ["sync", "auto", "m1", "flow", "de"]
+irq = { USART2 = 28 }
+
+# as STM32F030x6.I2C1
+[I2C1]
+block = "i2c_v2"
+base = 0x40005400
+features = ["smbus"]
+irq = { I2C1 = 23 }
+
+# as STM32F072.USB
+[USB]
+block = "usb_v1"
+base = 0x40005C00
+features = ["lpm", "bcd"]
+irq = { USB = 31 }
+
+# as STM32F030x6.PWR
+[PWR]
+block = "pwr_f03"
+base = 0x40007000
+
+# as STM32F030x6.SYSCFG, differences: 1 in header
+[SYSCFG]
+block = "syscfg_f03"
+base = 0x40010000
+features = ["dma_rmp", "fmp"]
+
+# as STM32F030x6.EXTI, differences: 2 in header
+[EXTI]
+block = "exti_f03"
+base = 0x40010400
+irq = { EXTI0_1 = 5, EXTI2_3 = 6, EXTI4_15 = 7 }
+
+# as STM32F030x6.ADC
+[ADC]
+block = "adc_f0"
+base = 0x40012400
+irq = { ADC = 12 }
+
+# as STM32F030x6.ADC_COMMON
+[ADC_COMMON]
+block = "adc_common_f0"
+base = 0x40012708
+
+# as STM32F030x6.TIM1
+[TIM1]
+block = "tim_v1_advanced"
+base = 0x40012C00
+features = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "occs"]
+irq = { TIM1_BRK_UP_TRG_COM = 13, TIM1_CC = 14 }
+
+# as STM32F030x6.SPI1
+[SPI1]
+block = "spi_v2"
+base = 0x40013000
+irq = { SPI1 = 25 }
+
+# as STM32F030xC.USART1
+[USART1]
+block = "usart_v2_f030"
+base = 0x40013800
+features = ["sync", "auto", "m1", "flow", "de"]
+irq = { USART1 = 27 }
+
+# as STM32F030x6.TIM16
+[TIM16]
+block = "tim_v1_1ch_break"
+base = 0x40014400
+features = ["ch1", "dma", "break"]
+irq = { TIM16 = 21 }
+
+# as STM32F030x6.TIM17
+[TIM17]
+block = "tim_v1_1ch_break"
+base = 0x40014800
+features = ["ch1", "dma", "break"]
+irq = { TIM17 = 22 }
+
+# as STM32F030x6.DBGMCU
+[DBGMCU]
+block = "dbgmcu_f0"
+base = 0x40015800
+reset_value = { IDCODE = 0x00000445 }
+
+# as STM32F030x6.DMA1
+[DMA1]
+block = "bdma_v1_5ch"
+base = 0x40020000
+irq = { DMA1_CH1 = 9, DMA1_CH2_3 = 10, DMA1_CH4_5 = 11 }
+
+[DMA1.requests]
+ADC = { 1 = "ADC_DMA_RMP=CH1", 2 = "ADC_DMA_RMP=CH2" }
+SPI1_RX = { 2 = true }
+SPI1_TX = { 3 = true }
+USART1_RX = { 3 = "USART1_RX_DMA_RMP=CH3", 5 = "USART1_RX_DMA_RMP=CH5" }
+USART1_TX = { 2 = "USART1_TX_DMA_RMP=CH2", 4 = "USART1_TX_DMA_RMP=CH4" }
+I2C1_RX = { 3 = true }
+I2C1_TX = { 2 = true }
+TIM1_CH1 = { 2 = true }
+TIM1_CH2 = { 3 = true }
+TIM1_CH3 = { 5 = true }
+TIM1_CH4 = { 4 = true }
+TIM1_UP = { 5 = true }
+TIM1_TRIG = { 4 = true }
+TIM1_COM = { 4 = true }
+TIM3_CH1 = { 4 = true }
+TIM3_CH3 = { 2 = true }
+TIM3_CH4 = { 3 = true }
+TIM3_UP = { 3 = true }
+TIM3_TRIG = { 4 = true }
+TIM16_CH1 = { 3 = "TIM16_DMA_RMP=CH3", 4 = "TIM16_DMA_RMP=CH4" }
+TIM16_UP = { 3 = "TIM16_DMA_RMP=CH3", 4 = "TIM16_DMA_RMP=CH4" }
+TIM17_CH1 = { 1 = "TIM17_DMA_RMP=CH1", 2 = "TIM17_DMA_RMP=CH2" }
+TIM17_UP = { 1 = "TIM17_DMA_RMP=CH1", 2 = "TIM17_DMA_RMP=CH2" }
+
+# as STM32F030x6.RCC, differences: 8 in header
+[RCC]
+block = "rcc_f0"
+base = 0x40021000
+features = ["mco_div"]
+irq = { RCC = 4 }
+
+# as STM32F030x6.FLASH
+[FLASH]
+block = "flash_f0"
+base = 0x40022000
+irq = { FLASH = 3 }
+
+# as STM32F030x6.CRC
+[CRC]
+block = "crc_v2_f03"
+base = 0x40023000
+
+# as STM32F030x6.GPIOA
+[GPIOA]
+block = "gpio_v2_f0"
+base = 0x48000000
+features = ["brr", "lckr", "afr"]
+reset_value = { MODER = 0x28000000, OSPEEDR = 0x0C000000, PUPDR = 0x24000000 }
+
+# as STM32F030x6.GPIOB
+[GPIOB]
+block = "gpio_v2_f0"
+base = 0x48000400
+features = ["brr", "lckr", "afr"]
+
+# as STM32F030x6.GPIOC
+[GPIOC]
+block = "gpio_v2_f0"
+base = 0x48000800
+features = ["brr"]
+
+# as STM32F030x6.GPIOF
+[GPIOF]
+block = "gpio_v2_f0"
+base = 0x48001400
+features = ["brr"]
