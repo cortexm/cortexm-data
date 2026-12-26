@@ -574,6 +574,16 @@ COMP, OPAMP, CEC, CRS and JPEG are not in the table either. `tools/draft.py` and
 `tools/manual.py` don't recognize registers of OPAMP (`OPAMP1_CSR`, the number
 is in the prefix) and tables of JPEG (`JPEG_QMEMx_y`, two numbers).
 
+RM0487 (Rev 3, STM32U3) contradicts itself in which MCU has a peripheral, so its
+table of addresses alone isn't evidence that an MCU has it:
+
+- The table has one column for U356 and U366, with AES, SAES and CCB, but only U366
+  has them: chapters 31, 33 and 34 apply only to U366, U385 and U3C5. CMSIS
+  headers and `STM32_open_pin_data` of ST agree with the chapters.
+- The note in chapter 3 has them only in U385 and U3C5, U366 is missing there.
+- PKA of U356, U375 and U3B5 is limited to ECDSA verification (36.3). Their
+  headers have it, `STM32_open_pin_data` of U356 and U375 doesn't.
+
 ## Update from vendor
 
 1. Update the archive (`svd-stm32`) with new vendor files.
