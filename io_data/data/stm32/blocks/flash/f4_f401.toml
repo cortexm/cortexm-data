@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F407 and from CMSIS header stm32f401xe of
+# STMicroelectronics (Apache-2.0), changed: see flash_f4.
+#
+# FLASH of STM32F401, F410, F411, F412 and F446: flash_f4 with protection from reading
+# (PCROP). Smaller MCUs have fewer sectors: 5 (F410), 6 or 8 (F401), 8 (F411, F446) and
+# 12 (F412), bits of the missing ones in OPTCR.NWRP are reserved. F413 and F423 have 16
+# sectors (flash_f4_f413).
+#
+# By RM0368 Rev 6, RM0383 Rev 4, RM0390 Rev 9, RM0401 Rev 4 and RM0402 Rev 7, not
+# measured. Reset value of OPTCR is 0x7FFFAAED in the last two.
+
+include = ["flash_f4"]
+ref = "RM0368 3.8, RM0383 3.8, RM0390 3.8, RM0401 3.8, RM0402 3.8"
+
+[variants]
+# only in imported chips
+f401 = []
+
+[ACR]
+LATENCY = { bits = { width = 4 }, description = "Number of wait states, 0 to 15" }
+
+[SR]
+RDERR = { bits = { lsb = 8 }, description = "Data were read from a sector protected by PCROP" }
+
+[OPTCR]
+NWRP = { description = "One bit for each sector: 0 is protected from writing, with SPRMOD 1 is protected from reading" }
+SPRMOD = { bits = { lsb = 31 }, description = "Meaning of NWRP", values = { WRP = { value = 0, description = "Protection from writing" }, PCROP = { value = 1, description = "Protection from reading by code" } } }

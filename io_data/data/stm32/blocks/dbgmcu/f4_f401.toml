@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F407 and from CMSIS headers stm32f401xc and stm32f411xe of
+# STMicroelectronics (Apache-2.0), changed: see dbgmcu_f4.
+#
+# DBGMCU of STM32F401 and F411: dbgmcu_f4 without peripherals which they don't have.
+#
+# By RM0368 Rev 6 and RM0383 Rev 4, not measured.
+
+include = ["dbgmcu_f4"]
+ref = "RM0368 23.16, RM0383 23.16"
+
+[variants]
+# only in imported chips
+f401 = []
+
+[APB1_FZ]
+DBG_TIM6_STOP = false
+DBG_TIM7_STOP = false
+DBG_TIM12_STOP = false
+DBG_TIM13_STOP = false
+DBG_TIM14_STOP = false
+DBG_CAN1_STOP = false
+DBG_CAN2_STOP = false
+
+[APB2_FZ]
+DBG_TIM8_STOP = false

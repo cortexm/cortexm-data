@@ -6,18 +6,9 @@
 #
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
-#
-# Not described, no block is similar enough:
-#     FMPI2C1 at 0x40006000
-#     PWR at 0x40007000: pwr_f4 differs in 2 of SVD and 9 of header
-#     ADC_COMMON at 0x40012300: adc_common_f4 differs in 4 of SVD and 12 of header
-#     SYSCFG at 0x40013800: syscfg_f4 differs in 5 of SVD and 7 of header
-#     DFSDM1 at 0x40016000: dfsdm_v1_l4 differs in 308 of SVD and 72 of header
-#     RCC at 0x40023800: rcc_f4_f46x differs in 97 of SVD and 134 of header
 
 description = "STM32F412xE, STM32F412xG"
 imported = true
-incomplete = true
 svd = "STM32F412"
 
 [core]
@@ -173,6 +164,13 @@ block = "i2c_v1"
 base = 0x40005C00
 irq = { I2C3_EV = 72, I2C3_ER = 73 }
 
+# by the manual, no described chip has it
+[FMPI2C1]
+block = "i2c_v2"
+base = 0x40006000
+features = ["smbus"]
+irq = { FMPI2C1_EV = 95, FMPI2C1_ER = 96 }
+
 # as STM32F407.CAN1
 [CAN1]
 block = "can_v1_28f"
@@ -185,6 +183,12 @@ irq = { CAN1_TX = 19, CAN1_RX0 = 20, CAN1_RX1 = 21, CAN1_SCE = 22 }
 block = "can_v1_28f"
 base = 0x40006800
 irq = { CAN2_TX = 63, CAN2_RX0 = 64, CAN2_RX1 = 65, CAN2_SCE = 66 }
+
+# as STM32F407.PWR
+[PWR]
+block = "pwr_f4_f410"
+base = 0x40007000
+irq = { PVD = 1 }
 
 # as STM32F407.TIM1
 [TIM1]
@@ -220,6 +224,11 @@ block = "adc_f4"
 base = 0x40012000
 irq = { ADC = 18 }
 
+# as STM32F407.ADC123_COMMON, differences: 7 in header
+[ADC1_COMMON]
+block = "adc_common_f4_1adc"
+base = 0x40012300
+
 # as STM32F407.SDIO, differences: 9 in header
 # not in the header: CMD.ENCMDCOMPL CMD.NIEN CMD.CE_ATACMD STA.STBITERR STA.CEATAEND
 #     ICR.STBITERRC ICR.CEATAENDC MASK.STBITERRIE MASK.CEATAENDIE
@@ -240,6 +249,11 @@ block = "spi_v1"
 base = 0x40013400
 features = ["i2s"]
 irq = { SPI4 = 84 }
+
+# as STM32F407.SYSCFG, differences: 5 in header
+[SYSCFG]
+block = "syscfg_f4_f412"
+base = 0x40013800
 
 # as STM32F407.EXTI
 [EXTI]
@@ -275,6 +289,12 @@ base = 0x40015000
 features = ["i2s"]
 irq = { SPI5 = 85 }
 
+# by the manual, no described chip has it
+[DFSDM1]
+block = "dfsdm_v1_f4"
+base = 0x40016000
+irq = { DFSDM1_FLT0 = 61, DFSDM1_FLT1 = 62 }
+
 # as STM32F407.GPIOA
 [GPIOA]
 block = "gpio_v2"
@@ -306,11 +326,19 @@ features = ["lckr", "afr"]
 block = "crc_v1"
 base = 0x40023000
 
-# as STM32F407.FLASH, differences: 3 in header
+# as STM32F407.RCC, differences: 60 in SVD, 50 in header
+# not in the header: AHB3RSTR AHB3ENR AHB3LPENR
+[RCC]
+block = "rcc_f4_f412"
+base = 0x40023800
+irq = { RCC = 5 }
+
+# as STM32F407.FLASH, differences: 5 in header
 [FLASH]
-block = "flash_f4"
+block = "flash_f4_f401"
 base = 0x40023C00
 irq = { FLASH = 4 }
+reset_value = { OPTCR = 0x7FFFAAED }
 
 # as STM32F407.DMA1
 [DMA1]
@@ -405,8 +433,8 @@ block = "rng_v1"
 base = 0x50060800
 irq = { HASH_RNG = 80 }
 
-# as STM32F407.DBGMCU, differences: 14 in SVD, 1 in header
+# as STM32F407.DBGMCU, differences: 14 in SVD
 [DBGMCU]
-block = "dbgmcu_f4"
+block = "dbgmcu_f4_f412"
 base = 0xE0042000
 reset_value = { IDCODE = 0x00000441 }

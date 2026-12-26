@@ -1,0 +1,127 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F407 and STM32F412 and from CMSIS header stm32f412zx of
+# STMicroelectronics (Apache-2.0), changed: see rcc_f4.
+#
+# RCC of STM32F412: rcc_f4 with QUADSPI, DFSDM1, SPI4, SPI5 and FMPI2C1, more choices of
+# kernel clocks and gating of clocks of the bus matrix. F413 includes it (rcc_f4_f413).
+#
+# By RM0402 Rev 7, not measured. It calls FMPI2C1 I2CFMP1.
+
+include = ["rcc_f4"]
+ref = "RM0402 6.3"
+
+[variants]
+# only in imported chips
+f412 = []
+
+[CR]
+reset_value = 0x00000081
+
+[PLLCFGR]
+PLLM = { description = "Divider of input of the main PLL, 2 to 63, for 1 to 2 MHz" }
+PLLR = { bits = { lsb = 28, width = 3 }, description = "Divider for I2S and DFSDM, 2 to 7" }
+
+[CFGR]
+I2SSRC = false
+
+[AHB3RSTR]
+QSPIRST = { bits = { lsb = 1 }, peripheral = "QUADSPI" }
+
+[APB1RSTR]
+FMPI2C1RST = { bits = { lsb = 24 }, peripheral = "FMPI2C1", original = [{ ref = "RM0402 6.3.8", name = "I2CFMP1RST" }] }
+
+[APB2RSTR]
+ADCRST = { peripheral = ["ADC1", "ADC1_COMMON"], description = "ADC1" }
+SPI4RST = { bits = { lsb = 13 }, peripheral = "SPI4" }
+SPI5RST = { bits = { lsb = 20 }, peripheral = "SPI5" }
+DFSDM1RST = { bits = { lsb = 24 }, peripheral = "DFSDM1" }
+
+[AHB1ENR]
+reset_value = 0x00000000
+BKPSRAMEN = false
+CCMDATARAMEN = false
+
+[AHB3ENR]
+QSPIEN = { bits = { lsb = 1 }, peripheral = "QUADSPI" }
+
+[APB1ENR]
+reset_value = 0x00000400
+RTCAPBEN = { bits = { lsb = 10 }, description = "Clock of registers of RTC" }
+FMPI2C1EN = { bits = { lsb = 24 }, peripheral = "FMPI2C1", original = [{ ref = "RM0402 6.3.13", name = "I2CFMP1EN" }] }
+
+[APB2ENR]
+reset_value = 0x00008000
+ADC1EN = { peripheral = ["ADC1", "ADC1_COMMON"] }
+ADC2EN = false
+ADC3EN = false
+SPI4EN = { bits = { lsb = 13 }, peripheral = "SPI4" }
+EXTITEN = { bits = { lsb = 15 }, description = "Clocks of EXTI and of external interrupts" }
+SPI5EN = { bits = { lsb = 20 }, peripheral = "SPI5" }
+DFSDM1EN = { bits = { lsb = 24 }, peripheral = "DFSDM1" }
+
+[AHB1LPENR]
+reset_value = 0x006190FF
+SRAM2LPEN = false
+BKPSRAMLPEN = false
+
+[AHB2LPENR]
+reset_value = 0x000000C0
+
+[AHB3LPENR]
+reset_value = 0x00000003
+QSPILPEN = { bits = { lsb = 1 }, peripheral = "QUADSPI" }
+
+[APB1LPENR]
+reset_value = 0x17E6CDFF
+RTCAPBLPEN = { bits = { lsb = 10 }, description = "Clock of registers of RTC" }
+FMPI2C1LPEN = { bits = { lsb = 24 }, peripheral = "FMPI2C1", original = [{ ref = "RM0402 6.3.18", name = "I2CFMP1LPEN" }] }
+
+[APB2LPENR]
+reset_value = 0x0117F933
+ADC1LPEN = { peripheral = ["ADC1", "ADC1_COMMON"] }
+ADC2LPEN = false
+ADC3LPEN = false
+SPI4LPEN = { bits = { lsb = 13 }, peripheral = "SPI4" }
+EXTITLPEN = { bits = { lsb = 15 }, description = "Clocks of EXTI and of external interrupts" }
+SPI5LPEN = { bits = { lsb = 20 }, peripheral = "SPI5" }
+DFSDM1LPEN = { bits = { lsb = 24 }, peripheral = "DFSDM1" }
+
+[BDCR]
+LSEMOD = { bits = { lsb = 3 }, description = "Mode of LSE, changed only when it is off", values = { LOW_POWER = 0, HIGH_DRIVE = 1 } }
+
+[PLLI2SCFGR]
+description = "PLL of I2S and 48 MHz clock, changed only when it is off"
+reset_value = 0x24003010
+PLLI2SM = { bits = { lsb = 0, width = 6 }, description = "Divider of input, 2 to 63, for 1 to 2 MHz" }
+PLLI2SSRC = { bits = { lsb = 22 }, description = "Input of the PLL", values = { PLLSRC = { value = 0, description = "HSI or HSE, the same as the input of the main PLL" }, CKIN = { value = 1, description = "Pin I2S_CKIN" } } }
+PLLI2SQ = { bits = { lsb = 24, width = 4 }, description = "Divider for USB OTG FS, RNG and SDIO, 2 to 15" }
+
+[DCKCFGR]
+description = "Clocks of timers, I2S and DFSDM"
+address_offset = 0x8C
+CKDFSDM1ASEL = { bits = { lsb = 15 }, peripheral = "DFSDM1", description = "Audio clock of DFSDM1", values = { I2S1SRC = { value = 0, description = "The same as I2S on APB1" }, I2S2SRC = { value = 1, description = "The same as I2S on APB2" } } }
+TIMPRE = { bits = { lsb = 24 }, description = "Clocks of timers, when APB is divided", values = { MUL2 = { value = 0, description = "2 times the clock of APB" }, MUL4 = { value = 1, description = "4 times the clock of APB, at most HCLK" } } }
+I2S1SRC = { bits = { lsb = 25, width = 2 }, description = "Clock of I2S on APB1 (SPI2 and SPI3)", values = { PLLI2S = 0, CKIN = { value = 1, description = "Pin I2S_CKIN" }, PLLR = 2, PLLSRC = { value = 3, description = "HSI or HSE, the same as the input of the main PLL" } } }
+I2S2SRC = { bits = { lsb = 27, width = 2 }, description = "Clock of I2S on APB2 (SPI1, SPI4 and SPI5)", values = { PLLI2S = 0, CKIN = { value = 1, description = "Pin I2S_CKIN" }, PLLR = 2, PLLSRC = { value = 3, description = "HSI or HSE, the same as the input of the main PLL" } } }
+CKDFSDM1SEL = { bits = { lsb = 31 }, peripheral = "DFSDM1", description = "Kernel clock of DFSDM", values = { APB2 = 0, SYSCLK = 1 } }
+
+# 1 keeps the clock running all the time, 0 stops it when it isn't needed
+[CKGATENR]
+description = "Automatic gating of clocks is disabled"
+address_offset = 0x90
+AHB2APB1_CKEN = { bits = { lsb = 0 }, description = "Bridge to APB1" }
+AHB2APB2_CKEN = { bits = { lsb = 1 }, description = "Bridge to APB2" }
+CM4DBG_CKEN = { bits = { lsb = 2 }, description = "Debug part of the core" }
+SPARE_CKEN = { bits = { lsb = 3 }, description = "Spare clock" }
+SRAM_CKEN = { bits = { lsb = 4 }, description = "Controller of SRAM" }
+FLITF_CKEN = { bits = { lsb = 5 }, description = "Interface of flash" }
+RCC_CKEN = { bits = { lsb = 6 }, description = "RCC" }
+EVTCL_CKEN = { bits = { lsb = 7 }, description = "EXTI and SYSCFG" }
+
+[DCKCFGR2]
+description = "Clocks of FMPI2C1, SDIO, USB and RNG"
+address_offset = 0x94
+FMPI2C1SEL = { bits = { lsb = 22, width = 2 }, peripheral = "FMPI2C1", description = "Clock of FMPI2C1, value 3 is the same as 0", values = { APB1 = 0, SYSCLK = 1, HSI = 2 }, original = [{ ref = "RM0402 6.3.26", name = "I2CFMP1SEL" }] }
+CK48MSEL = { bits = { lsb = 27 }, description = "48 MHz clock for USB OTG FS, RNG and SDIO", values = { PLL = 0, PLLI2S = 1 } }
+SDIOSEL = { bits = { lsb = 28 }, peripheral = "SDIO", description = "Clock of SDIO", values = { CK48M = 0, SYSCLK = 1 } }

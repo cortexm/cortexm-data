@@ -1,0 +1,125 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F407 and STM32F446 and from CMSIS header stm32f446xx of
+# STMicroelectronics (Apache-2.0), changed: see rcc_f4 and rcc_f4_f42x.
+#
+# RCC of STM32F446: rcc_f4_f42x with QUADSPI, SAI2, SPDIFRX, CEC and FMPI2C1, own input
+# divider of each PLL, more choices of kernel clocks and gating of clocks of the bus
+# matrix. It doesn't have CCM, Ethernet, LTDC and RNG.
+#
+# By RM0390 Rev 9, not measured. Its reset value of APB2LPENR has a typo (0x0x00C77F33).
+
+include = ["rcc_f4_f42x"]
+ref = "RM0390 6.3"
+
+[variants]
+# only in imported chips
+f446 = []
+
+[PLLCFGR]
+PLLM = { description = "Divider of input of the main PLL, 2 to 63, for 1 to 2 MHz" }
+PLLQ = { description = "Divider for USB OTG FS and SDIO, 2 to 15" }
+PLLR = { bits = { lsb = 28, width = 3 }, description = "Divider for system clock, I2S, SAI and SPDIFRX, 2 to 7" }
+
+[CFGR]
+SW = { values = { PLLR = { value = 3, description = "The main PLL divided by PLLR" } } }
+SWS = { values = { PLLR = { value = 3, description = "The main PLL divided by PLLR" } } }
+I2SSRC = false
+
+[AHB3RSTR]
+QSPIRST = { bits = { lsb = 1 }, peripheral = "QUADSPI" }
+
+[APB1RSTR]
+SPDIFRXRST = { bits = { lsb = 16 }, peripheral = "SPDIFRX" }
+FMPI2C1RST = { bits = { lsb = 24 }, peripheral = "FMPI2C1" }
+CECRST = { bits = { lsb = 27 }, peripheral = "CEC" }
+
+[APB2RSTR]
+SAI2RST = { bits = { lsb = 23 }, peripheral = "SAI2" }
+
+[AHB1ENR]
+reset_value = 0x00000000
+CCMDATARAMEN = false
+
+[AHB3ENR]
+QSPIEN = { bits = { lsb = 1 }, peripheral = "QUADSPI" }
+
+[APB1ENR]
+SPDIFRXEN = { bits = { lsb = 16 }, peripheral = "SPDIFRX" }
+FMPI2C1EN = { bits = { lsb = 24 }, peripheral = "FMPI2C1" }
+CECEN = { bits = { lsb = 27 }, peripheral = "CEC" }
+
+[APB2ENR]
+SAI2EN = { bits = { lsb = 23 }, peripheral = "SAI2" }
+
+[AHB1LPENR]
+reset_value = 0x606790FF
+SRAM3LPEN = false
+
+[AHB2LPENR]
+reset_value = 0x00000081
+
+[AHB3LPENR]
+reset_value = 0x00000003
+QSPILPEN = { bits = { lsb = 1 }, peripheral = "QUADSPI" }
+
+[APB1LPENR]
+reset_value = 0x3FFFC9FF
+SPDIFRXLPEN = { bits = { lsb = 16 }, peripheral = "SPDIFRX" }
+FMPI2C1LPEN = { bits = { lsb = 24 }, peripheral = "FMPI2C1" }
+CECLPEN = { bits = { lsb = 27 }, peripheral = "CEC" }
+
+[APB2LPENR]
+reset_value = 0x00C77F33
+SAI2LPEN = { bits = { lsb = 23 }, peripheral = "SAI2" }
+
+[BDCR]
+LSEMOD = { bits = { lsb = 3 }, description = "Mode of LSE, changed only when it is off", values = { LOW_POWER = 0, HIGH_DRIVE = 1 } }
+
+[PLLI2SCFGR]
+description = "PLL of I2S, SAI and SPDIFRX, changed only when it is off. It has the same source as the main PLL, but its own divider"
+reset_value = 0x24003010
+PLLI2SM = { bits = { lsb = 0, width = 6 }, description = "Divider of input, 2 to 63, for 1 to 2 MHz" }
+PLLI2SP = { bits = { lsb = 16, width = 2 }, description = "Divider for SPDIFRX", values = { DIV2 = 0, DIV4 = 1, DIV6 = 2, DIV8 = 3 } }
+PLLI2SQ = { description = "Divider for SAI, 2 to 15" }
+
+[PLLSAICFGR]
+description = "PLL of SAI and 48 MHz clock, changed only when it is off. It has the same source as the main PLL, but its own divider"
+reset_value = 0x04003010
+PLLSAIM = { bits = { lsb = 0, width = 6 }, description = "Divider of input, 2 to 63, for 1 to 2 MHz" }
+PLLSAIP = { bits = { lsb = 16, width = 2 }, description = "Divider for the 48 MHz clock", values = { DIV2 = 0, DIV4 = 1, DIV6 = 2, DIV8 = 3 } }
+PLLSAIQ = { description = "Divider for SAI, 2 to 15" }
+PLLSAIR = false
+
+[DCKCFGR]
+description = "Clocks of SAI, timers and I2S"
+PLLI2SDIVQ = { description = "Another divider of PLLI2SQ for SAI, minus 1" }
+PLLSAIDIVQ = { description = "Another divider of PLLSAIQ for SAI, minus 1" }
+PLLSAIDIVR = false
+SAI1ASRC = false
+SAI1BSRC = false
+SAI1SRC = { bits = { lsb = 20, width = 2 }, peripheral = "SAI1", description = "Clock of SAI1", values = { PLLSAI = 0, PLLI2S = 1, PLLR = 2, CKIN = { value = 3, description = "Pin I2S_CKIN" } } }
+SAI2SRC = { bits = { lsb = 22, width = 2 }, peripheral = "SAI2", description = "Clock of SAI2", values = { PLLSAI = 0, PLLI2S = 1, PLLR = 2, PLLSRC = { value = 3, description = "HSI or HSE, the same as the input of the main PLL" } } }
+I2S1SRC = { bits = { lsb = 25, width = 2 }, description = "Clock of I2S on APB1 (SPI2 and SPI3)", values = { PLLI2S = 0, CKIN = { value = 1, description = "Pin I2S_CKIN" }, PLLR = 2, PLLSRC = { value = 3, description = "HSI or HSE, the same as the input of the main PLL" } } }
+I2S2SRC = { bits = { lsb = 27, width = 2 }, description = "Clock of I2S on APB2 (SPI1)", values = { PLLI2S = 0, CKIN = { value = 1, description = "Pin I2S_CKIN" }, PLLR = 2, PLLSRC = { value = 3, description = "HSI or HSE, the same as the input of the main PLL" } } }
+
+# 1 keeps the clock running all the time, 0 stops it when it isn't needed
+[CKGATENR]
+description = "Automatic gating of clocks is disabled"
+address_offset = 0x90
+AHB2APB1_CKEN = { bits = { lsb = 0 }, description = "Bridge to APB1" }
+AHB2APB2_CKEN = { bits = { lsb = 1 }, description = "Bridge to APB2" }
+CM4DBG_CKEN = { bits = { lsb = 2 }, description = "Debug part of the core" }
+SPARE_CKEN = { bits = { lsb = 3 }, description = "Spare clock" }
+SRAM_CKEN = { bits = { lsb = 4 }, description = "Controller of SRAM" }
+FLITF_CKEN = { bits = { lsb = 5 }, description = "Interface of flash" }
+RCC_CKEN = { bits = { lsb = 6 }, description = "RCC" }
+
+[DCKCFGR2]
+description = "Clocks of FMPI2C1, CEC, SDIO, USB and SPDIFRX"
+address_offset = 0x94
+FMPI2C1SEL = { bits = { lsb = 22, width = 2 }, peripheral = "FMPI2C1", description = "Clock of FMPI2C1", values = { APB1 = 0, SYSCLK = 1, HSI = 2 } }
+CECSEL = { bits = { lsb = 26 }, peripheral = "CEC", description = "Clock of CEC", values = { HSI_DIV488 = 0, LSE = 1 } }
+CK48MSEL = { bits = { lsb = 27 }, description = "48 MHz clock for USB OTG FS and SDIO", values = { PLL = 0, PLLSAI = 1 } }
+SDIOSEL = { bits = { lsb = 28 }, peripheral = "SDIO", description = "Clock of SDIO", values = { CK48M = 0, SYSCLK = 1 } }
+SPDIFRXSEL = { bits = { lsb = 29 }, peripheral = "SPDIFRX", description = "Clock of SPDIFRX", values = { PLLR = 0, PLLI2SP = 1 } }

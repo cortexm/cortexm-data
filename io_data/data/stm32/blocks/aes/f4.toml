@@ -1,0 +1,93 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS header stm32f423xx of STMicroelectronics (Apache-2.0), changed:
+# descriptions, constants, access and reset values are ours.
+#
+# AES of STM32F423. ST calls this version aes3_v1_0, L1 and L4 have older ones.
+#
+# By RM0430 Rev 9, not measured.
+
+description = "AES hardware accelerator"
+features = []
+ref = "RM0430 24.7"
+
+[variants]
+# only in imported chips
+f423 = []
+
+# CHMOD_2 is the highest bit of CHMOD: CCM is 0 in CHMOD and 1 in CHMOD_2
+[CR]
+description = "Control, most of it is changed only when AES is disabled"
+address_offset = 0x00
+EN = { bits = { lsb = 0 }, description = "Enable" }
+DATATYPE = { bits = { lsb = 1, width = 2 }, description = "What is swapped in each word of data", values = { NONE = 0, HALF_WORD = 1, BYTE = 2, BIT = 3 } }
+MODE = { bits = { lsb = 3, width = 2 }, description = "Operation", values = { ENCRYPT = 0, KEY_DERIVATION = 1, DECRYPT = 2, KEY_DERIVATION_AND_DECRYPT = 3 } }
+CHMOD = { bits = { lsb = 5, width = 2 }, description = "Chaining mode, lower bits", values = { ECB = 0, CBC = 1, CTR = 2, GCM = { value = 3, description = "Also GMAC" } } }
+CCFC = { bits = { lsb = 7 }, write_action = "oneToClear", description = "Clear SR.CCF, always read as 0" }
+ERRC = { bits = { lsb = 8 }, write_action = "oneToClear", description = "Clear SR.RDERR and WRERR, always read as 0" }
+CCFIE = { bits = { lsb = 9 }, description = "Interrupt by CCF" }
+ERRIE = { bits = { lsb = 10 }, description = "Interrupt by RDERR and WRERR" }
+DMAINEN = { bits = { lsb = 11 }, description = "DMA of input data" }
+DMAOUTEN = { bits = { lsb = 12 }, description = "DMA of output data" }
+GCMPH = { bits = { lsb = 13, width = 2 }, description = "Phase of GCM, GMAC and CCM", values = { INIT = 0, HEADER = 1, PAYLOAD = 2, FINAL = 3 } }
+CHMOD_2 = { bits = { lsb = 16 }, description = "Chaining mode, the highest bit, only for CCM" }
+KEYSIZE = { bits = { lsb = 18 }, description = "Size of key", values = { BITS128 = 0, BITS256 = 1 } }
+
+[SR]
+description = "Status"
+address_offset = 0x04
+access = "read-only"
+CCF = { bits = { lsb = 0 }, description = "Computation is finished, cleared by CR.CCFC" }
+RDERR = { bits = { lsb = 1 }, description = "Unexpected read of DOUTR, cleared by CR.ERRC" }
+WRERR = { bits = { lsb = 2 }, description = "Unexpected write of DINR, cleared by CR.ERRC" }
+BUSY = { bits = { lsb = 3 }, description = "Encryption in payload phase of GCM can't be suspended" }
+
+[DINR]
+description = "Input data, four writes for each block"
+address_offset = 0x08
+DIN = { bits = { lsb = 0, width = 32 } }
+
+[DOUTR]
+description = "Output data, four reads for each block"
+address_offset = 0x0C
+access = "read-only"
+read_action = "modify"
+DOUT = { bits = { lsb = 0, width = 32 } }
+
+[KEYRx]
+description = "Words 0 to 3 of key, from the lowest one, changed only when AES is disabled"
+address_offset = 0x10
+count = 4
+KEY = { bits = { lsb = 0, width = 32 } }
+
+[IVRx]
+description = "Initialization vector, from the lowest word, changed only when AES is disabled"
+address_offset = 0x20
+count = 4
+IVI = { bits = { lsb = 0, width = 32 } }
+
+[KEYR4]
+description = "Word 4 of key, only for 256 bits"
+address_offset = 0x30
+KEY = { bits = { lsb = 0, width = 32 } }
+
+[KEYR5]
+description = "Word 5 of key, only for 256 bits"
+address_offset = 0x34
+KEY = { bits = { lsb = 0, width = 32 } }
+
+[KEYR6]
+description = "Word 6 of key, only for 256 bits"
+address_offset = 0x38
+KEY = { bits = { lsb = 0, width = 32 } }
+
+[KEYR7]
+description = "Word 7 of key, only for 256 bits"
+address_offset = 0x3C
+KEY = { bits = { lsb = 0, width = 32 } }
+
+[SUSPxR]
+description = "State of suspended GCM, GMAC or CCM, saved and restored by software"
+address_offset = 0x40
+count = 8
+SUSP = { bits = { lsb = 0, width = 32 } }

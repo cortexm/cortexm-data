@@ -118,6 +118,28 @@ _BLOCKS_BY_MANUAL = {
     # CR2 is missing in old SVD files, RM0091 21.4.2 has it
     ('STM32F051', 'TIM6'): 'tim_v1_basic',
     ('STM32F058', 'TIM6'): 'tim_v1_basic',
+    # Compared in the manuals named in these blocks. Too much of RCC and others is
+    # different from F407 to select them by a vote, and headers have more than these MCUs
+    # (common registers for three ADC, NAND in FSMC).
+    **{(f'STM32F4{chip}', name): f'{block}_{suffix}'
+       for chips, suffixes in (
+           (('01xC', '01xE'), ('f401', 'f401', 'f401', 'f401', 'f401')),
+           (('11',), ('f411', 'f411', 'f401', 'f401', 'f401')),
+           (('10Cx', '10Rx', '10Tx'), ('f410', 'f410', 'f410', 'f401', 'f410')),
+           (('12Cx', '12Rx', '12Vx', '12Zx'),
+            ('f412', 'f410', 'f412', 'f401', 'f412')),
+           (('13', '23'), ('f413', 'f410', 'f413', 'f413', 'f413')),
+           (('46',), ('f446', 'f446', 'f446', 'f401', 'f412')))
+       for chip in chips
+       for (name, block), suffix in zip((
+           ('RCC', 'rcc_f4'), ('PWR', 'pwr_f4'), ('SYSCFG', 'syscfg_f4'),
+           ('FLASH', 'flash_f4'), ('DBGMCU', 'dbgmcu_f4')), suffixes)},
+    **{(f'STM32F4{chip}', 'ADC1_COMMON'): 'adc_common_f4_1adc'
+       for chip in (
+           '01xC', '01xE', '10Cx', '10Rx', '10Tx', '11', '12Cx', '12Rx', '12Vx',
+           '12Zx', '13', '23')},
+    **{(f'STM32F4{chip}', 'FSMC'): 'fsmc_f4_f412'
+       for chip in ('12Rx', '12Vx', '12Zx', '13', '23')},
 }
 # Blocks of peripherals which no described chip has: {(chip, peripheral): (block,
 # features)}. Sources can't be compared with a reference, so it is by the manual.
@@ -141,6 +163,20 @@ _BLOCKS_WITHOUT_REFERENCE = {
        for chip in ('STM32F437', 'STM32F439', 'STM32F479')
        for name, block, features in (
            ('CRYP', 'cryp_f4', ('gcm',)), ('HASH', 'hash_f4', ('sha2',)))},
+    # RM0401 22.9, RM0402 23.9, RM0430 26.9 and RM0390 23.9: I2C of newer series
+    # without wake up from Stop mode
+    **{(chip, 'FMPI2C1'): ('i2c_v2', ('smbus',))
+       for chip in (
+           'STM32F410Cx', 'STM32F410Rx', 'STM32F410Tx', 'STM32F412Cx',
+           'STM32F412Rx', 'STM32F412Vx', 'STM32F412Zx', 'STM32F413',
+           'STM32F423', 'STM32F446')},
+    # RM0390 27.5, the header has less bits of DIR.THI
+    ('STM32F446', 'SPDIFRX'): ('spdifrx_h7', ()),
+    # RM0402 14.8 and RM0430 15.8, L476 is the nearest one, but from another series
+    **{(f'STM32F4{chip}', 'DFSDM1'): ('dfsdm_v1_f4', ())
+       for chip in ('12Cx', '12Rx', '12Vx', '12Zx', '13', '23')},
+    # RM0430 24.7
+    ('STM32F423', 'AES'): ('aes_f4', ()),
 }
 # features which the SVD file doesn't have: {(chip, peripheral): features}
 _FEATURES_BY_MANUAL = {
@@ -161,6 +197,14 @@ _RESET_VALUES_BY_MANUAL = {
     # RM0090 25.4.8, it is 0 in F415, F417 and F479 (RM0386 21.6.7)
     (chip, 'HASH'): {'CSR2': 0x20000000}
     for chip in ('STM32F437', 'STM32F439')
+} | {
+    # RM0401 3.8.6 and RM0402 3.8.6, F401, F411 and F446 with the same block have
+    # 0x0FFFAAED
+    (f'STM32F4{chip}', 'FLASH'): {'OPTCR': 0x7FFFAAED}
+    for chip in ('10Cx', '10Rx', '10Tx', '12Cx', '12Rx', '12Vx', '12Zx')
+} | {
+    # RM0430 6.3.19, with AES
+    ('STM32F423', 'RCC'): {'AHB2LPENR': 0xD0},
 }
 # Pins of these MCUs are for two of them: Cat.3 has 0x427 (RM0038 30.6.1), only the
 # ones with suffix A or with more than 100 pins 0x436, they have own headers (xCA)
@@ -630,14 +674,15 @@ def _names(mcu, references):
             if name in reference.places:
                 our_name, distance = reference.places[name]
                 if (reference.mcu.series != mcu.series
-                        and name in mcu.versions
-                        and name.rstrip('0123456789')
-                        == our_name.rstrip('0123456789')
+                        and (name in mcu.versions or name.endswith('_COMMON'))
+                        and re.sub(r'\d', '', name)
+                        == re.sub(r'\d', '', our_name)
                         and not any(
                             distance for other, distance
                             in reference.places.values()
                             if other == our_name)):
-                    # DAC or DAC1 depends on the series, COMP is more of them
+                    # DAC or DAC1 and ADC_COMMON or ADC1_COMMON depend on the
+                    # series, COMP is more of them
                     our_name = name
                 result[name] = our_name, distance
                 break
@@ -908,7 +953,8 @@ def _reset_values(mcu, proposal):
 
 def _irq_name(name):
     """Name of an interrupt as in our data: DMA1_CH1 for DMA1_Channel1"""
-    return name.upper().replace('_CHANNEL', '_CH').replace('_STREAM', '_STR')
+    name = name.upper().replace('_CHANNEL', '_CH').replace('_STREAM', '_STR')
+    return name.replace('SPDIF_RX', 'SPDIF')
 
 
 def _irq_owners(name):

@@ -1,0 +1,98 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32L476 of STMicroelectronics
+# (Apache-2.0), changed: see dfsdm_v1 and dfsdm_v1_l4.
+#
+# DFSDM1 of STM32F412, F413 and F423: dfsdm_v1_l4 with only 4 channels and 2 filters,
+# and without parallel data from ADC. DFSDM2 of F413 and F423 has 8 channels and 4
+# filters (dfsdm_v1_l4).
+#
+# By RM0402 Rev 7 and RM0430 Rev 9, not measured. They have 0x00FF0000 as the reset value
+# of FLT0ISR, although CKABF has only 4 bits, ours is without the reserved ones.
+
+include = ["dfsdm_v1_l4"]
+ref = "RM0402 14.7, 14.8, RM0430 15.7, 15.8"
+
+[variants]
+# only in imported chips
+f4 = []
+
+[CHxCFGR1]
+count = 4
+
+[CHxCFGR1.DATMPX.values]
+ADC = false
+
+[CHxCFGR2]
+count = 4
+
+[CHxAWSCDR]
+count = 4
+
+[CHxWDATR]
+count = 4
+
+[CHxDATINR]
+count = 4
+
+[FLTxCR1]
+count = 2
+RCH = { bits = { width = 2 } }
+
+[FLTxCR2]
+count = 2
+EXCH = { bits = { width = 4 } }
+AWDCH = { bits = { width = 4 } }
+
+[FLTxISR]
+count = 2
+reset_value = [0x000F0000, 0x00000000]
+CKABF = { bits = { width = 4 } }
+SCDF = { bits = { width = 4 } }
+
+[FLTxICR]
+count = 2
+CLRCKABF = { bits = { width = 4 } }
+CLRSCDF = { bits = { width = 4 } }
+
+[FLTxJCHGR]
+count = 2
+JCHG = { bits = { width = 4 } }
+
+[FLTxFCR]
+count = 2
+
+[FLTxJDATAR]
+count = 2
+JDATACH = { bits = { width = 2 } }
+
+[FLTxRDATAR]
+count = 2
+RDATACH = { bits = { width = 2 } }
+
+[FLTxAWHTR]
+count = 2
+
+[FLTxAWLTR]
+count = 2
+
+[FLTxAWSR]
+count = 2
+AWLTF = { bits = { width = 4 } }
+AWHTF = { bits = { width = 4 } }
+
+[FLTxAWCFR]
+count = 2
+CLRAWLTF = { bits = { width = 4 } }
+CLRAWHTF = { bits = { width = 4 } }
+
+[FLTxEXMAX]
+count = 2
+EXMAXCH = { bits = { width = 2 } }
+
+[FLTxEXMIN]
+count = 2
+EXMINCH = { bits = { width = 2 } }
+
+[FLTxCNVTIMR]
+count = 2

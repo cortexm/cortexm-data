@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F407 and STM32F439 and from CMSIS header stm32f446xx of
+# STMicroelectronics (Apache-2.0), changed: see pwr_f4 and pwr_f4_f42x.
+#
+# PWR of STM32F446: pwr_f4_f42x with two pins of wake up and with FLASH stopped by
+# software.
+#
+# By RM0390 Rev 9, not measured.
+
+include = ["pwr_f4_f42x"]
+ref = "RM0390 5.4"
+
+[variants]
+# only in imported chips
+f446 = []
+
+[CR]
+FMSSR = { bits = { lsb = 20 }, description = "Flash is in Stop mode while the system runs from RAM" }
+FISSR = { bits = { lsb = 21 }, description = "Interface of flash is stopped while the system runs from RAM" }
+
+[CSR]
+EWUP = false
+EWUP2 = { bits = { lsb = 7 }, description = "Pin WKUP2 wakes up from Standby mode" }
+EWUP1 = { bits = { lsb = 8 }, description = "Pin WKUP1 wakes up from Standby mode" }

@@ -7,21 +7,15 @@
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
 #
-# Not described, no block is similar enough:
-#     FMPI2C1 at 0x40006000
-#     PWR at 0x40007000: pwr_f4 differs in 2 of SVD and 9 of header
-#     ADC_COMMON at 0x40012300: adc_common_f4 differs in 4 of SVD and 12 of header
-#     SYSCFG at 0x40013800: syscfg_f4 differs in 5 of SVD and 7 of header
-#     DFSDM1 at 0x40016000: dfsdm_v1_l4 differs in 308 of SVD and 72 of header
-#     RCC at 0x40023800: rcc_f4_f46x differs in 97 of SVD and 119 of header
-#     FSMC at 0xA0000000: fsmc_f4 differs in 74 of SVD and 96 of header
-#
 # Only what differs from STM32F412Cx is here, both have the same DEV_ID.
+#
+# Included, but with other notes:
+#     RCC: as STM32F407.RCC, differences: 60 in SVD, 35 in header
 
 include = ["STM32F412Cx"]
 description = "STM32F412xE, STM32F412xG"
 imported = true
-incomplete = true
+incomplete = false
 svd = "STM32F412"
 
 # as STM32F407.GPIOD
@@ -35,6 +29,11 @@ features = ["lckr", "afr"]
 block = "gpio_v2"
 base = 0x40021000
 features = ["lckr", "afr"]
+
+# as STM32F407.FSMC, differences: 73 in SVD, 18 in header
+[FSMC]
+block = "fsmc_f4_f412"
+base = 0xA0000000
 
 # as STM32H743.QUADSPI, differences: 2 in SVD, 1 in header
 # not in the header: CCR.FRCM

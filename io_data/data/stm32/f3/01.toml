@@ -299,7 +299,7 @@ irq = { ADC1 = 18 }
 "JSQR.JEXTSEL" = { TIM1_TRGO = 0, TIM1_CC4 = 1, TIM2_TRGO = 2, TIM2_CC1 = 3, EXTI15 = 6, TIM1_TRGO2 = 8, TIM6_TRGO = 14, TIM15_TRGO = 15 }
 
 # as STM32F303xC.ADC12_COMMON, differences: 7 in SVD
-[ADC_COMMON]
+[ADC1_COMMON]
 block = "adc_common_f3"
 base = 0x50000300
 

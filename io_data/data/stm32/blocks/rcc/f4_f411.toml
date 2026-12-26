@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F407 and STM32F411 and from CMSIS header stm32f411xe of
+# STMicroelectronics (Apache-2.0), changed: see rcc_f4 and rcc_f4_f401.
+#
+# RCC of STM32F411: rcc_f4_f401 with SPI5, mode of LSE and own input divider of the PLL
+# of I2S.
+#
+# By RM0383 Rev 4, not measured. Its reset value of APB2LPENR doesn't have the bit of
+# SPI5, it is the same as the one of F401.
+
+include = ["rcc_f4_f401"]
+ref = "RM0383 6.3"
+
+[variants]
+# only in imported chips
+f411 = []
+
+[PLLCFGR]
+PLLM = { description = "Divider of input of the main PLL, 2 to 63, for 1 to 2 MHz" }
+PLLN = { description = "Multiplier, 50 to 432, for 100 to 432 MHz" }
+
+[APB2RSTR]
+SPI5RST = { bits = { lsb = 20 }, peripheral = "SPI5" }
+
+[APB2ENR]
+SPI5EN = { bits = { lsb = 20 }, peripheral = "SPI5" }
+
+[APB2LPENR]
+SPI5LPEN = { bits = { lsb = 20 }, peripheral = "SPI5" }
+
+[BDCR]
+LSEMOD = { bits = { lsb = 3 }, description = "Mode of LSE, changed only when it is off", values = { LOW_POWER = 0, HIGH_DRIVE = 1 } }
+
+[PLLI2SCFGR]
+description = "PLL of I2S, changed only when it is off. It has the same source as the main PLL, but its own divider"
+PLLI2SM = { bits = { lsb = 0, width = 6 }, description = "Divider of input, 2 to 63, for 1 to 2 MHz" }
+PLLI2SN = { description = "Multiplier, 50 to 432, for 100 to 432 MHz" }

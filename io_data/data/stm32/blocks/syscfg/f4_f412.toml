@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F407 and STM32F412 and from CMSIS header stm32f412zx of
+# STMicroelectronics (Apache-2.0), changed: see syscfg_f4.
+#
+# SYSCFG of STM32F412: syscfg_f4 without Ethernet and mapping of FSMC, with
+# PMC.ADC1DC2, locks of break inputs and fast mode of FMPI2C1. CFGR is at 0x24 in the
+# header, manuals of all F4 which have it say 0x2C.
+#
+# By RM0402 Rev 7, not measured.
+
+include = ["syscfg_f4"]
+ref = "RM0402 8.2"
+
+[variants]
+# only in imported chips
+f412 = []
+
+[MEMRMP.MEM_MODE.values]
+FSMC = false
+
+[PMC]
+MII_RMII_SEL = false
+ADC1DC2 = { bits = { lsb = 16 }, description = "Less noise of ADC, not together with PWR.CR.ADCDC1" }
+
+# port H has only pins 0 and 1
+[EXTICR1.EXTI.values]
+PI = false
+
+[EXTICR2.EXTI.values]
+PH = false
+PI = false
+
+[EXTICR3.EXTI.values]
+PH = false
+PI = false
+
+[EXTICR4.EXTI.values]
+PH = false
+
+[CFGR2]
+description = "Break inputs of timers, set only once after reset"
+address_offset = 0x1C
+CLL = { bits = { lsb = 0 }, description = "Lockup of the core is a break of TIM1 and TIM8" }
+PVDL = { bits = { lsb = 2 }, description = "PVD is a break of TIM1 and TIM8, PWR.CR.PVDE and PLS are locked" }
+
+[CFGR]
+description = "Fast mode plus of FMPI2C1"
+address_offset = 0x2C
+FMPI2C1_SCL = { bits = { lsb = 0 }, description = "Strong drive of pins with SCL", original = [{ ref = "RM0402 8.2.9", name = "I2CFMP1_SCL" }] }
+FMPI2C1_SDA = { bits = { lsb = 1 }, description = "Strong drive of pins with SDA", original = [{ ref = "RM0402 8.2.9", name = "I2CFMP1_SDA" }] }

@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F407 and STM32F446 and from CMSIS header stm32f446xx of
+# STMicroelectronics (Apache-2.0), changed: see syscfg_f4 and syscfg_f4_f42x.
+#
+# SYSCFG of STM32F446: syscfg_f4_f42x without banks of FLASH, Ethernet and ports I to K,
+# with fast mode of FMPI2C1.
+#
+# By RM0390 Rev 9, not measured.
+
+include = ["syscfg_f4_f42x"]
+ref = "RM0390 8.2"
+
+[variants]
+# only in imported chips
+f446 = []
+
+[MEMRMP]
+FB_MODE = false
+
+[PMC]
+MII_RMII_SEL = false
+
+# port H has only pins 0 and 1
+[EXTICR1.EXTI.values]
+PI = false
+PJ = false
+PK = false
+
+[EXTICR2.EXTI.values]
+PH = false
+PI = false
+PJ = false
+PK = false
+
+[EXTICR3.EXTI.values]
+PH = false
+PI = false
+PJ = false
+
+[EXTICR4.EXTI.values]
+PH = false
+PJ = false
+
+[CFGR]
+description = "Fast mode plus of FMPI2C1"
+address_offset = 0x2C
+FMPI2C1_SCL = { bits = { lsb = 0 }, description = "Strong drive of pins with SCL" }
+FMPI2C1_SDA = { bits = { lsb = 1 }, description = "Strong drive of pins with SDA" }

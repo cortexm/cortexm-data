@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F407 and from CMSIS header stm32f410rx of
+# STMicroelectronics (Apache-2.0), changed: see dbgmcu_f4.
+#
+# DBGMCU of STM32F410: dbgmcu_f4 with only peripherals which it has, and with LPTIM1 and
+# FMPI2C1.
+#
+# By RM0401 Rev 4, not measured.
+
+include = ["dbgmcu_f4"]
+ref = "RM0401 26.16"
+
+[variants]
+# only in imported chips
+f410 = []
+
+[APB1_FZ]
+DBG_TIM2_STOP = false
+DBG_TIM3_STOP = false
+DBG_TIM4_STOP = false
+DBG_TIM7_STOP = false
+DBG_TIM12_STOP = false
+DBG_TIM13_STOP = false
+DBG_TIM14_STOP = false
+DBG_LPTIM1_STOP = { bits = { lsb = 9 } }
+DBG_I2C3_SMBUS_TIMEOUT = false
+DBG_FMPI2C1_SMBUS_TIMEOUT = { bits = { lsb = 24 }, description = "Only SMBus timeout", original = [{ ref = "RM0401 26.16", name = "DBG_I2CFMP_SMBUS_TIMEOUT" }] }
+DBG_CAN1_STOP = false
+DBG_CAN2_STOP = false
+
+[APB2_FZ]
+DBG_TIM8_STOP = false
+DBG_TIM10_STOP = false

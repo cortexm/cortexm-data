@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F407 and STM32F410 and from CMSIS header stm32f410rx of
+# STMicroelectronics (Apache-2.0), changed: see pwr_f4.
+#
+# PWR of STM32F410, F412, F413 and F423: the same as pwr_f4_f411, but with three pins of
+# wake up.
+#
+# By RM0401 Rev 4, RM0402 Rev 7 and RM0430 Rev 9, not measured.
+
+include = ["pwr_f4_f401"]
+ref = "RM0401 4.4, RM0402 5.4, RM0430 5.4"
+
+[variants]
+# only in imported chips
+f410 = []
+
+[CR]
+FMSSR = { bits = { lsb = 20 }, description = "Flash is in Stop mode while the system runs from RAM" }
+FISSR = { bits = { lsb = 21 }, description = "Interface of flash is stopped while the system runs from RAM" }
+
+[CR.VOS.values]
+SCALE1 = { value = 3, description = "At most 100 MHz" }
+SCALE3 = { value = 1, description = "At most 64 MHz" }
+
+[CSR]
+EWUP = false
+EWUP3 = { bits = { lsb = 6 }, description = "Pin PC1 wakes up from Standby mode" }
+EWUP2 = { bits = { lsb = 7 }, description = "Pin PC0 wakes up from Standby mode" }
+EWUP1 = { bits = { lsb = 8 }, description = "Pin PA0 wakes up from Standby mode" }

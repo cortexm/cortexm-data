@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F407 and STM32F401 of STMicroelectronics (Apache-2.0),
+# changed: see syscfg_f4.
+#
+# SYSCFG of STM32F401 and F411: syscfg_f4 without FSMC and Ethernet, with PMC.ADC1DC2.
+#
+# By RM0368 Rev 6 and RM0383 Rev 4, not measured.
+
+include = ["syscfg_f4"]
+ref = "RM0368 7.2, RM0383 7.2"
+
+[variants]
+# only in imported chips
+f401 = []
+
+[MEMRMP.MEM_MODE.values]
+FSMC = false
+
+[PMC]
+MII_RMII_SEL = false
+ADC1DC2 = { bits = { lsb = 16 }, description = "Less noise of ADC, not together with PWR.CR.ADCDC1" }
+
+[EXTICR1.EXTI.values]
+PF = false
+PG = false
+PI = false
+
+[EXTICR2.EXTI.values]
+PF = false
+PG = false
+PI = false
+
+[EXTICR3.EXTI.values]
+PF = false
+PG = false
+PI = false
+
+[EXTICR4.EXTI.values]
+PF = false
+PG = false

@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F407 and STM32F413 and from CMSIS header stm32f413xx of
+# STMicroelectronics (Apache-2.0), changed: see syscfg_f4 and syscfg_f4_f412.
+#
+# SYSCFG of STM32F413 and F423: syscfg_f4_f412 with delays of microphones for both
+# DFSDM.
+#
+# By RM0430 Rev 9, not measured.
+
+include = ["syscfg_f4_f412"]
+ref = "RM0430 8.2"
+
+[variants]
+# only in imported chips
+f413 = []
+
+# The delay block is made of outputs of TIM4 (DFSDM1) and TIM3 (DFSDM2), which gate
+# the clock of microphones.
+[MCHDLYCR]
+description = "Delay of clock for microphones, and routing of data and clocks to DFSDM1 and DFSDM2"
+address_offset = 0x30
+BSCKSEL = { bits = { lsb = 0 }, description = "Clock which is delayed" }
+MCHDLYEN1 = { bits = { lsb = 1 }, description = "Delay block of DFSDM1" }
+DFSDM1_D0SEL = { bits = { lsb = 2 }, description = "Input DATIN0 of DFSDM1", values = { PIN = 0, DATIN1 = { value = 1, description = "The same data as DATIN1" } } }
+DFSDM1_D2SEL = { bits = { lsb = 3 }, description = "Input DATIN2 of DFSDM1", values = { PIN = 0, DATIN3 = { value = 1, description = "The same data as DATIN3" } } }
+DFSDM1_CK02SEL = { bits = { lsb = 4 }, description = "Where the clock gated by TIM4_OC2 goes", values = { CKIN0 = 0, CKIN2 = 1 } }
+DFSDM1_CK13SEL = { bits = { lsb = 5 }, description = "Where the clock gated by TIM4_OC1 goes", values = { CKIN1 = 0, CKIN3 = 1 } }
+DFSDM1_CFG = { bits = { lsb = 6 }, description = "Source of CKIN of DFSDM1", values = { PIN = 0, DELAY = 1 } }
+DFSDM1_CKOSEL = { bits = { lsb = 7 }, description = "Source of pin CKOUT of DFSDM1", values = { DFSDM = 0, DELAY = 1 } }
+MCHDLYEN2 = { bits = { lsb = 8 }, description = "Delay block of DFSDM2" }
+DFSDM2_D0SEL = { bits = { lsb = 9 }, description = "Input DATIN0 of DFSDM2", values = { PIN = 0, DATIN1 = { value = 1, description = "The same data as DATIN1" } } }
+DFSDM2_D2SEL = { bits = { lsb = 10 }, description = "Input DATIN2 of DFSDM2", values = { PIN = 0, DATIN3 = { value = 1, description = "The same data as DATIN3" } } }
+DFSDM2_D4SEL = { bits = { lsb = 11 }, description = "Input DATIN4 of DFSDM2", values = { PIN = 0, DATIN5 = { value = 1, description = "The same data as DATIN5" } } }
+DFSDM2_D6SEL = { bits = { lsb = 12 }, description = "Input DATIN6 of DFSDM2", values = { PIN = 0, DATIN7 = { value = 1, description = "The same data as DATIN7" } } }
+DFSDM2_CK04SEL = { bits = { lsb = 13 }, description = "Where the clock gated by TIM3_OC4 goes", values = { CKIN0 = 0, CKIN4 = 1 } }
+DFSDM2_CK15SEL = { bits = { lsb = 14 }, description = "Where the clock gated by TIM3_OC3 goes", values = { CKIN1 = 0, CKIN5 = 1 } }
+DFSDM2_CK26SEL = { bits = { lsb = 15 }, description = "Where the clock gated by TIM3_OC2 goes", values = { CKIN2 = 0, CKIN6 = 1 } }
+DFSDM2_CK37SEL = { bits = { lsb = 16 }, description = "Where the clock gated by TIM3_OC1 goes", values = { CKIN3 = 0, CKIN7 = 1 } }
+DFSDM2_CFG = { bits = { lsb = 17 }, description = "Source of CKIN of DFSDM2", values = { PIN = 0, DELAY = 1 } }
+DFSDM2_CKOSEL = { bits = { lsb = 18 }, description = "Source of pin CKOUT of DFSDM2", values = { DFSDM = 0, DELAY = 1 } }

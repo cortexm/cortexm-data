@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F407 and STM32F401 of STMicroelectronics (Apache-2.0),
+# changed: see pwr_f4.
+#
+# PWR of STM32F401: pwr_f4 with 2 bits of VOS, other levels of PVD and low voltage of
+# regulators in Stop mode. F411 and others include it (pwr_f4_f411, pwr_f4_f410).
+#
+# By RM0368 Rev 6, not measured.
+
+include = ["pwr_f4"]
+ref = "RM0368 5.4"
+
+[variants]
+# only in imported chips
+f401 = []
+
+[CR]
+reset_value = 0x00008000
+original = []
+LPLVDS = { bits = { lsb = 10 }, description = "Low-power regulator has low voltage in Stop mode, flash is powered down" }
+MRLVDS = { bits = { lsb = 11 }, description = "Main regulator has low voltage in Stop mode, flash is powered down" }
+ADCDC1 = { bits = { lsb = 13 }, description = "Less noise of ADC, only above 2.7 V and without prefetch" }
+
+[CR.VOS]
+bits = { width = 2 }
+description = "Voltage of core, changed only when the PLL is off"
+values = { SCALE1 = false, SCALE2 = { value = 2, description = "At most 84 MHz" }, SCALE3 = { value = 1, description = "At most 60 MHz" } }
+
+[CR.PLS.values]
+MV2000 = false
+MV2100 = false
+MV2200 = 0
+MV2300 = 1
+MV2400 = 2

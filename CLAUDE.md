@@ -12,7 +12,7 @@ headers, they will be measured when a board is available. All cores of MCUs in t
 `svd-stm32` are done: M0, M3, M4 and M7 are measured, M0+, M33 and M55 are only by manuals
 and headers of ARM. All these chips have also memories, DMA requests and names of triggers, by
 manuals and datasheets (not measured). Other 82 MCUs of F0, F3, F4, L1 and L4 are imported
-automatically by `tools/importer.py`, not reviewed and mostly incomplete.
+automatically by `tools/importer.py`, not reviewed, 41 of them are incomplete.
 Headers for io are missing, see [Next step](#next-step).
 
 ## Why
@@ -126,7 +126,8 @@ Already here:
   `python3 -m tools.header ../svd-cortexm/cmsis/core_cm33.h cm33`
 - `tools/matrix.py`: generates `docs/STM32-matrix.md`, the TODO list of all STM32
   MCUs with what is described and measured, to be run after each change of a chip
-  table: `python3 -m tools.matrix ../svd-stm32/svd`. Priority is the number of
+  table: `python3 -m tools.matrix ../svd-stm32/svd`. Each kind of peripheral has its
+  column (`_KINDS`), a table has only columns which its series needs. Priority is the number of
   GitHub repositories in `docs/usage.toml`, updated only with `--update-usage`.
   Sizes of RAM in `docs/ram.toml` are from `.pdsc` files, updated only with
   `--update-ram ../_sources/stm32-data-generated/data/chips`. These files don't
@@ -674,15 +675,16 @@ How `tools/importer.py` does it:
    block there. Another block than the one of the reference keeps its own values. Reset
    values in SVD are not used, most of the ones which differ were errors. DMA requests of
    peripherals which the reference doesn't have (SPI4 to SPI6, SAI1, UART7, UART8, CRYP,
-   HASH and QUADSPI of F42x and F46x) are missing.
+   HASH and QUADSPI of F42x and F46x, FMPI2C, DFSDM, SPDIFRX and AES of the small F4 and
+   F446) are missing.
 6. A combination of features without a variant is an error of the reader, such chip
    isn't written. The variant is added by hand, with a comment that it is only in
    imported chips. A whole block can be added in the same way: its name must start with
    the one of the reference (`rtc_v2_l1_cat1` for `rtc_v2_l1`), and it is used only in
    the same series, when the header confirms at least a half of what is different in it
-   (F401 doesn't have over-drive of `pwr_f4_f42x`). Peripheral which no reference has
-   (CRYP, HASH, DSI, FMC of F4) can't be compared, its block and features are in
-   `_BLOCKS_WITHOUT_REFERENCE` by the manual. What sources have wrong is
+   (F401 doesn't have over-drive of `pwr_f4_f42x`). Peripheral which no reference of the
+   same series has (CRYP, HASH, AES, DSI, FMC, DFSDM, FMPI2C of F4) can't be compared, its
+   block and features are in `_BLOCKS_WITHOUT_REFERENCE` by the manual. What sources have wrong is
    in `_BLOCKS_BY_MANUAL`, `_FEATURES_BY_MANUAL`, `_RESET_VALUES_BY_MANUAL` and
    `_DEV_ID_BY_MANUAL` of the tool, old SVD files which are replaced by the one of the
    same silicon in `_NEWER_SVD`.
@@ -716,13 +718,11 @@ the same blocks. In 54 compared pairs of such or closely related MCUs, blocks an
 of peripherals which both have differ only in 14 cases: no PVD in 1.8 V versions, backup
 registers of L100, PCROP and banks of L1, 7 bits of data in USART1 of F070x6.
 
-The first wave (F0, F3, F4, L1 and L4 with SVD, 82 MCUs): 3 819 of 4 034 peripherals have
-a block, 28 chips are complete. L4+ needs SVD first. Mostly missing are blocks of:
+The first wave (F0, F3, F4, L1 and L4 with SVD, 82 MCUs): 3 892 of 4 034 peripherals have
+a block, 41 chips are complete, all F4 are among them. L4+ needs SVD first. Missing are
+blocks of:
 
-- RCC, PWR, DBGMCU, SYSCFG and common registers of ADC of F401, F410, F411, F412, F413 and
-  F423, FMPI2C of F41x and F446, RCC and SPDIFRX of F446, FSMC and DFSDM of F412 and F413,
-  AES of F423. Their manuals are missing in `../_doc/stm32/`: RM0368 (F401), RM0383
-  (F411), RM0390 (F446), RM0401 (F410), RM0402 (F412) and RM0430 (F413 and F423)
+- SYSCFG and COMP of F091 and F098
 - RCC, PWR, DBGMCU, SYSCFG and FLASH of L41x to L46x, ADC of L43x to L46x
 - crypto (AES, HASH) of L4, SDADC of F37x
 - SYSCFG, COMP and OPAMP of other F3, and RI, COMP and ADC common registers of small L1

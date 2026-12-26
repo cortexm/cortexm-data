@@ -6,11 +6,11 @@
 # FMC of STM32F446, F469 and F479: fmc_h7 without mapping of banks and FMCEN, it has no PC
 # Card as fmc_f4.
 #
-# By RM0386 Rev 6, not measured. F446 is only by its header, unverified in its manual. The
-# SVD files have WRAPMOD, which the manual has reserved.
+# By RM0386 Rev 6 and RM0390 Rev 9, not measured. The SVD files have WRAPMOD, which the
+# manuals have reserved.
 
 include = ["fmc_h7"]
-ref = "RM0386 12.6.6, 12.7.7, 12.8.5"
+ref = "RM0386 12.6.6, 12.7.7, 12.8.5, RM0390 11.6.6, 11.7.7, 11.8.5"
 original = []
 
 [variants]

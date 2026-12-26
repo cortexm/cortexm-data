@@ -36,8 +36,10 @@ class TestNames(unittest.TestCase):
         for name, expected in {
                 'GPIOA': 'GPIO', 'SEC_SPI1': 'SPI', 'LPUART1': 'USART',
                 'TIM16': 'TIM', 'LPTIM1': 'LPTIM', 'ADC12_Common': 'ADC',
-                'FDCAN1': 'CAN', 'FDCAN1_RAM': 'other', 'DMA2D': 'other',
-                'OTG_FS_HOST': 'USB', 'USART1_NS': 'USART'}.items():
+                'FDCAN1': 'CAN', 'FDCAN1_RAM': 'other', 'DMA2D': 'DMA2D',
+                'OTG_FS_HOST': 'USB', 'USART1_NS': 'USART', 'SAES': 'AES',
+                'DELAY_BLOCK_SDMMC1': 'DLYB', 'SPDIF_RX': 'SPDIFRX',
+                'RADIO': 'other'}.items():
             with self.subTest(name):
                 self.assertEqual(matrix.kind_of(name), expected)
 
@@ -142,16 +144,18 @@ class TestCells(unittest.TestCase):
 
     def test_without_chip(self):
         """Nothing is described"""
-        marks = matrix.cells({'SPI1', 'CRC', 'SAI1', 'SAI2'})
+        marks = matrix.cells({'SPI1', 'CRC', 'SAI1', 'XYZ1', 'XYZ2', 'NVIC'})
         self.assertEqual(marks['SPI'], '·')
+        self.assertEqual(marks['CRC'], '·')
         self.assertEqual(marks['ETH'], '–')
-        self.assertEqual(marks['other'], '0/2')
+        self.assertEqual(marks['other'], '0/1')
+        self.assertEqual(matrix.cells({'SPI1', 'NVIC'})['other'], '–')
 
     def test_incomplete(self):
         """Partial, described and measured peripherals"""
         marks = matrix.cells(
-            {'SPI1', 'SPI2', 'I2C1', 'GPIOA', 'GPIOJ', 'CRC', 'RNG'},
-            _chip(['SPI1', 'I2C1', 'GPIOA', 'CRC'], extra=['GPIOJ']),
+            {'SPI1', 'SPI2', 'I2C1', 'GPIOA', 'GPIOJ', 'ABC', 'XYZ'},
+            _chip(['SPI1', 'I2C1', 'GPIOA', 'ABC'], extra=['GPIOJ']),
             {'GPIOA'})
         self.assertEqual(marks['SPI'], '◐')
         self.assertEqual(marks['I2C'], '✓')

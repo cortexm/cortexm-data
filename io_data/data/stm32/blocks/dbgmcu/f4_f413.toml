@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F407 and from CMSIS header stm32f413xx of
+# STMicroelectronics (Apache-2.0), changed: see dbgmcu_f4.
+#
+# DBGMCU of STM32F413 and F423: dbgmcu_f4_f412 with LPTIM1 and CAN3.
+#
+# By RM0430 Rev 9, not measured. CAN3 is only in the header, the manual has its bit
+# reserved.
+
+include = ["dbgmcu_f4_f412"]
+ref = "RM0430 34.16"
+
+[variants]
+# only in imported chips
+f413 = []
+
+[APB1_FZ]
+DBG_LPTIM1_STOP = { bits = { lsb = 9 } }
+DBG_CAN3_STOP = { bits = { lsb = 27 }, description = "Only receive registers", unverified = true }

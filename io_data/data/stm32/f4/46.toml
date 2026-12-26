@@ -6,17 +6,9 @@
 #
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
-#
-# Not described, no block is similar enough:
-#     SPDIFRX at 0x40004000: spdifrx_h7 differs in 17 of SVD and 9 of header
-#     FMPI2C1 at 0x40006000
-#     RCC at 0x40023800: rcc_f4_f46x differs in 49 of SVD and 81 of header
-#
-# Interrupts without a peripheral: SPDIF_RX
 
 description = "STM32F446xC, STM32F446xE"
 imported = true
-incomplete = true
 
 [core]
 block = "cm4"
@@ -127,6 +119,12 @@ base = 0x40003C00
 features = ["i2s"]
 irq = { SPI3 = 51 }
 
+# by the manual, no described chip has it
+[SPDIFRX]
+block = "spdifrx_h7"
+base = 0x40004000
+irq = { SPDIF = 94 }
+
 # as STM32F407.USART2
 [USART2]
 block = "usart_v1"
@@ -171,6 +169,13 @@ block = "i2c_v1"
 base = 0x40005C00
 irq = { I2C3_EV = 72, I2C3_ER = 73 }
 
+# by the manual, no described chip has it
+[FMPI2C1]
+block = "i2c_v2"
+base = 0x40006000
+features = ["smbus"]
+irq = { FMPI2C1_EV = 95, FMPI2C1_ER = 96 }
+
 # as STM32F407.CAN1
 [CAN1]
 block = "can_v1_28f"
@@ -190,9 +195,9 @@ block = "cec_v2"
 base = 0x40006C00
 irq = { CEC = 93 }
 
-# as STM32F407.PWR, differences: 3 in SVD, 3 in header
+# as STM32F407.PWR
 [PWR]
-block = "pwr_f4_f42x"
+block = "pwr_f4_f446"
 base = 0x40007000
 irq = { PVD = 1 }
 
@@ -277,10 +282,9 @@ base = 0x40013400
 features = ["i2s"]
 irq = { SPI4 = 84 }
 
-# as STM32F407.SYSCFG, differences: 5 in header
-# not in the header: PMC.MII_RMII_SEL
+# as STM32F407.SYSCFG, differences: 1 in SVD, 2 in header
 [SYSCFG]
-block = "syscfg_f4_f42x"
+block = "syscfg_f4_f446"
 base = 0x40013800
 
 # as STM32F407.EXTI
@@ -377,9 +381,15 @@ features = ["lckr", "afr"]
 block = "crc_v1"
 base = 0x40023000
 
-# as STM32F407.FLASH, differences: 2 in SVD, 2 in header
+# as STM32F407.RCC, differences: 18 in SVD, 39 in header
+[RCC]
+block = "rcc_f4_f446"
+base = 0x40023800
+irq = { RCC = 5 }
+
+# as STM32F407.FLASH, differences: 2 in SVD, 5 in header
 [FLASH]
-block = "flash_f4_f42x"
+block = "flash_f4_f401"
 base = 0x40023C00
 irq = { FLASH = 4 }
 
@@ -503,8 +513,8 @@ block = "quadspi_v1"
 base = 0xA0001000
 irq = { QUADSPI = 92 }
 
-# as STM32F407.DBGMCU, differences: 7 in SVD, 1 in header
+# as STM32F407.DBGMCU, differences: 6 in SVD
 [DBGMCU]
-block = "dbgmcu_f4"
+block = "dbgmcu_f4_f412"
 base = 0xE0042000
 reset_value = { IDCODE = 0x00000421 }

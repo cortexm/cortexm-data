@@ -11,7 +11,7 @@
 #     PWR at 0x40007000: pwr_l4 differs in 77 of header
 #     RCC at 0x40021000: rcc_l4 differs in 86 of SVD and 76 of header
 #     FLASH at 0x40022000: flash_l4 differs in 3 of SVD and 32 of header
-#     ADC_COMMON at 0x50040300: adc_common_l4 differs in 30 of header
+#     ADC1_COMMON at 0x50040300: adc_common_l4 differs in 30 of header
 #     AES at 0x50060000
 #     DBGMCU at 0xE0042000: dbgmcu_l4 differs in 7 of SVD and 5 of header
 #

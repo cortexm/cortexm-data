@@ -12,7 +12,7 @@
 #     DAC1 at 0x40007400: dac_l4 differs in 24 of header
 #     RCC at 0x40021000: rcc_l4 differs in 73 of SVD and 79 of header
 #     FLASH at 0x40022000: flash_l4 differs in 12 of SVD and 18 of header
-#     ADC_COMMON at 0x50040300: adc_common_l4 differs in 32 of header
+#     ADC1_COMMON at 0x50040300: adc_common_l4 differs in 32 of header
 #     DBGMCU at 0xE0042000: dbgmcu_l4 differs in 7 of SVD and 6 of header
 #
 # Only what differs from STM32L451 is here, both have the same DEV_ID.

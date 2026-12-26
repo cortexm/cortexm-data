@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F407 and from CMSIS header stm32f413xx of
+# STMicroelectronics (Apache-2.0), changed: see flash_f4 and flash_f4_f401.
+#
+# FLASH of STM32F413 and F423: flash_f4_f401 with 16 sectors.
+#
+# By RM0430 Rev 9, not measured.
+
+include = ["flash_f4_f401"]
+ref = "RM0430 3.8"
+
+[variants]
+# only in imported chips
+f413 = []
+
+[CR]
+SNB = { description = "Number of erased sector, 0 to 15" }
+
+[OPTCR]
+reset_value = 0x7FFFAAED
+NWRP = { bits = { width = 15 }, description = "Sectors 0 to 13, the highest bit is for sectors 14 and 15: 0 is protected from writing, with SPRMOD 1 is protected from reading" }

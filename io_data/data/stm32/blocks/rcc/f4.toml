@@ -8,8 +8,8 @@
 # linked to it by `peripheral`, so each chip has only the ones of its own
 # peripherals (CRYP and HASH are only in F415 and F417, ETH and DCMI only in F407
 # and F417). F42x and F43x have also PLLSAI, DCKCFGR and more peripherals
-# (rcc_f4_f42x), F469 and F479 also DSI and QUADSPI (rcc_f4_f46x). F401, F41x and F446
-# are others, too, they will be other blocks.
+# (rcc_f4_f42x), F469 and F479 also DSI and QUADSPI (rcc_f4_f46x). Other F4 have
+# rcc_f4_f401, f410, f411, f412, f413 and f446.
 #
 # Bits of CRYP and HASH can be written also in F407 (trial write, REV_ID 0x1001),
 # and they are 1 in the reset value of AHB2LPENR.

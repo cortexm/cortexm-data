@@ -6,16 +6,9 @@
 #
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
-#
-# Not described, no block is similar enough:
-#     PWR at 0x40007000: pwr_f4 differs in 2 of SVD and 7 of header
-#     ADC1_COMMON at 0x40012300: adc_common_f4 differs in 4 of SVD and 12 of header
-#     RCC at 0x40023800: rcc_f4 differs in 81 of SVD and 86 of header
-#     DBGMCU at 0xE0042000: dbgmcu_f4 differs in 14 of SVD and 8 of header
 
 description = "STM32F411xC, STM32F411xE"
 imported = true
-incomplete = true
 
 [core]
 block = "cm4"
@@ -128,6 +121,12 @@ block = "i2c_v1"
 base = 0x40005C00
 irq = { I2C3_EV = 72, I2C3_ER = 73 }
 
+# as STM32F407.PWR
+[PWR]
+block = "pwr_f4_f411"
+base = 0x40007000
+irq = { PVD = 1 }
+
 # as STM32F407.TIM1
 [TIM1]
 block = "tim_v1_advanced"
@@ -155,6 +154,11 @@ block = "adc_f4"
 base = 0x40012000
 irq = { ADC = 18 }
 
+# as STM32F407.ADC123_COMMON, differences: 7 in header
+[ADC1_COMMON]
+block = "adc_common_f4_1adc"
+base = 0x40012300
+
 # as STM32F407.SDIO
 [SDIO]
 block = "sdio_v1"
@@ -174,10 +178,9 @@ base = 0x40013400
 features = ["i2s"]
 irq = { SPI4 = 84 }
 
-# as STM32F407.SYSCFG, differences: 2 in SVD, 2 in header
-# not in the header: PMC.MII_RMII_SEL
+# as STM32F407.SYSCFG
 [SYSCFG]
-block = "syscfg_f4"
+block = "syscfg_f4_f401"
 base = 0x40013800
 
 # as STM32F407.EXTI
@@ -257,9 +260,15 @@ features = ["lckr", "afr"]
 block = "crc_v1"
 base = 0x40023000
 
-# as STM32F407.FLASH, differences: 3 in header
+# as STM32F407.RCC, differences: 65 in SVD, 68 in header
+[RCC]
+block = "rcc_f4_f411"
+base = 0x40023800
+irq = { RCC = 5 }
+
+# as STM32F407.FLASH, differences: 5 in header
 [FLASH]
-block = "flash_f4"
+block = "flash_f4_f401"
 base = 0x40023C00
 irq = { FLASH = 4 }
 
@@ -338,3 +347,9 @@ TIM1_COM = { 4 = 6 }
 block = "otg_fs_f4"
 base = 0x50000000
 irq = { OTG_FS_WKUP = 42, OTG_FS = 67 }
+
+# as STM32F407.DBGMCU, differences: 6 in SVD
+[DBGMCU]
+block = "dbgmcu_f4_f401"
+base = 0xE0042000
+reset_value = { IDCODE = 0x00000431 }

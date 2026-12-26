@@ -1,0 +1,118 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F407 and STM32F410 and from CMSIS header stm32f410rx of
+# STMicroelectronics (Apache-2.0), changed: see rcc_f4.
+#
+# RCC of STM32F410: rcc_f4 with only one PLL and without AHB2 and AHB3, RNG is on AHB1.
+#
+# By RM0401 Rev 4, not measured:
+# - it calls FMPI2C1 I2C4
+# - reset values of AHB1LPENR, APB1LPENR and APB2LPENR are the same as in RM0368 (F401),
+#   they have bits of peripherals which F410 doesn't have and miss some of its own ones,
+#   so they are doubtful
+# - EXTITEN is described at bit 16, but it is at 15 in the picture and in the header
+# - CKGATENR is only in the header, so it isn't here
+
+include = ["rcc_f4"]
+ref = "RM0401 5.3"
+AHB2RSTR = false
+AHB3RSTR = false
+AHB2ENR = false
+AHB3ENR = false
+AHB2LPENR = false
+AHB3LPENR = false
+PLLI2SCFGR = false
+
+[variants]
+# only in imported chips
+f410 = []
+
+[CR]
+reset_value = 0x00000081
+PLLI2SON = false
+PLLI2SRDY = false
+
+[PLLCFGR]
+reset_value = 0x7F003010
+PLLM = { description = "Divider of input, 2 to 63, for 1 to 2 MHz" }
+PLLSRC = { description = "Input of the PLL" }
+PLLQ = { description = "Divider for RNG, 2 to 15" }
+PLLR = { bits = { lsb = 28, width = 3 }, description = "Divider for I2S, 2 to 7" }
+
+[CFGR]
+MCO1EN = { bits = { lsb = 8 }, description = "Pin MCO1" }
+MCO2EN = { bits = { lsb = 9 }, description = "Pin MCO2, only in packages which have it" }
+I2SSRC = false
+
+[CFGR.MCO2.values]
+PLLI2S = false
+PLLR = { value = 1, description = "Clock of I2S from the PLL" }
+
+[CIR]
+PLLI2SRDYF = false
+PLLI2SRDYIE = false
+PLLI2SRDYC = false
+
+[AHB1RSTR]
+RNGRST = { bits = { lsb = 31 }, peripheral = "RNG" }
+
+[APB1RSTR]
+LPTIM1RST = { bits = { lsb = 9 }, peripheral = "LPTIM1" }
+FMPI2C1RST = { bits = { lsb = 24 }, peripheral = "FMPI2C1", original = [{ ref = "RM0401 5.3.6", name = "I2C4RST" }] }
+
+[APB2RSTR]
+ADCRST = { peripheral = ["ADC1", "ADC1_COMMON"], description = "ADC1" }
+SPI5RST = { bits = { lsb = 20 }, peripheral = "SPI5" }
+
+[AHB1ENR]
+reset_value = 0x00000000
+BKPSRAMEN = false
+CCMDATARAMEN = false
+RNGEN = { bits = { lsb = 31 }, peripheral = "RNG" }
+
+[APB1ENR]
+LPTIM1EN = { bits = { lsb = 9 }, peripheral = "LPTIM1" }
+RTCAPBEN = { bits = { lsb = 10 }, description = "Clock of registers of RTC" }
+FMPI2C1EN = { bits = { lsb = 24 }, peripheral = "FMPI2C1", original = [{ ref = "RM0401 5.3.9", name = "I2C4EN" }] }
+
+[APB2ENR]
+ADC1EN = { peripheral = ["ADC1", "ADC1_COMMON"] }
+ADC2EN = false
+ADC3EN = false
+EXTITEN = { bits = { lsb = 15 }, description = "Clocks of EXTI and of external interrupts" }
+SPI5EN = { bits = { lsb = 20 }, peripheral = "SPI5" }
+
+[AHB1LPENR]
+reset_value = 0x0061900F
+SRAM2LPEN = false
+BKPSRAMLPEN = false
+RNGLPEN = { bits = { lsb = 31 }, peripheral = "RNG" }
+
+[APB1LPENR]
+reset_value = 0x10E2C80F
+LPTIM1LPEN = { bits = { lsb = 9 }, peripheral = "LPTIM1" }
+RTCAPBLPEN = { bits = { lsb = 10 }, description = "Clock of registers of RTC" }
+FMPI2C1LPEN = { bits = { lsb = 24 }, peripheral = "FMPI2C1", original = [{ ref = "RM0401 5.3.12", name = "I2C4LPEN" }] }
+
+[APB2LPENR]
+reset_value = 0x00077930
+ADC1LPEN = { peripheral = ["ADC1", "ADC1_COMMON"] }
+ADC2LPEN = false
+ADC3LPEN = false
+EXTITLPEN = { bits = { lsb = 15 }, description = "Clocks of EXTI and of external interrupts" }
+SPI5LPEN = { bits = { lsb = 20 }, peripheral = "SPI5" }
+
+[BDCR]
+LSEMOD = { bits = { lsb = 3 }, description = "Mode of LSE, changed only when it is off", values = { LOW_POWER = 0, HIGH_DRIVE = 1 } }
+
+[DCKCFGR]
+description = "Clocks of timers and I2S"
+address_offset = 0x8C
+TIMPRE = { bits = { lsb = 24 }, description = "Clocks of timers, when APB is divided", values = { MUL2 = { value = 0, description = "2 times the clock of APB" }, MUL4 = { value = 1, description = "4 times the clock of APB, at most HCLK" } } }
+I2SSRC = { bits = { lsb = 25, width = 2 }, description = "Clock of I2S, value 3 is the same as 2", values = { PLLR = 0, CKIN = { value = 1, description = "Pin I2S_CKIN" }, PLLSRC = { value = 2, description = "HSI or HSE, the same as the input of the PLL" } } }
+
+[DCKCFGR2]
+description = "Clocks of FMPI2C1 and LPTIM1"
+address_offset = 0x94
+FMPI2C1SEL = { bits = { lsb = 22, width = 2 }, peripheral = "FMPI2C1", description = "Clock of FMPI2C1", values = { APB1 = 0, SYSCLK = 1, HSI = 2 }, original = [{ ref = "RM0401 5.3.18", name = "I2C4SEL" }] }
+LPTIM1SEL = { bits = { lsb = 30, width = 2 }, peripheral = "LPTIM1", description = "Clock of LPTIM1", values = { APB1 = 0, HSI = 1, LSI = 2, LSE = 3 }, original = [{ ref = "RM0401 5.3.18", name = "LPTIMSEL" }] }

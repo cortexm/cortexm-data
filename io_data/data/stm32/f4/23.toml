@@ -7,22 +7,23 @@
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
 #
-# Not described, no block is similar enough:
-#     FMPI2C1 at 0x40006000
-#     PWR at 0x40007000: pwr_f4 differs in 2 of SVD and 9 of header
-#     ADC_COMMON at 0x40012300: adc_common_f4 differs in 4 of SVD and 12 of header
-#     SYSCFG at 0x40013800: syscfg_f4 differs in 5 of SVD and 27 of header
-#     RCC at 0x40023800: rcc_f4_f46x differs in 67 of SVD and 110 of header
-#     AES at 0x50060000
-#     FSMC at 0xA0000000: fsmc_f4 differs in 96 of header
-#
 # Only what differs from STM32F413 is here, both have the same DEV_ID.
 #
 # Included, but with other notes:
-#     FLASH: as STM32F407.FLASH, differences: 3 in SVD, 3 in header
+#     FLASH: as STM32F407.FLASH, differences: 2 in SVD, 3 in header
 
 include = ["STM32F413"]
 description = "STM32F423xH"
 imported = true
-incomplete = true
+incomplete = false
 svd = "STM32F423"
+
+# as STM32F407.RCC, differences: 26 in SVD, 23 in header
+[RCC]
+reset_value = { AHB2LPENR = 0x000000D0 }
+
+# by the manual, no described chip has it
+[AES]
+block = "aes_f4"
+base = 0x50060000
+irq = { AES = 79 }

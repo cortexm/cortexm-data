@@ -26,7 +26,7 @@ FB_MODE = { bits = { lsb = 8 }, description = "Bank of flash at the beginning of
 SWP_FMC = { bits = { lsb = 10, width = 2 }, description = "Addresses of SDRAM are swapped with other banks of FMC, so code can run from it", values = { NONE = 0, SDRAM = 1 } }
 
 [PMC]
-ADCxDC2 = { bits = { lsb = 16, count = 3 }, description = "Less noise of ADC, not together with PWR.CR.ADCDC1" }
+ADCxDC2 = { bits = { lsb = 16, count = 3, first = 1 }, description = "Less noise of ADC, not together with PWR.CR.ADCDC1" }
 
 [EXTICR1.EXTI.values]
 PJ = 9

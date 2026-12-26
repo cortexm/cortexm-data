@@ -1,0 +1,90 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F407 and STM32F413 and from CMSIS header stm32f423xx of
+# STMicroelectronics (Apache-2.0), changed: see rcc_f4 and rcc_f4_f412.
+#
+# RCC of STM32F413 and F423: rcc_f4_f412 with more peripherals. Only F423 has AES, its
+# reset value of AHB2LPENR is 0xD0.
+#
+# By RM0430 Rev 9, not measured:
+# - it calls FMPI2C1 I2CFMP1 and AES CRYP
+# - PLLDIVR is at bits 9 to 13 in the text, but at 8 to 12 in the picture and in the
+#   header
+# - values 0, 1, 0, 3 of SAI1ASRC and SAI1BSRC are a typo, the third one is 2
+
+include = ["rcc_f4_f412"]
+ref = "RM0430 6.3"
+
+[variants]
+# only in imported chips
+f413 = []
+
+[PLLCFGR]
+PLLR = { description = "Divider for I2S, SAI1 and DFSDM, 2 to 7" }
+
+[AHB2RSTR]
+AESRST = { bits = { lsb = 4 }, peripheral = "AES", original = [{ ref = "RM0430 6.3.7", name = "CRYPRST" }] }
+CRYPRST = false
+
+[APB1RSTR]
+LPTIM1RST = { bits = { lsb = 9 }, peripheral = "LPTIM1" }
+CAN3RST = { bits = { lsb = 27 }, peripheral = "CAN3" }
+UART7RST = { bits = { lsb = 30 }, peripheral = "UART7" }
+UART8RST = { bits = { lsb = 31 }, peripheral = "UART8" }
+
+[APB2RSTR]
+UART9RST = { bits = { lsb = 6 }, peripheral = "UART9" }
+UART10RST = { bits = { lsb = 7 }, peripheral = "UART10" }
+SAI1RST = { bits = { lsb = 22 }, peripheral = "SAI1" }
+DFSDM2RST = { bits = { lsb = 25 }, peripheral = "DFSDM2" }
+
+[AHB2ENR]
+AESEN = { bits = { lsb = 4 }, peripheral = "AES", original = [{ ref = "RM0430 6.3.13", name = "CRYPEN" }] }
+CRYPEN = false
+
+[APB1ENR]
+LPTIM1EN = { bits = { lsb = 9 }, peripheral = "LPTIM1" }
+CAN3EN = { bits = { lsb = 27 }, peripheral = "CAN3" }
+UART7EN = { bits = { lsb = 30 }, peripheral = "UART7" }
+UART8EN = { bits = { lsb = 31 }, peripheral = "UART8" }
+
+[APB2ENR]
+UART9EN = { bits = { lsb = 6 }, peripheral = "UART9" }
+UART10EN = { bits = { lsb = 7 }, peripheral = "UART10" }
+SAI1EN = { bits = { lsb = 22 }, peripheral = "SAI1" }
+DFSDM2EN = { bits = { lsb = 25 }, peripheral = "DFSDM2" }
+
+[AHB1LPENR]
+reset_value = 0x006390FF
+SRAM2LPEN = { bits = { lsb = 17 } }
+
+[AHB2LPENR]
+AESLPEN = { bits = { lsb = 4 }, peripheral = "AES", original = [{ ref = "RM0430 6.3.19", name = "CRYPLPEN" }] }
+CRYPLPEN = false
+
+[APB1LPENR]
+reset_value = 0xFFFFCFFF
+LPTIM1LPEN = { bits = { lsb = 9 }, peripheral = "LPTIM1" }
+CAN3LPEN = { bits = { lsb = 27 }, peripheral = "CAN3" }
+UART7LPEN = { bits = { lsb = 30 }, peripheral = "UART7" }
+UART8LPEN = { bits = { lsb = 31 }, peripheral = "UART8" }
+
+[APB2LPENR]
+reset_value = 0x0317F9F3
+UART9LPEN = { bits = { lsb = 6 }, peripheral = "UART9" }
+UART10LPEN = { bits = { lsb = 7 }, peripheral = "UART10" }
+SAI1LPEN = { bits = { lsb = 22 }, peripheral = "SAI1" }
+DFSDM2LPEN = { bits = { lsb = 25 }, peripheral = "DFSDM2" }
+
+[DCKCFGR]
+description = "Clocks of timers, I2S, SAI1 and DFSDM"
+PLLI2SDIVR = { bits = { lsb = 0, width = 5 }, description = "Another divider of PLLI2SR for SAI1, 1 to 31" }
+PLLDIVR = { bits = { lsb = 8, width = 5 }, description = "Another divider of PLLR for SAI1, 1 to 31" }
+CKDFSDM2ASEL = { bits = { lsb = 14 }, peripheral = "DFSDM2", description = "Audio clock of DFSDM2", values = { I2S1SRC = { value = 0, description = "The same as I2S on APB1" }, I2S2SRC = { value = 1, description = "The same as I2S on APB2" } } }
+SAI1ASRC = { bits = { lsb = 20, width = 2 }, peripheral = "SAI1", description = "Clock of SAI1 block A", values = { PLLI2S = { value = 0, description = "Divided by PLLI2SDIVR" }, CKIN = { value = 1, description = "Pin I2S_CKIN" }, PLLR = { value = 2, description = "Divided by PLLDIVR" }, PLLSRC = { value = 3, description = "HSI or HSE, the same as the input of the main PLL" } } }
+SAI1BSRC = { bits = { lsb = 22, width = 2 }, peripheral = "SAI1", description = "Clock of SAI1 block B", values = { PLLI2S = { value = 0, description = "Divided by PLLI2SDIVR" }, CKIN = { value = 1, description = "Pin I2S_CKIN" }, PLLR = { value = 2, description = "Divided by PLLDIVR" }, PLLSRC = { value = 3, description = "HSI or HSE, the same as the input of the main PLL" } } }
+CKDFSDM1SEL = { description = "Kernel clock of both DFSDM" }
+
+[DCKCFGR2]
+description = "Clocks of FMPI2C1, SDIO, USB, RNG and LPTIM1"
+LPTIM1SEL = { bits = { lsb = 30, width = 2 }, peripheral = "LPTIM1", description = "Clock of LPTIM1", values = { APB1 = 0, HSI = 1, LSI = 2, LSE = 3 }, original = [{ ref = "RM0430 6.3.29", name = "LPTIMER1SEL" }] }

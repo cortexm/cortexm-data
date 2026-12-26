@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F407 of STMicroelectronics (Apache-2.0), changed: see
+# adc_common_f4.
+#
+# Common registers of STM32F401, F410, F411, F412, F413 and F423, which have only ADC1:
+# adc_common_f4 without multi mode. The header has all its bits, because it is shared
+# with other F4. CSR is not described in RM0368 and RM0383.
+#
+# By RM0368 Rev 6, RM0383 Rev 4, RM0401 Rev 4, RM0402 Rev 7 and RM0430 Rev 9, not
+# measured.
+
+include = ["adc_common_f4"]
+description = "Common registers of analog to digital converter"
+ref = "RM0368 11.12.15, RM0383 11.12.15, RM0401 11.12.15, RM0402 13.12.15, RM0430 13.12.15"
+CDR = false
+
+[variants]
+# only in imported chips
+f4_1adc = []
+
+[CSR]
+description = "Copy of SR of ADC1"
+AWD = { bits = { count = 1 } }
+EOC = { bits = { count = 1 } }
+JEOC = { bits = { count = 1 } }
+JSTRT = { bits = { count = 1 } }
+STRT = { bits = { count = 1 } }
+OVR = { bits = { count = 1 } }
+
+[CCR]
+MULTI = false
+DELAY = false
+DDS = false
+DMA = false

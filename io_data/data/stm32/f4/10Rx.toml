@@ -7,23 +7,16 @@
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
 #
-# Not described, no block is similar enough:
-#     FMPI2C1 at 0x40006000
-#     PWR at 0x40007000: pwr_f4 differs in 4 of SVD and 9 of header
-#     ADC1_COMMON at 0x40012300: adc_common_f4 differs in 4 of SVD and 12 of header
-#     SYSCFG at 0x40013800: syscfg_f4 differs in 5 of SVD and 7 of header
-#     RCC at 0x40023800: rcc_f4 differs in 138 of SVD and 142 of header
-#     DBGMCU at 0xE0042000: dbgmcu_f4 differs in 14 of SVD and 11 of header
-#
 # Only what differs from STM32F410Tx is here, both have the same DEV_ID.
 #
 # Included, but with other notes:
 #     TIM11: as STM32F407.TIM11, differences: 1 in header
+#     RCC: as STM32F407.RCC, differences: 82 in SVD, 87 in header
 
 include = ["STM32F410Tx"]
 description = "STM32F410x8, STM32F410xB"
 imported = true
-incomplete = true
+incomplete = false
 svd = "STM32F410"
 
 # as STM32F407.SPI2

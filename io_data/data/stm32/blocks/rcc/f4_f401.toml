@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F407 and STM32F401 and from CMSIS header stm32f401xe of
+# STMicroelectronics (Apache-2.0), changed: see rcc_f4.
+#
+# RCC of STM32F401: rcc_f4 without AHB3, CCM, SRAM2 and backup SRAM, with SPI4 and a
+# choice of clock for timers. F411 includes it (rcc_f4_f411).
+#
+# By RM0368 Rev 6, not measured.
+
+include = ["rcc_f4"]
+ref = "RM0368 6.3"
+AHB3RSTR = false
+AHB3ENR = false
+AHB3LPENR = false
+
+[variants]
+# only in imported chips
+f401 = []
+
+[CR]
+reset_value = 0x00000081
+
+[PLLCFGR]
+PLLN = { description = "Multiplier, 192 to 432, for 192 to 432 MHz" }
+PLLQ = { description = "Divider for USB OTG FS and SDIO, 2 to 15" }
+
+[APB2RSTR]
+ADCRST = { peripheral = ["ADC1", "ADC1_COMMON"], description = "ADC1" }
+SPI4RST = { bits = { lsb = 13 }, peripheral = "SPI4" }
+
+[AHB1ENR]
+reset_value = 0x00000000
+BKPSRAMEN = false
+CCMDATARAMEN = false
+
+[APB2ENR]
+ADC1EN = { peripheral = ["ADC1", "ADC1_COMMON"] }
+ADC2EN = false
+ADC3EN = false
+SPI4EN = { bits = { lsb = 13 }, peripheral = "SPI4" }
+
+[AHB1LPENR]
+reset_value = 0x0061900F
+SRAM2LPEN = false
+BKPSRAMLPEN = false
+
+[AHB2LPENR]
+reset_value = 0x00000080
+
+[APB1LPENR]
+reset_value = 0x10E2C80F
+
+[APB2LPENR]
+reset_value = 0x00077930
+ADC1LPEN = { peripheral = ["ADC1", "ADC1_COMMON"] }
+ADC2LPEN = false
+ADC3LPEN = false
+SPI4LPEN = { bits = { lsb = 13 }, peripheral = "SPI4" }
+
+[PLLI2SCFGR]
+reset_value = 0x24003000
+PLLI2SN = { description = "Multiplier, 192 to 432, for 192 to 432 MHz" }
+
+[DCKCFGR]
+description = "Clocks of timers"
+address_offset = 0x8C
+TIMPRE = { bits = { lsb = 24 }, description = "Clocks of timers, when APB is divided", values = { MUL2 = { value = 0, description = "2 times the clock of APB" }, MUL4 = { value = 1, description = "4 times the clock of APB, at most HCLK" } } }

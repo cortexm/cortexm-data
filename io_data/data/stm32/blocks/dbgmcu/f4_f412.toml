@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F407 and from CMSIS headers stm32f412zx and stm32f446xx of
+# STMicroelectronics (Apache-2.0), changed: see dbgmcu_f4.
+#
+# DBGMCU of STM32F412 and F446: dbgmcu_f4 with FMPI2C1.
+#
+# By RM0402 Rev 7 and RM0390 Rev 9, not measured.
+
+include = ["dbgmcu_f4"]
+ref = "RM0402 30.16, RM0390 33.16"
+
+[variants]
+# only in imported chips
+f412 = []
+
+[APB1_FZ]
+DBG_FMPI2C1_SMBUS_TIMEOUT = { bits = { lsb = 24 }, description = "Only SMBus timeout", original = [{ ref = "RM0402 30.16, RM0390 33.16", name = "DBG_I2CFMP_SMBUS_TIMEOUT" }] }
