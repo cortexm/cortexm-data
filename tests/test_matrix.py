@@ -42,6 +42,25 @@ class TestNames(unittest.TestCase):
                 self.assertEqual(matrix.kind_of(name), expected)
 
 
+class TestHeader(unittest.TestCase):
+    """Peripherals from CMSIS headers"""
+
+    def test_header_peripherals(self):
+        """Parts are joined, macros of other kinds are ignored"""
+        text = '\n'.join([
+            '#define TIM2 ((TIM_TypeDef *) TIM2_BASE)',
+            '  #define SPI1_NS   ((SPI_TypeDef *) SPI1_BASE_NS)',
+            '#define USB_OTG_FS ((USB_OTG_GlobalTypeDef *) USB_OTG_FS_BASE)',
+            '#define DMA1_Channel1 ((DMA_Channel_TypeDef *) DMA1_BASE)',
+            '#define FMC_Bank1_R ((FMC_Bank1_TypeDef *) FMC_BASE)',
+            '#define SAI1_Block_A ((SAI_Block_TypeDef *)SAI1_BASE)',
+            '#define COMP12_COMMON ((COMP_Common_TypeDef *) COMP2_BASE)',
+            '#define RSSLIB_PFUNC ((RSSLIB_pFunc_TypeDef *) 0x0FF9FDBCUL)',
+            '#define TIM2_BASE (APB1PERIPH_BASE + 0x0000UL)'])
+        self.assertEqual(matrix.header_peripherals(text), {
+            'TIM2', 'SPI1', 'USB_OTG_FS', 'DMA1', 'FMC', 'SAI1', 'COMP'})
+
+
 class TestRam(unittest.TestCase):
     """Sizes of RAM"""
 

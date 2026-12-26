@@ -105,7 +105,10 @@ Already here:
   `--update-ram ../_sources/stm32-data-generated/data/chips`. These files don't
   have all memories (only the AXI SRAM of H7), so sizes which differ from
   stm32-data are marked as doubtful. The ones verified in a manual or datasheet
-  are in `_RAM_BY_MANUAL` of the tool, with the number of the document
+  are in `_RAM_BY_MANUAL` of the tool, with the number of the document.
+  Peripherals of 15 MCUs without SVD in the archive (L4+, H543, U335, ...) are
+  from CMSIS headers of ST in `docs/peripherals.toml`, updated only with
+  `--update-peripherals`
 - `docs/import/read_action.toml`: registers of ST which reading changes
   (`readAction`), needed by pyswd to not break running firmware
 - `docs/import/cmsis_masks.toml`: fields with wrong masks in CMSIS headers
