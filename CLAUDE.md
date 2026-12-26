@@ -1463,8 +1463,9 @@ not compared):
 - Tests: `python3 -m unittest discover`.
 - CI: `tests.yml` on push, `publish.yml` on push of a tag (trusted publishing,
   environment `pypi`).
-- Version is only the tag (setuptools-scm): date and number of the release on that day,
-  without leading zeros, `2026.12.26.0`, `2027.1.5.0`. The commit must be in `main`.
+- Version is only the tag (setuptools-scm): `v`, date and number of the release on that
+  day, without leading zeros. Tag `v2026.12.26.0` is version `2026.12.26.0`, 5 January is
+  `v2027.1.5.0`. The commit must be in `main`.
   Released version can't be replaced, a fix is another number.
 - Who can release is in settings of the repository (ruleset of tags, reviewers of the
   environment), not in the workflow: it is taken from the tagged commit. Actions in

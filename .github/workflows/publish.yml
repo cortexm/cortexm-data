@@ -1,13 +1,13 @@
 name: Publish to PyPI
 
-# Version is only the tag: git tag 2026.12.26.0 && git push origin 2026.12.26.0
+# Version is only the tag: git tag v2026.12.26.0 && git push origin v2026.12.26.0
 #
 # Workflow is taken from the tagged commit, so checks in this file are only against
 # mistakes. Who can publish is decided by settings of the repository: ruleset of tags
 # and reviewers of the environment pypi.
 on:
   push:
-    tags: ["20[0-9][0-9].[0-9]+.[0-9]+.[0-9]+"]
+    tags: ["v20[0-9][0-9].[0-9]+.[0-9]+.[0-9]+"]
 
 permissions: {}
 
@@ -41,9 +41,9 @@ jobs:
           python -m build
           python -m twine check --strict dist/*
 
-      # 2026.01.05.0 would be released as 2026.1.5.0
+      # v2026.01.05.0 would be released as 2026.1.5.0
       - name: Check that the version is the tag
-        run: test -f "dist/mcu_io_data-$GITHUB_REF_NAME-py3-none-any.whl"
+        run: test -f "dist/mcu_io_data-${GITHUB_REF_NAME#v}-py3-none-any.whl"
 
       - name: Install package
         run: pip install dist/*.whl
