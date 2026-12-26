@@ -549,6 +549,14 @@ class Mcu:
             for match in [_PORT.match(pin.get('Name'))] if match}
 
     @functools.cached_property
+    def frequency(self):
+        """The highest frequency of the core in MHz, None when it isn't known"""
+        values = {
+            item.text for tree in self._pin_trees
+            for item in tree.iter(f'{_XMLNS}Frequency')}
+        return int(values.pop()) if len(values) == 1 else None
+
+    @functools.cached_property
     def dev_id(self):
         """DEV_ID of DBGMCU, None when it isn't known"""
         dies = {
@@ -1299,12 +1307,14 @@ def _toml(value, is_hexadecimal=False):
 def _table_lines(name, table, notes=()):
     """Lines of the core, memories or of one peripheral, notes are its comments
 
-    Tables of the core, memories, constants and requests have own headers.
+    Tables of the core, memories, clocks, constants and requests have own
+    headers.
     """
     inner = {
         key: value for key, value in table.items()
-        if isinstance(value, dict)
-        and (name in ('core', 'memory') or key in ('values', 'requests'))}
+        if isinstance(value, dict) and (
+            name in ('core', 'memory', 'clocks')
+            or key in ('values', 'requests'))}
     lines = [
         f"{key} = {_toml(value, key in _HEXADECIMAL)}"
         for key, value in table.items() if key not in inner]
@@ -1613,6 +1623,10 @@ def chip_table(mcu, proposals, references):
     if group:
         result['memory'], result['factory'] = _memories_by_manual(
             group, codes, names)
+    if mcu.frequency:
+        # limits of buses and wait states are only in manuals
+        result['clocks'] = {
+            'ref': 'STM32_open_pin_data', 'max': {'SYSCLK': mcu.frequency}}
     done = {}
     for item in usable:
         result[item.instance.name] = _peripheral_table(

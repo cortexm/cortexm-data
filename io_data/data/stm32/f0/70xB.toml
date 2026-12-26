@@ -60,6 +60,12 @@ FLASH_SIZE = { address = 0x1FFFF7CC, size = 2, description = "Size of flash in K
 VREFINT_CAL = { address = 0x1FFFF7BA, size = 2, temperature = 30, vdda = 3300, ref = "stm32f0xx_ll_adc.h" }
 TS_CAL1 = { address = 0x1FFFF7B8, size = 2, temperature = 30, vdda = 3300, ref = "stm32f0xx_ll_adc.h" }
 
+[clocks]
+ref = "STM32_open_pin_data"
+
+[clocks.max]
+SYSCLK = 48
+
 # as STM32F030x8.TIM3
 [TIM3]
 block = "tim_v1"

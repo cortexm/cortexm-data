@@ -92,6 +92,35 @@ access = "rx"
 dma = ["DMA1", "DMA2"]
 banks = { count = 2 }
 
+# The highest frequencies in MHz. One wait state is only with FLASH.ACR.ACC64.
+# RM0038 table 13 has 4.2 and 8 MHz for wait states of range 3, DS10002 table 4 and figure of
+# RM0038 5.1.5 have 2.1 and 4.2 MHz, the lower ones are here.
+[clocks]
+ref = "RM0038 3.3.1, 5.1.5, 6.2, DS10002 tables 4 and 13"
+
+[clocks.max]
+SYSCLK = { RANGE1 = 32, RANGE2 = 16, RANGE3 = 4.2 }
+HCLK = { RANGE1 = 32, RANGE2 = 16, RANGE3 = 4.2 }
+PCLK1 = 32
+PCLK2 = 32
+
+[clocks.scales]
+RANGE1 = { settings = "PWR.CR.VOS=RANGE1", vdd = 1710 }
+RANGE2 = { settings = "PWR.CR.VOS=RANGE2" }
+RANGE3 = { settings = "PWR.CR.VOS=RANGE3" }
+
+[[clocks.flash]]
+scale = "RANGE1"
+"ACR.LATENCY" = [16, 32]
+
+[[clocks.flash]]
+scale = "RANGE2"
+"ACR.LATENCY" = [8, 16]
+
+[[clocks.flash]]
+scale = "RANGE3"
+"ACR.LATENCY" = [2.1, 4.2]
+
 [factory]
 UID = { address = [0x1FF800D0, 0x1FF800D4, 0x1FF800E4], size = 12, description = "Unique ID, in three words", ref = "RM0038 31.2" }
 FLASH_SIZE = { address = 0x1FF800CC, size = 2, description = "Size of flash in KB", ref = "RM0038 31.1.1" }

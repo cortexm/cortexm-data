@@ -1,5 +1,6 @@
 """Helpers for reading of tables, shared by all parts of the reader"""
 
+import dataclasses
 import re
 
 NAME = re.compile(r'[A-Z][A-Z0-9_]*')
@@ -12,6 +13,21 @@ COMMON = {'original', 'ref', 'unverified'}
 
 class DataError(Exception):
     """Error in data"""
+
+
+@dataclasses.dataclass(frozen=True)
+class Setting:
+    """Value of a field which is needed for a DMA route, a voltage scale, ...
+
+    Register and field are names of single ones, without x of arrays.
+    """
+    peripheral: str
+    register: str
+    field: str
+    address: int
+    lsb: int
+    width: int
+    value: int
 
 
 def split(table, allowed, where, name=NAME):

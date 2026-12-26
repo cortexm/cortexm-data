@@ -10,6 +10,7 @@ import pathlib
 import re
 import tomllib
 
+from io_data import clock as _clock
 from io_data import dma as _dma
 from io_data import memory as _memory
 from io_data.common import ARRAY_NAME as _ARRAY_NAME
@@ -45,7 +46,7 @@ _BITS = {'lsb', 'width', 'count', 'step', 'first', 'skip'}
 _VALUE = _COMMON | {'description', 'value', 'feature'}
 _CHIP = _COMMON | {
     'description', 'include', 'incomplete', 'imported', 'core', 'svd', 'memory',
-    'factory'}
+    'factory', 'clocks'}
 _PERIPHERAL = _COMMON | {
     'block', 'base', 'features', 'reset_value', 'irq', 'measured', 'values',
     'requests', 'outputs'}
@@ -306,7 +307,8 @@ class Chip:
 
     Memory tables are dicts {code of FLASH size: {name: Memory}}, method
     memories selects one of them. Factory are values programmed by the vendor,
-    routes are all DMA requests.
+    routes are all DMA requests. Clocks are limits of frequencies, None when they
+    aren't described.
     """
     name: str
     description: str
@@ -319,6 +321,7 @@ class Chip:
     factory: dict = dataclasses.field(default_factory=dict)
     routes: tuple = ()
     imported: bool = False
+    clocks: _clock.Clocks | None = None
 
     @property
     def all_peripherals(self):
@@ -1101,7 +1104,10 @@ class Data:
                 if table.keys() & {'requests', 'outputs'}
                 for route in _dma.parse_routes(
                     key, table, peripherals, incomplete, f"{name}.{key}")),
-            imported is not None)
+            imported is not None,
+            _clock.parse_clocks(
+                attributes['clocks'], peripherals, f"{name}.clocks")
+            if 'clocks' in attributes else None)
         if core:
             both = chip.peripherals.keys() & core.peripherals.keys()
             if both:

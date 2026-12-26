@@ -77,6 +77,12 @@ UID = { address = [0x1FF800D0, 0x1FF800D4, 0x1FF800E4], size = 12, description =
 FLASH_SIZE = { address = 0x1FF800CC, size = 2, description = "Size of flash in KB", ref = "RM0038 31.1.1" }
 VREFINT_CAL = { address = 0x1FF800F8, size = 2, temperature = 30, vdda = 3000, ref = "stm32l100xc.h, stm32l1xx_ll_adc.h" }
 
+[clocks]
+ref = "STM32_open_pin_data"
+
+[clocks.max]
+SYSCLK = 32
+
 # as STM32L152xE.TIM2
 [TIM2]
 block = "tim_v1_itr1"

@@ -22,6 +22,17 @@ def _print_memories(chip):
         print(f"  {value.address:08x} {value.name:<12} {value.size:>8}")
 
 
+def _print_clocks(chip):
+    """The highest frequencies, for each voltage scale when they depend on it"""
+    if not chip.clocks:
+        return
+    print("the highest frequencies in MHz:")
+    for clock, limits in chip.clocks.frequencies.items():
+        print(f"  {clock:<8}", ' '.join(
+            f"{'' if scale is None else f'{scale}='}{limit / 1000000:g}"
+            for scale, limit in limits.items()))
+
+
 def _print_requests(chip):
     """Requests of each channel of DMA
 
@@ -68,6 +79,7 @@ def _print_chip(chip):
             f" {name}_{variants[name]}"
             f" [{' '.join(peripheral.features)}] {irq}".rstrip())
     _print_memories(chip)
+    _print_clocks(chip)
     _print_requests(chip)
     if chip.incomplete:
         print(

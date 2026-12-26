@@ -62,6 +62,19 @@ size = "3K"
 access = "rx"
 dma = ["DMA1"]
 
+# the highest frequencies in MHz
+[clocks]
+ref = "RM0091 3.5.1, 6.2, DocID025743 table 18"
+
+[clocks.max]
+SYSCLK = 48
+HCLK = 48
+PCLK = 48
+
+[[clocks.flash]]
+clock = "SYSCLK"
+"ACR.LATENCY" = [24, 48]
+
 [factory]
 UID = { address = 0x1FFFF7AC, size = 12, description = "Unique ID", ref = "RM0091 33.1" }
 FLASH_SIZE = { address = 0x1FFFF7CC, size = 2, description = "Size of flash in KB", ref = "RM0091 33.2" }

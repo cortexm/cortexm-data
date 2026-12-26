@@ -61,6 +61,19 @@ size = "3K"
 access = "rx"
 dma = ["DMA1"]
 
+# the highest frequencies in MHz
+[clocks]
+ref = "RM0360 3.5.1, 7.2, DS9773 table 21"
+
+[clocks.max]
+SYSCLK = 48
+HCLK = 48
+PCLK = 48
+
+[[clocks.flash]]
+clock = "SYSCLK"
+"ACR.LATENCY" = [24, 48]
+
 # Neither RM0360 nor DS9773 has the unique ID and the second calibration of the temperature
 # sensor (TS_CAL2), F031 has them at 0x1FFFF7AC and 0x1FFFF7C2.
 [factory]

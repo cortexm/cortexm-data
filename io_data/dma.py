@@ -11,25 +11,10 @@ Requests are at the peripheral which selects them (DMA, or its multiplexer):
 
 import dataclasses
 
-from io_data.common import DataError, name_list, split
+from io_data.common import DataError, Setting, name_list, split
 
 # peripheral with the fields which move requests to other channels
 _REMAP = 'SYSCFG'
-
-
-@dataclasses.dataclass(frozen=True)
-class Setting:
-    """Value of a field which is needed for a route
-
-    Register and field are names of single ones, without x of arrays.
-    """
-    peripheral: str
-    register: str
-    field: str
-    address: int
-    lsb: int
-    width: int
-    value: int
 
 
 @dataclasses.dataclass(frozen=True)

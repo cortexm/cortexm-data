@@ -86,6 +86,28 @@ access = "r"
 dma = ["DMA1", "DMA2"]
 program = [8]
 
+# the highest frequencies in MHz
+[clocks]
+ref = "RM0351 3.3.3, 5.1.8, 6.2, DS10198 table 23"
+
+[clocks.max]
+SYSCLK = { RANGE1 = 80, RANGE2 = 26 }
+HCLK = { RANGE1 = 80, RANGE2 = 26 }
+PCLK1 = 80
+PCLK2 = 80
+
+[clocks.scales]
+RANGE1 = { settings = "PWR.CR1.VOS=RANGE1" }
+RANGE2 = { settings = "PWR.CR1.VOS=RANGE2" }
+
+[[clocks.flash]]
+scale = "RANGE1"
+"ACR.LATENCY" = [16, 32, 48, 64, 80]
+
+[[clocks.flash]]
+scale = "RANGE2"
+"ACR.LATENCY" = [6, 12, 18, 26]
+
 [factory]
 UID = { address = 0x1FFF7590, size = 12, description = "Unique ID", ref = "RM0351 49.1" }
 FLASH_SIZE = { address = 0x1FFF75E0, size = 2, description = "Size of flash in KB", ref = "RM0351 49.2" }

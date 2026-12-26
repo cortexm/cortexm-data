@@ -92,6 +92,12 @@ VREFINT_CAL = { address = 0x1FFF7A2A, size = 2, temperature = 30, vdda = 3300, r
 TS_CAL1 = { address = 0x1FFF7A2C, size = 2, temperature = 30, vdda = 3300, ref = "DS11189, DS11118" }
 TS_CAL2 = { address = 0x1FFF7A2E, size = 2, temperature = 110, vdda = 3300, ref = "DS11189, DS11118" }
 
+[clocks]
+ref = "STM32_open_pin_data"
+
+[clocks.max]
+SYSCLK = 180
+
 # as STM32F407.TIM2
 [TIM2]
 block = "tim_v1_32b"

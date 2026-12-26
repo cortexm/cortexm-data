@@ -73,6 +73,12 @@ VREFINT_CAL = { address = 0x1FFF75AA, size = 2, temperature = 30, vdda = 3000, r
 TS_CAL1 = { address = 0x1FFF75A8, size = 2, temperature = 30, vdda = 3000, ref = "stm32l4xx_ll_adc.h" }
 TS_CAL2 = { address = 0x1FFF75CA, size = 2, temperature = 130, vdda = 3000, ref = "stm32l4xx_ll_adc.h" }
 
+[clocks]
+ref = "STM32_open_pin_data"
+
+[clocks.max]
+SYSCLK = 80
+
 # as STM32L476.TIM2, differences: 13 in SVD
 [TIM2]
 block = "tim_v2_32b"

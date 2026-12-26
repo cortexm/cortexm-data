@@ -200,6 +200,49 @@ access = "rx"
 dma = ["MDMA", "DMA1", "DMA2", "DMA2D", "LTDC", "ETH", "SDMMC1", "SDMMC2", "USB1_OTG_HS", "USB2_OTG_FS"]
 banks = { count = 2, step = "256K" }
 
+# The highest frequencies in MHz, SYSCLK is the one of the core. They are of revision V, DS12110
+# doesn't have limits of buses for revision Y (REV_ID 0x1003), only the ones of PLL, which
+# agree with the core. Revisions Y and W don't have SCALE0 at all (ES0392 2.2.21), so their
+# core has at most 400 MHz.
+[clocks]
+ref = "RM0433 4.3.8, 6.6.2, 8.5.9, DS12110 tables 112 and 113, ES0392 2.2.21"
+
+[clocks.max]
+SYSCLK = { SCALE0 = 480, SCALE1 = 400, SCALE2 = 300, SCALE3 = 200 }
+HCLK = { SCALE0 = 240, SCALE1 = 200, SCALE2 = 150, SCALE3 = 100 }
+PCLK1 = { SCALE0 = 120, SCALE1 = 100, SCALE2 = 75, SCALE3 = 50 }
+PCLK2 = { SCALE0 = 120, SCALE1 = 100, SCALE2 = 75, SCALE3 = 50 }
+PCLK3 = { SCALE0 = 120, SCALE1 = 100, SCALE2 = 75, SCALE3 = 50 }
+PCLK4 = { SCALE0 = 120, SCALE1 = 100, SCALE2 = 75, SCALE3 = 50 }
+
+# SCALE0 is reached from SCALE1, which must be ready first
+[clocks.scales]
+SCALE0 = { settings = "PWR.D3CR.VOS=SCALE1, SYSCFG.PWRCR.ODEN=1", vdd = 1700, description = "Not in revisions Y and W, only with LDO and at most 105 °C of the junction" }
+SCALE1 = { settings = "PWR.D3CR.VOS=SCALE1, SYSCFG.PWRCR.ODEN=0" }
+SCALE2 = { settings = "PWR.D3CR.VOS=SCALE2, SYSCFG.PWRCR.ODEN=0" }
+SCALE3 = { settings = "PWR.D3CR.VOS=SCALE3, SYSCFG.PWRCR.ODEN=0" }
+
+# by the clock of AXI, which is HCLK
+[[clocks.flash]]
+scale = "SCALE0"
+"ACR.LATENCY" = [70, 140, 210, 225, 240]
+"ACR.WRHIGHFREQ" = [70, 185, 240]
+
+[[clocks.flash]]
+scale = "SCALE1"
+"ACR.LATENCY" = [70, 140, 210, 225]
+"ACR.WRHIGHFREQ" = [70, 185, 225]
+
+[[clocks.flash]]
+scale = "SCALE2"
+"ACR.LATENCY" = [55, 110, 165, 225]
+"ACR.WRHIGHFREQ" = [55, 165, 225]
+
+[[clocks.flash]]
+scale = "SCALE3"
+"ACR.LATENCY" = [45, 90, 135, 180, 225]
+"ACR.WRHIGHFREQ" = [45, 135, 225]
+
 [factory]
 UID = { address = 0x1FF1E800, size = 12, description = "Unique ID", ref = "RM0433 61.1" }
 FLASH_SIZE = { address = 0x1FF1E880, size = 2, description = "Size of flash in KB", ref = "RM0433 61.2" }
