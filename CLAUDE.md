@@ -160,8 +160,9 @@ Already here:
   differs from a chip described by hand
 - `docs/import/memories.toml`: the same for memories and vendor values
 
-- One repository and one PyPI package `io-data` (import `io_data`,
-  command `io-data svd STM32H743`).
+- One repository and one PyPI package `mcu-io-data` (import `io_data`,
+  command `io-data svd STM32H743`). PyPI refuses `io-data`, it is too similar to
+  `iodata`. Only the name on PyPI differs.
 - ARM and vendor data are never mixed: core peripherals only in `data/arm`,
   vendor peripherals only in `data/<vendor>`. DBGMCU belongs to ST, although
   it lies in the 0xE00xxxxx region.
@@ -1038,8 +1039,8 @@ Licenses: our own work (code, format, fixes, own descriptions) is MIT. Data is
 derived from ST and ARM files, keep their notices: each data file says in its
 header where it comes from and under which license, e.g.
 `SPDX-License-Identifier: Apache-2.0 AND MIT`, and that it was changed. Texts
-of these licenses must be in the package before the first release with data
-(`license` and `license-files` in `pyproject.toml`, now only MIT).
+of these licenses are in `LICENSES/`, a license of another vendor must be added
+there and to `license` in `pyproject.toml`.
 
 - ST SVD files: Apache-2.0 in the header of each file (211 of 213), STM32H7P
   files without a header are under BSD-3-Clause of their pack.

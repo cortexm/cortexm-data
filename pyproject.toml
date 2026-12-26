@@ -3,12 +3,15 @@ requires = ["setuptools>=77", "setuptools-scm"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "io-data"
+# io-data is refused by PyPI, it is too similar to iodata. Only this name differs,
+# the package is imported as io_data and the command is io-data
+name = "mcu-io-data"
 dynamic = ["version"]
 description = "Register, peripheral and MCU data for ARM Cortex-M microcontrollers"
 readme = "README.md"
-license = "MIT"
-license-files = ["LICENSE"]
+# our code and format are MIT, data are derived from files of ST and ARM
+license = "MIT AND Apache-2.0 AND BSD-3-Clause"
+license-files = ["LICENSE", "LICENSES/*.txt"]
 # minimum: Python of Debian stable (Debian 13: 3.13)
 requires-python = ">=3.13"
 authors = [
