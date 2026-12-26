@@ -275,13 +275,14 @@ base = 0x40023000
 [RCC]
 block = "rcc_l1"
 base = 0x40023800
+features = ["lsecss"]
 irq = { RCC = 5 }
 
-# as STM32L152xE.FLASH, differences: 4 in header
+# as STM32L152xE.FLASH, differences: 2 in header
 [FLASH]
 block = "flash_l1"
 base = 0x40023C00
-features = ["wrpr2"]
+features = ["wrpr2", "rderr", "pcrop"]
 irq = { FLASH = 4 }
 
 # as STM32L152xE.DMA1
@@ -345,3 +346,4 @@ TIM5_TRIG = { 1 = true }
 [DBGMCU]
 block = "dbgmcu_l1"
 base = 0xE0042000
+features = ["rtc_stop"]

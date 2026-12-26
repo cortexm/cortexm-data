@@ -92,6 +92,11 @@ _MISSING_PART = 4
 _FIXED_INTERRUPTS = {'cm0': 32, 'cm0plus': 32}
 # how our data say that the chip was imported, the second one was changed by hand
 _IMPORTED = True
+# what headers have wrong: {(chip, peripheral): block}
+_BLOCKS_BY_MANUAL = {
+    # 5 backup registers in the header, 20 in RM0038 20.3.13 and DocID024330 3.5
+    ('STM32L152xBA', 'RTC'): 'rtc_v2_l1_bkp20',
+}
 
 
 @functools.cache
@@ -337,14 +342,16 @@ def _header_facts(mcu, base, end, stem):
             for key in (
                     name, re.sub(r'\d+', 'X', name), re.sub(r'\d+$', '', name),
                     re.sub(r'\d+$', 'X', name)):
-                names.setdefault(key, address - base)
+                # register APB1FZ has macros APB1_FZ_*
+                names.setdefault(key.replace('_', ''), address - base)
     for macro, (lsb, mask) in mcu.header.macros.items():
         if not macro.startswith(f'{stem}_') or not mask >> lsb & 1:
             continue
         words = macro.upper().split('_')[1:]
-        for count in range(len(words) - 1, 0, -1):
-            if '_'.join(words[:count]) in names:
-                offset = names['_'.join(words[:count])]
+        # macro with only the name of the register is its only field (RTC_BKP0R)
+        for count in range(len(words), 0, -1):
+            if ''.join(words[:count]) in names:
+                offset = names[''.join(words[:count])]
                 break
         else:
             offset = macro
@@ -615,29 +622,57 @@ def _common_features(block):
     return set.intersection(*map(set, block.variants.values()))
 
 
-def _score(mcu, instance, theirs, reference, name):
-    """Proposal by one peripheral of a reference"""
+@functools.cache
+def _other_blocks():
+    """Dict {name: its versions made for imported chips, no reference has them}
+
+    rtc_v2_l1_cat1 belongs to rtc_v2_l1, not to rtc_v2.
+    """
+    data = _reader.Data()
+    used = {
+        peripheral.block.name for name in _described_names()
+        for peripheral in data.chip(name).peripherals.values()}
+    result = collections.defaultdict(list)
+    for vendor, name in data.block_names():
+        if vendor == 'stm32' and name not in used:
+            owner = max(
+                (item for item in used if name.startswith(f'{item}_')),
+                key=len, default=None)
+            result[owner].append(data.block(vendor, name))
+    return result
+
+
+def _score(mcu, instance, theirs, reference, name, block=None):
+    """Proposal by one peripheral of a reference
+
+    With another block than the reference has, the header must have all what is
+    different in it. SVD doesn't, one file is shared by more MCUs of the series.
+    """
     known = reference.sources(name)
     peripheral = reference.chip.peripherals[name]
-    block = peripheral.block
+    is_other = block is not None
+    block = block or peripheral.block
     is_same_series = reference.mcu.series == mcu.series
     version = (
         bool(theirs.versions & known.versions)
         if theirs.versions and known.versions else None)
     features = _select_features(
-        block, peripheral.features, theirs, known, is_same_series, version)
-    # what other features explain
+        block, [item for item in peripheral.features if item in block.features],
+        theirs, known, is_same_series, version)
+    # what other features, or the other block, explain
     explained = (
-        _block_facts(block, peripheral.features)
+        _block_facts(peripheral.block, peripheral.features)
         ^ _block_facts(block, features))
     svd, header = (
         len((new ^ old) - explained) if new and old else None
         for new, old in (
             (theirs.svd, known.svd), (theirs.header, known.header)))
+    if is_other and header is not None:
+        header = len(theirs.header ^ known.header ^ explained)
     return Proposal(
         instance, reference, name, block, features, svd, header,
         len(_block_facts(block, features)), version,
-        changes=len(set(features) ^ set(peripheral.features))
+        changes=len(set(features) ^ set(peripheral.features)) + is_other
         + _MISSING_PART * len(
             _common_features(block) & set(peripheral.features)
             - set(features)),
@@ -743,10 +778,18 @@ def propose(mcu, references):
             mcu, instance.base, instance.end, instance.stem,
             instance.header_names)
         candidates = [
-            _score(mcu, instance, theirs, reference, name)
+            _score(mcu, instance, theirs, reference, name, block)
             for reference in references
             for name, stem in reference.stems.items()
-            if stem == instance.stem or name == instance.name]
+            if stem == instance.stem or name == instance.name
+            for block in (None, *(
+                _other_blocks().get(
+                    reference.chip.peripherals[name].block.name, ())
+                if reference.mcu.series == mcu.series else ()))]
+        by_manual = _BLOCKS_BY_MANUAL.get((mcu.name, instance.name))
+        if by_manual:
+            candidates = [
+                item for item in candidates if item.block.name == by_manual]
         if not candidates:
             result.append(Proposal(instance))
             continue

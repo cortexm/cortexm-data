@@ -17,7 +17,8 @@
 # Names, bits and constants are verified in RM0038 Rev 18.
 
 description = "Reset and clock control"
-features = []
+# lsecss: clock security system of LSE, from Cat.2 (RM0038 6.3.4, 6.3.14)
+features = ["lsecss"]
 ref = "RM0038 6.3"
 
 [[original]]
@@ -42,7 +43,9 @@ extra = ["CFGR.PLLDIV[23]"]
 name = { "CFGR.PLLDIV" = "PLLDIV4" }
 
 [variants]
-l1 = []
+l1 = ["lsecss"]
+# Cat.1, only in imported chips
+l1xxb = []
 
 [CR]
 description = "Control register of clock sources"
@@ -95,7 +98,7 @@ HSIRDYF = { bits = { lsb = 2 }, access = "read-only" }
 HSERDYF = { bits = { lsb = 3 }, access = "read-only" }
 PLLRDYF = { bits = { lsb = 4 }, access = "read-only" }
 MSIRDYF = { bits = { lsb = 5 }, access = "read-only" }
-LSECSSF = { bits = { lsb = 6 }, access = "read-only", description = "Failure of LSE, not in Cat.1" }
+LSECSSF = { bits = { lsb = 6 }, access = "read-only", feature = "lsecss", description = "Failure of LSE" }
 CSSF = { bits = { lsb = 7 }, access = "read-only", description = "Failure of HSE, it is NMI" }
 LSIRDYIE = { bits = { lsb = 8 } }
 LSERDYIE = { bits = { lsb = 9 } }
@@ -103,14 +106,14 @@ HSIRDYIE = { bits = { lsb = 10 } }
 HSERDYIE = { bits = { lsb = 11 } }
 PLLRDYIE = { bits = { lsb = 12 } }
 MSIRDYIE = { bits = { lsb = 13 } }
-LSECSSIE = { bits = { lsb = 14 }, description = "Not in Cat.1" }
+LSECSSIE = { bits = { lsb = 14 }, feature = "lsecss" }
 LSIRDYC = { bits = { lsb = 16 }, access = "write-only" }
 LSERDYC = { bits = { lsb = 17 }, access = "write-only" }
 HSIRDYC = { bits = { lsb = 18 }, access = "write-only" }
 HSERDYC = { bits = { lsb = 19 }, access = "write-only" }
 PLLRDYC = { bits = { lsb = 20 }, access = "write-only" }
 MSIRDYC = { bits = { lsb = 21 }, access = "write-only" }
-LSECSSC = { bits = { lsb = 22 }, access = "write-only", description = "Not in Cat.1" }
+LSECSSC = { bits = { lsb = 22 }, access = "write-only", feature = "lsecss" }
 CSSC = { bits = { lsb = 23 }, access = "write-only" }
 
 [AHBRSTR]
@@ -297,8 +300,8 @@ LSIRDY = { bits = { lsb = 1 }, access = "read-only" }
 LSEON = { bits = { lsb = 8 } }
 LSERDY = { bits = { lsb = 9 }, access = "read-only" }
 LSEBYP = { bits = { lsb = 10 }, description = "External clock is used instead of crystal" }
-LSECSSON = { bits = { lsb = 11 }, description = "Clock security system of LSE, not in Cat.1" }
-LSECSSD = { bits = { lsb = 12 }, access = "read-only", description = "Failure of LSE, not in Cat.1" }
+LSECSSON = { bits = { lsb = 11 }, feature = "lsecss", description = "Clock security system of LSE" }
+LSECSSD = { bits = { lsb = 12 }, access = "read-only", feature = "lsecss", description = "Failure of LSE" }
 RTCSEL = { bits = { lsb = 16, width = 2 }, description = "Clock of RTC and LCD, can be changed only by RTCRST", values = { NONE = 0, LSE = 1, LSI = 2, HSE = { value = 3, description = "HSE divided by CR.RTCPRE" } } }
 RTCEN = { bits = { lsb = 22 }, description = "Clock of RTC" }
 RTCRST = { bits = { lsb = 23 }, description = "Reset of RTC, its clock selection and backup registers" }

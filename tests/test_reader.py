@@ -937,6 +937,39 @@ class TestData(unittest.TestCase):
             with self.subTest(block=name):
                 data.block(vendor, name)
 
+    def test_categories_of_l1(self):
+        """What STM32L1 of Cat.1 doesn't have, by notes in RM0038"""
+        data = _reader.Data()
+        for name, backup, is_new, has_pcrop in (
+                ('STM32L100xB', 5, False, False),
+                ('STM32L151xB', 20, False, False),
+                ('STM32L152xB', 20, False, False),
+                ('STM32L100xBA', 5, True, False),
+                ('STM32L151xBA', 20, True, True),
+                ('STM32L152xBA', 20, True, True),
+                ('STM32L152xE', 32, True, False)):
+            chip = data.chip(name)
+            fields = {
+                f'{peripheral}.{register.name}.{field.name}': field
+                for peripheral in ('RCC', 'FLASH', 'DBGMCU', 'RTC')
+                for register in chip.peripherals[peripheral].registers
+                for field in register.fields}
+            with self.subTest(name):
+                for field in (
+                        'RCC.CSR.LSECSSON', 'RCC.CIR.LSECSSF',
+                        'DBGMCU.APB1_FZ.DBG_RTC_STOP', 'RTC.SSR.SS',
+                        'RTC.CR.BYPSHAD', 'RTC.TAFCR.TAMPFLT'):
+                    self.assertEqual(field in fields, is_new, field)
+                self.assertEqual('FLASH.OBR.SPRMOD' in fields, has_pcrop)
+                self.assertEqual(
+                    fields['RTC.PRER.PREDIV_S'].width, 15 if is_new else 13)
+                registers = {
+                    element.name
+                    for register in chip.peripherals['RTC'].registers
+                    for element in register.elements()}
+                self.assertIn(f'BKP{backup - 1}R', registers)
+                self.assertNotIn(f'BKP{backup}R', registers)
+
     def test_chips(self):
         data = _reader.Data()
         self.assertTrue(data.chip_names())

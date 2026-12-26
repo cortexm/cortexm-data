@@ -8,7 +8,6 @@
 # something here must change imported to "changed", then it isn't written again.
 #
 # Not described, no block is similar enough:
-#     RTC at 0x40002800: rtc_v2_l1 differs in 54 of header
 #     ADC1_COMMON at 0x40012700: adc_common_l1 differs in 5 of header
 
 description = "STM32L100xC"
@@ -71,6 +70,12 @@ irq = { TIM7 = 44 }
 block = "lcd_v1"
 base = 0x40002400
 irq = { LCD = 24 }
+
+# as STM32L152xE.RTC
+[RTC]
+block = "rtc_v2_l1_bkp5"
+base = 0x40002800
+irq = { TAMPER_STAMP = 2, RTC_WKUP = 3, RTC_ALARM = 41 }
 
 # as STM32L152xE.WWDG
 [WWDG]
@@ -251,13 +256,14 @@ base = 0x40023000
 [RCC]
 block = "rcc_l1"
 base = 0x40023800
+features = ["lsecss"]
 irq = { RCC = 5 }
 
-# as STM32L152xE.FLASH, differences: 3 in header
+# as STM32L152xE.FLASH, differences: 2 in header
 [FLASH]
 block = "flash_l1"
 base = 0x40023C00
-features = ["wrpr2"]
+features = ["wrpr2", "rderr"]
 irq = { FLASH = 4 }
 
 # as STM32L152xE.DMA1
@@ -315,4 +321,5 @@ SPI3_TX = { 2 = true }
 [DBGMCU]
 block = "dbgmcu_l1"
 base = 0xE0042000
+features = ["rtc_stop"]
 reset_value = { IDCODE = 0x00000427 }

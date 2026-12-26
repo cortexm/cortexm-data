@@ -8,7 +8,6 @@
 # something here must change imported to "changed", then it isn't written again.
 #
 # Not described, no block is similar enough:
-#     RTC at 0x40002800: rtc_v2_l1 differs in 59 of header
 #     COMP at 0x40007C00: comp_l1 differs in 7 of header
 #     RI at 0x40007C04: ri_l1 differs in 42 of SVD and 48 of header
 #     ADC1_COMMON at 0x40012700: adc_common_l1 differs in 7 of header
@@ -73,6 +72,12 @@ irq = { TIM7 = 44 }
 block = "lcd_v1"
 base = 0x40002400
 irq = { LCD = 24 }
+
+# as STM32L152xE.RTC
+[RTC]
+block = "rtc_v2_l1_cat1"
+base = 0x40002800
+irq = { TAMPER_STAMP = 2, RTC_WKUP = 3, RTC_ALARM = 41 }
 
 # as STM32L152xE.WWDG
 [WWDG]
@@ -238,7 +243,7 @@ features = ["brr", "lckr", "afr"]
 block = "crc_v1"
 base = 0x40023000
 
-# as STM32L152xE.RCC, differences: 26 in header
+# as STM32L152xE.RCC, differences: 21 in header
 [RCC]
 block = "rcc_l1"
 base = 0x40023800
@@ -291,7 +296,7 @@ TIM4_UP = { 7 = true }
 TIM6_UP = { 2 = true }
 TIM7_UP = { 3 = true }
 
-# as STM32L152xE.DBGMCU, differences: 2 in header
+# as STM32L152xE.DBGMCU, differences: 1 in header
 [DBGMCU]
 block = "dbgmcu_l1"
 base = 0xE0042000

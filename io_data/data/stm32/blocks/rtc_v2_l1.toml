@@ -3,9 +3,14 @@
 # Derived from SVD files STM32H743, STM32F407 and STM32L152 of STMicroelectronics
 # (Apache-2.0), changed: see rtc_v2.
 #
-# RTC of STM32L1 from Cat.2: the same as rtc_v2_f4, but with three tampers and 32 backup
-# registers (Cat.2 has 20 of them), without selection of pins. The one of Cat.1 is older,
-# without subseconds, smooth calibration and filter of tampers.
+# RTC of STM32L15x and L162 from Cat.3: the same as rtc_v2_f4, but with three tampers and
+# 32 backup registers, without selection of pins. Other ones have another number of backup
+# registers (RM0038 20.3.13) or an older RTC:
+#
+#   STM32L15x of Cat.2                  rtc_v2_l1_bkp20
+#   STM32L100 of Cat.2 and Cat.3        rtc_v2_l1_bkp5
+#   STM32L15x of Cat.1                  rtc_v2_l1_cat1
+#   STM32L100 of Cat.1                  rtc_v2_l1_cat1_bkp5
 #
 # Names, bits and constants are verified in RM0038 Rev 18.
 

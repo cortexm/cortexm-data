@@ -102,6 +102,7 @@ TS_CAL2 = { address = 0x1FF800FE, size = 2, temperature = 110, vdda = 3000, ref 
 [RCC]
 block = "rcc_l1"
 base = 0x40023800
+features = ["lsecss"]
 irq = { RCC = 5 }
 measured = "DEV_ID 0x437, REV_ID 0x1000"
 
@@ -133,6 +134,7 @@ original = [{ svd = ["STM32L152"], irq = { TAMPER_STAMP = 2, EXTI0 = 6, EXTI1 = 
 [DBGMCU]
 block = "dbgmcu_l1"
 base = 0xE0042000
+features = ["rtc_stop"]
 measured = "DEV_ID 0x437, REV_ID 0x1000"
 
 [CRC]

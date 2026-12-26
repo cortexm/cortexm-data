@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743, STM32F407 and STM32L152 of STMicroelectronics
+# (Apache-2.0), changed: see rtc_v2.
+#
+# RTC of STM32L15x of Cat.1, older than rtc_v2_l1: without subseconds, shift, smooth
+# calibration and reading without shadow registers, with one tamper without a filter. Its
+# synchronous prescaler has only 13 bits, so it is another block and not a feature. It has
+# 20 backup registers.
+#
+# By notes at bits in RM0038 Rev 18, datasheet DocID17659 and CMSIS headers, not
+# measured. SVD files of STM32L1 describe only the newer one.
+
+include = ["rtc_v2_f4"]
+ref = "RM0038 20.6"
+SSR = false
+SHIFTR = false
+TSSSR = false
+CALR = false
+ALRMASSR = false
+ALRMBSSR = false
+
+[variants]
+# only in imported chips
+l1xxb = []
+
+[CR]
+BYPSHAD = false
+COSEL = false
+
+[ISR]
+SHPF = false
+RECALPF = false
+TAMPxF = { bits = { count = 1 } }
+
+[PRER]
+PREDIV_S = { bits = { width = 13 } }
+
+[TAFCR]
+TAMPxE = { bits = { lsb = [0] } }
+TAMPxTRG = { bits = { lsb = [1] }, description = "Edge, LOW is a rising one" }
+TAMPTS = false
+TAMPFREQ = false
+TAMPFLT = false
+TAMPPRCH = false
+TAMPPUDIS = false
+TAMP1INSEL = false
+TSINSEL = false

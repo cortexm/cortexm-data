@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743, STM32F407 and STM32L152 of STMicroelectronics
+# (Apache-2.0), changed: see rtc_v2.
+#
+# RTC of STM32L100 of Cat.2 and Cat.3: rtc_v2_l1 with 5 backup registers. It includes
+# rtc_v2_f4, there would be too many levels with rtc_v2_l1.
+#
+# By RM0038 Rev 18, datasheet DocID025966 and CMSIS headers, not measured.
+
+include = ["rtc_v2_f4"]
+ref = "RM0038 20.6"
+
+[variants]
+# only in imported chips
+l100 = []
+
+[ISR]
+TAMPxF = { bits = { count = 3 } }
+
+[TAFCR]
+TAMPxE = { bits = { lsb = [0, 3, 5] } }
+TAMPxTRG = { bits = { lsb = [1, 4, 6] } }
+TAMP1INSEL = false
+TSINSEL = false
+
+[BKPxR]
+count = 5

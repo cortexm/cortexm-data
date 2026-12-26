@@ -8,7 +8,6 @@
 # something here must change imported to "changed", then it isn't written again.
 #
 # Not described, no block is similar enough:
-#     RTC at 0x40002800: rtc_v2_l1 differs in 54 of header
 #     COMP at 0x40007C00: comp_l1 differs in 7 of header
 #     RI at 0x40007C04: ri_l1 differs in 42 of SVD and 48 of header
 #     ADC1_COMMON at 0x40012700: adc_common_l1 differs in 7 of header
@@ -73,6 +72,12 @@ irq = { TIM7 = 44 }
 block = "lcd_v1"
 base = 0x40002400
 irq = { LCD = 24 }
+
+# as STM32L152xE.RTC, differences: 30 in header
+[RTC]
+block = "rtc_v2_l1_bkp20"
+base = 0x40002800
+irq = { TAMPER_STAMP = 2, RTC_WKUP = 3, RTC_ALARM = 41 }
 
 # as STM32L152xE.WWDG
 [WWDG]
@@ -242,12 +247,14 @@ base = 0x40023000
 [RCC]
 block = "rcc_l1"
 base = 0x40023800
+features = ["lsecss"]
 irq = { RCC = 5 }
 
-# as STM32L152xE.FLASH, differences: 5 in header
+# as STM32L152xE.FLASH, differences: 3 in header
 [FLASH]
 block = "flash_l1"
 base = 0x40023C00
+features = ["rderr", "pcrop"]
 irq = { FLASH = 4 }
 
 # as STM32L152xE.DMA1, differences: 191 in SVD
@@ -295,4 +302,5 @@ TIM7_UP = { 3 = true }
 [DBGMCU]
 block = "dbgmcu_l1"
 base = 0xE0042000
+features = ["rtc_stop"]
 reset_value = { IDCODE = 0x00000429 }

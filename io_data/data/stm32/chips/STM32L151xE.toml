@@ -296,6 +296,7 @@ base = 0x40023000
 [RCC]
 block = "rcc_l1"
 base = 0x40023800
+features = ["lsecss"]
 irq = { RCC = 5 }
 
 # as STM32L152xE.FLASH
@@ -370,3 +371,4 @@ TIM5_TRIG = { 1 = true }
 [DBGMCU]
 block = "dbgmcu_l1"
 base = 0xE0042000
+features = ["rtc_stop"]

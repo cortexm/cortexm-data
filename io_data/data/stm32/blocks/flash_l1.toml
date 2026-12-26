@@ -11,25 +11,28 @@
 #   bank2: the second bank (Cat.4 to Cat.6)
 #   wrpr2, wrpr3, wrpr4: protection of sectors above 128, 256 and 384 KB (from Cat.3,
 #       from Cat.4, only Cat.5)
+#   pcrop: SPRMOD, protection from reading, only STM32L15x and L162 of Cat.2 and Cat.3
+#       (RM0038 3.7.4). Datasheet DocID024330 (Cat.2) has it, DS10002 (Cat.5) doesn't
+#   rderr: its flag. Headers have it also in STM32L100 of Cat.2 and Cat.3, which don't
+#       have PCROP by the manual
 #
 # Registers were only read on the MCU, writing them could change option bytes.
 #
 # Names, bits and constants are verified in RM0038 Rev 18.
 
 description = "Embedded flash memory and data EEPROM"
-features = ["bank2", "wrpr2", "wrpr3", "wrpr4"]
+features = ["bank2", "wrpr2", "wrpr3", "wrpr4", "rderr", "pcrop"]
 ref = "RM0038 3.9"
 
 [[original]]
 svd = ["STM32L152"]
-missing = ["SR.RDERR", "OBR.SPRMOD", "WRPR4"]
+missing = ["WRPR4"]
 access = { "SR.EOP" = "read-only", "WRPR?" = "read-write" }
 reset_value = { OBR = 0x00F80000 }
 name = { "PECR.PARALLBANK" = "PARALLELBANK", "OBR.NRST_STOP" = "NRTS_STOP", "OBR.NBFB2" = "BFB2" }
 
 [[original]]
 header = ["stm32l152xe"]
-missing = ["SR.RDERR", "OBR.SPRMOD"]
 extra = ["OBR.USER"]
 name = { "OBR.NBFB2" = "NRST_BFB2", "WRPR?.WRP?" = "WRP" }
 
@@ -37,7 +40,11 @@ name = { "OBR.NBFB2" = "NRST_BFB2", "WRPR?.WRP?" = "WRP" }
 l1xxe = ["bank2", "wrpr2", "wrpr3", "wrpr4"]
 # only in imported chips, by CMSIS headers
 l1xxd = ["bank2", "wrpr2", "wrpr3"]
-l1xxc = ["wrpr2"]
+l1xxca = ["wrpr2"]
+l1xxc = ["wrpr2", "rderr", "pcrop"]
+l100xc = ["wrpr2", "rderr"]
+l1xxba = ["rderr", "pcrop"]
+l100xba = ["rderr"]
 l1xxb = []
 
 [ACR]
@@ -106,7 +113,7 @@ PGAERR = { bits = { lsb = 9 }, write_action = "oneToClear", description = "Data 
 SIZERR = { bits = { lsb = 10 }, write_action = "oneToClear", description = "Wrong size of data" }
 OPTVERR = { bits = { lsb = 11 }, write_action = "oneToClear", description = "Option byte doesn't agree with its complement" }
 OPTVERRUSR = { bits = { lsb = 12 }, write_action = "oneToClear", description = "User option byte doesn't agree with its complement" }
-RDERR = { bits = { lsb = 13 }, write_action = "oneToClear", description = "Protected from reading (PCROP)" }
+RDERR = { bits = { lsb = 13 }, feature = "rderr", write_action = "oneToClear", description = "Protected from reading (PCROP)" }
 
 # loaded from option bytes, this value is for a new MCU
 [OBR]
@@ -116,7 +123,7 @@ access = "read-only"
 reset_value = 0x00F800AA
 reset_mask = 0xFF00FE00
 RDPRT = { bits = { lsb = 0, width = 8 }, description = "Read protection, any other value is level 1", values = { LEVEL0 = 0xAA, LEVEL2 = 0xCC } }
-SPRMOD = { bits = { lsb = 8 }, description = "Meaning of WRPRx", values = { WRITE = { value = 0, description = "1 protects from writing" }, PCROP = { value = 1, description = "0 protects from writing and reading" } } }
+SPRMOD = { bits = { lsb = 8 }, feature = "pcrop", description = "Meaning of WRPRx", values = { WRITE = { value = 0, description = "1 protects from writing" }, PCROP = { value = 1, description = "0 protects from writing and reading" } } }
 IWDG_SW = { bits = { lsb = 20 }, description = "Who starts IWDG", values = { HARDWARE = 0, SOFTWARE = 1 } }
 NRST_STOP = { bits = { lsb = 21 }, description = "No reset when Stop mode is entered" }
 NRST_STDBY = { bits = { lsb = 22 }, description = "No reset when Standby mode is entered" }

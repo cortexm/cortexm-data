@@ -67,9 +67,9 @@ base = 0x40001400
 features = ["trgo", "dma"]
 irq = { TIM7 = 44 }
 
-# as STM32F303xC.RTC, differences: 9 in SVD, 24 in header
+# as STM32L152xE.RTC, differences: 15 in header
 [RTC]
-block = "rtc_v2_f3"
+block = "rtc_v2_l1_bkp20"
 base = 0x40002800
 irq = { TAMPER_STAMP = 2, RTC_WKUP = 3, RTC_ALARM = 41 }
 
@@ -241,12 +241,14 @@ base = 0x40023000
 [RCC]
 block = "rcc_l1"
 base = 0x40023800
+features = ["lsecss"]
 irq = { RCC = 5 }
 
-# as STM32L152xE.FLASH, differences: 5 in header
+# as STM32L152xE.FLASH, differences: 3 in header
 [FLASH]
 block = "flash_l1"
 base = 0x40023C00
+features = ["rderr", "pcrop"]
 irq = { FLASH = 4 }
 
 # as STM32L152xE.DMA1, differences: 191 in SVD
@@ -294,4 +296,5 @@ TIM7_UP = { 3 = true }
 [DBGMCU]
 block = "dbgmcu_l1"
 base = 0xE0042000
+features = ["rtc_stop"]
 reset_value = { IDCODE = 0x00000429 }

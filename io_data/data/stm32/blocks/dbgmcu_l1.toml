@@ -8,7 +8,8 @@
 # Names, bits and constants are verified in RM0038 Rev 18.
 
 description = "Debug support"
-features = []
+# rtc_stop: from Cat.2 (RM0038 30.16.4)
+features = ["rtc_stop"]
 ref = "RM0038 30.16"
 original = [
     { svd = ["STM32L152"], reset_value = { IDCODE = 0 } },
@@ -16,7 +17,9 @@ original = [
 ]
 
 [variants]
-l1xxe = []
+l1xxe = ["rtc_stop"]
+# Cat.1, only in imported chips
+l1xxb = []
 
 [IDCODE]
 description = "Identification of MCU"
@@ -46,7 +49,7 @@ DBG_TIM4_STOP = { bits = { lsb = 2 } }
 DBG_TIM5_STOP = { bits = { lsb = 3 }, description = "Not in Cat.1 and Cat.2" }
 DBG_TIM6_STOP = { bits = { lsb = 4 } }
 DBG_TIM7_STOP = { bits = { lsb = 5 } }
-DBG_RTC_STOP = { bits = { lsb = 10 }, description = "Not in Cat.1" }
+DBG_RTC_STOP = { bits = { lsb = 10 }, feature = "rtc_stop" }
 DBG_WWDG_STOP = { bits = { lsb = 11 } }
 DBG_IWDG_STOP = { bits = { lsb = 12 } }
 DBG_I2C1_SMBUS_TIMEOUT = { bits = { lsb = 21 }, description = "Only SMBus timeout" }
