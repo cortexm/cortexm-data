@@ -483,6 +483,10 @@ irq = { TIM1_UP_TIM16 = 25 }
 measured = "DEV_ID 0x415, REV_ID 0x1007"
 original = [{ svd = ["STM32L476"], irq = {}, extra = ["DIER.T?E", "SR.TIF", "EGR.TG"] }]
 
+# RM0351 32.7.17, the third bit with values 4 to 6 is only in L49x and L4Ax (32.4)
+[TIM16.values]
+"OR1.TI1_RMP" = { GPIO = 0, LSI = 1, LSE = 2, RTC_WKUP = 3 }
+
 [TIM17]
 block = "tim_v2_1ch_break"
 base = 0x40014800
@@ -490,6 +494,10 @@ features = ["ch1", "dma", "break", "or"]
 irq = { TIM1_TRG_COM_TIM17 = 26 }
 measured = "DEV_ID 0x415, REV_ID 0x1007"
 original = [{ svd = ["STM32L476"], irq = {}, extra = ["DIER.T?E", "SR.TIF", "EGR.TG"] }]
+
+# RM0351 32.7.19
+[TIM17.values]
+"OR1.TI1_RMP" = { GPIO = 0, MSI = 1, HSE_DIV32 = 2, MCO = 3 }
 
 [LPTIM1]
 block = "lptim_v1"
