@@ -203,6 +203,7 @@ features = ["ch1", "dma", "break", "occe", "or_f3"]
 irq = { TIM1_TRG_COM_TIM17 = 26 }
 
 # as STM32F303xC.DMA1
+# requests by RM0365 12.3.2, table 34, RM0366 10.3.2, table 24
 [DMA1]
 block = "bdma_v1"
 base = 0x40020000
@@ -244,6 +245,10 @@ TIM16_CH1 = { 3 = "TIM16_DMA_RMP=DMA1_CH3", 6 = "TIM16_DMA_RMP=DMA1_CH6" }
 TIM16_UP = { 3 = "TIM16_DMA_RMP=DMA1_CH3", 6 = "TIM16_DMA_RMP=DMA1_CH6" }
 TIM17_CH1 = { 1 = "TIM17_DMA_RMP=DMA1_CH1", 7 = "TIM17_DMA_RMP=DMA1_CH7" }
 TIM17_UP = { 1 = "TIM17_DMA_RMP=DMA1_CH1", 7 = "TIM17_DMA_RMP=DMA1_CH7" }
+SPI3_RX = { 2 = true }
+SPI3_TX = { 3 = true }
+I2C3_RX = { 2 = true }
+I2C3_TX = { 1 = true }
 
 # as STM32F303xC.RCC, differences: 41 in SVD, 35 in header
 [RCC]

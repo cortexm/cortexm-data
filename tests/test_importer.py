@@ -1,5 +1,6 @@
 """Tests of the import of chips, without files of ST"""
 
+import fnmatch
 import tomllib
 import types
 import unittest
@@ -411,6 +412,72 @@ class TestNames(unittest.TestCase):
         self.assertEqual(
             importer._irq_owners('USART3_6'),
             ['USART3', 'USART4', 'USART5', 'USART6'])
+
+
+class TestRequests(unittest.TestCase):
+    """DMA requests by manuals, docs/import/dma_requests.toml"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.data = _reader.Data()
+        cls.groups = importer._request_groups()
+
+    def test_group(self):
+        """Group is found by a pattern, the chip which it is based on has none"""
+        for chip, base in (
+                ('STM32F401xC', 'STM32F407'), ('STM32L162xD', 'STM32L152xE'),
+                ('STM32L152xE', None), ('STM32F407', None),
+                ('STM32F072', None)):
+            with self.subTest(chip):
+                group = importer._request_group(chip)
+                self.assertEqual(group and group['base'], base)
+
+    def test_patterns(self):
+        """Each pattern is for some chip, and each chip is in one group"""
+        names = self.data.chip_names()
+        for name in names:
+            importer._request_group(name)
+        for group in self.groups:
+            for pattern in group['chips']:
+                with self.subTest(pattern):
+                    self.assertTrue(fnmatch.filter(names, pattern))
+
+    def test_only_differences(self):
+        """Requests which are the same as in the base are not repeated"""
+        for group in self.groups:
+            base = self.data.chip_table(group['base'])
+            for dma in group.keys() - {'chips', 'base', 'ref'}:
+                requests = base.get(dma, {}).get('requests', {})
+                for name, item in group[dma].items():
+                    with self.subTest(chips=group['chips'], name=name):
+                        self.assertNotEqual(requests.get(name, False), item)
+
+    def test_used(self):
+        """Each request is in some chip of its group"""
+        for group in self.groups:
+            tables = [
+                self.data.chip_table(name) for name in self.data.chip_names()
+                if importer._request_group(name) is group]
+            for dma in group.keys() - {'chips', 'base', 'ref'}:
+                known = {
+                    name for table in tables
+                    for name in table.get(dma, {}).get('requests', {})}
+                for name, item in group[dma].items():
+                    with self.subTest(chips=group['chips'], name=name):
+                        self.assertEqual(name in known, item is not False)
+
+    def test_by_manual(self):
+        """Changed, removed and added requests, only of existing peripherals"""
+        group = {
+            'base': 'STM32F407', 'DMA1': {
+                'SPI2_RX': {'3': 1}, 'SPI2_TX': False, 'UART7_RX': {'3': 5},
+                'UART8_RX': {'6': 5}}}
+        self.assertEqual(
+            importer._requests_by_manual(
+                group, 'DMA1', {'SPI2', 'UART7', 'I2C2'}),
+            {
+                'SPI2_RX': {'3': 1}, 'I2C2_RX': {'2': 7, '3': 7},
+                'I2C2_TX': {'7': 7}, 'UART7_RX': {'3': 5}})
 
 
 if __name__ == '__main__':

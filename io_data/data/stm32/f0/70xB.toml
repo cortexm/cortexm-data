@@ -118,9 +118,9 @@ block = "pwr_f03"
 base = 0x40007000
 features = ["wkup"]
 
-# as STM32F030x8.SYSCFG, differences: 2 in header
+# as STM32F030x8.SYSCFG, differences: 1 in header
 [SYSCFG]
-block = "syscfg_f03"
+block = "syscfg_f03_f070xb"
 base = 0x40010000
 features = ["dma_rmp"]
 
@@ -190,6 +190,7 @@ block = "dbgmcu_f0"
 base = 0x40015800
 
 # as STM32F030x8.DMA1
+# requests by RM0360 10.3.2, table 26
 [DMA1]
 block = "bdma_v1_5ch"
 base = 0x40020000
@@ -230,6 +231,9 @@ TIM15_CH1 = { 5 = true }
 TIM15_UP = { 5 = true }
 TIM15_TRIG = { 5 = true }
 TIM15_COM = { 5 = true }
+USART3_RX = { 3 = "USART3_DMA_RMP=CH3_CH2" }
+USART3_TX = { 2 = "USART3_DMA_RMP=CH3_CH2" }
+TIM7_UP = { 4 = true }
 
 # as STM32F030x8.RCC, differences: 12 in header
 [RCC]

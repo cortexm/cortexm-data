@@ -17,6 +17,8 @@
 #     SYSCFG: as STM32F407.SYSCFG, differences: 7 in SVD
 #     RCC: as STM32F407.RCC, differences: 16 in SVD, 6 in header
 #     FLASH: as STM32F407.FLASH, differences: 3 in SVD
+#     DMA1: as STM32F407.DMA1
+#     requests by RM0090 10.3.3, tables 43 and 44
 #     OTG_HS: as STM32F407.OTG_HS, differences: 235 in SVD
 #     DBGMCU: as STM32F407.DBGMCU, differences: 5 in SVD
 
@@ -27,8 +29,12 @@ incomplete = false
 svd = "STM32F417"
 
 # as STM32F407.DMA2
+# requests by RM0090 10.3.3, tables 43 and 44
 [DMA2.requests]
 DCMI = { 1 = 1, 7 = 1 }
+CRYP_IN = { 6 = 2 }
+CRYP_OUT = { 5 = 2 }
+HASH_IN = { 7 = 2 }
 
 # as STM32F407.ETH
 [ETH]

@@ -25,6 +25,12 @@ block = "lcd_v1"
 base = 0x40002400
 irq = { LCD = 24 }
 
+# as STM32L152xE.DMA2
+# requests by RM0038 11.3.7, table 56
+[DMA2.requests]
+AES_IN = { 5 = true }
+AES_OUT = { 3 = true }
+
 # by the manual, no described chip has it
 [AES]
 block = "aes_l1"

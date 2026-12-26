@@ -18,6 +18,13 @@ imported = true
 incomplete = false
 svd = "STM32F479"
 
+# as STM32F407.DMA2
+# requests by RM0090 10.3.3, tables 43 and 44, RM0386 9.3.4, tables 29 and 30
+[DMA2.requests]
+CRYP_IN = { 6 = 2 }
+CRYP_OUT = { 5 = 2 }
+HASH_IN = { 7 = 2 }
+
 # by the manual, no described chip has it
 [CRYP]
 block = "cryp_f4"

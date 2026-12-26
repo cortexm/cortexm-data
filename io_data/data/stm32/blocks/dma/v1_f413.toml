@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32F407 and CMSIS header stm32f413xx of
+# STMicroelectronics (Apache-2.0), changed: see dma_v1.
+#
+# DMA of STM32F413 and F423: dma_v1 with 4 bits of CHSEL, requests have numbers up to 9.
+#
+# By RM0430 Rev 9, not measured.
+
+include = ["dma_v1"]
+ref = "RM0430 9.5"
+
+[variants]
+# only in imported chips
+f413 = ["chsel"]
+
+[SxCR.CHSEL]
+bits = { width = 4 }

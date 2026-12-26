@@ -11,6 +11,8 @@
 #
 # Included, but with other notes:
 #     RCC: as STM32L152xE.RCC, differences: 5 in SVD, 15 in header
+#     DMA1: as STM32L152xE.DMA1
+#     requests by RM0038 11.3.7, table 56
 
 include = ["STM32L100xC"]
 description = "STM32L162xC"
@@ -46,6 +48,7 @@ features = ["brr", "lckr", "afr"]
 features = ["wrpr2", "rderr", "pcrop"]
 
 # as STM32L152xE.DMA2
+# requests by RM0038 11.3.7, table 56
 [DMA2.requests]
 TIM5_CH1 = { 5 = true }
 TIM5_CH2 = { 4 = true }
@@ -53,6 +56,8 @@ TIM5_CH3 = { 2 = true }
 TIM5_CH4 = { 1 = true }
 TIM5_UP = { 2 = true }
 TIM5_TRIG = { 1 = true }
+AES_IN = { 5 = true }
+AES_OUT = { 3 = true }
 
 # by the manual, no described chip has it
 [AES]

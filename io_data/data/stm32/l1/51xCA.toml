@@ -290,6 +290,7 @@ features = ["wrpr2"]
 irq = { FLASH = 4 }
 
 # as STM32L152xE.DMA1
+# requests by RM0038 11.3.7, table 56
 [DMA1]
 block = "bdma_v1"
 base = 0x40026000
@@ -331,6 +332,7 @@ TIM6_UP = { 2 = true }
 TIM7_UP = { 3 = true }
 
 # as STM32L152xE.DMA2
+# requests by RM0038 11.3.7, table 56
 [DMA2]
 block = "bdma_v1_5ch"
 base = 0x40026400

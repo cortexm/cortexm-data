@@ -11,6 +11,8 @@
 #
 # Included, but with other notes:
 #     RCC: as STM32L152xE.RCC, differences: 21 in header
+#     DMA1: as STM32L152xE.DMA1
+#     requests by RM0038 11.3.7, table 56
 
 include = ["STM32L100xBA"]
 description = "STM32L152x6, STM32L152x8, STM32L152xB"

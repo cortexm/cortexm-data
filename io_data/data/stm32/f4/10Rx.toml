@@ -41,11 +41,15 @@ features = ["i2s"]
 irq = { SPI5 = 85 }
 
 # as STM32F407.DMA1
+# requests by RM0401 8.3.4, tables 29 and 30
 [DMA1.requests]
 SPI2_RX = { 3 = 0 }
 SPI2_TX = { 4 = 0 }
 
 # as STM32F407.DMA2
+# requests by RM0401 8.3.4, tables 29 and 30
 [DMA2.requests]
 USART6_RX = { 1 = 5, 2 = 5 }
 USART6_TX = { 6 = 5, 7 = 5 }
+SPI5_RX = { 3 = 2, 5 = 7 }
+SPI5_TX = { 4 = 2, 5 = 5, 6 = 7 }

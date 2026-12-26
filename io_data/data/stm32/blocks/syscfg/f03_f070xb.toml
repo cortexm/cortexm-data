@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F0x0 and CMSIS header stm32f070xb of STMicroelectronics
+# (Apache-2.0), changed: see syscfg_f0.
+#
+# SYSCFG of STM32F070xB: syscfg_f03 with the remap of USART3. Its DMA requests go nowhere
+# without it, F07x has them at other channels then.
+#
+# By RM0360 Rev 5, not measured.
+
+include = ["syscfg_f03"]
+ref = "RM0360 9.1"
+
+[variants]
+# only in imported chips
+f070xb = ["dma_rmp"]
+
+[CFGR1]
+USART3_DMA_RMP = { bits = { lsb = 26 }, description = "DMA requests of USART3 RX and TX, it must be set", values = { NONE = 0, CH3_CH2 = 1 } }

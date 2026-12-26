@@ -140,6 +140,8 @@ Already here:
 - `docs/import/read_action.toml`: registers of ST which reading changes
   (`readAction`), needed by pyswd to not break running firmware
 - `docs/import/cmsis_masks.toml`: fields with wrong masks in CMSIS headers
+- `docs/import/dma_requests.toml`: DMA requests of imported MCUs by manuals, only what
+  differs from a chip described by hand
 
 - One repository and one PyPI package `io-data` (import `io_data`,
   command `io-data svd STM32H743`).
@@ -673,10 +675,9 @@ How `tools/importer.py` does it:
    peripherals which the MCU doesn't have. Reset values are of the peripheral with the
    same name, when the reference doesn't have it (GPIOJ), the most common ones of the
    block there. Another block than the one of the reference keeps its own values. Reset
-   values in SVD are not used, most of the ones which differ were errors. DMA requests of
-   peripherals which the reference doesn't have (SPI4 to SPI6, SAI1, UART7, UART8, CRYP,
-   HASH and QUADSPI of F42x and F46x, FMPI2C, DFSDM, SPDIFRX and AES of the small F4 and
-   F446) are missing.
+   values in SVD are not used, most of the ones which differ were errors. DMA requests
+   which differ from the reference are by manuals in `docs/import/dma_requests.toml`, for
+   groups of MCUs, no other source has them.
 6. A combination of features without a variant is an error of the reader, such chip
    isn't written. The variant is added by hand, with a comment that it is only in
    imported chips. A whole block can be added in the same way: its name must start with
@@ -722,6 +723,18 @@ registers of L100, PCROP and banks of L1, 7 bits of data in USART1 of F070x6.
 The first wave (F0, F3, F4, L1 and L4 with SVD, 82 MCUs): all 4 034 peripherals have a
 block, so all these chips are complete. L4+ needs SVD first. New blocks of other series
 are drafted by `tools/draft.py`, then the importer is run again.
+
+DMA requests of all imported MCUs were compared with stm32-data. Except of names these are
+the only differences, our data have what the manual says:
+
+- F373 and F378: `TIM19_UP` is at channels 1 and 4 of DMA1 (RM0313 table 23 and its
+  figure), stm32-data has `TIM19_CH4` at channel 1.
+- F302xC, F302xE, L451, L452 and L462 have only one channel of DAC and L45x and L46x only
+  two filters of DFSDM, stm32-data has requests of the others, too.
+- Small L4: SAI1 is also at channels 6 and 7 of DMA1 (RM0394 table 45), stm32-data doesn't
+  have it. It has `TIM5_COM` of L47x to L4Ax, but TIM5 has no such event.
+- RM0386 has `I2S2EXT_RX` and `I2S3EXT_RX` at streams 4 and 5 of DMA1, all other manuals
+  have `TX` there.
 
 Sources contradict each other about L41x to L46x (RM0394 Rev 5), none of it is measured:
 

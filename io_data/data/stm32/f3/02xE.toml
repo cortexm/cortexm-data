@@ -252,6 +252,7 @@ features = ["ch1", "dma", "break", "occe"]
 irq = { TIM1_TRG_COM_TIM17 = 26 }
 
 # as STM32F303xC.DMA1
+# requests by RM0365 12.3.2, tables 35 and 36
 [DMA1]
 block = "bdma_v1"
 base = 0x40020000
@@ -304,8 +305,11 @@ TIM16_CH1 = { 3 = "TIM16_DMA_RMP=DMA1_CH3", 6 = "TIM16_DMA_RMP=DMA1_CH6" }
 TIM16_UP = { 3 = "TIM16_DMA_RMP=DMA1_CH3", 6 = "TIM16_DMA_RMP=DMA1_CH6" }
 TIM17_CH1 = { 1 = "TIM17_DMA_RMP=DMA1_CH1", 7 = "TIM17_DMA_RMP=DMA1_CH7" }
 TIM17_UP = { 1 = "TIM17_DMA_RMP=DMA1_CH1", 7 = "TIM17_DMA_RMP=DMA1_CH7" }
+I2C3_RX = { 2 = true }
+I2C3_TX = { 1 = true }
 
 # as STM32F303xC.DMA2
+# requests by RM0365 12.3.2, tables 35 and 36
 [DMA2]
 block = "bdma_v1_5ch"
 base = 0x40020400
@@ -319,6 +323,8 @@ UART4_RX = { 3 = true }
 UART4_TX = { 5 = true }
 DAC1_CH1 = { 3 = "TIM6_DAC1_CH1_DMA_RMP=DMA2_CH3" }
 TIM6_UP = { 3 = "TIM6_DAC1_CH1_DMA_RMP=DMA2_CH3" }
+SPI4_RX = { 4 = true }
+SPI4_TX = { 5 = true }
 
 # as STM32F303xC.RCC, differences: 15 in SVD, 22 in header
 # not in the header: CFGR2.ADC34PRES

@@ -287,6 +287,7 @@ base = 0x40016800
 irq = { SDADC3 = 63 }
 
 # as STM32F303xC.DMA1
+# requests by RM0313 10.3.2, tables 23 and 24
 [DMA1]
 block = "bdma_v1"
 base = 0x40020000
@@ -334,8 +335,15 @@ TIM16_CH1 = { 3 = "TIM16_DMA_RMP=DMA1_CH3", 6 = "TIM16_DMA_RMP=DMA1_CH6" }
 TIM16_UP = { 3 = "TIM16_DMA_RMP=DMA1_CH3", 6 = "TIM16_DMA_RMP=DMA1_CH6" }
 TIM17_CH1 = { 1 = "TIM17_DMA_RMP=DMA1_CH1", 7 = "TIM17_DMA_RMP=DMA1_CH7" }
 TIM17_UP = { 1 = "TIM17_DMA_RMP=DMA1_CH1", 7 = "TIM17_DMA_RMP=DMA1_CH7" }
+DAC2_CH1 = { 5 = "TIM18_DAC2_CH1_DMA_RMP=DMA1_CH5" }
+TIM18_UP = { 5 = "TIM18_DAC2_CH1_DMA_RMP=DMA1_CH5" }
+TIM19_CH1 = { 2 = true }
+TIM19_CH2 = { 3 = true }
+TIM19_CH3 = { 1 = true }
+TIM19_UP = { 1 = true, 4 = true }
 
 # as STM32F303xC.DMA2
+# requests by RM0313 10.3.2, tables 23 and 24
 [DMA2]
 block = "bdma_v1_5ch"
 base = 0x40020400
@@ -348,6 +356,17 @@ DAC1_CH1 = { 3 = "TIM6_DAC1_CH1_DMA_RMP=DMA2_CH3" }
 DAC1_CH2 = { 4 = "TIM7_DAC1_CH2_DMA_RMP=DMA2_CH4" }
 TIM6_UP = { 3 = "TIM6_DAC1_CH1_DMA_RMP=DMA2_CH3" }
 TIM7_UP = { 4 = "TIM7_DAC1_CH2_DMA_RMP=DMA2_CH4" }
+SDADC1 = { 3 = true }
+SDADC2 = { 4 = true }
+SDADC3 = { 5 = true }
+DAC2_CH1 = { 5 = "TIM18_DAC2_CH1_DMA_RMP=DMA2_CH5" }
+TIM5_CH1 = { 5 = true }
+TIM5_CH2 = { 4 = true }
+TIM5_CH3 = { 2 = true }
+TIM5_CH4 = { 1 = true }
+TIM5_UP = { 2 = true }
+TIM5_TRIG = { 1 = true }
+TIM18_UP = { 5 = "TIM18_DAC2_CH1_DMA_RMP=DMA2_CH5" }
 
 # as STM32F303xC.RCC, differences: 21 in SVD, 17 in header
 [RCC]

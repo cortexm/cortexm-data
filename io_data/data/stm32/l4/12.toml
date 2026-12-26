@@ -229,6 +229,7 @@ irq = { TIM1_UP_TIM16 = 25 }
 "OR1.TI1_RMP" = { GPIO = 0, LSI = 1, LSE = 2, RTC_WKUP = 3 }
 
 # as STM32L476.DMA1
+# requests by RM0394 11.3.2, tables 45 and 46
 [DMA1]
 block = "bdma_v1"
 base = 0x40020000
@@ -276,6 +277,7 @@ TIM16_CH1 = { 3 = 4, 6 = 4 }
 TIM16_UP = { 3 = 4, 6 = 4 }
 
 # as STM32L476.DMA2
+# requests by RM0394 11.3.2, tables 45 and 46
 [DMA2]
 block = "bdma_v1"
 base = 0x40020400

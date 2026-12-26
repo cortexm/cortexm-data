@@ -8,6 +8,10 @@
 # something here must change imported to "changed", then it isn't written again.
 #
 # Only what differs from STM32L475 is here, both have the same DEV_ID.
+#
+# Included, but with other notes:
+#     DMA1: as STM32L476.DMA1
+#     requests by RM0351 11.3.2, tables 46 and 47
 
 include = ["STM32L475"]
 description = "STM32L486xG"
@@ -21,6 +25,12 @@ block = "lcd_v1"
 base = 0x40002400
 features = ["bufen"]
 irq = { LCD = 78 }
+
+# as STM32L476.DMA2
+# requests by RM0351 11.3.2, tables 46 and 47
+[DMA2.requests]
+AES_IN = { 1 = 6, 5 = 6 }
+AES_OUT = { 2 = 6, 3 = 6 }
 
 # as STM32L476.GPIOF
 [GPIOF]

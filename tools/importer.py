@@ -37,12 +37,14 @@ Sources are looked for next to this repository: ../svd-stm32/svd and ../_sources
 import argparse
 import collections
 import dataclasses
+import fnmatch
 import functools
 import json
 import pathlib
 import re
 import sys
 import textwrap
+import tomllib
 import xml.etree.ElementTree as ET
 from concurrent import futures
 
@@ -55,6 +57,9 @@ _ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 _SVD_DIR = _ROOT / 'svd-stm32' / 'svd'
 _SOURCES = _ROOT / '_sources'
 _PINS = _SOURCES / 'STM32_open_pin_data' / 'mcu'
+_REQUESTS = (
+    pathlib.Path(__file__).resolve().parent.parent
+    / 'docs' / 'import' / 'dma_requests.toml')
 
 # stm32f303xc.h, stm32l152xba.h, stm32f410cx.h
 _HEADER_NAME = re.compile(r'stm32([a-z]\d[0-9a-z]\d)([0-9a-z]{2,3})')
@@ -140,6 +145,11 @@ _BLOCKS_BY_MANUAL = {
            '12Zx', '13', '23')},
     **{(f'STM32F4{chip}', 'FSMC'): 'fsmc_f4_f412'
        for chip in ('12Rx', '12Vx', '12Zx', '13', '23')},
+    # RM0430 9.5.5 and the header: 4 bits of CHSEL
+    **{(f'STM32F4{chip}', name): 'dma_v1_f413'
+       for chip in ('13', '23') for name in ('DMA1', 'DMA2')},
+    # RM0360 9.1.1 and the header: remap of USART3
+    ('STM32F070xB', 'SYSCFG'): 'syscfg_f03_f070xb',
     # RM0091 9.1 and 15.5, the header has two types for COMP
     **{(chip, name): block
        for chip in ('STM32F091', 'STM32F098')
@@ -1437,7 +1447,34 @@ def _requests(table, proposal, names, remaps):
     return result
 
 
-def _notes(proposal):
+@functools.cache
+def _request_groups():
+    """Groups of MCUs with DMA requests by manuals, see the file"""
+    with open(_REQUESTS, 'rb') as toml_file:
+        return tomllib.load(toml_file)['requests']
+
+
+def _request_group(chip):
+    """Group of the MCU, None when it has the same requests as its reference"""
+    groups = [
+        group for group in _request_groups()
+        if chip != group['base'] and any(
+            fnmatch.fnmatchcase(chip, item) for item in group['chips'])]
+    if len(groups) > 1:
+        raise ValueError(f"{chip} is in more groups of {_REQUESTS}")
+    return groups[0] if groups else None
+
+
+def _requests_by_manual(group, dma, names):
+    """DMA requests of one DMA, only of existing peripherals"""
+    requests = _reader.Data().chip_table(group['base']).get(
+        dma, {}).get('requests', {}) | group.get(dma, {})
+    return {
+        name: item for name, item in requests.items()
+        if item is not False and _owner(name, names) is not None}
+
+
+def _notes(chip, proposal):
     """Comments of one peripheral: where it is from and what is doubtful"""
     if proposal.reference is None:
         return ['by the manual, no described chip has it']
@@ -1453,6 +1490,10 @@ def _notes(proposal):
             f"not in the header: {' '.join(proposal.extra)}", 82,
             subsequent_indent='    ', break_long_words=False,
             break_on_hyphens=False)
+    group = _request_group(chip)
+    if group and proposal.block.channels:
+        result += textwrap.wrap(
+            f"requests by {group['ref']}", 82, subsequent_indent='    ')
     return result
 
 
@@ -1471,7 +1512,11 @@ def _peripheral_table(chip, proposal, table, names, remaps, done):
         (name for name, item in done.items() if item == values), values)
     if values and result['values'] is values:
         done[proposal.instance.name] = values
-    requests = _requests(table, proposal, names, remaps)
+    group = _request_group(chip)
+    if group and proposal.block.channels:
+        requests = _requests_by_manual(group, proposal.instance.name, names)
+    else:
+        requests = _requests(table, proposal, names, remaps)
     if requests:
         result['outputs'] = table[proposal.model].get('outputs')
         result['requests'] = requests
@@ -1716,7 +1761,7 @@ def _import(name, is_dry_run):
         result.comment = _comment(mcu, proposals, unknown)
         result.table = chip_table(mcu, proposals, references)
         result.notes = {
-            item.instance.name: _notes(item) for item in proposals
+            item.instance.name: _notes(mcu.name, item) for item in proposals
             if item.is_usable}
     return result
 

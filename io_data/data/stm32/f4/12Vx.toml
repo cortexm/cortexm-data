@@ -30,6 +30,11 @@ block = "gpio_v2"
 base = 0x40021000
 features = ["lckr", "afr"]
 
+# as STM32F407.DMA2
+# requests by RM0402 9.3.4, tables 30 and 31
+[DMA2.requests]
+QUADSPI = { 7 = 3 }
+
 # as STM32F407.FSMC, differences: 73 in SVD, 18 in header
 [FSMC]
 block = "fsmc_f4_f412"

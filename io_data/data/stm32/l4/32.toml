@@ -245,6 +245,7 @@ base = 0x40015400
 irq = { SAI1 = 74 }
 
 # as STM32L476.DMA1
+# requests by RM0394 11.3.2, tables 45 and 46
 [DMA1]
 block = "bdma_v1"
 base = 0x40020000
@@ -286,8 +287,11 @@ TIM15_TRIG = { 5 = 7 }
 TIM15_COM = { 5 = 7 }
 TIM16_CH1 = { 3 = 4, 6 = 4 }
 TIM16_UP = { 3 = 4, 6 = 4 }
+SAI1_A = { 6 = 1 }
+SAI1_B = { 7 = 1 }
 
 # as STM32L476.DMA2
+# requests by RM0394 11.3.2, tables 45 and 46
 [DMA2]
 block = "bdma_v1"
 base = 0x40020400

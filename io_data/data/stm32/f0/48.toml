@@ -93,24 +93,18 @@ block = "usart_v2_f0"
 features = ["uart", "sync", "smartcard"]
 
 # as STM32F072.DMA1
+# requests by RM0091 10.3.2, table 29
 [DMA1]
 block = "bdma_v1"
 
 [DMA1.requests]
+SPI2_RX = { 4 = true }
+SPI2_TX = { 5 = true }
 TIM2_CH1 = { 5 = true }
+TIM2_CH2 = { 3 = true }
 TIM2_CH3 = { 1 = true }
+TIM2_CH4 = { 4 = true }
 TIM2_UP = { 2 = true }
-I2C1_RX = false
-I2C1_TX = false
-TIM1_CH1 = false
-TIM1_CH2 = false
-TIM1_CH3 = false
-TIM3_CH1 = false
-TIM3_TRIG = false
-TIM16_CH1 = false
-TIM16_UP = false
-TIM17_CH1 = false
-TIM17_UP = false
 
 # as STM32F072.RCC, differences: 3 in SVD, 19 in header
 # not in the header: CSR.V18PWRRSTF

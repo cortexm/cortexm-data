@@ -438,9 +438,10 @@ block = "flash_f4_f413"
 base = 0x40023C00
 irq = { FLASH = 4 }
 
-# as STM32F407.DMA1, differences: 16 in SVD, 2 in header
+# as STM32F407.DMA1, differences: 18 in header
+# requests by RM0430 9.3.4, tables 30 and 31
 [DMA1]
-block = "dma_v1"
+block = "dma_v1_f413"
 base = 0x40026000
 features = ["chsel"]
 irq = { DMA1_STREAM0 = 11, DMA1_STREAM1 = 12, DMA1_STREAM2 = 13, DMA1_STREAM3 = 14, DMA1_STREAM4 = 15, DMA1_STREAM5 = 16, DMA1_STREAM6 = 17, DMA1_STREAM7 = 47 }
@@ -455,19 +456,19 @@ I2S2EXT_TX = { 4 = 2 }
 I2S3EXT_RX = { 0 = 3, 2 = 2 }
 I2S3EXT_TX = { 5 = 2 }
 I2C1_RX = { 0 = 1, 5 = 1 }
-I2C1_TX = { 6 = 1, 7 = 1 }
+I2C1_TX = { 1 = 0, 6 = 1, 7 = 1 }
 I2C2_RX = { 2 = 7, 3 = 7 }
 I2C2_TX = { 7 = 7 }
-I2C3_RX = { 2 = 3 }
-I2C3_TX = { 4 = 3 }
-USART2_RX = { 5 = 4 }
+I2C3_RX = { 1 = 1, 2 = 3 }
+I2C3_TX = { 4 = 3, 5 = 6 }
+USART2_RX = { 5 = 4, 7 = 6 }
 USART2_TX = { 6 = 4 }
 USART3_RX = { 1 = 4 }
 USART3_TX = { 3 = 4, 4 = 7 }
 UART4_RX = { 2 = 4 }
 UART4_TX = { 4 = 4 }
 UART5_RX = { 0 = 4 }
-UART5_TX = { 7 = 4 }
+UART5_TX = { 7 = 8 }
 DAC_CH1 = { 5 = 7 }
 DAC_CH2 = { 6 = 7 }
 TIM2_CH1 = { 5 = 3 }
@@ -493,10 +494,17 @@ TIM5_UP = { 0 = 6, 6 = 6 }
 TIM5_TRIG = { 1 = 6, 3 = 6 }
 TIM6_UP = { 1 = 7 }
 TIM7_UP = { 2 = 1, 4 = 1 }
+FMPI2C1_RX = { 0 = 7, 3 = 1 }
+FMPI2C1_TX = { 1 = 2, 7 = 4 }
+UART7_RX = { 3 = 5 }
+UART7_TX = { 1 = 5 }
+UART8_RX = { 6 = 5 }
+UART8_TX = { 0 = 5 }
 
-# as STM32F407.DMA2, differences: 16 in SVD, 2 in header
+# as STM32F407.DMA2, differences: 18 in header
+# requests by RM0430 9.3.4, tables 30 and 31
 [DMA2]
-block = "dma_v1"
+block = "dma_v1_f413"
 base = 0x40026400
 features = ["chsel"]
 irq = { DMA2_STREAM0 = 56, DMA2_STREAM1 = 57, DMA2_STREAM2 = 58, DMA2_STREAM3 = 59, DMA2_STREAM4 = 60, DMA2_STREAM5 = 68, DMA2_STREAM6 = 69, DMA2_STREAM7 = 70 }
@@ -505,7 +513,7 @@ irq = { DMA2_STREAM0 = 56, DMA2_STREAM1 = 57, DMA2_STREAM2 = 58, DMA2_STREAM3 = 
 ADC1 = { 0 = 0, 4 = 0 }
 SDIO = { 3 = 4, 6 = 4 }
 SPI1_RX = { 0 = 3, 2 = 3 }
-SPI1_TX = { 3 = 3, 5 = 3 }
+SPI1_TX = { 2 = 2, 3 = 3, 5 = 3 }
 USART1_RX = { 2 = 4, 5 = 4 }
 USART1_TX = { 7 = 4 }
 USART6_RX = { 1 = 5, 2 = 5 }
@@ -524,6 +532,23 @@ TIM8_CH4 = { 7 = 7 }
 TIM8_UP = { 1 = 7 }
 TIM8_TRIG = { 7 = 7 }
 TIM8_COM = { 7 = 7 }
+DFSDM1_FLT0 = { 0 = 7, 6 = 3 }
+DFSDM1_FLT1 = { 1 = 3, 4 = 3 }
+DFSDM2_FLT0 = { 0 = 8, 4 = 8 }
+DFSDM2_FLT1 = { 1 = 8, 5 = 8 }
+DFSDM2_FLT2 = { 2 = 8, 6 = 8 }
+DFSDM2_FLT3 = { 3 = 8, 7 = 8 }
+QUADSPI = { 7 = 3 }
+SAI1_A = { 1 = 0, 3 = 0 }
+SAI1_B = { 4 = 1, 5 = 0 }
+SPI4_RX = { 0 = 4, 3 = 5, 4 = 4 }
+SPI4_TX = { 1 = 4, 4 = 5 }
+SPI5_RX = { 3 = 2, 5 = 7 }
+SPI5_TX = { 4 = 2, 5 = 5, 6 = 7 }
+UART9_RX = { 7 = 0 }
+UART9_TX = { 0 = 1 }
+UART10_RX = { 0 = 5, 3 = 9 }
+UART10_TX = { 5 = 9, 7 = 6 }
 
 # as STM32F407.OTG_FS, differences: 7 in SVD, 47 in header
 [OTG_FS]

@@ -14,6 +14,8 @@
 #     not in the header: PMC.LCD_CAPA
 #     ADC1_COMMON: as STM32L152xE.ADC1_COMMON, differences: 2 in header
 #     RCC: as STM32L152xE.RCC, differences: 5 in SVD, 15 in header
+#     DMA1: as STM32L152xE.DMA1
+#     requests by RM0038 11.3.7, table 56
 
 include = ["STM32L100xC"]
 description = "STM32L151xC"
@@ -50,6 +52,7 @@ features = ["brr", "lckr", "afr"]
 features = ["wrpr2", "rderr", "pcrop"]
 
 # as STM32L152xE.DMA2
+# requests by RM0038 11.3.7, table 56
 [DMA2.requests]
 TIM5_CH1 = { 5 = true }
 TIM5_CH2 = { 4 = true }

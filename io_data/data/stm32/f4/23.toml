@@ -22,6 +22,12 @@ svd = "STM32F423"
 [RCC]
 reset_value = { AHB2LPENR = 0x000000D0 }
 
+# as STM32F407.DMA2, differences: 18 in header
+# requests by RM0430 9.3.4, tables 30 and 31
+[DMA2.requests]
+AES_IN = { 6 = 2 }
+AES_OUT = { 5 = 2 }
+
 # by the manual, no described chip has it
 [AES]
 block = "aes_f4"

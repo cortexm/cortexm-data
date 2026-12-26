@@ -63,11 +63,13 @@ features = ["brr", "lckr", "afr"]
 features = ["bank2", "wrpr2", "wrpr3"]
 
 # as STM32L152xE.DMA2
+# requests by RM0038 11.3.7, table 56
 [DMA2.requests]
 UART4_RX = { 3 = true }
 UART4_TX = { 5 = true }
 UART5_RX = { 2 = true }
 UART5_TX = { 1 = true }
+SDIO = { 4 = true }
 
 # by the manual, no described chip has it
 [FSMC]

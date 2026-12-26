@@ -57,6 +57,16 @@ block = "hrtim_v1"
 base = 0x40017400
 irq = { HRTIM1_MASTER = 67, HRTIM1_TIMA = 68, HRTIM1_TIMB = 69, HRTIM1_TIMC = 70, HRTIM1_TIMD = 71, HRTIM1_TIME = 72, HRTIM1_FLT = 73 }
 
+# as STM32F303xC.DMA1
+# requests by RM0316 13.3.2, table 77, RM0364 11.3.2, table 31
+[DMA1.requests]
+HRTIM1_MASTER = { 2 = true }
+HRTIM1_TIMA = { 3 = true }
+HRTIM1_TIMB = { 4 = true }
+HRTIM1_TIMC = { 5 = true }
+HRTIM1_TIMD = { 6 = true }
+HRTIM1_TIME = { 7 = true }
+
 # as STM32F303xC.RCC, differences: 18 in SVD, 30 in header
 [RCC]
 features = ["v18"]

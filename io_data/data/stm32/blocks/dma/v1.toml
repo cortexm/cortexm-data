@@ -9,8 +9,8 @@
 #
 # Features:
 #   trbuff: bufferable transfers. MCUs with it have DMAMUX instead of CHSEL.
-#   chsel: selection of request, 3 bits. Some F4 and F7 have 4 bits, it will be
-#     another block.
+#   chsel: selection of request, 3 bits. F413 and F423 have 4 bits (dma_v1_f413), some F7
+#     too.
 #
 # Only what STM32H743 and STM32F407 have. In F407 bit 20 (TRBUFF) can't be written
 # (trial write, REV_ID 0x1001), its SVD and header have there ACK.

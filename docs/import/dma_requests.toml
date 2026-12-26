@@ -1,0 +1,458 @@
+# DMA requests of MCUs which are imported by tools/importer.py, by manuals.
+#
+# Requests of the chip `base` are taken and the ones below replace them, `false` removes a
+# request. Requests of peripherals which the MCU doesn't have are left out, so one group can
+# be for more MCUs. MCU which isn't here has the same requests as its reference.
+#
+# The format is the same as in chip tables, names of requests too: SPDIFRX_DT and _CS of
+# manuals are SPDIFRX_DAT and _CTRL, HRTIM1_M and _A are HRTIM1_MASTER and _TIMA (as in
+# H743), I2CFMP1 and I2C4 of F4 are FMPI2C1.
+
+# F0
+
+[[requests]]
+chips = ["STM32F042", "STM32F048", "STM32F051", "STM32F058"]
+base = "STM32F072"
+ref = "RM0091 10.3.2, table 29"
+
+[requests.DMA1]
+SPI2_RX = { 4 = true }
+SPI2_TX = { 5 = true }
+USART2_RX = { 5 = true }
+USART2_TX = { 4 = true }
+I2C1_RX = { 3 = true }
+I2C1_TX = { 2 = true }
+# DAC of F05x has only one channel
+DAC_CH2 = false
+TIM1_CH1 = { 2 = true }
+TIM1_CH2 = { 3 = true }
+TIM1_CH3 = { 5 = true }
+TIM2_CH2 = { 3 = true }
+TIM2_CH4 = { 4 = true }
+TIM3_CH1 = { 4 = true }
+TIM3_TRIG = { 4 = true }
+TIM16_CH1 = { 3 = "TIM16_DMA_RMP=CH3", 4 = "TIM16_DMA_RMP=CH4" }
+TIM16_UP = { 3 = "TIM16_DMA_RMP=CH3", 4 = "TIM16_DMA_RMP=CH4" }
+TIM17_CH1 = { 1 = "TIM17_DMA_RMP=CH1", 2 = "TIM17_DMA_RMP=CH2" }
+TIM17_UP = { 1 = "TIM17_DMA_RMP=CH1", 2 = "TIM17_DMA_RMP=CH2" }
+
+[[requests]]
+chips = ["STM32F070x6"]
+base = "STM32F030x8"
+ref = "RM0360 10.3.2, table 26"
+
+[[requests]]
+chips = ["STM32F070xB"]
+base = "STM32F030x8"
+ref = "RM0360 10.3.2, table 26"
+
+[requests.DMA1]
+USART3_RX = { 3 = "USART3_DMA_RMP=CH3_CH2" }
+USART3_TX = { 2 = "USART3_DMA_RMP=CH3_CH2" }
+TIM7_UP = { 4 = true }
+
+[[requests]]
+chips = ["STM32F091", "STM32F098"]
+base = "STM32F030xC"
+ref = "RM0091 10.3.2, tables 31 and 32"
+
+[requests.DMA1]
+SPI2_RX = { 4 = [0, 3], 6 = 3 }
+SPI2_TX = { 5 = [0, 3], 7 = 3 }
+USART1_RX = { 1 = 8, 3 = [0, 8], 5 = 8, 6 = 8 }
+USART1_TX = { 2 = [0, 8], 4 = 8, 7 = 8 }
+USART2_RX = { 1 = 9, 3 = 9, 5 = [0, 9], 6 = 9 }
+USART2_TX = { 2 = 9, 4 = [0, 9], 7 = 9 }
+USART3_RX = { 1 = 10, 3 = 10, 5 = 10, 6 = [0, 10] }
+USART3_TX = { 2 = 10, 4 = 10, 7 = [0, 10] }
+USART4_RX = { 1 = 11, 3 = 11, 5 = 11, 6 = [0, 11] }
+USART4_TX = { 2 = 11, 4 = 11, 7 = [0, 11] }
+USART5_RX = { 1 = 12, 3 = 12, 5 = 12, 6 = 12 }
+USART5_TX = { 2 = 12, 4 = 12, 7 = 12 }
+USART6_RX = { 1 = 13, 3 = 13, 5 = 13, 6 = 13 }
+USART6_TX = { 2 = 13, 4 = 13, 7 = 13 }
+USART7_RX = { 1 = 14, 3 = 14, 5 = 14, 6 = 14 }
+USART7_TX = { 2 = 14, 4 = 14, 7 = 14 }
+USART8_RX = { 1 = 15, 3 = 15, 5 = 15, 6 = 15 }
+USART8_TX = { 2 = 15, 4 = 15, 7 = 15 }
+I2C1_RX = { 3 = [0, 2], 7 = 2 }
+I2C1_TX = { 2 = [0, 2], 6 = 2 }
+DAC_CH1 = { 3 = [0, 1] }
+DAC_CH2 = { 4 = [0, 1] }
+TIM1_CH1 = { 2 = [0, 4], 6 = 4 }
+TIM1_CH2 = { 3 = [0, 4], 6 = 4 }
+TIM1_CH3 = { 5 = [0, 4], 6 = 4 }
+TIM2_CH1 = { 5 = 0 }
+TIM2_CH2 = { 3 = [0, 5], 7 = 5 }
+TIM2_CH3 = { 1 = 0 }
+TIM2_CH4 = { 4 = [0, 5], 7 = 5 }
+TIM2_UP = { 2 = 0 }
+TIM3_CH1 = { 4 = [0, 6], 6 = 6 }
+TIM3_TRIG = { 4 = [0, 6], 6 = 6 }
+TIM16_CH1 = { 3 = [0, 7], 4 = 7, 6 = 7 }
+TIM16_UP = { 3 = [0, 7], 4 = 7, 6 = 7 }
+TIM17_CH1 = { 1 = [0, 7], 2 = 7, 7 = 7 }
+TIM17_UP = { 1 = [0, 7], 2 = 7, 7 = 7 }
+
+[requests.DMA2]
+ADC = { 5 = 1 }
+SPI1_RX = { 3 = 3 }
+SPI1_TX = { 4 = 3 }
+USART1_RX = { 2 = 8, 3 = 8 }
+USART1_TX = { 1 = 8, 4 = 8, 5 = 8 }
+USART2_RX = { 2 = 9, 3 = 9 }
+USART2_TX = { 1 = 9, 4 = 9, 5 = 9 }
+USART3_RX = { 2 = 10, 3 = 10 }
+USART3_TX = { 1 = 10, 4 = 10, 5 = 10 }
+USART4_RX = { 2 = 11, 3 = 11 }
+USART4_TX = { 1 = 11, 4 = 11, 5 = 11 }
+USART5_RX = { 2 = 12, 3 = 12 }
+USART5_TX = { 1 = 12, 4 = 12, 5 = 12 }
+USART6_RX = { 2 = 13, 3 = 13 }
+USART6_TX = { 1 = 13, 4 = 13, 5 = 13 }
+USART7_RX = { 2 = 14, 3 = 14 }
+USART7_TX = { 1 = 14, 4 = 14, 5 = 14 }
+USART8_RX = { 2 = 15, 3 = 15 }
+USART8_TX = { 1 = 15, 4 = 15, 5 = 15 }
+I2C2_RX = { 2 = 2 }
+I2C2_TX = { 1 = 2 }
+DAC_CH1 = { 3 = 1 }
+DAC_CH2 = { 4 = 1 }
+TIM6_UP = { 3 = 1 }
+TIM7_UP = { 4 = 1 }
+
+# F3
+
+[[requests]]
+chips = ["STM32F301", "STM32F302x8", "STM32F318"]
+base = "STM32F303xC"
+ref = "RM0365 12.3.2, table 34, RM0366 10.3.2, table 24"
+
+[requests.DMA1]
+SPI3_RX = { 2 = true }
+SPI3_TX = { 3 = true }
+I2C3_RX = { 2 = true }
+I2C3_TX = { 1 = true }
+# DAC has only one channel
+DAC1_CH2 = false
+
+[[requests]]
+chips = ["STM32F302xC", "STM32F302xE"]
+base = "STM32F303xC"
+ref = "RM0365 12.3.2, tables 35 and 36"
+
+[requests.DMA1]
+I2C3_RX = { 2 = true }
+I2C3_TX = { 1 = true }
+# DAC has only one channel
+DAC1_CH2 = false
+
+[requests.DMA2]
+SPI4_RX = { 4 = true }
+SPI4_TX = { 5 = true }
+DAC1_CH2 = false
+
+[[requests]]
+chips = ["STM32F303xE", "STM32F398"]
+base = "STM32F303xC"
+ref = "RM0316 13.3.2, tables 76 and 78"
+
+[requests.DMA1]
+I2C3_RX = { 2 = true }
+I2C3_TX = { 1 = true }
+
+[requests.DMA2]
+SPI4_RX = { 4 = true }
+SPI4_TX = { 5 = true }
+TIM20_CH1 = { 1 = true }
+TIM20_CH2 = { 2 = true }
+TIM20_CH3 = { 3 = true }
+TIM20_CH4 = { 4 = true }
+TIM20_UP = { 3 = true }
+TIM20_TRIG = { 4 = true }
+TIM20_COM = { 4 = true }
+
+# DMA1 channel 4 is DAC2_CH2 in RM0316, but DAC2 has only one channel, RM0364 and the
+# description of SYSCFG have DAC1_CH2 there
+[[requests]]
+chips = ["STM32F303x8", "STM32F328", "STM32F334"]
+base = "STM32F303xC"
+ref = "RM0316 13.3.2, table 77, RM0364 11.3.2, table 31"
+
+[requests.DMA1]
+ADC2 = { 2 = "ADC2_DMA_RMP=DMA1_CH2", 4 = "ADC2_DMA_RMP=DMA1_CH4" }
+SPI1_RX = { 2 = "SPI1_RX_DMA_RMP=DMA1_CH2", 4 = "SPI1_RX_DMA_RMP=DMA1_CH4", 6 = "SPI1_RX_DMA_RMP=DMA1_CH6" }
+SPI1_TX = { 3 = "SPI1_TX_DMA_RMP=DMA1_CH3", 5 = "SPI1_TX_DMA_RMP=DMA1_CH5", 7 = "SPI1_TX_DMA_RMP=DMA1_CH7" }
+I2C1_RX = { 3 = "I2C1_RX_DMA_RMP=DMA1_CH3", 5 = "I2C1_RX_DMA_RMP=DMA1_CH5", 7 = "I2C1_RX_DMA_RMP=DMA1_CH7" }
+I2C1_TX = { 2 = "I2C1_TX_DMA_RMP=DMA1_CH2", 4 = "I2C1_TX_DMA_RMP=DMA1_CH4", 6 = "I2C1_TX_DMA_RMP=DMA1_CH6" }
+DAC2_CH1 = { 5 = "DAC2_CH1_DMA_RMP=DMA1_CH5" }
+HRTIM1_MASTER = { 2 = true }
+HRTIM1_TIMA = { 3 = true }
+HRTIM1_TIMB = { 4 = true }
+HRTIM1_TIMC = { 5 = true }
+HRTIM1_TIMD = { 6 = true }
+HRTIM1_TIME = { 7 = true }
+
+# TIM19_UP at channel 1 is both in the table and in figure of RM0313, but TIM19_CH4 is nowhere
+# there. It can be an error of ST: stm32-data has CH4 at channel 1 and UP only at 4.
+[[requests]]
+chips = ["STM32F373", "STM32F378"]
+base = "STM32F303xC"
+ref = "RM0313 10.3.2, tables 23 and 24"
+
+[requests.DMA1]
+DAC2_CH1 = { 5 = "TIM18_DAC2_CH1_DMA_RMP=DMA1_CH5" }
+TIM18_UP = { 5 = "TIM18_DAC2_CH1_DMA_RMP=DMA1_CH5" }
+TIM19_CH1 = { 2 = true }
+TIM19_CH2 = { 3 = true }
+TIM19_CH3 = { 1 = true }
+TIM19_UP = { 1 = true, 4 = true }
+
+[requests.DMA2]
+SDADC1 = { 3 = true }
+SDADC2 = { 4 = true }
+SDADC3 = { 5 = true }
+DAC2_CH1 = { 5 = "TIM18_DAC2_CH1_DMA_RMP=DMA2_CH5" }
+TIM5_CH1 = { 5 = true }
+TIM5_CH2 = { 4 = true }
+TIM5_CH3 = { 2 = true }
+TIM5_CH4 = { 1 = true }
+TIM5_UP = { 2 = true }
+TIM5_TRIG = { 1 = true }
+TIM18_UP = { 5 = "TIM18_DAC2_CH1_DMA_RMP=DMA2_CH5" }
+
+# F4
+
+[[requests]]
+chips = ["STM32F401x?"]
+base = "STM32F407"
+ref = "RM0368 9.3.3, tables 28 and 29"
+
+[requests.DMA1]
+I2C3_RX = { 1 = 1, 2 = 3 }
+I2C3_TX = { 4 = 3, 5 = 6 }
+
+[requests.DMA2]
+SPI4_RX = { 0 = 4, 3 = 5 }
+SPI4_TX = { 1 = 4, 4 = 5 }
+
+[[requests]]
+chips = ["STM32F410??"]
+base = "STM32F407"
+ref = "RM0401 8.3.4, tables 29 and 30"
+
+[requests.DMA1]
+I2C1_TX = { 1 = 0, 6 = 1, 7 = 1 }
+FMPI2C1_RX = { 0 = 7, 3 = 1 }
+FMPI2C1_TX = { 1 = 2, 7 = 4 }
+USART2_RX = { 5 = 4, 7 = 6 }
+# DAC has only one channel
+DAC_CH2 = false
+
+[requests.DMA2]
+SPI1_TX = { 2 = 2, 3 = 3, 5 = 3 }
+SPI5_RX = { 3 = 2, 5 = 7 }
+SPI5_TX = { 4 = 2, 5 = 5, 6 = 7 }
+
+[[requests]]
+chips = ["STM32F411"]
+base = "STM32F407"
+ref = "RM0383 9.3.3, tables 27 and 28"
+
+[requests.DMA1]
+I2C1_TX = { 1 = 0, 6 = 1, 7 = 1 }
+I2C3_RX = { 1 = 1, 2 = 3 }
+I2C3_TX = { 4 = 3, 5 = 6 }
+USART2_RX = { 5 = 4, 7 = 6 }
+
+[requests.DMA2]
+SPI1_TX = { 2 = 2, 3 = 3, 5 = 3 }
+SPI4_RX = { 0 = 4, 3 = 5, 4 = 4 }
+SPI4_TX = { 1 = 4, 4 = 5 }
+SPI5_RX = { 3 = 2, 5 = 7 }
+SPI5_TX = { 4 = 2, 5 = 5, 6 = 7 }
+
+[[requests]]
+chips = ["STM32F412??"]
+base = "STM32F407"
+ref = "RM0402 9.3.4, tables 30 and 31"
+
+[requests.DMA1]
+I2C1_TX = { 1 = 0, 6 = 1, 7 = 1 }
+I2C3_RX = { 1 = 1, 2 = 3 }
+I2C3_TX = { 4 = 3, 5 = 6 }
+FMPI2C1_RX = { 0 = 7, 3 = 1 }
+FMPI2C1_TX = { 1 = 2, 7 = 4 }
+USART2_RX = { 5 = 4, 7 = 6 }
+
+[requests.DMA2]
+DFSDM1_FLT0 = { 0 = 7, 6 = 3 }
+DFSDM1_FLT1 = { 1 = 3, 4 = 3 }
+QUADSPI = { 7 = 3 }
+SPI1_TX = { 2 = 2, 3 = 3, 5 = 3 }
+SPI4_RX = { 0 = 4, 3 = 5, 4 = 4 }
+SPI4_TX = { 1 = 4, 4 = 5 }
+SPI5_RX = { 3 = 2, 5 = 7 }
+SPI5_TX = { 4 = 2, 5 = 5, 6 = 7 }
+
+# AES is only in F423
+[[requests]]
+chips = ["STM32F413", "STM32F423"]
+base = "STM32F407"
+ref = "RM0430 9.3.4, tables 30 and 31"
+
+[requests.DMA1]
+I2C1_TX = { 1 = 0, 6 = 1, 7 = 1 }
+I2C3_RX = { 1 = 1, 2 = 3 }
+I2C3_TX = { 4 = 3, 5 = 6 }
+FMPI2C1_RX = { 0 = 7, 3 = 1 }
+FMPI2C1_TX = { 1 = 2, 7 = 4 }
+USART2_RX = { 5 = 4, 7 = 6 }
+UART5_TX = { 7 = 8 }
+UART7_RX = { 3 = 5 }
+UART7_TX = { 1 = 5 }
+UART8_RX = { 6 = 5 }
+UART8_TX = { 0 = 5 }
+
+[requests.DMA2]
+AES_IN = { 6 = 2 }
+AES_OUT = { 5 = 2 }
+DFSDM1_FLT0 = { 0 = 7, 6 = 3 }
+DFSDM1_FLT1 = { 1 = 3, 4 = 3 }
+DFSDM2_FLT0 = { 0 = 8, 4 = 8 }
+DFSDM2_FLT1 = { 1 = 8, 5 = 8 }
+DFSDM2_FLT2 = { 2 = 8, 6 = 8 }
+DFSDM2_FLT3 = { 3 = 8, 7 = 8 }
+QUADSPI = { 7 = 3 }
+SAI1_A = { 1 = 0, 3 = 0 }
+SAI1_B = { 4 = 1, 5 = 0 }
+SPI1_TX = { 2 = 2, 3 = 3, 5 = 3 }
+SPI4_RX = { 0 = 4, 3 = 5, 4 = 4 }
+SPI4_TX = { 1 = 4, 4 = 5 }
+SPI5_RX = { 3 = 2, 5 = 7 }
+SPI5_TX = { 4 = 2, 5 = 5, 6 = 7 }
+UART9_RX = { 7 = 0 }
+UART9_TX = { 0 = 1 }
+UART10_RX = { 0 = 5, 3 = 9 }
+UART10_TX = { 5 = 9, 7 = 6 }
+
+[[requests]]
+chips = ["STM32F415", "STM32F417"]
+base = "STM32F407"
+ref = "RM0090 10.3.3, tables 43 and 44"
+
+[requests.DMA2]
+CRYP_IN = { 6 = 2 }
+CRYP_OUT = { 5 = 2 }
+HASH_IN = { 7 = 2 }
+
+# QUADSPI is only in F469 and F479. RM0386 has I2S2EXT_RX and I2S3EXT_RX at DMA1 streams 4
+# and 5 of channel 2, all other manuals have TX there, and RX is already at other streams.
+[[requests]]
+chips = [
+    "STM32F427", "STM32F429", "STM32F437", "STM32F439", "STM32F469", "STM32F479"]
+base = "STM32F407"
+ref = "RM0090 10.3.3, tables 43 and 44, RM0386 9.3.4, tables 29 and 30"
+
+[requests.DMA1]
+UART7_RX = { 3 = 5 }
+UART7_TX = { 1 = 5 }
+UART8_RX = { 6 = 5 }
+UART8_TX = { 0 = 5 }
+
+[requests.DMA2]
+CRYP_IN = { 6 = 2 }
+CRYP_OUT = { 5 = 2 }
+HASH_IN = { 7 = 2 }
+QUADSPI = { 7 = 3 }
+SAI1_A = { 1 = 0, 3 = 0 }
+SAI1_B = { 4 = 1, 5 = 0 }
+SPI4_RX = { 0 = 4, 3 = 5 }
+SPI4_TX = { 1 = 4, 4 = 5 }
+SPI5_RX = { 3 = 2, 5 = 7 }
+SPI5_TX = { 4 = 2, 6 = 7 }
+SPI6_RX = { 6 = 1 }
+SPI6_TX = { 5 = 1 }
+
+[[requests]]
+chips = ["STM32F446"]
+base = "STM32F407"
+ref = "RM0390 9.3.4, tables 28 and 29"
+
+[requests.DMA1]
+I2C3_RX = { 1 = 1, 2 = 3 }
+FMPI2C1_RX = { 2 = 2 }
+FMPI2C1_TX = { 5 = 2 }
+SPDIFRX_DAT = { 1 = 0 }
+SPDIFRX_CTRL = { 6 = 0 }
+
+[requests.DMA2]
+QUADSPI = { 7 = 3 }
+SAI1_A = { 1 = 0, 3 = 0 }
+SAI1_B = { 4 = 1, 5 = 0 }
+SAI2_A = { 4 = 3 }
+SAI2_B = { 6 = 3, 7 = 0 }
+SPI4_RX = { 0 = 4, 3 = 5 }
+SPI4_TX = { 1 = 4, 4 = 5 }
+
+# L1, which MCU has them is in our chip tables
+
+[[requests]]
+chips = ["STM32L15*", "STM32L16*"]
+base = "STM32L152xE"
+ref = "RM0038 11.3.7, table 56"
+
+[requests.DMA2]
+AES_IN = { 5 = true }
+AES_OUT = { 3 = true }
+SDIO = { 4 = true }
+
+# L4
+
+[[requests]]
+chips = [
+    "STM32L412", "STM32L422", "STM32L431", "STM32L432", "STM32L433", "STM32L442",
+    "STM32L443"]
+base = "STM32L476"
+ref = "RM0394 11.3.2, tables 45 and 46"
+
+[requests.DMA1]
+SAI1_A = { 6 = 1 }
+SAI1_B = { 7 = 1 }
+
+[requests.DMA2]
+AES_IN = { 1 = 6, 5 = 6 }
+AES_OUT = { 2 = 6, 3 = 6 }
+
+[[requests]]
+chips = ["STM32L451", "STM32L452", "STM32L462"]
+base = "STM32L476"
+ref = "RM0394 11.3.2, tables 45 and 46"
+
+[requests.DMA1]
+SAI1_A = { 6 = 1 }
+SAI1_B = { 7 = 1 }
+# DFSDM has only two filters and DAC one channel
+DFSDM1_FLT2 = false
+DFSDM1_FLT3 = false
+DAC1_CH2 = false
+
+[requests.DMA2]
+AES_IN = { 1 = 6, 5 = 6 }
+AES_OUT = { 2 = 6, 3 = 6 }
+DAC1_CH2 = false
+I2C4_RX = { 1 = 0 }
+I2C4_TX = { 2 = 0 }
+
+[[requests]]
+chips = ["STM32L486", "STM32L496", "STM32L4A6"]
+base = "STM32L476"
+ref = "RM0351 11.3.2, tables 46 and 47"
+
+[requests.DMA2]
+AES_IN = { 1 = 6, 5 = 6 }
+AES_OUT = { 2 = 6, 3 = 6 }
+DCMI = { 5 = 4, 6 = 0 }
+HASH_IN = { 7 = 6 }
+I2C4_RX = { 1 = 0 }
+I2C4_TX = { 2 = 0 }

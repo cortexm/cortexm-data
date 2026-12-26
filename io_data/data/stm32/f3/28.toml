@@ -196,6 +196,7 @@ features = ["ch1", "dma", "break", "occe"]
 irq = { TIM1_TRG_COM_TIM17 = 26 }
 
 # as STM32F303xC.DMA1
+# requests by RM0316 13.3.2, table 77, RM0364 11.3.2, table 31
 [DMA1]
 block = "bdma_v1"
 base = 0x40020000
@@ -203,16 +204,16 @@ irq = { DMA1_CH1 = 11, DMA1_CH2 = 12, DMA1_CH3 = 13, DMA1_CH4 = 14, DMA1_CH5 = 1
 
 [DMA1.requests]
 ADC1 = { 1 = true }
-SPI1_RX = { 2 = true }
-SPI1_TX = { 3 = true }
+SPI1_RX = { 2 = "SPI1_RX_DMA_RMP=DMA1_CH2", 4 = "SPI1_RX_DMA_RMP=DMA1_CH4", 6 = "SPI1_RX_DMA_RMP=DMA1_CH6" }
+SPI1_TX = { 3 = "SPI1_TX_DMA_RMP=DMA1_CH3", 5 = "SPI1_TX_DMA_RMP=DMA1_CH5", 7 = "SPI1_TX_DMA_RMP=DMA1_CH7" }
 USART1_RX = { 5 = true }
 USART1_TX = { 4 = true }
 USART2_RX = { 6 = true }
 USART2_TX = { 7 = true }
 USART3_RX = { 3 = true }
 USART3_TX = { 2 = true }
-I2C1_RX = { 7 = true }
-I2C1_TX = { 6 = true }
+I2C1_RX = { 3 = "I2C1_RX_DMA_RMP=DMA1_CH3", 5 = "I2C1_RX_DMA_RMP=DMA1_CH5", 7 = "I2C1_RX_DMA_RMP=DMA1_CH7" }
+I2C1_TX = { 2 = "I2C1_TX_DMA_RMP=DMA1_CH2", 4 = "I2C1_TX_DMA_RMP=DMA1_CH4", 6 = "I2C1_TX_DMA_RMP=DMA1_CH6" }
 DAC1_CH1 = { 3 = "TIM6_DAC1_CH1_DMA_RMP=DMA1_CH3" }
 DAC1_CH2 = { 4 = "TIM7_DAC1_CH2_DMA_RMP=DMA1_CH4" }
 TIM1_CH1 = { 2 = true }
@@ -242,6 +243,8 @@ TIM16_CH1 = { 3 = "TIM16_DMA_RMP=DMA1_CH3", 6 = "TIM16_DMA_RMP=DMA1_CH6" }
 TIM16_UP = { 3 = "TIM16_DMA_RMP=DMA1_CH3", 6 = "TIM16_DMA_RMP=DMA1_CH6" }
 TIM17_CH1 = { 1 = "TIM17_DMA_RMP=DMA1_CH1", 7 = "TIM17_DMA_RMP=DMA1_CH7" }
 TIM17_UP = { 1 = "TIM17_DMA_RMP=DMA1_CH1", 7 = "TIM17_DMA_RMP=DMA1_CH7" }
+ADC2 = { 2 = "ADC2_DMA_RMP=DMA1_CH2", 4 = "ADC2_DMA_RMP=DMA1_CH4" }
+DAC2_CH1 = { 5 = "DAC2_CH1_DMA_RMP=DMA1_CH5" }
 
 # as STM32F303xC.RCC, differences: 32 in header
 [RCC]

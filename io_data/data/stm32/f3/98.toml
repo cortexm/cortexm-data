@@ -270,6 +270,7 @@ irq = { TIM20_BRK = 77, TIM20_UP = 78, TIM20_TRG_COM = 79, TIM20_CC = 80 }
 values = "TIM1"
 
 # as STM32F303xC.DMA1
+# requests by RM0316 13.3.2, tables 76 and 78
 [DMA1]
 block = "bdma_v1"
 base = 0x40020000
@@ -324,8 +325,11 @@ TIM16_CH1 = { 3 = "TIM16_DMA_RMP=DMA1_CH3", 6 = "TIM16_DMA_RMP=DMA1_CH6" }
 TIM16_UP = { 3 = "TIM16_DMA_RMP=DMA1_CH3", 6 = "TIM16_DMA_RMP=DMA1_CH6" }
 TIM17_CH1 = { 1 = "TIM17_DMA_RMP=DMA1_CH1", 7 = "TIM17_DMA_RMP=DMA1_CH7" }
 TIM17_UP = { 1 = "TIM17_DMA_RMP=DMA1_CH1", 7 = "TIM17_DMA_RMP=DMA1_CH7" }
+I2C3_RX = { 2 = true }
+I2C3_TX = { 1 = true }
 
 # as STM32F303xC.DMA2
+# requests by RM0316 13.3.2, tables 76 and 78
 [DMA2]
 block = "bdma_v1_5ch"
 base = 0x40020400
@@ -350,6 +354,15 @@ TIM8_CH4 = { 2 = true }
 TIM8_UP = { 1 = true }
 TIM8_TRIG = { 2 = true }
 TIM8_COM = { 2 = true }
+SPI4_RX = { 4 = true }
+SPI4_TX = { 5 = true }
+TIM20_CH1 = { 1 = true }
+TIM20_CH2 = { 2 = true }
+TIM20_CH3 = { 3 = true }
+TIM20_CH4 = { 4 = true }
+TIM20_UP = { 3 = true }
+TIM20_TRIG = { 4 = true }
+TIM20_COM = { 4 = true }
 
 # as STM32F303xC.RCC, differences: 20 in header
 # not in the header: CFGR.USBPRE

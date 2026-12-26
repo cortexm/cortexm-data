@@ -253,6 +253,7 @@ base = 0x40015800
 reset_value = { IDCODE = 0x00000442 }
 
 # as STM32F072.DMA1
+# requests by RM0091 10.3.2, tables 31 and 32
 [DMA1]
 block = "bdma_v1"
 base = 0x40020000
@@ -260,66 +261,33 @@ features = ["cselr"]
 irq = { DMA1_CH1 = 9, DMA1_CH2_3_DMA2_CH1_2 = 10, DMA1_CH4_7_DMA2_CH3_5 = 11 }
 
 [DMA1.requests]
-SPI1_RX = { 2 = true }
-SPI1_TX = { 3 = true }
-USART4_RX = { 6 = true }
-USART4_TX = { 7 = true }
-I2C2_RX = { 5 = true }
-I2C2_TX = { 4 = true }
-DAC_CH1 = { 3 = true }
-DAC_CH2 = { 4 = true }
-TIM1_CH4 = { 4 = true }
-TIM1_UP = { 5 = true }
-TIM1_TRIG = { 4 = true }
-TIM1_COM = { 4 = true }
-TIM2_CH1 = { 5 = true }
-TIM2_CH3 = { 1 = true }
-TIM2_UP = { 2 = true }
-TIM3_CH3 = { 2 = true }
-TIM3_CH4 = { 3 = true }
-TIM3_UP = { 3 = true }
-TIM6_UP = { 3 = true }
-TIM7_UP = { 4 = true }
-TIM15_CH1 = { 5 = true }
-TIM15_UP = { 5 = true }
-TIM15_TRIG = { 5 = true }
-TIM15_COM = { 5 = true }
-
-# as STM32F030xC.DMA1, differences: 16 in header
-[DMA2]
-block = "bdma_v1_5ch"
-base = 0x40020400
-features = ["cselr"]
-irq = { DMA1_CH2_3_DMA2_CH1_2 = 10, DMA1_CH4_7_DMA2_CH3_5 = 11 }
-
-[DMA2.requests]
 ADC = { 1 = [0, 1], 2 = 1 }
 SPI1_RX = { 2 = [0, 3] }
 SPI1_TX = { 3 = [0, 3] }
-USART1_RX = { 1 = 8, 3 = [0, 8], 5 = 8 }
-USART1_TX = { 2 = [0, 8], 4 = 8 }
-I2C1_RX = { 3 = [0, 2] }
-I2C1_TX = { 2 = [0, 2] }
-TIM1_CH1 = { 2 = [0, 4] }
-TIM1_CH2 = { 3 = [0, 4] }
-TIM1_CH3 = { 5 = [0, 4] }
+USART1_RX = { 1 = 8, 3 = [0, 8], 5 = 8, 6 = 8 }
+USART1_TX = { 2 = [0, 8], 4 = 8, 7 = 8 }
+I2C1_RX = { 3 = [0, 2], 7 = 2 }
+I2C1_TX = { 2 = [0, 2], 6 = 2 }
+TIM1_CH1 = { 2 = [0, 4], 6 = 4 }
+TIM1_CH2 = { 3 = [0, 4], 6 = 4 }
+TIM1_CH3 = { 5 = [0, 4], 6 = 4 }
 TIM1_CH4 = { 4 = 0 }
 TIM1_UP = { 5 = 0 }
 TIM1_TRIG = { 4 = 0 }
 TIM1_COM = { 4 = 0 }
-TIM3_CH1 = { 4 = [0, 6] }
+TIM3_CH1 = { 4 = [0, 6], 6 = 6 }
 TIM3_CH3 = { 2 = 0 }
 TIM3_CH4 = { 3 = 0 }
 TIM3_UP = { 3 = 0 }
-TIM3_TRIG = { 4 = [0, 6] }
-TIM16_CH1 = { 3 = [0, 7], 4 = 7 }
-TIM16_UP = { 3 = [0, 7], 4 = 7 }
-TIM17_CH1 = { 1 = [0, 7], 2 = 7 }
-TIM17_UP = { 1 = [0, 7], 2 = 7 }
-SPI2_RX = { 4 = [0, 3] }
-SPI2_TX = { 5 = [0, 3] }
-USART2_RX = { 1 = 9, 3 = 9, 5 = [0, 9] }
-USART2_TX = { 2 = 9, 4 = [0, 9] }
+TIM3_TRIG = { 4 = [0, 6], 6 = 6 }
+TIM16_CH1 = { 3 = [0, 7], 4 = 7, 6 = 7 }
+TIM16_UP = { 3 = [0, 7], 4 = 7, 6 = 7 }
+TIM17_CH1 = { 1 = [0, 7], 2 = 7, 7 = 7 }
+TIM17_UP = { 1 = [0, 7], 2 = 7, 7 = 7 }
+SPI2_RX = { 4 = [0, 3], 6 = 3 }
+SPI2_TX = { 5 = [0, 3], 7 = 3 }
+USART2_RX = { 1 = 9, 3 = 9, 5 = [0, 9], 6 = 9 }
+USART2_TX = { 2 = 9, 4 = [0, 9], 7 = 9 }
 I2C2_RX = { 5 = [0, 2] }
 I2C2_TX = { 4 = [0, 2] }
 TIM6_UP = { 3 = [0, 1] }
@@ -327,15 +295,61 @@ TIM15_CH1 = { 5 = 0 }
 TIM15_UP = { 5 = 0 }
 TIM15_TRIG = { 5 = 0 }
 TIM15_COM = { 5 = 0 }
-USART3_RX = { 1 = 10, 3 = 10, 5 = 10 }
-USART3_TX = { 2 = 10, 4 = 10 }
-USART4_RX = { 1 = 11, 3 = 11, 5 = 11 }
-USART4_TX = { 2 = 11, 4 = 11 }
-USART5_RX = { 1 = 12, 3 = 12, 5 = 12 }
-USART5_TX = { 2 = 12, 4 = 12 }
-USART6_RX = { 1 = 13, 3 = 13, 5 = 13 }
-USART6_TX = { 2 = 13, 4 = 13 }
+USART3_RX = { 1 = 10, 3 = 10, 5 = 10, 6 = [0, 10] }
+USART3_TX = { 2 = 10, 4 = 10, 7 = [0, 10] }
+USART4_RX = { 1 = 11, 3 = 11, 5 = 11, 6 = [0, 11] }
+USART4_TX = { 2 = 11, 4 = 11, 7 = [0, 11] }
+USART5_RX = { 1 = 12, 3 = 12, 5 = 12, 6 = 12 }
+USART5_TX = { 2 = 12, 4 = 12, 7 = 12 }
+USART6_RX = { 1 = 13, 3 = 13, 5 = 13, 6 = 13 }
+USART6_TX = { 2 = 13, 4 = 13, 7 = 13 }
 TIM7_UP = { 4 = [0, 1] }
+USART7_RX = { 1 = 14, 3 = 14, 5 = 14, 6 = 14 }
+USART7_TX = { 2 = 14, 4 = 14, 7 = 14 }
+USART8_RX = { 1 = 15, 3 = 15, 5 = 15, 6 = 15 }
+USART8_TX = { 2 = 15, 4 = 15, 7 = 15 }
+DAC_CH1 = { 3 = [0, 1] }
+DAC_CH2 = { 4 = [0, 1] }
+TIM2_CH1 = { 5 = 0 }
+TIM2_CH2 = { 3 = [0, 5], 7 = 5 }
+TIM2_CH3 = { 1 = 0 }
+TIM2_CH4 = { 4 = [0, 5], 7 = 5 }
+TIM2_UP = { 2 = 0 }
+
+# as STM32F030xC.DMA1, differences: 16 in header
+# requests by RM0091 10.3.2, tables 31 and 32
+[DMA2]
+block = "bdma_v1_5ch"
+base = 0x40020400
+features = ["cselr"]
+irq = { DMA1_CH2_3_DMA2_CH1_2 = 10, DMA1_CH4_7_DMA2_CH3_5 = 11 }
+
+[DMA2.requests]
+ADC = { 5 = 1 }
+SPI1_RX = { 3 = 3 }
+SPI1_TX = { 4 = 3 }
+USART1_RX = { 2 = 8, 3 = 8 }
+USART1_TX = { 1 = 8, 4 = 8, 5 = 8 }
+USART2_RX = { 2 = 9, 3 = 9 }
+USART2_TX = { 1 = 9, 4 = 9, 5 = 9 }
+USART3_RX = { 2 = 10, 3 = 10 }
+USART3_TX = { 1 = 10, 4 = 10, 5 = 10 }
+USART4_RX = { 2 = 11, 3 = 11 }
+USART4_TX = { 1 = 11, 4 = 11, 5 = 11 }
+USART5_RX = { 2 = 12, 3 = 12 }
+USART5_TX = { 1 = 12, 4 = 12, 5 = 12 }
+USART6_RX = { 2 = 13, 3 = 13 }
+USART6_TX = { 1 = 13, 4 = 13, 5 = 13 }
+USART7_RX = { 2 = 14, 3 = 14 }
+USART7_TX = { 1 = 14, 4 = 14, 5 = 14 }
+USART8_RX = { 2 = 15, 3 = 15 }
+USART8_TX = { 1 = 15, 4 = 15, 5 = 15 }
+I2C2_RX = { 2 = 2 }
+I2C2_TX = { 1 = 2 }
+DAC_CH1 = { 3 = 1 }
+DAC_CH2 = { 4 = 1 }
+TIM6_UP = { 3 = 1 }
+TIM7_UP = { 4 = 1 }
 
 # as STM32F030xC.RCC, differences: 17 in SVD, 21 in header
 [RCC]

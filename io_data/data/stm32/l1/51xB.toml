@@ -12,6 +12,8 @@
 # Included, but with other notes:
 #     SYSCFG: as STM32L152xE.SYSCFG, differences: 1 in header
 #     not in the header: PMC.LCD_CAPA
+#     DMA1: as STM32L152xE.DMA1
+#     requests by RM0038 11.3.7, table 56
 
 include = ["STM32L100xB"]
 description = "STM32L151x6, STM32L151x8, STM32L151xB"

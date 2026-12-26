@@ -18,6 +18,12 @@ imported = true
 incomplete = false
 svd = "STM32L422"
 
+# as STM32L476.DMA2
+# requests by RM0394 11.3.2, tables 45 and 46
+[DMA2.requests]
+AES_IN = { 1 = 6, 5 = 6 }
+AES_OUT = { 2 = 6, 3 = 6 }
+
 # by the manual, no described chip has it
 [AES]
 block = "aes_f4"
