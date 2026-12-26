@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 of STMicroelectronics (Apache-2.0), changed:
+# names fixed, constants and descriptions are ours.
+#
+# Registers common for all ADC. Dual mode is only for ADC1 (master) and ADC2
+# (slave), clock and internal channels are common also for ADC3. The same as
+# adc_common_h7, only without CDR2 and with own configuration of DMA.
+#
+# Names, bits and constants are verified in RM0351 Rev 11.
+
+include = ["adc_common_h7"]
+ref = "RM0351 18.8"
+original = [{ header = ["stm32l476xx"], name = { "CCR.CH17SEL" = "TSEN", "CCR.CH18SEL" = "VBATEN" } }]
+# there is no 32 bit data register
+CDR2 = false
+
+[variants]
+l4 = []
+
+[CSR.ADRDY_MST]
+original = [{ svd = ["STM32L476"], name = "ADDRDY_MST" }]
+
+[CCR]
+DAMDF = false
+TSEN = false
+VBATEN = false
+DMACFG = { bits = { lsb = 13 }, description = "Mode of DMA in dual mode", values = { ONE_SHOT = 0, CIRCULAR = 1 } }
+MDMA = { bits = { lsb = 14, width = 2 }, description = "DMA in dual mode, by resolution of data", values = { DISABLED = 0, DFSDM = { value = 1, description = "Interleaved data of both ADC go to DFSDM" }, BITS12_10 = 2, BITS8_6 = 3 } }
+CH17SEL = { bits = { lsb = 23 }, description = "Temperature sensor at channel 17" }
+CH18SEL = { bits = { lsb = 24 }, description = "VBAT at channel 18" }

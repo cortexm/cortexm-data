@@ -1,0 +1,90 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 of STMicroelectronics (Apache-2.0), changed:
+# constants and descriptions are ours.
+#
+# DMA with 7 channels and without FIFO, in manuals it is DMA. The name is from
+# H7, where BDMA is a similar one (bdma_h7) with 8 channels numbered from 0 and
+# with double buffer mode. DMA with streams and FIFO is dma_v1.
+#
+# F0, F1, F3, L0 and L1 have this one, too, some of them without CSELR and with
+# only 5 channels in DMA2. It is not verified in manuals yet.
+#
+# Requests of channels (CSELR.CxS) belong to the chip, they are not described
+# yet.
+#
+# Names, bits and constants are verified in RM0351 Rev 11.
+
+description = "Direct memory access"
+features = ["cselr"]
+ref = "RM0351 11.6"
+
+[variants]
+l4 = ["cselr"]
+
+[ISR]
+description = "Flags"
+address_offset = 0x00
+access = "read-only"
+GIF = { bits = { lsb = 0, count = 7, step = 4, first = 1 }, description = "Any flag of channel" }
+TCIF = { bits = { lsb = 1, count = 7, step = 4, first = 1 }, description = "Transfer complete" }
+HTIF = { bits = { lsb = 2, count = 7, step = 4, first = 1 }, description = "Half of transfer" }
+TEIF = { bits = { lsb = 3, count = 7, step = 4, first = 1 }, description = "Transfer error" }
+
+[IFCR]
+description = "Clear flags, by writing 1"
+address_offset = 0x04
+access = "write-only"
+CGIF = { bits = { lsb = 0, count = 7, step = 4, first = 1 }, description = "Clear all flags of channel" }
+CTCIF = { bits = { lsb = 1, count = 7, step = 4, first = 1 } }
+CHTIF = { bits = { lsb = 2, count = 7, step = 4, first = 1 } }
+CTEIF = { bits = { lsb = 3, count = 7, step = 4, first = 1 } }
+
+[CCRx]
+description = "Configuration of channel"
+address_offset = 0x08
+count = 7
+first = 1
+step = 0x14
+EN = { bits = { lsb = 0 }, description = "Enable" }
+TCIE = { bits = { lsb = 1 }, description = "Interrupt by TCIF" }
+HTIE = { bits = { lsb = 2 }, description = "Interrupt by HTIF" }
+TEIE = { bits = { lsb = 3 }, description = "Interrupt by TEIF" }
+DIR = { bits = { lsb = 4 }, description = "Direction", values = { FROM_PERIPHERAL = 0, FROM_MEMORY = 1 } }
+CIRC = { bits = { lsb = 5 }, description = "Circular mode" }
+PINC = { bits = { lsb = 6 }, description = "Increment peripheral address" }
+MINC = { bits = { lsb = 7 }, description = "Increment memory address" }
+PSIZE = { bits = { lsb = 8, width = 2 }, description = "Size of peripheral data", values = { BITS8 = 0, BITS16 = 1, BITS32 = 2 } }
+MSIZE = { bits = { lsb = 10, width = 2 }, description = "Size of memory data", values = { BITS8 = 0, BITS16 = 1, BITS32 = 2 } }
+PL = { bits = { lsb = 12, width = 2 }, description = "Priority", values = { LOW = 0, MEDIUM = 1, HIGH = 2, VERY_HIGH = 3 } }
+MEM2MEM = { bits = { lsb = 14 }, description = "Memory to memory, not with CIRC" }
+
+[CNDTRx]
+description = "Number of data"
+address_offset = 0x0C
+count = 7
+first = 1
+step = 0x14
+NDT = { bits = { lsb = 0, width = 16 }, description = "Remaining number when channel is enabled" }
+
+[CPARx]
+description = "Peripheral address"
+address_offset = 0x10
+count = 7
+first = 1
+step = 0x14
+PA = { bits = { lsb = 0, width = 32 } }
+
+[CMARx]
+description = "Memory address"
+address_offset = 0x14
+count = 7
+first = 1
+step = 0x14
+MA = { bits = { lsb = 0, width = 32 } }
+
+[CSELR]
+description = "Requests of channels"
+address_offset = 0xA8
+feature = "cselr"
+CxS = { bits = { lsb = 0, width = 4, count = 7, first = 1 }, description = "Number of request, 0 to 7" }

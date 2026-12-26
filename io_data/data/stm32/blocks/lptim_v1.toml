@@ -10,18 +10,24 @@
 # Sources of triggers (TRIGSEL) and of inputs (IN1SEL, IN2SEL) belong to the
 # chip, they are not described yet.
 #
-# Names, bits and constants are verified in RM0433 Rev 9.
+# Names, bits and constants are verified in RM0433 Rev 9 and RM0351 Rev 11.
 
 description = "Low-power timer"
 # RM0433 43.3: only some timers have encoder mode and the second input,
-# RM0433 43.7.9 and 43.7.10: CFGR2 is described only for LPTIM1 to LPTIM3
-features = ["encoder", "cfgr2"]
-ref = "RM0433 43.7"
+# RM0433 43.7.9 and 43.7.10: CFGR2 is described only for LPTIM1 to LPTIM3,
+# RM0351 34.7: L4 has OR instead of it, and the counter can't be reset (rst)
+features = ["encoder", "cfgr2", "rst", "or"]
+ref = "RM0433 43.7, RM0351 34.7"
 # mask of SNGSTRT has one more bit
-original = [{ header = ["stm32h743xx"], extra = ["CR.SNGSTRT_1"] }]
+original = [
+    { svd = ["STM32L476"], missing = ["OR"] },
+    { header = ["stm32h743xx"], extra = ["CR.SNGSTRT_1"] },
+    { header = ["stm32l476xx"], missing = ["OR.OR_?"], extra = ["OR.OR"] },
+]
 
 [variants]
-h743 = ["encoder", "cfgr2"]
+h743 = ["encoder", "cfgr2", "rst"]
+l4 = ["encoder", "or"]
 
 [ISR]
 description = "Flags"
@@ -81,8 +87,8 @@ address_offset = 0x10
 ENABLE = { bits = { lsb = 0 }, description = "Enable" }
 SNGSTRT = { bits = { lsb = 1 }, description = "Start one period, cleared by hardware" }
 CNTSTRT = { bits = { lsb = 2 }, description = "Start continuous mode, cleared by hardware" }
-COUNTRST = { bits = { lsb = 3 }, write_action = "oneToSet", description = "Reset the counter, cleared by hardware" }
-RSTARE = { bits = { lsb = 4 }, access = "write-only", description = "Reading of CNT resets it. State of this bit can't be read", original = [{ svd = ["STM32H743"], access = "read-write" }] }
+COUNTRST = { bits = { lsb = 3 }, feature = "rst", write_action = "oneToSet", description = "Reset the counter, cleared by hardware" }
+RSTARE = { bits = { lsb = 4 }, feature = "rst", access = "write-only", description = "Reading of CNT resets it. State of this bit can't be read", original = [{ svd = ["STM32H743"], access = "read-write" }] }
 
 [CMP]
 description = "Compare"
@@ -101,6 +107,13 @@ address_offset = 0x1C
 access = "read-only"
 read_action = "modify"
 CNT = { bits = { lsb = 0, width = 16 } }
+
+[OR]
+description = "Options, sources of inputs. In LPTIM1 OR_0 is for input 1 and OR_1 for input 2, in LPTIM2 both are ORed to input 1"
+address_offset = 0x20
+feature = "or"
+OR_0 = { bits = { lsb = 0 }, description = "Input is COMP1 instead of the pin" }
+OR_1 = { bits = { lsb = 1 }, description = "Input is COMP2 instead of the pin" }
 
 [CFGR2]
 description = "Configuration 2, inputs"

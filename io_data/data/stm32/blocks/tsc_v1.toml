@@ -1,0 +1,100 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 of STMicroelectronics (Apache-2.0), changed:
+# constants and descriptions are ours.
+#
+# Eight groups with four pins, one register has a bit for each pin.
+#
+# Names, bits and constants are verified in RM0351 Rev 11.
+
+description = "Touch sensing controller"
+features = []
+ref = "RM0351 26.6"
+original = [{ header = ["stm32l476xx"], name = { "IOG?CR" = "IOGXCR" } }]
+
+[variants]
+l476 = []
+
+[CR]
+description = "Control, not to be changed when acquisition is running"
+address_offset = 0x00
+TSCE = { bits = { lsb = 0 }, description = "Enable" }
+START = { bits = { lsb = 1 }, description = "Start of acquisition, cleared by hardware at its end, writing 0 cancels it" }
+AM = { bits = { lsb = 2 }, description = "Acquisition mode", values = { NORMAL = 0, SYNCHRONIZED = { value = 1, description = "Waits for pin SYNC" } } }
+SYNCPOL = { bits = { lsb = 3 }, description = "Polarity of pin SYNC", values = { FALLING = 0, RISING_AND_HIGH = 1 } }
+IODEF = { bits = { lsb = 4 }, description = "State of pins without acquisition", values = { LOW = 0, FLOATING = 1 } }
+MCV = { bits = { lsb = 5, width = 3 }, description = "Maximum count", values = { COUNT_255 = 0, COUNT_511 = 1, COUNT_1023 = 2, COUNT_2047 = 3, COUNT_4095 = 4, COUNT_8191 = 5, COUNT_16383 = 6 } }
+PGPSC = { bits = { lsb = 12, width = 3 }, description = "Divider of HCLK for pulse generator", values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV8 = 3, DIV16 = 4, DIV32 = 5, DIV64 = 6, DIV128 = 7 } }
+SSPSC = { bits = { lsb = 15 }, description = "Divider of HCLK for spread spectrum", values = { DIV1 = 0, DIV2 = 1 } }
+SSE = { bits = { lsb = 16 }, description = "Spread spectrum" }
+SSD = { bits = { lsb = 17, width = 7 }, description = "Deviation of spread spectrum - 1, in clocks" }
+CTPL = { bits = { lsb = 24, width = 4 }, description = "Low part of charge transfer pulse - 1, in clocks" }
+CTPH = { bits = { lsb = 28, width = 4 }, description = "High part of charge transfer pulse - 1, in clocks" }
+
+[IER]
+description = "Interrupts"
+address_offset = 0x04
+EOAIE = { bits = { lsb = 0 }, description = "Interrupt by EOAF" }
+MCEIE = { bits = { lsb = 1 }, description = "Interrupt by MCEF" }
+
+[ICR]
+description = "Clear flags, by writing 1, bits are cleared by hardware"
+address_offset = 0x08
+write_action = "oneToSet"
+EOAIC = { bits = { lsb = 0 }, description = "Clear EOAF" }
+MCEIC = { bits = { lsb = 1 }, description = "Clear MCEF" }
+
+[ISR]
+description = "Flags"
+address_offset = 0x0C
+access = "read-only"
+original = [{ svd = ["STM32L476"], access = "read-write" }]
+EOAF = { bits = { lsb = 0 }, description = "End of acquisition of all groups, also by an error" }
+MCEF = { bits = { lsb = 1 }, description = "Counter reached the maximum" }
+
+[IOHCR]
+description = "Hysteresis of pins"
+address_offset = 0x10
+reset_value = 0xFFFFFFFF
+Gx_IO1 = { bits = { lsb = 0, count = 8, step = 4, first = 1 } }
+Gx_IO2 = { bits = { lsb = 1, count = 8, step = 4, first = 1 } }
+Gx_IO3 = { bits = { lsb = 2, count = 8, step = 4, first = 1 } }
+Gx_IO4 = { bits = { lsb = 3, count = 8, step = 4, first = 1 } }
+
+[IOASCR]
+description = "Analog switches of pins"
+address_offset = 0x18
+Gx_IO1 = { bits = { lsb = 0, count = 8, step = 4, first = 1 } }
+Gx_IO2 = { bits = { lsb = 1, count = 8, step = 4, first = 1 } }
+Gx_IO3 = { bits = { lsb = 2, count = 8, step = 4, first = 1 } }
+Gx_IO4 = { bits = { lsb = 3, count = 8, step = 4, first = 1 } }
+
+[IOSCR]
+description = "Pins with a sampling capacitor, only one in a group"
+address_offset = 0x20
+Gx_IO1 = { bits = { lsb = 0, count = 8, step = 4, first = 1 } }
+Gx_IO2 = { bits = { lsb = 1, count = 8, step = 4, first = 1 } }
+Gx_IO3 = { bits = { lsb = 2, count = 8, step = 4, first = 1 } }
+Gx_IO4 = { bits = { lsb = 3, count = 8, step = 4, first = 1 } }
+
+[IOCCR]
+description = "Pins with a channel"
+address_offset = 0x28
+Gx_IO1 = { bits = { lsb = 0, count = 8, step = 4, first = 1 } }
+Gx_IO2 = { bits = { lsb = 1, count = 8, step = 4, first = 1 } }
+Gx_IO3 = { bits = { lsb = 2, count = 8, step = 4, first = 1 } }
+Gx_IO4 = { bits = { lsb = 3, count = 8, step = 4, first = 1 } }
+
+[IOGCSR]
+description = "Control and status of groups"
+address_offset = 0x30
+GxE = { bits = { lsb = 0, count = 8, first = 1 }, description = "Enable" }
+GxS = { bits = { lsb = 16, count = 8, first = 1 }, access = "read-only", description = "End of acquisition" }
+
+[IOGxCR]
+description = "Counter of group"
+address_offset = 0x34
+count = 8
+first = 1
+access = "read-only"
+CNT = { bits = { lsb = 0, width = 14 }, description = "Number of charge transfers" }

@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32L476 of STMicroelectronics
+# (Apache-2.0), changed: see dfsdm_v1.
+#
+# The same as dfsdm_v1, but with 3 bits of JEXTSEL.
+#
+# Names, bits and constants are verified in RM0351 Rev 11.
+
+include = ["dfsdm_v1"]
+ref = "RM0351 24.7, 24.8"
+
+# only L49x has CHxDLYR. Bits for the whole peripheral are only in channel 0, in
+# SVD, too.
+[[original]]
+svd = ["STM32L476"]
+prefix = "DFSDM_"
+extra = ["CH?DLYR"]
+missing = ["CH[1-7]CFGR1.CKOUTDIV", "CH[1-7]CFGR1.CKOUTSRC", "CH[1-7]CFGR1.DFSDMEN"]
+access = { "CH?WDATR" = "read-write", "FLT?AWCFR" = "read-write", "FLT?ICR" = "read-write" }
+reset_value = { "FLT[123]ISR" = 0x00FF0000 }
+name = { "FLT1JCHGR" = "DFSDM_FLT1CHGR" }
+
+[[original]]
+header = ["stm32l476xx"]
+name = { "CH?WDATR" = "CHWDATAR" }
+
+[variants]
+l476 = []
+
+[FLTxCR1.JEXTSEL]
+bits = { width = 3 }

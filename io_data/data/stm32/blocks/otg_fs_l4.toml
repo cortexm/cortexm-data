@@ -1,0 +1,337 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32L476 of STMicroelectronics
+# (Apache-2.0), changed: see otg_h7.
+#
+# The same as otg_h7, but only full speed, without DMA: 12 channels in host mode,
+# 6 bidirectional endpoints in device mode, 1.25 KB of FIFO RAM.
+#
+# Names, bits and constants are verified in RM0351 Rev 11, reset values are
+# measured. Bits of the high speed version which the manual has reserved can be
+# often written (GAHBCFG 24:21, DIEPMSK 8, DOEPMSK 6 and 14, DEACHINTMSK), so
+# our data don't have them.
+#
+# The core has registers only with enabled supply of USB (PWR.CR2.USV).
+
+include = ["otg_h7"]
+description = "USB on-the-go full speed, host and device"
+ref = "RM0351 47.15"
+
+HCSPLTx = false
+HCDMAx = false
+DTHRCTL = false
+DEACHINT = false
+DEACHINTMSK = false
+DIEPEACHMSK1 = false
+DOEPEACHMSK1 = false
+DIEPDMAx = false
+DOEPDMAx = false
+GDFIFOCFG = false
+
+[variants]
+l476 = []
+
+# SVD describes an older core: 8 channels, 4 endpoints and another GCCFG
+[[original]]
+svd = ["STM32L476"]
+prefix = "FS_"
+missing = [
+    "GOTGCTL.*VALO*", "GOTGCTL.EHEN", "GOTGCTL.OTGVER", "GOTGCTL.CURMOD",
+    "GOTGINT.MULTVALCHG", "GINTSTS.LPMINT", "GINTSTS.RSTDET",
+    "GINTMSK.LPMINTM", "GINTMSK.RSTDETM", "GRXSTSP_*",
+    "GRXSTSR_DEVICE.STSPHST", "GCCFG.*DET", "GCCFG.BCDEN", "GCCFG.VBDEN",
+    "GLPMCFG", "DIEPTXF[45]", "HFIR.RLDCTRL", "HC*[89]", "HC*1[01]",
+    "HCTSIZ?.DOPNG", "DCFG.ERRATIM", "DCTL.DSBESLRJCT", "DSTS.DEVLNSTS",
+    "DIEPMSK.NAKM", "DOEPMSK.STSPHSRXM", "DOEPMSK.OUTPKTERRM",
+    "DOEPMSK.BERRM", "DOEPMSK.NAKMSK", "DIEPINT?.INEPNM",
+    "DIEPINT?.PKTDRPSTS", "DIEPINT?.NAK", "DOEPINT?.STSPHSRX",
+    "DOEPINT?.BERR", "DOEPINT?.NAK", "D?EP*[45]", "DTXFSTS[45]",
+    "PCGCCTL.ENL1GTG", "PCGCCTL.PHYSLEEP", "PCGCCTL.SUSP", "DFIFO*"]
+extra = ["GINTMSK.EPMISM", "GRXSTSR_HOST.FRMNUM", "HCINTMSK?.NYET", "DOEPINT?.B2BSTUP"]
+reset_value = { GOTGCTL = 0x00000800, "DIEPTXF[23]" = 0x02000400 }
+
+[original.access]
+"GINTMSK.PRTIM" = "read-only"
+"HPTXSTS" = "read-write"
+"DCTL.[CS]G?NAK" = "read-write"
+"DIEPCTL0.EP*" = "read-only"
+
+[original.name]
+"HNPTXFSIZ" = "FS_GNPTXFSIZ_HOST"
+"DIEPTXF0" = "FS_GNPTXFSIZ_DEVICE"
+"GINTSTS.GONAKEFF" = "GOUTNAKEFF"
+"GINTSTS.IPXFR" = "IPXFR_INCOMPISOOUT"
+"GINTMSK.IPXFRM" = "IPXFRM_IISOOXFRM"
+"GRXSTSR_HOST.CHNUM" = "EPNUM"
+"GCCFG.DCDEN" = "VBUSASEN"
+"GCCFG.PDEN" = "VBUSBSEN"
+"GCCFG.SDEN" = "SOFOUTEN"
+"DAINTMSK.OEPM" = "OEPINT"
+"DIEPCTL?.SODDFRM" = "SODDFRM_SD1PID"
+
+# The header is shared with other series: DMA, ULPI, interrupts of each endpoint
+# and more FIFOs than L4 has. EPMISM is reserved in the manual, bits of ADP are
+# only partly in the header. HAL accesses FIFOs only by their address.
+[[original]]
+header = ["stm32l476xx"]
+missing = [
+    "DFIFO*", "GOTGCTL.HNGSCS", "GOTGCTL.HNPRQ", "GOTGCTL.HSHNPEN",
+    "GOTGCTL.DHNPEN", "GOTGCTL.EHEN", "GOTGCTL.CIDSTS", "GOTGCTL.DBCT",
+    "GOTGCTL.ASVLD", "GOTGCTL.OTGVER", "GOTGCTL.CURMOD",
+    "GOTGINT.MULTVALCHG", "GINTSTS.RSTDET", "GINTMSK.RSTDETM",
+    "GRXSTS*.FRMNUM", "GRXSTS*.STSPHST", "GPWRDN.ADP*", "HFIR.RLDCTRL",
+    "DCFG.ERRATIM", "DCTL.DSBESLRJCT", "DSTS.DEVLNSTS", "DIEPMSK.NAKM",
+    "DOEPMSK.STSPHSRXM", "DOEPMSK.BERRM", "DOEPMSK.NAKMSK",
+    "DIEPINT?.INEPNM", "DOEPCTL?.EONUM_DPID", "DOEPINT?.STSPHSRX",
+    "DOEPINT?.BERR", "DOEPINT?.NAK", "PCGCCTL.ENL1GTG", "PCGCCTL.PHYSLEEP",
+    "PCGCCTL.SUSP"]
+extra = [
+    "GSNPSID", "GHWCFG[1-3]", "GDFIFOCFG", "DIEPTXF[5-9]", "DIEPTXF1[0-4]",
+    "HCSPLT*", "HCDMA*", "DTHRCTL", "DEACH*", "D*EP1MSK", "D?EPDMA*",
+    "GAHBCFG.HBSTLEN", "GAHBCFG.DMAEN", "GUSBCFG.PHYLPCS", "GUSBCFG.ULPI*",
+    "GUSBCFG.TSDPS", "GUSBCFG.P?CI", "GUSBCFG.CTXPKT", "GRSTCTL.DMAREQ",
+    "GINTSTS.DATAFSUSP", "GINTMSK.EPMISM", "GINTMSK.FSUSPM",
+    "GPWRDN.DISABLEVBUS", "HCINT*.AHBERR", "HCINT*.NYET", "DCFG.PERSCHIVL",
+    "DIEPMSK.TXFURM", "DIEPMSK.BIM", "DOEPMSK.B2BSTUP", "DOEPMSK.BOIM",
+    "DIEPINT?.TXFIFOUDRN", "DIEPINT?.BNA", "DIEPINT?.BERR",
+    "DOEPINT?.B2BSTUP", "DOEPINT?.NYET"]
+
+[original.name]
+"GOTGCTL.BSVLD" = "BSESVLD"
+"GAHBCFG.GINTMSK" = "GINT"
+"GRSTCTL.PSRST" = "HSRST"
+"GINTSTS.GONAKEFF" = "BOUTNAKEFF"
+"GINTSTS.IPXFR" = "PXFR_INCOMPISOOUT"
+"GINTSTS.WKUPINT" = "WKUINT"
+"GINTMSK.IPXFRM" = "PXFRM_IISOOXFRM"
+"HPTXFSIZ.PTXFSIZ" = "PTXFD"
+"HCCHAR*.MCNT" = "MC"
+"HCTSIZ*.DOPNG" = "DOPING"
+"DOEPMSK.OUTPKTERRM" = "OPEM"
+"DIEPTSIZ?.MCNT" = "MULCNT"
+"DOEPCTL?.SD1PID_SODDFRM" = "SODDFRM"
+
+[GAHBCFG]
+HBSTLEN = false
+DMAEN = false
+GINTMSK = { original = [{ svd = ["STM32L476"], name = "GINT" }] }
+
+[GUSBCFG]
+reset_value = 0x00001440
+original = [{ svd = ["STM32L476"], reset_value = 0x00000A00, extra = ["GUSBCFG.CTXPKT"] }]
+TSDPS = false
+PHYLPC = false
+
+[GUSBCFG.PHYSEL]
+access = "read-only"
+description = "Internal PHY, always 1"
+values = { ULPI = false, INTERNAL = false }
+original = [{ svd = ["STM32L476"], access = "write-only" }]
+
+[GRSTCTL]
+original = [{ svd = ["STM32L476"], reset_value = 0x20000000 }]
+DMAREQ = false
+PSRST = { original = [{ svd = ["STM32L476"], name = "HSRST" }] }
+
+[GINTSTS]
+DATAFSUSP = false
+
+[GINTMSK]
+FSUSPM = false
+
+[GRXFSIZ]
+reset_value = 0x00000200
+
+[HNPTXFSIZ]
+reset_value = 0x02000200
+original = [{ svd = ["STM32L476"], reset_value = 0x00000200 }]
+
+[DIEPTXF0]
+reset_value = 0x02000200
+original = [{ svd = ["STM32L476"], reset_value = 0x00000200 }]
+
+[HNPTXSTS]
+reset_value = 0x00080200
+original = [{ svd = ["STM32L476"], name = "FS_GNPTXSTS" }]
+
+[CID]
+reset_value = 0x00002000
+original = [{ svd = ["STM32L476"], reset_value = 0x00001000 }]
+
+[GPWRDN]
+description = "Attach detection protocol (ADP)"
+address_offset = 0x058
+# bits 27 and 26 are 1 (measured), the manual has them reserved
+reset_value = 0x00000010
+reset_mask = 0xF3FFFFFF
+original = [{ svd = ["STM32L476"], missing = true }]
+ADPMEN = { bits = { lsb = 0 }, description = "Enable ADP module" }
+ADPIF = { bits = { lsb = 23 }, write_action = "oneToClear", description = "ADP event, cleared by writing 1" }
+
+[GADPCTL]
+description = "ADP timer, control and status, accessed by requests in AR"
+address_offset = 0x060
+original = [{ svd = ["STM32L476"], missing = true }]
+PRBDSCHG = { bits = { lsb = 0, width = 2 }, description = "Time of discharge", values = { MS4 = 0, MS8 = 1, MS16 = 2, MS32 = 3 } }
+PRBDELTA = { bits = { lsb = 2, width = 2 }, description = "Resolution of RTIM in clocks of 32 kHz - 1" }
+PRBPER = { bits = { lsb = 4, width = 2 }, description = "Period of probes", values = { MS775 = 0, MS1550 = 1, MS2275 = 2 } }
+RTIM = { bits = { lsb = 6, width = 11 }, access = "read-only", description = "Time of the last ramp of VBUS in clocks of 32 kHz - 1" }
+ENAPRB = { bits = { lsb = 17 }, description = "Probe" }
+ENASNS = { bits = { lsb = 18 }, description = "Sense" }
+ADPRST = { bits = { lsb = 19 }, write_action = "oneToSet", description = "Reset, cleared by hardware" }
+ADPEN = { bits = { lsb = 20 }, description = "Enable probe or sense" }
+ADPPRBIF = { bits = { lsb = 21 }, write_action = "oneToClear", description = "VBUS reached the level of probe" }
+ADPSNSIF = { bits = { lsb = 22 }, write_action = "oneToClear", description = "VBUS reached the level of sense" }
+ADPTOIF = { bits = { lsb = 23 }, write_action = "oneToClear", description = "End of ramp, RTIM is at its maximum" }
+ADPPRBIM = { bits = { lsb = 24 }, description = "Interrupt by ADPPRBIF" }
+ADPSNSIM = { bits = { lsb = 25 }, description = "Interrupt by ADPSNSIF" }
+ADPTOIM = { bits = { lsb = 26 }, description = "Interrupt by ADPTOIF" }
+AR = { bits = { lsb = 27, width = 2 }, description = "Access request, other fields are valid only when it is 0", values = { DONE = 0, READ = 1, WRITE = 2 } }
+
+# measured value is the one in device mode
+[HPTXFSIZ]
+reset_value = 0x02000400
+original = [{ svd = ["STM32L476"], reset_value = 0x02000600 }, { measured = "DEV_ID 0x415, REV_ID 0x1007", reset_value = 0 }]
+PTXFSIZ = { original = [] }
+
+[DIEPTXFx]
+count = 5
+reset_value = [0x02000400, 0x02000600, 0x02000800, 0x02000A00, 0x02000C00]
+original = []
+
+# Host mode, measured values are the ones in device mode, when they are undefined
+
+[HCFG]
+original = [{ measured = "DEV_ID 0x415, REV_ID 0x1007", reset_value = 0x00200000 }]
+
+[HFIR]
+original = [{ measured = "DEV_ID 0x415, REV_ID 0x1007", reset_value = 0x000017D7 }]
+
+[HFNUM]
+original = [{ measured = "DEV_ID 0x415, REV_ID 0x1007", reset_value = 0 }]
+
+[HPTXSTS]
+original = [{ measured = "DEV_ID 0x415, REV_ID 0x1007", reset_value = 0x00080200 }]
+
+[HPRT.PSPD]
+values = { HIGH = false }
+
+[HCCHARx]
+count = 12
+MCNT = { original = [] }
+
+[HCINTx]
+count = 12
+AHBERR = false
+NYET = false
+BNA = false
+XCSXACTERR = false
+DESCLSTROLL = false
+
+[HCINTMSKx]
+count = 12
+AHBERRM = false
+NYET = false
+BNAMSK = false
+DESCLSTROLLMSK = false
+
+[HCTSIZx]
+count = 12
+
+# Device mode
+
+[DCFG]
+original = [{ measured = "DEV_ID 0x415, REV_ID 0x1007", reset_value = 0x08200000 }]
+PERSCHIVL = false
+DSPD = { values = { HIGH = false, FULL_HS_PHY = false } }
+
+[DCTL]
+original = [{ svd = ["STM32L476"], reset_value = 0 }]
+ENCONTONBNA = false
+
+# speed is undefined without a host
+[DSTS]
+original = [{ measured = "DEV_ID 0x415, REV_ID 0x1007", reset_value = 0x00000002 }]
+ENUMSPD = { values = { HIGH = false, FULL_HS_PHY = false } }
+
+[DIEPMSK]
+AHBERRM = false
+TXFURM = false
+BNAM = false
+
+[DOEPMSK]
+AHBERRM = false
+B2BSTUPM = false
+BNAM = false
+NYETMSK = false
+
+[DVBUSPULSE.DVBUSP]
+original = [{ ref = "RM0351 47.15.43", width = 16 }]
+
+# endpoint 0 is always active, it is measured
+[DIEPCTL0]
+description = "Control of IN endpoint 0"
+address_offset = 0x900
+reset_value = 0x00008000
+original = [{ svd = ["STM32L476"], reset_value = 0 }, { ref = "RM0351 47.15.45", reset_value = 0 }]
+MPSIZ = { bits = { lsb = 0, width = 2 }, description = "Maximum packet size, the same as in DOEPCTL0", values = { BYTES64 = 0, BYTES32 = 1, BYTES16 = 2, BYTES8 = 3 } }
+USBAEP = { bits = { lsb = 15 }, access = "read-only", description = "Endpoint is active, always 1" }
+NAKSTS = { bits = { lsb = 17 }, access = "read-only", description = "Endpoint responds by NAK" }
+EPTYP = { bits = { lsb = 18, width = 2 }, access = "read-only", description = "Type of endpoint, always control" }
+STALL = { bits = { lsb = 21 }, write_action = "oneToSet", description = "Response by STALL, cleared by SETUP" }
+TXFNUM = { bits = { lsb = 22, width = 4 }, description = "Number of transmit FIFO" }
+CNAK = { bits = { lsb = 26 }, access = "write-only", description = "Clear NAK" }
+SNAK = { bits = { lsb = 27 }, access = "write-only", description = "Set NAK" }
+EPDIS = { bits = { lsb = 30 }, write_action = "oneToSet", description = "Disable the endpoint, cleared by hardware" }
+EPENA = { bits = { lsb = 31 }, write_action = "oneToSet", description = "Enable the endpoint, cleared by hardware" }
+
+[DIEPCTLx]
+address_offset = 0x920
+count = 5
+first = 1
+reset_value = 0
+original = []
+EONUM_DPID = { original = [{ ref = "RM0351 47.15.46", name = "EONUM" }] }
+SD0PID_SEVNFRM = { original = [{ ref = "RM0351 47.15.46", name = "SD0PID" }] }
+
+[DIEPINTx]
+count = 6
+original = []
+AHBERR = false
+TXFIFOUDRN = false
+BNA = false
+
+[DIEPTSIZx]
+count = 5
+
+[DTXFSTSx]
+count = 6
+reset_value = 0x00000200
+original = [{ svd = ["STM32L476"], reset_value = 0 }]
+
+[DOEPCTLx]
+count = 5
+EONUM_DPID = { original = [{ ref = "RM0351 47.15.54", name = "EONUM" }] }
+SD0PID_SEVNFRM = { original = [{ ref = "RM0351 47.15.54", name = "SD0PID" }] }
+SD1PID_SODDFRM = { original = [{ svd = ["STM32L476"], name = "SODDFRM" }, { ref = "RM0351 47.15.54", name = "SD1PID" }] }
+
+[DOEPINTx]
+count = 6
+original = [{ svd = ["STM32L476"], reset_value = 0x00000080 }, { ref = "RM0351 47.15.52", reset_value = 0x00000080 }]
+AHBERR = false
+B2BSTUP = false
+OUTPKTERR = false
+BNA = false
+NYET = false
+STPKTRX = false
+
+[DOEPTSIZx]
+count = 5
+RXDPID_STUPCNT = { original = [{ ref = "RM0351 47.15.55", name = "RXDPID" }] }
+
+[PCGCCTL]
+original = [{ svd = ["STM32L476"], reset_value = 0 }, { measured = "DEV_ID 0x415, REV_ID 0x1007", reset_value = 0 }]
+PHYSUSP = { original = [{ svd = ["STM32L476"], access = "read-write" }] }
+
+[DFIFOx]
+count = 12

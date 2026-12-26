@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L476 and STM32H743 of STMicroelectronics
+# (Apache-2.0), changed: not existing registers removed, constants and
+# descriptions are ours.
+#
+# The same as usart_v2 without all its features, only BRR is longer: baud rate
+# is 256 * clock / BRR. Number of generation is the one of usart_v2.
+#
+# Names and bits are verified in RM0351 Rev 11.
+
+include = ["usart_v2"]
+description = "Low power UART"
+ref = "RM0351 41.7"
+
+[variants]
+l4 = []
+
+[BRR.BRR]
+description = "256 * clock / baud rate, minimum is 0x300"
+bits = { width = 20 }
+
+[RQR]
+TXFRQ = false

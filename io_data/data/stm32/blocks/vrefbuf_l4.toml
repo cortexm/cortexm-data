@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32L476 of STMicroelectronics
+# (Apache-2.0), changed: see vrefbuf_h7.
+#
+# The same as vrefbuf_h7, but with other voltages, VRS has only one bit.
+#
+# Names, bits and constants are verified in RM0351 Rev 11.
+
+include = ["vrefbuf_h7"]
+ref = "RM0351 21.4"
+
+[variants]
+l4 = []
+
+[CSR.VRS]
+bits = { lsb = 2, width = 1 }
+values = { MV2048 = 0, MV2500 = 1, MV1800 = false, MV1500 = false }

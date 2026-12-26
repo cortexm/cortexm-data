@@ -1,0 +1,93 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 of STMicroelectronics (Apache-2.0), changed:
+# access fixed, bit which doesn't exist removed, constants and descriptions are
+# ours.
+#
+# SYSCFG of STM32L47x and L48x. L49x and L4Ax have also CFGR1.I2C4_FMP, port I in
+# EXTICRx and SWPR2 for the other half of SRAM2.
+#
+# Names, bits and constants are verified in RM0351 Rev 11.
+
+description = "System configuration"
+features = []
+ref = "RM0351 9.2"
+# each bit of FPU_IE has its own macro
+original = [{ header = ["stm32l476xx"], missing = ["CFGR1.FPU_IE"], extra = ["CFGR1.FPU_IE_?"], name = { "SWPR.P*WP" = "PAGE*" } }]
+
+[variants]
+l476 = []
+
+[MEMRMP]
+description = "Memory at address 0"
+address_offset = 0x00
+# MEM_MODE is selected by pin BOOT0 and option NBOOT1
+reset_mask = 0xFFFFFFF8
+# RM0351 9.2.1: bit 3 is reserved
+original = [{ svd = ["STM32L476"], extra = ["MEMRMP.QFS"] }]
+MEM_MODE = { bits = { lsb = 0, width = 3 }, description = "What is mapped at address 0", values = { FLASH = 0, SYSTEM = 1, FMC = 2, SRAM1 = 3, QUADSPI = 6 } }
+FB_MODE = { bits = { lsb = 8 }, description = "Bank of flash at 0x08000000, the other one is at 0x08080000", values = { BANK1 = 0, BANK2 = 1 } }
+
+[CFGR1]
+description = "Configuration 1"
+address_offset = 0x04
+reset_value = 0x7C000001
+FWDIS = { bits = { lsb = 0 }, write_action = "zeroToClear", description = "Firewall is disabled, it can be enabled again only by reset" }
+BOOSTEN = { bits = { lsb = 8 }, description = "Analog switches are supplied by a booster, for low VDDA" }
+I2C_PB6_FMP = { bits = { lsb = 16 }, description = "Fast mode plus of pin PB6" }
+I2C_PB7_FMP = { bits = { lsb = 17 }, description = "Fast mode plus of pin PB7" }
+I2C_PB8_FMP = { bits = { lsb = 18 }, description = "Fast mode plus of pin PB8" }
+I2C_PB9_FMP = { bits = { lsb = 19 }, description = "Fast mode plus of pin PB9" }
+I2C1_FMP = { bits = { lsb = 20 }, description = "Fast mode plus of pins of I2C1" }
+I2C2_FMP = { bits = { lsb = 21 }, description = "Fast mode plus of pins of I2C2" }
+I2C3_FMP = { bits = { lsb = 22 }, description = "Fast mode plus of pins of I2C3" }
+FPU_IE = { bits = { lsb = 26, width = 6 }, description = "Interrupts of FPU, from bit 0: invalid operation, division by zero, underflow, overflow, denormal input, inexact" }
+
+[EXTICR1]
+description = "Port of EXTI lines 0 to 3"
+address_offset = 0x08
+EXTI = { bits = { lsb = 0, width = 3, count = 4, step = 4 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5, PG = 6, PH = { value = 7, description = "Only lines 0 and 1" } } }
+
+[EXTICR2]
+description = "Port of EXTI lines 4 to 7"
+address_offset = 0x0C
+EXTI = { bits = { lsb = 0, width = 3, count = 4, step = 4, first = 4 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5, PG = 6 } }
+
+[EXTICR3]
+description = "Port of EXTI lines 8 to 11"
+address_offset = 0x10
+EXTI = { bits = { lsb = 0, width = 3, count = 4, step = 4, first = 8 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5, PG = 6 } }
+
+[EXTICR4]
+description = "Port of EXTI lines 12 to 15"
+address_offset = 0x14
+EXTI = { bits = { lsb = 0, width = 3, count = 4, step = 4, first = 12 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5, PG = 6 } }
+
+[SCSR]
+description = "Erase of SRAM2"
+address_offset = 0x18
+SRAM2ER = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Start erasing, locked by SKR, cleared by hardware" }
+SRAM2BSY = { bits = { lsb = 1 }, access = "read-only", description = "Erasing is running" }
+
+[CFGR2]
+description = "Errors connected to break of timers, only reset disconnects them"
+address_offset = 0x1C
+original = [{ svd = ["STM32L476"], access = "write-only" }]
+CLL = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Lockup of the core" }
+SPL = { bits = { lsb = 1 }, write_action = "oneToSet", description = "Parity error of SRAM2" }
+PVDL = { bits = { lsb = 2 }, write_action = "oneToSet", description = "PVD, its configuration in PWR is locked" }
+ECCL = { bits = { lsb = 3 }, write_action = "oneToSet", description = "ECC error of flash" }
+SPF = { bits = { lsb = 8 }, write_action = "oneToClear", description = "Parity error of SRAM2 was detected" }
+
+[SWPR]
+description = "Protection of SRAM2 from writing, only reset disables it"
+address_offset = 0x20
+write_action = "oneToSet"
+original = [{ svd = ["STM32L476"], access = "write-only" }]
+PxWP = { bits = { lsb = 0, count = 32 }, description = "Page of 1 KB" }
+
+[SKR]
+description = "Unlock SCSR.SRAM2ER, by 0xCA and 0x53"
+address_offset = 0x24
+access = "write-only"
+KEY = { bits = { lsb = 0, width = 8 } }

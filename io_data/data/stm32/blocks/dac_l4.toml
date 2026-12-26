@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32L476 of STMicroelectronics
+# (Apache-2.0), changed: see dac_h7.
+#
+# The same as dac_h7, but TEN is one bit higher and TSEL has only 3 bits.
+#
+# Names, bits and constants are verified in RM0351 Rev 11.
+
+include = ["dac_h7"]
+ref = "RM0351 19.7"
+original = [
+    { svd = ["STM32L476"], name = { "SWTRGR" = "SWTRIGR" }, reset_value = { SHRR = 0x00000001 } },
+    { header = ["stm32l476xx"], name = { "SWTRGR" = "SWTRIGR" } },
+]
+
+[variants]
+l476 = []
+
+[CR.TEN]
+bits = { lsb = 2 }
+
+[CR.TSEL]
+bits = { lsb = 3, width = 3 }
+original = []

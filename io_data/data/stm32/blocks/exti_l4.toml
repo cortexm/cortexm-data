@@ -1,0 +1,88 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 of STMicroelectronics (Apache-2.0), changed:
+# names unified by the manual, wrong reset value fixed, constants and
+# descriptions are ours.
+#
+# Lines of STM32L47x and L48x (RM0351 table 62). Configurable ones have an edge,
+# a software trigger and a pending bit:
+#   0 to 15 pins, 16 PVD, 18 RTC alarms, 19 RTC tamper, timestamp and failure of
+#   LSE, 20 RTC wake up timer, 21 COMP1, 22 COMP2, 35 to 38 PVM1 to PVM4
+# Direct ones have only masks, their interrupt is enabled after reset:
+#   17 OTG_FS, 23 to 25 I2C1 to I2C3, 26 to 28 USART1 to USART3, 29 UART4, 30
+#   UART5, 31 LPUART1, 32 LPTIM1, 33 LPTIM2, 34 SWPMI1, 39 LCD
+# L49x and L4Ax have also line 40, I2C4.
+#
+# Names, bits and constants are verified in RM0351 Rev 11.
+
+description = "Extended interrupts and events"
+features = []
+ref = "RM0351 14.5"
+
+[variants]
+l476 = []
+
+[IMR1]
+description = "Interrupts of lines 0 to 31"
+address_offset = 0x00
+reset_value = 0xFF820000
+IM = { bits = { lsb = 0, count = 32 }, original = [{ svd = ["STM32L476"], name = "MR" }] }
+
+[EMR1]
+description = "Events of lines 0 to 31"
+address_offset = 0x04
+EM = { bits = { lsb = 0, count = 32 }, original = [{ svd = ["STM32L476"], name = "MR" }] }
+
+[RTSR1]
+description = "Rising edge of lines 0 to 22"
+address_offset = 0x08
+RT = { bits = { lsb = 0, count = 23, skip = [17] }, original = [{ svd = ["STM32L476"], name = "TR" }] }
+
+[FTSR1]
+description = "Falling edge of lines 0 to 22"
+address_offset = 0x0C
+FT = { bits = { lsb = 0, count = 23, skip = [17] }, original = [{ svd = ["STM32L476"], name = "TR" }] }
+
+[SWIER1]
+description = "Software trigger of lines 0 to 22, by writing 1, cleared together with PR1"
+address_offset = 0x10
+SWI = { bits = { lsb = 0, count = 23, skip = [17] }, original = [{ svd = ["STM32L476"], name = "SWIER" }] }
+
+[PR1]
+description = "Pending lines 0 to 22, cleared by writing 1"
+address_offset = 0x14
+write_action = "oneToClear"
+PIF = { bits = { lsb = 0, count = 23, skip = [17] }, original = [{ svd = ["STM32L476"], name = "PR" }] }
+
+[IMR2]
+description = "Interrupts of lines 32 to 39"
+address_offset = 0x20
+reset_value = 0x00000087
+original = [{ svd = ["STM32L476"], reset_value = 0xFFFFFF87 }]
+IM = { bits = { lsb = 0, count = 8, first = 32 }, original = [{ svd = ["STM32L476"], name = "MR" }] }
+
+[EMR2]
+description = "Events of lines 32 to 39"
+address_offset = 0x24
+EM = { bits = { lsb = 0, count = 8, first = 32 }, original = [{ svd = ["STM32L476"], name = "MR" }] }
+
+[RTSR2]
+description = "Rising edge of lines 35 to 38"
+address_offset = 0x28
+RT = { bits = { lsb = 3, count = 4, first = 35 } }
+
+[FTSR2]
+description = "Falling edge of lines 35 to 38"
+address_offset = 0x2C
+FT = { bits = { lsb = 3, count = 4, first = 35 } }
+
+[SWIER2]
+description = "Software trigger of lines 35 to 38, by writing 1, cleared together with PR2"
+address_offset = 0x30
+SWI = { bits = { lsb = 3, count = 4, first = 35 } }
+
+[PR2]
+description = "Pending lines 35 to 38, cleared by writing 1"
+address_offset = 0x34
+write_action = "oneToClear"
+PIF = { bits = { lsb = 3, count = 4, first = 35 } }

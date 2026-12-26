@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32L476 of STMicroelectronics
+# (Apache-2.0), changed: see quadspi_v1.
+#
+# The same as quadspi_v1, but with FIFO of 16 bytes and with DMA. STM32L476
+# doesn't have two memories (DFM, FSEL), DHHC and FRCM: FSEL, DHHC and FRCM
+# can't be written (trial writes, REV_ID 0x1007), DFM can, but it is reserved.
+#
+# Names, bits and constants are verified in RM0351 Rev 11.
+
+include = ["quadspi_v1"]
+ref = "RM0351 17.6"
+
+# SVD describes L49x
+[[original]]
+svd = ["STM32L476"]
+extra = ["CR.DFM", "CR.FSEL", "CCR.DHHC"]
+width = { "CR.FTHRES" = 5, "SR.FLEVEL" = 7 }
+access = { FCR = "read-write" }
+
+[variants]
+l476 = []
+
+[CR]
+original = []
+DMAEN = { bits = { lsb = 2 }, description = "DMA requests" }
+DFM = false
+FSEL = false
+FTHRES = { bits = { width = 4 } }
+
+[SR]
+FLEVEL = { bits = { width = 5 } }
+
+[CCR]
+FRCM = false
+DHHC = false

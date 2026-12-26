@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 of STMicroelectronics (Apache-2.0), changed:
+# width of VDSSA and VDSL, descriptions are ours.
+#
+# It is enabled by SYSCFG.CFGR1.FWDIS and then its registers can't be written
+# until reset. L49x and L4Ax have one more bit in VDSSA and VDSL.
+#
+# Names and bits are verified in RM0351 Rev 11.
+
+description = "Firewall"
+features = []
+ref = "RM0351 4.4"
+
+[variants]
+l476 = []
+
+[CSSA]
+description = "Start of code segment"
+address_offset = 0x00
+ADD = { bits = { lsb = 8, width = 16 }, description = "Address, multiple of 256" }
+
+[CSL]
+description = "Length of code segment"
+address_offset = 0x04
+LENG = { bits = { lsb = 8, width = 14 }, description = "Length, multiple of 256, 0 is no segment" }
+
+[NVDSSA]
+description = "Start of non-volatile data segment"
+address_offset = 0x08
+ADD = { bits = { lsb = 8, width = 16 }, description = "Address, multiple of 256" }
+
+[NVDSL]
+description = "Length of non-volatile data segment"
+address_offset = 0x0C
+LENG = { bits = { lsb = 8, width = 14 }, description = "Length, multiple of 256, 0 is no segment" }
+
+[VDSSA]
+description = "Start of volatile data segment"
+address_offset = 0x10
+ADD = { bits = { lsb = 6, width = 11 }, description = "Address in SRAM1, multiple of 64", original = [{ svd = ["STM32L476"], width = 10 }] }
+
+[VDSL]
+description = "Length of volatile data segment"
+address_offset = 0x14
+LENG = { bits = { lsb = 6, width = 11 }, description = "Length, multiple of 64, 0 is no segment", original = [{ svd = ["STM32L476"], width = 10 }] }
+
+[CR]
+description = "Configuration, when enabled it is accessible only by the protected code"
+address_offset = 0x20
+FPA = { bits = { lsb = 0 }, description = "Leaving the protected code closes the firewall, otherwise it is a reset" }
+VDS = { bits = { lsb = 1 }, description = "Volatile data are shared with not protected code" }
+VDE = { bits = { lsb = 2 }, description = "Volatile data can be executed" }

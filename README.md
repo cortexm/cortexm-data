@@ -7,8 +7,8 @@ Used by [pyswd](https://github.com/cortexm/pyswd) (SWD debugger) and
 [io](https://github.com/cortexm/io) (C++ register library), SVD files for other
 tools can be exported.
 
-**Under construction**, there are data of STM32H743 and a part of STM32F407 and
-STM32L476. Design is described in
+**Under construction**, there are data of STM32H743 and STM32L476, and a part of
+STM32F407. Design is described in
 [CLAUDE.md](https://github.com/cortexm/io-data/blob/main/CLAUDE.md).
 
 ## License

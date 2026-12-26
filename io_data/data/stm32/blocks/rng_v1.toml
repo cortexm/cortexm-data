@@ -6,14 +6,18 @@
 # RNG without configuration of conditioning (F2, F4, F7, L0, L4 without CED, G0,
 # G4, H7 with it). Newer series (H5, U5) have more fields in CR, and HTCR.
 #
-# Names and bits are verified in RM0433 Rev 9.
+# RM0351 has CED, but only STM32L49x and L4Ax have it, in STM32L476 it can't be
+# written (trial write, REV_ID 0x1007) and its CMSIS header doesn't have it.
+#
+# Names and bits are verified in RM0433 Rev 9 and RM0351 Rev 11.
 
 description = "Random number generator"
 features = ["ced"]
-ref = "RM0433 34.7"
+ref = "RM0433 34.7, RM0351 27.7"
 
 [variants]
 h7 = ["ced"]
+l4 = []
 
 [CR]
 description = "Control"

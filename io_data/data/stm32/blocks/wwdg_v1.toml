@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32L476 of STMicroelectronics
+# (Apache-2.0), changed: see wwdg_v2.
+#
+# The same as wwdg_v2, but with 2 bits of WDGTB at 8:7.
+#
+# Names, bits and constants are verified in RM0351 Rev 11.
+
+include = ["wwdg_v2"]
+ref = "RM0351 37.5"
+
+[variants]
+l4 = []
+
+[CFR.WDGTB]
+bits = { lsb = 7, width = 2 }
+values = { DIV16 = false, DIV32 = false, DIV64 = false, DIV128 = false }
+original = []

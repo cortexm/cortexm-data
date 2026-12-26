@@ -1,0 +1,182 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 of STMicroelectronics (Apache-2.0), changed:
+# reserved option bits removed, names fixed, constants and descriptions are ours.
+#
+# FLASH of STM32L47x and L48x. L49x and L4Ax have also options NBOOT0 and
+# NSWBOOT0. MCUs with one bank (L43x to L46x) don't have MER2, BKER and registers
+# of bank 2, it is not verified yet.
+#
+# Option registers are loaded from the option area of flash after reset, so they
+# don't have any reset value. Reserved bits of protection registers are 1.
+#
+# Names, bits and constants are verified in RM0351 Rev 11.
+
+description = "Embedded flash memory"
+features = []
+ref = "RM0351 3.7"
+
+[[original]]
+svd = ["STM32L476"]
+missing = ["PCROP2ER.PCROP_RDP"]
+reset_value = { OPTR = 0xF0000000, PCROP1ER = 0x0FFF0000 }
+
+[[original]]
+header = ["stm32l476xx"]
+missing = ["PCROP2ER.PCROP_RDP"]
+
+[original.name]
+"PCROP1?R.PCROP_*" = "PCROP1_*"
+"PCROP2?R.PCROP_*" = "PCROP2_*"
+"WRP1AR.*" = "WRP1A_*"
+"WRP1BR.*" = "WRP1B_*"
+"WRP2AR.*" = "WRP2A_*"
+"WRP2BR.*" = "WRP2B_*"
+
+[variants]
+l476 = []
+
+[ACR]
+description = "Access control"
+address_offset = 0x00
+reset_value = 0x00000600
+LATENCY = { bits = { lsb = 0, width = 3 }, description = "Number of wait states, 0 to 4" }
+PRFTEN = { bits = { lsb = 8 }, description = "Prefetch" }
+ICEN = { bits = { lsb = 9 }, description = "Instruction cache" }
+DCEN = { bits = { lsb = 10 }, description = "Data cache" }
+ICRST = { bits = { lsb = 11 }, description = "Clear instruction cache, only when it is disabled" }
+DCRST = { bits = { lsb = 12 }, description = "Clear data cache, only when it is disabled" }
+RUN_PD = { bits = { lsb = 13 }, description = "Power-down in Run mode, locked by PDKEYR" }
+SLEEP_PD = { bits = { lsb = 14 }, description = "Power-down in Sleep mode" }
+
+[PDKEYR]
+description = "Unlock ACR.RUN_PD, by 0x04152637 and 0xFAFBFCFD"
+address_offset = 0x04
+access = "write-only"
+PDKEYR = { bits = { lsb = 0, width = 32 } }
+
+[KEYR]
+description = "Unlock CR, by 0x45670123 and 0xCDEF89AB. After a wrong one it is locked until reset"
+address_offset = 0x08
+access = "write-only"
+KEYR = { bits = { lsb = 0, width = 32 } }
+
+[OPTKEYR]
+description = "Unlock options, by 0x08192A3B and 0x4C5D6E7F, after CR"
+address_offset = 0x0C
+access = "write-only"
+OPTKEYR = { bits = { lsb = 0, width = 32 } }
+
+[SR]
+description = "Status"
+address_offset = 0x10
+write_action = "oneToClear"
+EOP = { bits = { lsb = 0 }, description = "Operation finished, only with EOPIE" }
+OPERR = { bits = { lsb = 1 }, description = "Operation failed, only with ERRIE" }
+PROGERR = { bits = { lsb = 3 }, description = "Programmed double word is not erased" }
+WRPERR = { bits = { lsb = 4 }, description = "Address is protected" }
+PGAERR = { bits = { lsb = 5 }, description = "Data are not in one double word, or in one row with FSTPG" }
+SIZERR = { bits = { lsb = 6 }, description = "Write of 8 or 16 bits" }
+PGSERR = { bits = { lsb = 7 }, description = "Wrong sequence, or CR.PG is not set" }
+MISERR = { bits = { lsb = 8 }, description = "Data were late for fast programming" }
+FASTERR = { bits = { lsb = 9 }, description = "Fast programming was interrupted" }
+RDERR = { bits = { lsb = 14 }, description = "Read of address with PCROP" }
+OPTVERR = { bits = { lsb = 15 }, description = "Options are not valid" }
+BSY = { bits = { lsb = 16 }, access = "read-only", description = "Operation is running" }
+
+[CR]
+description = "Control, locked by KEYR"
+address_offset = 0x14
+reset_value = 0xC0000000
+PG = { bits = { lsb = 0 }, description = "Programming" }
+PER = { bits = { lsb = 1 }, description = "Erase of page BKER and PNB" }
+MER1 = { bits = { lsb = 2 }, description = "Erase of bank 1" }
+PNB = { bits = { lsb = 3, width = 8 }, description = "Number of page in the bank" }
+BKER = { bits = { lsb = 11 }, description = "Bank of page", values = { BANK1 = 0, BANK2 = 1 } }
+MER2 = { bits = { lsb = 15 }, description = "Erase of bank 2" }
+STRT = { bits = { lsb = 16 }, write_action = "oneToSet", description = "Start erasing, cleared by hardware", original = [{ svd = ["STM32L476"], name = "START" }] }
+OPTSTRT = { bits = { lsb = 17 }, write_action = "oneToSet", description = "Start programming of options, cleared by hardware" }
+FSTPG = { bits = { lsb = 18 }, description = "Fast programming" }
+EOPIE = { bits = { lsb = 24 }, description = "Interrupt by EOP" }
+ERRIE = { bits = { lsb = 25 }, description = "Interrupt by OPERR" }
+RDERRIE = { bits = { lsb = 26 }, description = "Interrupt by RDERR" }
+# the text says that it is set by writing 1 and cleared by hardware
+OBL_LAUNCH = { bits = { lsb = 27 }, write_action = "oneToSet", description = "Load options, it is a system reset", original = [{ ref = "RM0351 3.7.6", write_action = "oneToClear" }] }
+OPTLOCK = { bits = { lsb = 30 }, write_action = "oneToSet", description = "Options are locked" }
+LOCK = { bits = { lsb = 31 }, write_action = "oneToSet", description = "CR is locked" }
+
+[ECCR]
+description = "ECC error"
+address_offset = 0x18
+ADDR_ECC = { bits = { lsb = 0, width = 19 }, access = "read-only", description = "Address in the bank" }
+BK_ECC = { bits = { lsb = 19 }, access = "read-only", description = "Bank", values = { BANK1 = 0, BANK2 = 1 } }
+SYSF_ECC = { bits = { lsb = 20 }, access = "read-only", description = "It is in system memory" }
+ECCIE = { bits = { lsb = 24 }, description = "Interrupt by ECCC", original = [{ ref = "RM0351 3.7.7", name = "ECCCIE" }] }
+ECCC = { bits = { lsb = 30 }, write_action = "oneToClear", description = "One bit was corrected" }
+ECCD = { bits = { lsb = 31 }, write_action = "oneToClear", description = "Two wrong bits, it is NMI" }
+
+[OPTR]
+description = "Options"
+address_offset = 0x20
+reset_value = 0
+reset_mask = 0
+# RM0351 3.7.8: only L49x and L4Ax have NBOOT0 and NSWBOOT0
+original = [{ svd = ["STM32L476"], extra = ["OPTR.NBOOT0", "OPTR.NSWBOOT0"] }]
+RDP = { bits = { lsb = 0, width = 8 }, description = "Read protection, other values are level 1", values = { LEVEL0 = { value = 0xAA, description = "No protection" }, LEVEL2 = { value = 0xCC, description = "No debugging, it can't be changed any more" } } }
+BOR_LEV = { bits = { lsb = 8, width = 3 }, description = "Level of brown-out reset", values = { MV1700 = 0, MV2000 = 1, MV2200 = 2, MV2500 = 3, MV2800 = 4 } }
+NRST_STOP = { bits = { lsb = 12 }, description = "No reset when Stop mode is entered" }
+NRST_STDBY = { bits = { lsb = 13 }, description = "No reset when Standby mode is entered" }
+NRST_SHDW = { bits = { lsb = 14 }, description = "No reset when Shutdown mode is entered" }
+IWDG_SW = { bits = { lsb = 16 }, description = "What starts IWDG", values = { HARDWARE = 0, SOFTWARE = 1 }, original = [{ svd = ["STM32L476"], ref = "RM0351 3.7.8", name = "IDWG_SW" }] }
+IWDG_STOP = { bits = { lsb = 17 }, description = "IWDG runs in Stop mode" }
+IWDG_STDBY = { bits = { lsb = 18 }, description = "IWDG runs in Standby mode" }
+WWDG_SW = { bits = { lsb = 19 }, description = "What starts WWDG", values = { HARDWARE = 0, SOFTWARE = 1 } }
+BFB2 = { bits = { lsb = 20 }, description = "Boot from bank 2" }
+DUALBANK = { bits = { lsb = 21 }, description = "Two banks, only MCUs with 256 or 512 KB" }
+NBOOT1 = { bits = { lsb = 23 }, description = "Inverted BOOT1, together with pin BOOT0" }
+SRAM2_PE = { bits = { lsb = 24 }, description = "Parity of SRAM2", values = { ENABLED = 0, DISABLED = 1 } }
+SRAM2_RST = { bits = { lsb = 25 }, description = "SRAM2 after system reset", values = { ERASED = 0, KEPT = 1 } }
+
+[PCROPxSR]
+description = "Start of area with PCROP, protected from reading"
+address_offset = 0x24
+count = 2
+first = 1
+step = 0x20
+reset_value = 0xFFFF0000
+reset_mask = 0xFFFF0000
+PCROP_STRT = { bits = { lsb = 0, width = 16 }, description = "The first double word", original = [{ svd = ["STM32L476"], ref = "RM0351 3.7.9", name = "PCROPx_STRT" }] }
+
+# PCROP2ER has no PCROP_RDP
+[PCROPxER]
+description = "End of area with PCROP"
+address_offset = 0x28
+count = 2
+first = 1
+step = 0x20
+reset_value = [0x7FFF0000, 0xFFFF0000]
+reset_mask = 0x7FFF0000
+PCROP_END = { bits = { lsb = 0, width = 16 }, description = "The last double word", original = [{ svd = ["STM32L476"], ref = "RM0351 3.7.10", name = "PCROPx_END" }] }
+PCROP_RDP = { bits = { lsb = 31 }, write_action = "oneToSet", description = "Area is erased when RDP is changed from level 1 to 0, only in PCROP1ER" }
+
+[WRPxAR]
+description = "The first area protected from writing"
+address_offset = 0x2C
+count = 2
+first = 1
+step = 0x20
+reset_value = 0xFF00FF00
+reset_mask = 0xFF00FF00
+STRT = { bits = { lsb = 0, width = 8 }, description = "The first page", original = [{ svd = ["STM32L476"], ref = "RM0351 3.7.11", name = "WRPxA_STRT" }] }
+END = { bits = { lsb = 16, width = 8 }, description = "The last page", original = [{ svd = ["STM32L476"], ref = "RM0351 3.7.11", name = "WRPxA_END" }] }
+
+[WRPxBR]
+description = "The second area protected from writing"
+address_offset = 0x30
+count = 2
+first = 1
+step = 0x20
+reset_value = 0xFF00FF00
+reset_mask = 0xFF00FF00
+STRT = { bits = { lsb = 0, width = 8 }, description = "The first page", original = [{ svd = ["STM32L476"], ref = "RM0351 3.7.12", name = "WRPxB_STRT" }] }
+END = { bits = { lsb = 16, width = 8 }, description = "The last page", original = [{ svd = ["STM32L476"], ref = "RM0351 3.7.12", name = "WRPxB_END" }] }

@@ -1,0 +1,222 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 of STMicroelectronics (Apache-2.0), changed:
+# responses and FIFO as arrays, bits of CE-ATA removed, constants and
+# descriptions are ours.
+#
+# The first generation, without own DMA. SDIO of F1, F2, F4 and L1 is similar and
+# has also CE-ATA, it is not verified yet. The second one is sdmmc_v2.
+#
+# Names, bits and constants are verified in RM0351 Rev 11.
+
+description = "SD, SDIO and MMC card interface"
+features = []
+ref = "RM0351 45.8"
+
+# SVD has bits of the older SDIO: CE-ATA and start bit error
+[[original]]
+svd = ["STM32L476"]
+extra = [
+    "CMD.CE_ATACMD", "CMD.NIEN", "CMD.ENCMDCOMPL", "STA.CEATAEND", "STA.STBITERR",
+    "ICR.CEATAENDC", "ICR.STBITERRC", "MASK.CEATAENDIE", "MASK.STBITERRIE"]
+
+# the header has only the first register of FIFO
+[[original]]
+header = ["stm32l476xx"]
+missing = ["FIFO?*"]
+extra = ["STA.STBITERR", "ICR.STBITERRC"]
+
+[original.name]
+"RESP1.CARDSTATUS" = "CARDSTATUS1"
+"RESP2.CARDSTATUS" = "CARDSTATUS2"
+"RESP3.CARDSTATUS" = "CARDSTATUS3"
+"RESP4.CARDSTATUS" = "CARDSTATUS4"
+
+[variants]
+l4 = []
+
+[POWER]
+description = "Power control"
+address_offset = 0x00
+PWRCTRL = { bits = { lsb = 0, width = 2 }, description = "State, OFF stops the clock", values = { OFF = 0, ON = 3 } }
+
+[CLKCR]
+description = "Clock and bus"
+address_offset = 0x04
+CLKDIV = { bits = { lsb = 0, width = 8 }, description = "Divider of clock - 2, only even values" }
+CLKEN = { bits = { lsb = 8 }, description = "Enable the clock" }
+PWRSAV = { bits = { lsb = 9 }, description = "Clock only when the bus is active" }
+BYPASS = { bits = { lsb = 10 }, description = "Clock without divider" }
+WIDBUS = { bits = { lsb = 11, width = 2 }, description = "Width of bus", values = { BIT1 = 0, BIT4 = 1, BIT8 = 2 } }
+NEGEDGE = { bits = { lsb = 13 }, description = "Command and data change on falling edge of SDMMC_CK" }
+HWFC_EN = { bits = { lsb = 14 }, description = "Hardware flow control" }
+
+[ARG]
+description = "Argument of command"
+address_offset = 0x08
+CMDARG = { bits = { lsb = 0, width = 32 } }
+
+[CMD]
+description = "Command"
+address_offset = 0x0C
+CMDINDEX = { bits = { lsb = 0, width = 6 }, description = "Index of command" }
+WAITRESP = { bits = { lsb = 6, width = 2 }, description = "Response, 2 is the same as NONE", values = { NONE = 0, SHORT = 1, LONG = 3 } }
+WAITINT = { bits = { lsb = 8 }, description = "Wait for interrupt instead of timeout" }
+WAITPEND = { bits = { lsb = 9 }, description = "Wait for the end of data transfer, only in stream mode" }
+CPSMEN = { bits = { lsb = 10 }, description = "Send the command" }
+SDIOSUSPEND = { bits = { lsb = 11 }, description = "Suspend command of SDIO" }
+
+[RESPCMD]
+description = "Index of command in the last response"
+address_offset = 0x10
+access = "read-only"
+RESPCMD = { bits = { lsb = 0, width = 6 } }
+
+[RESPx]
+description = "Response, all four are used only for a long one"
+address_offset = 0x14
+count = 4
+first = 1
+access = "read-only"
+
+[RESPx.CARDSTATUS]
+bits = { lsb = 0, width = 32 }
+original = [
+    { svd = ["STM32L476"], name = "CARDSTATUS1" },
+    { svd = ["STM32L476"], name = "CARDSTATUS2" },
+    { svd = ["STM32L476"], name = "CARDSTATUS3" },
+    { svd = ["STM32L476"], name = "CARDSTATUS4" },
+]
+
+[DTIMER]
+description = "Timeout of data and of busy"
+address_offset = 0x24
+DATATIME = { bits = { lsb = 0, width = 32 }, description = "Cycles of bus clock" }
+
+[DLEN]
+description = "Length of data"
+address_offset = 0x28
+DATALENGTH = { bits = { lsb = 0, width = 25 }, description = "Number of bytes" }
+
+[DCTRL]
+description = "Control of data transfer"
+address_offset = 0x2C
+DTEN = { bits = { lsb = 0 }, description = "Start transfer, it isn't cleared at its end" }
+DTDIR = { bits = { lsb = 1 }, description = "Direction", values = { TO_CARD = 0, FROM_CARD = 1 } }
+DTMODE = { bits = { lsb = 2 }, description = "Mode", values = { BLOCK = 0, STREAM = { value = 1, description = "SDIO multibyte with SDIOEN, otherwise MMC stream" } } }
+DMAEN = { bits = { lsb = 3 }, description = "DMA" }
+RWSTART = { bits = { lsb = 8 }, description = "Start read wait" }
+RWSTOP = { bits = { lsb = 9 }, description = "Stop read wait" }
+RWMOD = { bits = { lsb = 10 }, description = "Read wait is controlled by", values = { D2 = 0, CK = 1 } }
+SDIOEN = { bits = { lsb = 11 }, description = "Operation specific for SDIO" }
+
+[DCTRL.DBLOCKSIZE]
+description = "Size of block, 2 ^ DBLOCKSIZE bytes"
+bits = { lsb = 4, width = 4 }
+
+[DCTRL.DBLOCKSIZE.values]
+BYTES1 = 0
+BYTES2 = 1
+BYTES4 = 2
+BYTES8 = 3
+BYTES16 = 4
+BYTES32 = 5
+BYTES64 = 6
+BYTES128 = 7
+BYTES256 = 8
+BYTES512 = 9
+BYTES1024 = 10
+BYTES2048 = 11
+BYTES4096 = 12
+BYTES8192 = 13
+BYTES16384 = 14
+
+[DCOUNT]
+description = "Remaining data"
+address_offset = 0x30
+access = "read-only"
+DATACOUNT = { bits = { lsb = 0, width = 25 }, description = "Number of bytes, valid only after the transfer" }
+
+[STA]
+description = "Status, flags 0 to 10 and 22 are cleared by ICR"
+address_offset = 0x34
+access = "read-only"
+CCRCFAIL = { bits = { lsb = 0 }, description = "Response with wrong CRC" }
+DCRCFAIL = { bits = { lsb = 1 }, description = "Data with wrong CRC" }
+CTIMEOUT = { bits = { lsb = 2 }, description = "Timeout of response" }
+DTIMEOUT = { bits = { lsb = 3 }, description = "Timeout of data" }
+TXUNDERR = { bits = { lsb = 4 }, description = "Underrun of TX FIFO" }
+RXOVERR = { bits = { lsb = 5 }, description = "Overrun of RX FIFO" }
+CMDREND = { bits = { lsb = 6 }, description = "Response received" }
+CMDSENT = { bits = { lsb = 7 }, description = "Command without response sent" }
+DATAEND = { bits = { lsb = 8 }, description = "Transfer finished" }
+DBCKEND = { bits = { lsb = 10 }, description = "Block finished" }
+CMDACT = { bits = { lsb = 11 }, description = "Command is active" }
+TXACT = { bits = { lsb = 12 }, description = "Transmitting data" }
+RXACT = { bits = { lsb = 13 }, description = "Receiving data" }
+TXFIFOHE = { bits = { lsb = 14 }, description = "TX FIFO is half empty" }
+RXFIFOHF = { bits = { lsb = 15 }, description = "RX FIFO is half full" }
+TXFIFOF = { bits = { lsb = 16 }, description = "TX FIFO is full" }
+RXFIFOF = { bits = { lsb = 17 }, description = "RX FIFO is full" }
+TXFIFOE = { bits = { lsb = 18 }, description = "TX FIFO is empty" }
+RXFIFOE = { bits = { lsb = 19 }, description = "RX FIFO is empty" }
+TXDAVL = { bits = { lsb = 20 }, description = "TX FIFO isn't empty" }
+RXDAVL = { bits = { lsb = 21 }, description = "RX FIFO isn't empty" }
+SDIOIT = { bits = { lsb = 22 }, description = "SDIO interrupt" }
+
+[ICR]
+description = "Clear flags in STA, by writing 1"
+address_offset = 0x38
+write_action = "oneToClear"
+CCRCFAILC = { bits = { lsb = 0 } }
+DCRCFAILC = { bits = { lsb = 1 } }
+CTIMEOUTC = { bits = { lsb = 2 } }
+DTIMEOUTC = { bits = { lsb = 3 } }
+TXUNDERRC = { bits = { lsb = 4 } }
+RXOVERRC = { bits = { lsb = 5 } }
+CMDRENDC = { bits = { lsb = 6 } }
+CMDSENTC = { bits = { lsb = 7 } }
+DATAENDC = { bits = { lsb = 8 } }
+DBCKENDC = { bits = { lsb = 10 } }
+SDIOITC = { bits = { lsb = 22 } }
+
+[MASK]
+description = "Interrupts by flags in STA"
+address_offset = 0x3C
+CCRCFAILIE = { bits = { lsb = 0 }, description = "Interrupt by CCRCFAIL" }
+DCRCFAILIE = { bits = { lsb = 1 }, description = "Interrupt by DCRCFAIL" }
+CTIMEOUTIE = { bits = { lsb = 2 }, description = "Interrupt by CTIMEOUT" }
+DTIMEOUTIE = { bits = { lsb = 3 }, description = "Interrupt by DTIMEOUT" }
+TXUNDERRIE = { bits = { lsb = 4 }, description = "Interrupt by TXUNDERR" }
+RXOVERRIE = { bits = { lsb = 5 }, description = "Interrupt by RXOVERR" }
+CMDRENDIE = { bits = { lsb = 6 }, description = "Interrupt by CMDREND" }
+CMDSENTIE = { bits = { lsb = 7 }, description = "Interrupt by CMDSENT" }
+DATAENDIE = { bits = { lsb = 8 }, description = "Interrupt by DATAEND" }
+DBCKENDIE = { bits = { lsb = 10 }, description = "Interrupt by DBCKEND" }
+CMDACTIE = { bits = { lsb = 11 }, description = "Interrupt by CMDACT" }
+TXACTIE = { bits = { lsb = 12 }, description = "Interrupt by TXACT" }
+RXACTIE = { bits = { lsb = 13 }, description = "Interrupt by RXACT" }
+TXFIFOHEIE = { bits = { lsb = 14 }, description = "Interrupt by TXFIFOHE" }
+RXFIFOHFIE = { bits = { lsb = 15 }, description = "Interrupt by RXFIFOHF" }
+TXFIFOFIE = { bits = { lsb = 16 }, description = "Interrupt by TXFIFOF" }
+RXFIFOFIE = { bits = { lsb = 17 }, description = "Interrupt by RXFIFOF" }
+TXFIFOEIE = { bits = { lsb = 18 }, description = "Interrupt by TXFIFOE" }
+RXFIFOEIE = { bits = { lsb = 19 }, description = "Interrupt by RXFIFOE" }
+TXDAVLIE = { bits = { lsb = 20 }, description = "Interrupt by TXDAVL" }
+RXDAVLIE = { bits = { lsb = 21 }, description = "Interrupt by RXDAVL" }
+SDIOITIE = { bits = { lsb = 22 }, description = "Interrupt by SDIOIT" }
+
+[FIFOCNT]
+description = "Remaining data for FIFO"
+address_offset = 0x48
+access = "read-only"
+FIFOCOUNT = { bits = { lsb = 0, width = 24 }, description = "Number of words" }
+
+[FIFOx]
+description = "Data, reading takes them from FIFO. All addresses are the same FIFO"
+address_offset = 0x80
+count = 32
+read_action = "modify"
+# SVD has only the first one
+original = [{ svd = ["STM32L476"], name = "FIFO", missing = true }]
+FIFODATA = { bits = { lsb = 0, width = 32 } }

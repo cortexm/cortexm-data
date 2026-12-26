@@ -1,0 +1,137 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 of STMicroelectronics (Apache-2.0), changed:
+# pull-up and pull-down bits which don't exist removed, constants and
+# descriptions are ours.
+#
+# PWR of STM32L47x and L48x. L49x and L4Ax have also PUCRI and PDCRI and all bits
+# of port H, L471 has no USV, PVME1 and PVMO1.
+#
+# Names, bits and constants are verified in RM0351 Rev 11.
+
+description = "Power control"
+features = []
+ref = "RM0351 5.4"
+# bits of external SMPS can't be written (trial write, REV_ID 0x1007) and the
+# manual has them reserved
+[[original]]
+header = ["stm32l476xx"]
+extra = ["CR4.EXT_SMPS_ON", "SR1.EXT_SMPS_RDY"]
+
+[original.name]
+"P?CR?.P[UD]*" = ["PA*", "PB*", "PC*", "PD*", "PE*", "PF*", "PG*", "PH*"]
+
+[variants]
+l476 = []
+
+[CR1]
+description = "Voltage range and low-power modes"
+address_offset = 0x00
+reset_value = 0x00000200
+LPMS = { bits = { lsb = 0, width = 3 }, description = "Mode after WFI or WFE with SLEEPDEEP", values = { STOP0 = 0, STOP1 = 1, STOP2 = 2, STANDBY = 3, SHUTDOWN = 4 } }
+DBP = { bits = { lsb = 8 }, description = "Registers of backup domain can be written" }
+VOS = { bits = { lsb = 9, width = 2 }, description = "Voltage of core", values = { RANGE1 = { value = 1, description = "The highest performance" }, RANGE2 = { value = 2, description = "Low power, at most 26 MHz" } } }
+LPR = { bits = { lsb = 14 }, description = "Low-power run, core is supplied by the low-power regulator" }
+
+[CR2]
+description = "Monitoring of voltages"
+address_offset = 0x04
+PVDE = { bits = { lsb = 0 }, description = "Monitoring of VDD (PVD)" }
+PLS = { bits = { lsb = 1, width = 3 }, description = "Level of PVD", values = { MV2000 = 0, MV2200 = 1, MV2400 = 2, MV2500 = 3, MV2600 = 4, MV2800 = 5, MV2900 = 6, PVD_IN = { value = 7, description = "Pin PVD_IN compared with VREFINT" } } }
+PVME1 = { bits = { lsb = 4 }, description = "Monitoring of VDDUSB, 1.2 V" }
+PVME2 = { bits = { lsb = 5 }, description = "Monitoring of VDDIO2, 0.9 V" }
+PVME3 = { bits = { lsb = 6 }, description = "Monitoring of VDDA, 1.62 V" }
+PVME4 = { bits = { lsb = 7 }, description = "Monitoring of VDDA, 1.8 V" }
+IOSV = { bits = { lsb = 9 }, description = "VDDIO2 is present, needed by PG2 to PG15" }
+USV = { bits = { lsb = 10 }, description = "VDDUSB is present, needed by USB" }
+
+[CR3]
+description = "Wake up from Standby and Shutdown modes, not changed by leaving them"
+address_offset = 0x08
+reset_value = 0x00008000
+EWUP = { bits = { lsb = 0, count = 5, first = 1 }, description = "Wake up by pin WKUPx" }
+RRS = { bits = { lsb = 8 }, description = "SRAM2 is powered in Standby mode" }
+APC = { bits = { lsb = 10 }, description = "Use PUCRx and PDCRx" }
+EIWUL = { bits = { lsb = 15 }, description = "Wake up by internal sources", original = [{ svd = ["STM32L476"], name = "EWF" }] }
+
+[CR4]
+description = "Edges of wake up pins and charging of battery"
+address_offset = 0x0C
+WP = { bits = { lsb = 0, count = 5, first = 1 }, description = "Edge of pin WKUPx", values = { RISING = 0, FALLING = 1 } }
+VBE = { bits = { lsb = 8 }, description = "Charging of battery at VBAT" }
+VBRS = { bits = { lsb = 9 }, description = "Resistor of charging", values = { R5K = 0, R1K5 = 1 } }
+
+[SR1]
+description = "Flags of wake up"
+address_offset = 0x10
+access = "read-only"
+WUF = { bits = { lsb = 0, count = 5, first = 1 }, description = "Event at pin WKUPx" }
+SBF = { bits = { lsb = 8 }, description = "Standby mode was entered" }
+WUFI = { bits = { lsb = 15 }, description = "Wake up by an internal source, cleared together with it" }
+
+[SR2]
+description = "Status of regulators and voltages"
+address_offset = 0x14
+access = "read-only"
+# REGLPS
+reset_value = 0x00000100
+original = [{ svd = ["STM32L476"], ref = "RM0351 5.4.6", reset_value = 0 }]
+REGLPS = { bits = { lsb = 8 }, description = "Low-power regulator is ready" }
+REGLPF = { bits = { lsb = 9 }, description = "Low-power regulator is used, also until the main one is ready" }
+VOSF = { bits = { lsb = 10 }, description = "Voltage range is being changed" }
+PVDO = { bits = { lsb = 11 }, description = "VDD is below the level of PVD" }
+PVMO = { bits = { lsb = 12, count = 4, first = 1 }, description = "Voltage is below the level of PVMEx" }
+
+[SCR]
+description = "Clear flags, by writing 1"
+address_offset = 0x18
+access = "write-only"
+CWUF = { bits = { lsb = 0, count = 5, first = 1 } }
+CSBF = { bits = { lsb = 8 } }
+
+# PA13, PA14, PA15 and PB4 are pins of debugger after reset, bits which would
+# work against it don't exist: pull-up of SWCLK, pull-down of SWDIO, JTDI and
+# NJTRST
+[PUCRA]
+description = "Pull-ups of port A, used when CR3.APC is set. PDCRA has priority"
+address_offset = 0x20
+original = [{ svd = ["STM32L476"], extra = ["PUCRA.PU14"] }]
+PU = { bits = { lsb = 0, count = 16, skip = [14] } }
+
+[PDCRA]
+description = "Pull-downs of port A, used when CR3.APC is set"
+address_offset = 0x24
+original = [{ svd = ["STM32L476"], extra = ["PDCRA.PD13", "PDCRA.PD15"] }]
+PD = { bits = { lsb = 0, count = 15, skip = [13] } }
+
+[PDCRB]
+description = "Pull-downs of port B, used when CR3.APC is set"
+address_offset = 0x2C
+original = [{ svd = ["STM32L476"], extra = ["PDCRB.PD4"] }]
+PD = { bits = { lsb = 0, count = 16, skip = [4] } }
+
+[PUCRx]
+description = "Pull-ups of ports B to G, used when CR3.APC is set. PDCRx has priority"
+address_offset = 0x28
+count = 6
+first = "B"
+step = 8
+PU = { bits = { lsb = 0, count = 16 } }
+
+[PDCRx]
+description = "Pull-downs of ports C to G, used when CR3.APC is set"
+address_offset = 0x34
+count = 5
+first = "C"
+step = 8
+PD = { bits = { lsb = 0, count = 16 } }
+
+[PUCRH]
+description = "Pull-ups of port H, used when CR3.APC is set. PDCRH has priority"
+address_offset = 0x58
+PU = { bits = { lsb = 0, count = 2 } }
+
+[PDCRH]
+description = "Pull-downs of port H, used when CR3.APC is set"
+address_offset = 0x5C
+PD = { bits = { lsb = 0, count = 2 } }

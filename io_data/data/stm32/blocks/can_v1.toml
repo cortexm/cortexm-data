@@ -1,0 +1,251 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 of STMicroelectronics (Apache-2.0), changed:
+# filters and mailboxes as arrays, only the filters which exist, a wrong reset
+# value fixed, constants and descriptions are ours.
+#
+# bxCAN, CAN 2.0B, the only one in the MCU, with 14 filter banks. When there are
+# two of them (F1, F2, F4, F7, L49x), they share 28 banks and FMR.CANSB divides
+# them, it will be another block.
+#
+# Names, bits and constants are verified in RM0351 Rev 11.
+
+description = "Controller area network"
+features = []
+ref = "RM0351 46.9"
+
+# SVD describes two CAN with 28 banks, the manual has bits 27:14 and CANSB
+# reserved in MCU with one CAN
+[[original]]
+svd = ["STM32L476"]
+extra = [
+    "FMR.CANSB", "FM1R.FBM1[4-9]", "FM1R.FBM2?", "FS1R.FSC1[4-9]", "FS1R.FSC2?",
+    "FFA1R.FFA1[4-9]", "FFA1R.FFA2?", "FA1R.FACT1[4-9]", "FA1R.FACT2?",
+    "F1[4-9]R?", "F2?R?"]
+
+[[original]]
+header = ["stm32l476xx"]
+missing = ["MCR.DBF"]
+
+[variants]
+l476 = []
+
+[MCR]
+description = "Master control"
+address_offset = 0x00
+reset_value = 0x00010002
+INRQ = { bits = { lsb = 0 }, description = "Request of initialization mode, confirmed by MSR.INAK" }
+SLEEP = { bits = { lsb = 1 }, description = "Request of sleep mode, confirmed by MSR.SLAK" }
+TXFP = { bits = { lsb = 2 }, description = "Order of transmit mailboxes", values = { IDENTIFIER = 0, REQUEST = { value = 1, description = "In the order of requests" } } }
+RFLM = { bits = { lsb = 3 }, description = "Overrun of receive FIFO discards the new message, not the last one" }
+NART = { bits = { lsb = 4 }, description = "No automatic retransmission" }
+AWUM = { bits = { lsb = 5 }, description = "Received message ends sleep mode" }
+ABOM = { bits = { lsb = 6 }, description = "Bus-off state is left automatically" }
+TTCM = { bits = { lsb = 7 }, description = "Time triggered communication, time stamps" }
+RESET = { bits = { lsb = 15 }, write_action = "oneToSet", description = "Reset, cleared by hardware" }
+DBF = { bits = { lsb = 16 }, description = "Frozen when the core is halted" }
+
+[MSR]
+description = "Master status"
+address_offset = 0x04
+reset_value = 0x00000C02
+# RX is 0 when no pin is connected to CAN, so it is also a start of frame (WKUI)
+original = [{ measured = "DEV_ID 0x415, REV_ID 0x1007", reset_value = 0x0000040A }]
+INAK = { bits = { lsb = 0 }, access = "read-only", description = "Initialization mode" }
+SLAK = { bits = { lsb = 1 }, access = "read-only", description = "Sleep mode" }
+ERRI = { bits = { lsb = 2 }, write_action = "oneToClear", description = "Error, enabled in IER" }
+WKUI = { bits = { lsb = 3 }, write_action = "oneToClear", description = "Start of frame detected in sleep mode" }
+SLAKI = { bits = { lsb = 4 }, write_action = "oneToClear", description = "Sleep mode was entered, only with SLKIE" }
+TXM = { bits = { lsb = 8 }, access = "read-only", description = "Transmitting" }
+RXM = { bits = { lsb = 9 }, access = "read-only", description = "Receiving" }
+SAMP = { bits = { lsb = 10 }, access = "read-only", description = "Level at the last sample point" }
+RX = { bits = { lsb = 11 }, access = "read-only", description = "Level of pin RX" }
+
+[TSR]
+description = "Status of transmit mailboxes"
+address_offset = 0x08
+reset_value = 0x1C000000
+RQCP = { bits = { lsb = 0, count = 3, step = 8 }, write_action = "oneToClear", description = "Request completed, clearing it clears also TXOK, ALST and TERR" }
+TXOK = { bits = { lsb = 1, count = 3, step = 8 }, write_action = "oneToClear", description = "Message was sent" }
+ALST = { bits = { lsb = 2, count = 3, step = 8 }, write_action = "oneToClear", description = "Arbitration was lost" }
+TERR = { bits = { lsb = 3, count = 3, step = 8 }, write_action = "oneToClear", description = "Error of transmission" }
+ABRQ = { bits = { lsb = 7, count = 3, step = 8 }, write_action = "oneToSet", description = "Abort the request, cleared by hardware" }
+CODE = { bits = { lsb = 24, width = 2 }, access = "read-only", description = "Number of the next empty mailbox, or of the one with the lowest priority" }
+TME = { bits = { lsb = 26, count = 3 }, access = "read-only", description = "Mailbox is empty" }
+LOW = { bits = { lsb = 29, count = 3 }, access = "read-only", description = "Mailbox has the lowest priority" }
+
+[RF0R]
+description = "Receive FIFO 0"
+address_offset = 0x0C
+FMP0 = { bits = { lsb = 0, width = 2 }, access = "read-only", description = "Number of messages" }
+FULL0 = { bits = { lsb = 3 }, write_action = "oneToClear", description = "FIFO is full" }
+FOVR0 = { bits = { lsb = 4 }, write_action = "oneToClear", description = "Overrun" }
+RFOM0 = { bits = { lsb = 5 }, write_action = "oneToSet", description = "Release the message, cleared by hardware" }
+
+[RF1R]
+description = "Receive FIFO 1"
+address_offset = 0x10
+FMP1 = { bits = { lsb = 0, width = 2 }, access = "read-only", description = "Number of messages" }
+FULL1 = { bits = { lsb = 3 }, write_action = "oneToClear", description = "FIFO is full" }
+FOVR1 = { bits = { lsb = 4 }, write_action = "oneToClear", description = "Overrun" }
+RFOM1 = { bits = { lsb = 5 }, write_action = "oneToSet", description = "Release the message, cleared by hardware" }
+
+[IER]
+description = "Interrupts"
+address_offset = 0x14
+TMEIE = { bits = { lsb = 0 }, description = "Interrupt by RQCP" }
+FMPIE = { bits = { lsb = 1, count = 2, step = 3 }, description = "Interrupt by a message in FIFO" }
+FFIE = { bits = { lsb = 2, count = 2, step = 3 }, description = "Interrupt by FULL" }
+FOVIE = { bits = { lsb = 3, count = 2, step = 3 }, description = "Interrupt by FOVR" }
+EWGIE = { bits = { lsb = 8 }, description = "EWGF sets ERRI" }
+EPVIE = { bits = { lsb = 9 }, description = "EPVF sets ERRI" }
+BOFIE = { bits = { lsb = 10 }, description = "BOFF sets ERRI" }
+LECIE = { bits = { lsb = 11 }, description = "Error code in LEC sets ERRI" }
+ERRIE = { bits = { lsb = 15 }, description = "Interrupt by ERRI" }
+WKUIE = { bits = { lsb = 16 }, description = "Interrupt by WKUI" }
+SLKIE = { bits = { lsb = 17 }, description = "Interrupt by SLAKI" }
+
+[ESR]
+description = "Error status"
+address_offset = 0x18
+EWGF = { bits = { lsb = 0 }, access = "read-only", description = "Error counter reached 96" }
+EPVF = { bits = { lsb = 1 }, access = "read-only", description = "Error passive state, error counter is above 127" }
+BOFF = { bits = { lsb = 2 }, access = "read-only", description = "Bus-off state, TEC is above 255" }
+LEC = { bits = { lsb = 4, width = 3 }, description = "Last error, only SOFTWARE can be written", values = { NONE = 0, STUFF = 1, FORM = 2, ACKNOWLEDGMENT = 3, RECESSIVE_BIT = 4, DOMINANT_BIT = 5, CRC = 6, SOFTWARE = 7 } }
+TEC = { bits = { lsb = 16, width = 8 }, access = "read-only", description = "Transmit error counter, the lowest 8 bits of 9" }
+REC = { bits = { lsb = 24, width = 8 }, access = "read-only", description = "Receive error counter" }
+
+[BTR]
+description = "Bit timing, only in initialization mode"
+address_offset = 0x1C
+reset_value = 0x01230000
+original = [{ svd = ["STM32L476"], reset_value = 0 }]
+BRP = { bits = { lsb = 0, width = 10 }, description = "Divider of clock - 1" }
+TS1 = { bits = { lsb = 16, width = 4 }, description = "Time before the sample point - 1, without synchronization" }
+TS2 = { bits = { lsb = 20, width = 3 }, description = "Time after the sample point - 1" }
+SJW = { bits = { lsb = 24, width = 2 }, description = "Resynchronization jump - 1" }
+LBKM = { bits = { lsb = 30 }, description = "Loop back" }
+SILM = { bits = { lsb = 31 }, description = "Silent, it doesn't drive the bus" }
+
+# Mailboxes are in RAM, only TXRQ has a reset value.
+
+[TIxR]
+description = "Identifier in transmit mailbox"
+address_offset = 0x180
+count = 3
+step = 0x10
+reset_mask = 0x00000001
+TXRQ = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Request of transmission, cleared by hardware" }
+RTR = { bits = { lsb = 1 }, description = "Remote frame" }
+IDE = { bits = { lsb = 2 }, description = "Extended identifier" }
+EXID = { bits = { lsb = 3, width = 18 }, description = "Bits 17:0 of extended identifier" }
+STID = { bits = { lsb = 21, width = 11 }, description = "Standard identifier, or bits 28:18 of the extended one" }
+
+[TDTxR]
+description = "Length and time stamp in transmit mailbox"
+address_offset = 0x184
+count = 3
+step = 0x10
+reset_mask = 0
+DLC = { bits = { lsb = 0, width = 4 }, description = "Number of bytes" }
+TGT = { bits = { lsb = 8 }, description = "Send TIME as the last two bytes" }
+TIME = { bits = { lsb = 16, width = 16 }, description = "Time stamp of transmission" }
+
+[TDLxR]
+description = "Data in transmit mailbox, the first half"
+address_offset = 0x188
+count = 3
+step = 0x10
+reset_mask = 0
+DATA = { bits = { lsb = 0, width = 8, count = 4 } }
+
+[TDHxR]
+description = "Data in transmit mailbox, the second half"
+address_offset = 0x18C
+count = 3
+step = 0x10
+reset_mask = 0
+DATA = { bits = { lsb = 0, width = 8, count = 4, first = 4 } }
+
+[RIxR]
+description = "Identifier of message in receive FIFO"
+address_offset = 0x1B0
+count = 2
+step = 0x10
+access = "read-only"
+reset_mask = 0
+RTR = { bits = { lsb = 1 }, description = "Remote frame" }
+IDE = { bits = { lsb = 2 }, description = "Extended identifier" }
+EXID = { bits = { lsb = 3, width = 18 }, description = "Bits 17:0 of extended identifier" }
+STID = { bits = { lsb = 21, width = 11 }, description = "Standard identifier, or bits 28:18 of the extended one" }
+
+[RDTxR]
+description = "Length and time stamp of message in receive FIFO"
+address_offset = 0x1B4
+count = 2
+step = 0x10
+access = "read-only"
+reset_mask = 0
+DLC = { bits = { lsb = 0, width = 4 }, description = "Number of bytes" }
+FMI = { bits = { lsb = 8, width = 8 }, description = "Index of filter which matched" }
+TIME = { bits = { lsb = 16, width = 16 }, description = "Time stamp of reception" }
+
+[RDLxR]
+description = "Data of message in receive FIFO, the first half"
+address_offset = 0x1B8
+count = 2
+step = 0x10
+access = "read-only"
+reset_mask = 0
+DATA = { bits = { lsb = 0, width = 8, count = 4 } }
+
+[RDHxR]
+description = "Data of message in receive FIFO, the second half"
+address_offset = 0x1BC
+count = 2
+step = 0x10
+access = "read-only"
+reset_mask = 0
+DATA = { bits = { lsb = 0, width = 8, count = 4, first = 4 } }
+
+[FMR]
+description = "Filter master"
+address_offset = 0x200
+reset_value = 0x2A1C0E01
+FINIT = { bits = { lsb = 0 }, description = "Initialization of filters" }
+
+[FM1R]
+description = "Mode of filter banks, only with FINIT"
+address_offset = 0x204
+FBM = { bits = { lsb = 0, count = 14 }, values = { MASK = { value = 0, description = "Identifier and mask" }, LIST = { value = 1, description = "Two identifiers" } } }
+
+[FS1R]
+description = "Scale of filter banks, only with FINIT"
+address_offset = 0x20C
+FSC = { bits = { lsb = 0, count = 14 }, values = { DUAL_16 = { value = 0, description = "Each register has two 16 bit parts" }, SINGLE_32 = 1 } }
+
+[FFA1R]
+description = "FIFO of filter banks, only with FINIT"
+address_offset = 0x214
+FFA = { bits = { lsb = 0, count = 14 }, values = { FIFO0 = 0, FIFO1 = 1 } }
+
+[FA1R]
+description = "Active filter banks"
+address_offset = 0x21C
+FACT = { bits = { lsb = 0, count = 14 } }
+
+[FxR1]
+description = "The first register of filter bank, only with FINIT or when it isn't active"
+address_offset = 0x240
+count = 14
+step = 8
+reset_mask = 0
+FB = { bits = { lsb = 0, count = 32 } }
+
+[FxR2]
+description = "The second register of filter bank, only with FINIT or when it isn't active"
+address_offset = 0x244
+count = 14
+step = 8
+reset_mask = 0
+FB = { bits = { lsb = 0, count = 32 } }

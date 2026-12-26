@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 of STMicroelectronics (Apache-2.0), changed:
+# names by the manual, width of DEV_ID, constants and descriptions are ours.
+#
+# Registers are reset only by power on, not by a system reset. L49x and L4Ax have
+# also bits of CAN2 and I2C4.
+#
+# Names, bits and constants are verified in RM0351 Rev 11.
+
+description = "Debug support"
+features = []
+ref = "RM0351 48.16"
+original = [{ header = ["stm32l476xx"], name = { "APB1FZR1.DBG_CAN1_STOP" = "DBG_CAN_STOP" } }]
+
+[variants]
+l476 = []
+
+[IDCODE]
+description = "Identification of MCU"
+address_offset = 0x00
+access = "read-only"
+reset_value = 0x00000415
+reset_mask = 0x00000FFF
+ref = "RM0351 48.6.1"
+original = [{ svd = ["STM32L476"], reset_value = 0 }]
+DEV_ID = { bits = { lsb = 0, width = 12 }, description = "Device", original = [{ svd = ["STM32L476"], width = 16 }] }
+REV_ID = { bits = { lsb = 16, width = 16 }, description = "Revision" }
+
+[CR]
+description = "Configuration"
+address_offset = 0x04
+DBG_SLEEP = { bits = { lsb = 0 }, description = "Clocks run in Sleep mode" }
+DBG_STOP = { bits = { lsb = 1 }, description = "Clocks run in Stop mode" }
+DBG_STANDBY = { bits = { lsb = 2 }, description = "Clocks run and power is kept in Standby mode" }
+TRACE_IOEN = { bits = { lsb = 5 }, description = "Trace pins" }
+TRACE_MODE = { bits = { lsb = 6, width = 2 }, description = "Mode of trace pins", values = { ASYNCHRONOUS = 0, SYNCHRONOUS_1 = { value = 1, description = "One data pin" }, SYNCHRONOUS_2 = { value = 2, description = "Two data pins" }, SYNCHRONOUS_4 = { value = 3, description = "Four data pins" } } }
+
+[APB1FZR1]
+description = "Peripherals of APB1 stopped when the core is halted"
+address_offset = 0x08
+original = [{ svd = ["STM32L476"], name = "APB1_FZR1" }]
+DBG_TIM2_STOP = { bits = { lsb = 0 }, original = [{ svd = ["STM32L476"], name = "DBG_TIMER2_STOP" }] }
+DBG_TIM3_STOP = { bits = { lsb = 1 } }
+DBG_TIM4_STOP = { bits = { lsb = 2 } }
+DBG_TIM5_STOP = { bits = { lsb = 3 } }
+DBG_TIM6_STOP = { bits = { lsb = 4 }, original = [{ svd = ["STM32L476"], name = "DBG_TIMER6_STOP" }] }
+DBG_TIM7_STOP = { bits = { lsb = 5 } }
+DBG_RTC_STOP = { bits = { lsb = 10 } }
+DBG_WWDG_STOP = { bits = { lsb = 11 } }
+DBG_IWDG_STOP = { bits = { lsb = 12 } }
+DBG_I2C1_STOP = { bits = { lsb = 21 }, description = "Only SMBus timeout" }
+DBG_I2C2_STOP = { bits = { lsb = 22 }, description = "Only SMBus timeout" }
+DBG_I2C3_STOP = { bits = { lsb = 23 }, description = "Only SMBus timeout" }
+DBG_CAN1_STOP = { bits = { lsb = 25 }, description = "Only receive registers", original = [{ svd = ["STM32L476"], name = "DBG_CAN_STOP" }] }
+DBG_LPTIM1_STOP = { bits = { lsb = 31 }, original = [{ svd = ["STM32L476"], name = "DBG_LPTIMER_STOP" }] }
+
+[APB1FZR2]
+description = "Other peripherals of APB1 stopped when the core is halted"
+address_offset = 0x0C
+original = [{ svd = ["STM32L476"], name = "APB1_FZR2" }]
+DBG_LPTIM2_STOP = { bits = { lsb = 5 }, original = [{ svd = ["STM32L476"], name = "DBG_LPTIM_STOP" }] }
+
+[APB2FZR]
+description = "Peripherals of APB2 stopped when the core is halted"
+address_offset = 0x10
+original = [{ svd = ["STM32L476"], name = "APB2_FZR" }]
+DBG_TIM1_STOP = { bits = { lsb = 11 } }
+DBG_TIM8_STOP = { bits = { lsb = 13 } }
+DBG_TIM15_STOP = { bits = { lsb = 16 } }
+DBG_TIM16_STOP = { bits = { lsb = 17 } }
+DBG_TIM17_STOP = { bits = { lsb = 18 } }

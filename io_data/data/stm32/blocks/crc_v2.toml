@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32L476 of STMicroelectronics
+# (Apache-2.0), changed: see crc_v3.
+#
+# The same as crc_v3, but with 8 bits of IDR.
+#
+# Names, bits and constants are verified in RM0351 Rev 11.
+
+include = ["crc_v3"]
+ref = "RM0351 15.4"
+original = [
+    { svd = ["STM32L476"], access = { "CR.RESET" = "write-only" }, name = { "POL.POL" = "POLYNOMIALCOEFFICIENTS" } },
+    { header = ["stm32l476xx"], name = { "INIT.CRC_INIT" = "INIT" } },
+]
+
+[variants]
+l4 = []
+
+[IDR.IDR]
+bits = { width = 8 }

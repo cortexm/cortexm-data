@@ -7,20 +7,27 @@
 # first generation (F1) is only a counter, the third one (G0, G4, L5, U5) has
 # ICSR and SR, and tamper is another peripheral.
 #
-# Only what STM32H743 has.
+# Only what STM32H743 and STM32L476 have.
 #
 # All registers are in the backup domain, system reset doesn't change them, only
 # shadow registers TR, DR and SSR, and INIT, INITF and RSF. Most of them are
 # protected by WPR and by PWR.CR1.DBP.
 #
-# Names, bits and constants are verified in RM0433 Rev 9.
+# Names, bits and constants are verified in RM0433 Rev 9, names and bits also in
+# RM0351 Rev 11.
 
 description = "Real-time clock"
 features = []
-ref = "RM0433 46.6"
+ref = "RM0433 46.6, RM0351 38.6"
 
 [[original]]
-header = ["stm32h743xx"]
+svd = ["STM32L476"]
+missing = ["ISR.ITSF"]
+access = { "CR.ADD1H" = "read-write", "CR.SUB1H" = "read-write", "ISR.SHPF" = "read-write" }
+name = { "CR.WUCKSEL" = "WCKSEL" }
+
+[[original]]
+header = ["stm32h743xx", "stm32l476xx"]
 
 [original.name]
 "OR.RTC_ALARM_TYPE" = "ALARMOUTTYPE"

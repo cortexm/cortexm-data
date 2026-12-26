@@ -10,7 +10,15 @@ include = ["tim_v2"]
 description = "Timer, two channels and one complementary output"
 
 [variants]
-h743 = ["ch1", "ch2", "slave", "trgo", "dma", "break", "af", "tisel"]
+h743 = ["ch1", "ch2", "slave", "ts5", "trgo", "dma", "break", "bkf", "af", "tisel"]
+l4 = ["ch1", "ch2", "slave", "trgo", "dma", "break", "or"]
 
 [AF1]
+reset_value = 0x00000001
+
+[OR1]
+TI1_RMP = { bits = { lsb = 0, width = 1 } }
+ENCODER_MODE = { bits = { lsb = 1, width = 2 }, description = "TI1 and TI2 are taken from another timer", values = { NONE = 0, TIM2 = 1, TIM3 = 2, TIM4 = 3 } }
+
+[OR2]
 reset_value = 0x00000001

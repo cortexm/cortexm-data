@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32L476 of STMicroelectronics
+# (Apache-2.0), changed: see swpmi_v1.
+#
+# The same as swpmi_v1, but without control of the transceiver (SWPTEN, RDYF),
+# and with 6 bits of BR.
+#
+# Names, bits and constants are verified in RM0351 Rev 11.
+
+include = ["swpmi_v1"]
+ref = "RM0351 44.6"
+original = [{ header = ["stm32l476xx"], name = { "OR.SWP_*" = "*" } }]
+
+[variants]
+l4 = []
+
+[CR]
+SWPTEN = false
+
+[BRR.BR]
+bits = { width = 6 }
+
+[ISR]
+RDYF = false
+
+[ICR]
+CRDYF = false
+
+[IER]
+RDYIE = false

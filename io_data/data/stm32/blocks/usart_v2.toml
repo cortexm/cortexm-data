@@ -1,0 +1,90 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L476 and STM32H743 of STMicroelectronics
+# (Apache-2.0), changed: names and bits fixed, constants and descriptions are
+# ours.
+#
+# The second generation: the same as usart_v3, only without FIFO, prescaler and
+# synchronous slave. F0, F3, F7 and L0 have it, too, it is not verified in their
+# manuals yet.
+#
+# L49x and L4Ax have also TCBGT and its bits (smartcard).
+#
+# Names, bits and constants are verified in RM0351 Rev 11.
+
+include = ["usart_v3"]
+description = "Universal synchronous and asynchronous receiver and transmitter"
+ref = "RM0351 40.8"
+PRESC = false
+
+# bits of synchronous and smartcard mode are also in UART4 and UART5, TCBGTIE is
+# only in L49x and L4Ax. Bit 25 of ISR (TCBGT) isn't 1 after reset (measured), the
+# manual has the same value as SVD.
+[[original]]
+svd = ["STM32L476"]
+missing = ["CR3.UCESM"]
+extra = [
+    "CR1.DEDT[1-4]", "CR1.DEAT[1-4]", "CR1.EOBIE", "CR2.LBCL", "CR2.CPHA",
+    "CR2.CPOL", "CR2.CLKEN", "CR2.ABRMOD1", "CR2.ADD4_7", "CR3.NACK",
+    "CR3.SCEN", "CR3.SCARCNT", "CR3.TCBGTIE*", "BRR.DIV_MANTISSA", "GTPR.GT",
+    "RTOR.BLEN", "ISR.EOBF", "ICR.EOBCF"]
+width = { "CR1.DE?T" = 1, "CR2.ABRMOD" = 1, "CR2.ADD" = 4, "BRR.BRR" = 4 }
+reset_value = { ISR = 0x020000C0 }
+
+[original.name]
+"CR1.DE?T" = "DE*T0"
+"CR2.DATAINV" = "TAINV"
+"CR2.ABRMOD" = "ABRMOD0"
+"CR2.ADD" = "ADD0_3"
+"CR3.UCESM" = "UCESM_"
+"BRR.BRR" = "DIV_FRACTION"
+"ISR.NE" = "NF"
+"ICR.NECF" = "NCF"
+
+[[original]]
+ref = "RM0351 40.8.8, 40.8.9"
+name = { "ISR.NE" = "NF", "ICR.NECF" = "NCF" }
+reset_value = { ISR = 0x020000C0 }
+
+[[original]]
+header = ["stm32l476xx"]
+missing = ["BRR.BRR"]
+extra = ["BRR.DIV_FRACTION", "BRR.DIV_MANTISSA"]
+name = { "CR2.ABRMOD" = "ABRMODE" }
+
+[variants]
+l4 = ["uart", "sync", "smartcard"]
+
+[CR1]
+FIFOEN = false
+TXFEIE = false
+RXFFIE = false
+RXNEIE = { original = [] }
+TXEIE = { original = [] }
+
+[CR2]
+SLVEN = false
+DIS_NSS = false
+
+[CR3]
+TXFTIE = false
+RXFTCFG = false
+RXFTIE = false
+TXFTCFG = false
+TCBGTIE = false
+UCESM = { bits = { lsb = 23 }, description = "Clock is enabled also in Stop mode" }
+
+[ISR]
+UDR = false
+TXFE = false
+RXFF = false
+RXFT = false
+TXFT = false
+TCBGT = false
+RXNE = { original = [] }
+TXE = { original = [] }
+
+[ICR]
+TXFECF = false
+UDRCF = false
+TCBGTCF = false

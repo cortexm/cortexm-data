@@ -9,4 +9,4 @@ include = ["tim_v2"]
 description = "Timer, two channels"
 
 [variants]
-h743 = ["ch1", "ch2", "slave", "trgo", "tisel"]
+h743 = ["ch1", "ch2", "slave", "ts5", "trgo", "tisel"]

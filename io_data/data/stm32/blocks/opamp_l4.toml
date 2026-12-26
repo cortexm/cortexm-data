@@ -1,0 +1,67 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 of STMicroelectronics (Apache-2.0), changed:
+# access of CALOUT, constants and descriptions are ours.
+#
+# Both amplifiers are one peripheral, as in the manual.
+#
+# Names, bits and constants are verified in RM0351 Rev 11.
+
+description = "Operational amplifiers"
+features = []
+ref = "RM0351 23.5"
+
+# only OPAMP1 has OPA_RANGE
+[[original]]
+svd = ["STM32L476"]
+missing = ["OPAMP2_CSR.OPA_RANGE"]
+
+[[original]]
+header = ["stm32l476xx"]
+missing = ["OPAMP2_CSR.OPA_RANGE"]
+
+[original.name]
+"OPAMP?_CSR.PGA_GAIN" = "PGAGAIN"
+"OPAMP?_CSR.V?_SEL" = "V*SEL"
+"OPAMP?_CSR.OPA_RANGE" = "OPARANGE"
+
+[variants]
+l476 = []
+
+[OPAMPx_CSR]
+description = "Control and status"
+address_offset = 0x00
+count = 2
+step = 0x10
+first = 1
+OPAEN = { bits = { lsb = 0 }, description = "Enable" }
+OPALPM = { bits = { lsb = 1 }, description = "Low-power mode, changed only when disabled" }
+OPAMODE = { bits = { lsb = 2, width = 2 }, description = "Feedback, 1 is the same as EXTERNAL", values = { EXTERNAL = 0, PGA = { value = 2, description = "Gain by PGA_GAIN" }, FOLLOWER = 3 } }
+PGA_GAIN = { bits = { lsb = 4, width = 2 }, description = "Gain in PGA mode", values = { GAIN_2 = 0, GAIN_4 = 1, GAIN_8 = 2, GAIN_16 = 3 } }
+VM_SEL = { bits = { lsb = 8, width = 2 }, description = "Inverting input, not in follower mode", values = { GPIO = 0, LOW_LEAKAGE = { value = 1, description = "Dedicated input, only in package BGA132" }, NONE = { value = 2, description = "Only in PGA mode, 3 is the same" } } }
+VP_SEL = { bits = { lsb = 10 }, description = "Non-inverting input", values = { GPIO = 0, DAC = { value = 1, description = "Channel of DAC with the same number" } } }
+CALON = { bits = { lsb = 12 }, description = "Calibration mode" }
+CALSEL = { bits = { lsb = 13 }, description = "Which pair is calibrated", values = { NMOS = 0, PMOS = 1 } }
+USERTRIM = { bits = { lsb = 14 }, description = "Used trimming", values = { FACTORY = 0, USER = { value = 1, description = "Values in OTR and LPOTR" } } }
+CALOUT = { bits = { lsb = 15 }, access = "read-only", description = "Result of comparison in calibration mode", original = [{ svd = ["STM32L476"], access = "read-write" }] }
+OPA_RANGE = { bits = { lsb = 31 }, description = "Range of VDDA, only in OPAMP1_CSR for both amplifiers, changed only when both are disabled", values = { LOW = { value = 0, description = "Below 2.4 V" }, HIGH = { value = 1, description = "Above 2.4 V" } } }
+
+[OPAMPx_OTR]
+description = "Trimming in normal mode, values after reset are from factory"
+address_offset = 0x04
+count = 2
+step = 0x10
+first = 1
+reset_mask = 0xFFFFE0E0
+TRIMOFFSETN = { bits = { lsb = 0, width = 5 }, description = "NMOS pair" }
+TRIMOFFSETP = { bits = { lsb = 8, width = 5 }, description = "PMOS pair" }
+
+[OPAMPx_LPOTR]
+description = "Trimming in low-power mode, values after reset are from factory"
+address_offset = 0x08
+count = 2
+step = 0x10
+first = 1
+reset_mask = 0xFFFFE0E0
+TRIMLPOFFSETN = { bits = { lsb = 0, width = 5 }, description = "NMOS pair" }
+TRIMLPOFFSETP = { bits = { lsb = 8, width = 5 }, description = "PMOS pair" }

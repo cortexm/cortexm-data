@@ -5,11 +5,11 @@ own format. This repository is the **only source of truth**: vendor SVD files
 are just an input for import and a reference for comparison.
 
 Status (2026-12-26): pilot of the format is in progress on STM32F407 and
-STM32L476 (real MCUs are available for measuring). Data of GPIO and SPI are
-done and measured, on STM32H743 all peripherals of its SVD (RAMECC is only by the
-manual), too. All cores of MCUs in the archive `svd-stm32` are done: M0, M3, M4 and
-M7 are measured, M0+, M33 and M55 are only by manuals and headers of ARM. Headers
-for io are missing, see [Next step](#next-step).
+STM32L476 (real MCUs are available for measuring). All peripherals of STM32H743
+(RAMECC is only by the manual) and STM32L476 are done and measured, on STM32F407
+only GPIO and SPI. All cores of MCUs in the archive `svd-stm32` are done: M0, M3,
+M4 and M7 are measured, M0+, M33 and M55 are only by manuals and headers of ARM.
+Headers for io are missing, see [Next step](#next-step).
 
 ## Why
 
@@ -547,9 +547,8 @@ CMSIS headers against our reviewed data of H743:
 - F407 and L476 (GPIO, SPI): only other names, and `CHSIDE` and `UDR` in SPI of
   L476, which doesn't have I2S.
 - All differences have notes: 1 069 of H743 (773 are only names), 1 of F407 and
-  5 of L476. Most names follow a few rules (`MR*` is `IM*`, no number of the
-  bank in FLASH), so notes in 39 blocks and one chip are enough for all of
-  them.
+  575 of L476. Most names follow a few rules (`MR*` is `IM*`, no number of the
+  bank in FLASH), so notes at blocks and at the chip are enough for all of them.
 
 COMP, OPAMP, CEC, CRS and JPEG are not in the table either. `tools/draft.py` and
 `tools/manual.py` don't recognize registers of OPAMP (`OPAMP1_CSR`, the number
@@ -816,7 +815,40 @@ verifies the format before other peripherals are imported.
      only in comments, it will be solved together with `secure_offset`.
    - Vendor can leave out more than our `features` say (DWT, ITM, BPU, caches of
      M55), only what differs in STM32 is there.
-   - next: another MCU (F0, F3 and L1 can be measured), or `.hpp` for io
+   - TODO: test of cores in QEMU, also in CI (`qemu-system-arm`, memory can be read
+     and written by its GDB server). It has M0, M3, M4, M7, M33, M55 and M85, not
+     M0+, and only NVIC, SCB, SysTick, MPU, FPU, SAU and RAS, no debug components.
+     It isn't evidence of hardware: ID registers of its M4 are of M3 (7 of 13 differ
+     from the measured ones). More useful for tests of headers in io.
+6. All peripherals of STM32L476 are done and measured (REV_ID 0x1007), verified in
+   RM0351, all differences from SVD and from the CMSIS header have notes. Blocks
+   which differ from H7 only a little include its block (`dac_l4`, `fmc_l4`,
+   `otg_fs_l4`, ...).
+   - Measured by
+     `... -m tools.measure STM32L476 '.*' --set 0x40021058=0x10000000 --set
+     0x40007004=0x700`: OTG_FS reads as 0 without `PWR.CR2.USV`, and PWR needs its
+     clock first. Only `WWDG.CR` and `WWDG.SR` differ, the counter runs.
+   - SVD describes L49x and an older version of some peripherals: it has CRS,
+     DCMI, AES, and bits of CAN2, I2C4, GPIOI, HSI48 and others, which L476 doesn't
+     have. It has old timers (TIM15 as TIM16, no `UIFREMAP`, `BKF`, channels 5 and
+     6), only 8 channels and 4 endpoints of OTG_FS with another `GCCFG`, synchronous
+     and smartcard bits in UART4 and UART5, and wrong reset values of FMC, SAI and
+     others.
+   - The manual is for L49x and L4Ax, too. What L476 doesn't have is often only in a
+     table of features: `ADC.CFGR.DFSDMCFG` and `ADC.SMPR1.SMPPLUS` were in our
+     data until the header (which doesn't have them) was compared. Trial writes
+     agree. This is a trap for the automatic import.
+   - TIM15 to TIM17 don't have `BDTR.BKF`, H743 has it (feature `bkf`, found by
+     `tools/manual.py` and confirmed by trial writes).
+   - Some bits can be written, although the manual has them reserved, so our data
+     don't have them: `QUADSPI.CR.DFM`, `SYSCFG.MEMRMP` bit 3, `ETRSEL` of TIM4 and
+     TIM5, encoder interrupts of LPTIM2, bits of the high speed OTG.
+   - RM0351 has wrong reset values of `USART.ISR` (bit 25 is `TCBGT` of L49x) and of
+     some registers of OTG_FS, our data have the measured ones.
+   - Mailboxes and filters of CAN are random after reset. `CAN1.MSR` depends on the
+     pin RX.
+   - Registers of option bytes and FIREWALL were only read, writing them could
+     lock the MCU. `VREFBUF.CSR.ENVR` was not tried, it would drive the VREF+ pin.
 
 The hardest will be TIM, ADC and RCC (RCC is different on almost every series).
 

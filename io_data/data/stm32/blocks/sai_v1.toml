@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32L476 of STMicroelectronics
+# (Apache-2.0), changed: see sai_h7.
+#
+# The same as sai_h7, but without PDM and OSR, with 4 bits of MCKDIV. Master
+# clock is always 256 times faster than the frame.
+#
+# Names, bits and constants are verified in RM0351 Rev 11.
+
+include = ["sai_h7"]
+ref = "RM0351 43.5"
+
+# in SVD the access is wrong only in the block A
+[[original]]
+svd = ["STM32L476"]
+reset_value = { "?SR" = 0 }
+access = { "?CR2.FFLUSH" = "read-write", ASR = "read-write", ACLRFR = "read-write" }
+
+[original.name]
+"?CR1.OUTDRIV" = "OUTDRI"
+"?CR1.SAIEN" = ["SAIAEN", "SAIBEN"]
+"?CR2.FFLUSH" = "FFLUS"
+"?CR2.MUTECNT" = "MUTECN"
+"?IM.*IE" = "*"
+"?CLRFR.C*" = "*"
+
+[[original]]
+header = ["stm32l476xx"]
+extra = ["?CLRFR.CFREQ"]
+
+[variants]
+l4 = []
+
+# SAI3 and SAI4 don't exist
+[GCR.SYNCIN]
+values = { SAI3 = false, SAI4 = false }
+
+[xCR1]
+NOMCK = false
+OSR = false
+NODIV = { bits = { lsb = 19 }, description = "Without master clock, MCKDIV is not used" }
+
+[xCR1.MCKDIV]
+bits = { width = 4 }
+description = "Divider of kernel clock / 2, 0 is 1"
+original = []

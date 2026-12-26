@@ -6,15 +6,18 @@
 # I2C with TIMINGR (all newer series). The first generation (F1, F2, F4, L1)
 # has CCR and TRISE, it is another block.
 #
-# Only what STM32H743 has.
+# Only what STM32H743 and STM32L476 have.
 #
-# Names and bits are verified in RM0433 Rev 9.
+# Names and bits are verified in RM0433 Rev 9 and RM0351 Rev 11.
 
 description = "Inter-integrated circuit"
 features = []
-ref = "RM0433 47.9"
-# these are values of OA2MSK
-original = [{ header = ["stm32h743xx"], extra = ["OAR2.OA2MASK0*"] }]
+ref = "RM0433 47.9, RM0351 39.9"
+# OA2MASK are values of OA2MSK, SWRST can't be written (trial write on L476)
+original = [
+    { header = ["stm32h743xx", "stm32l476xx"], extra = ["OAR2.OA2MASK0*"] },
+    { header = ["stm32l476xx"], extra = ["CR1.SWRST"] },
+]
 
 [variants]
 h7 = []

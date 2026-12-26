@@ -9,7 +9,11 @@ include = ["tim_v2"]
 description = "Timer, one channel with complementary output"
 
 [variants]
-h743 = ["ch1", "dma", "break", "af", "tisel"]
+h743 = ["ch1", "dma", "break", "bkf", "af", "tisel"]
+l4 = ["ch1", "dma", "break", "or"]
 
 [AF1]
+reset_value = 0x00000001
+
+[OR2]
 reset_value = 0x00000001

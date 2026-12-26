@@ -10,7 +10,8 @@ include = ["tim_v2"]
 description = "Timer, advanced"
 
 [variants]
-h743 = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "break2", "af", "tisel"]
+h743 = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "ts5", "etr", "trgo", "dma", "dma_ch2", "break", "bkf", "break2", "af", "tisel"]
+l4 = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "occs", "etr", "trgo", "dma", "dma_ch2", "break", "bkf", "break2", "or"]
 
 [RCR.REP]
 bits = { width = 16 }
@@ -21,4 +22,12 @@ bits = { width = 32 }
 original = [{ svd = ["STM32H743"], width = 16 }]
 
 [AF1]
+reset_value = 0x00000001
+
+[OR1]
+TI1_RMP = { bits = { lsb = 4, width = 1 } }
+ETR_ADC1_RMP = { bits = { lsb = 0, width = 2 }, description = "Analog watchdog of ADC1 (in TIM8 of ADC2) which is ORed with ETR, 0 is none", original = [{ ref = "RM0351 30.4.24", name = "ETR_ADC2_RMP" }] }
+ETR_ADC3_RMP = { bits = { lsb = 2, width = 2 }, description = "Analog watchdog of ADC3 which is ORed with ETR, 0 is none" }
+
+[OR2]
 reset_value = 0x00000001

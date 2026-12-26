@@ -1,0 +1,254 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 of STMicroelectronics (Apache-2.0), changed:
+# arrays, names, access and reset values fixed, constants and descriptions are
+# ours.
+#
+# 12 bit ADC of L4. ADC of F3, G4 and L5 is similar, the one of H7 (adc_h7) has
+# 16 bits. Registers common for all ADC are in adc_common_l4.
+#
+# Sources of triggers (EXTSEL, JEXTSEL) and channels belong to the chip, they
+# are not described yet.
+#
+# L49x and L4Ax have also CFGR.DFSDMCFG and SMPR1.SMPPLUS (RM0351 table 106), in
+# STM32L476 they can't be written (trial write, REV_ID 0x1007).
+#
+# Names, bits and constants are verified in RM0351 Rev 11.
+
+description = "Analog to digital converter"
+features = []
+ref = "RM0351 18.7"
+original = [
+    { svd = ["STM32L476"], extra = ["CFGR.DFSDMCFG", "SMPR1.SMPPLUS"] },
+    { header = ["stm32l476xx"], name = { "OFR1.OFFSET*" = "OFFSET1*", "OFR2.OFFSET*" = "OFFSET2*", "OFR3.OFFSET*" = "OFFSET3*", "OFR4.OFFSET*" = "OFFSET4*" } },
+]
+
+[variants]
+l4 = []
+
+[ISR]
+description = "Flags, cleared by writing 1"
+address_offset = 0x00
+write_action = "oneToClear"
+ADRDY = { bits = { lsb = 0 }, description = "Ready" }
+EOSMP = { bits = { lsb = 1 }, description = "End of sampling" }
+EOC = { bits = { lsb = 2 }, description = "End of regular conversion, also cleared by reading DR" }
+EOS = { bits = { lsb = 3 }, description = "End of regular sequence" }
+OVR = { bits = { lsb = 4 }, description = "Overrun" }
+JEOC = { bits = { lsb = 5 }, description = "End of injected conversion" }
+JEOS = { bits = { lsb = 6 }, description = "End of injected sequence" }
+AWD = { bits = { lsb = 7, count = 3, first = 1 }, description = "Analog watchdog" }
+JQOVF = { bits = { lsb = 10 }, description = "Overflow of injected queue" }
+
+[IER]
+description = "Interrupts"
+address_offset = 0x04
+ADRDYIE = { bits = { lsb = 0 }, description = "Interrupt by ADRDY" }
+EOSMPIE = { bits = { lsb = 1 }, description = "Interrupt by EOSMP" }
+EOCIE = { bits = { lsb = 2 }, description = "Interrupt by EOC" }
+EOSIE = { bits = { lsb = 3 }, description = "Interrupt by EOS" }
+OVRIE = { bits = { lsb = 4 }, description = "Interrupt by OVR" }
+JEOCIE = { bits = { lsb = 5 }, description = "Interrupt by JEOC" }
+JEOSIE = { bits = { lsb = 6 }, description = "Interrupt by JEOS" }
+AWDxIE = { bits = { lsb = 7, count = 3, first = 1 }, description = "Interrupt by AWD" }
+JQOVFIE = { bits = { lsb = 10 }, description = "Interrupt by JQOVF" }
+
+[CR]
+description = "Control. Bits ADEN to JADSTP and ADCAL are set by software and cleared by hardware"
+address_offset = 0x08
+reset_value = 0x20000000
+original = [{ svd = ["STM32L476"], reset_value = 0 }]
+ADEN = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Enable" }
+ADDIS = { bits = { lsb = 1 }, write_action = "oneToSet", description = "Disable" }
+ADSTART = { bits = { lsb = 2 }, write_action = "oneToSet", description = "Start regular conversions" }
+JADSTART = { bits = { lsb = 3 }, write_action = "oneToSet", description = "Start injected conversions" }
+ADSTP = { bits = { lsb = 4 }, write_action = "oneToSet", description = "Stop regular conversions" }
+JADSTP = { bits = { lsb = 5 }, write_action = "oneToSet", description = "Stop injected conversions" }
+ADVREGEN = { bits = { lsb = 28 }, description = "Voltage regulator" }
+DEEPPWD = { bits = { lsb = 29 }, description = "Deep power down" }
+ADCALDIF = { bits = { lsb = 30 }, description = "Which inputs are calibrated", values = { SINGLE_ENDED = 0, DIFFERENTIAL = 1 } }
+ADCAL = { bits = { lsb = 31 }, write_action = "oneToSet", description = "Start calibration" }
+
+[CFGR]
+description = "Configuration 1"
+address_offset = 0x0C
+reset_value = 0x80000000
+original = [{ svd = ["STM32L476"], reset_value = 0 }]
+DMAEN = { bits = { lsb = 0 }, description = "DMA of regular data, not in dual mode" }
+DMACFG = { bits = { lsb = 1 }, description = "Mode of DMA", values = { ONE_SHOT = 0, CIRCULAR = 1 } }
+RES = { bits = { lsb = 3, width = 2 }, description = "Resolution", values = { BITS12 = 0, BITS10 = 1, BITS8 = 2, BITS6 = 3 } }
+ALIGN = { bits = { lsb = 5 }, description = "Alignment of data", values = { RIGHT = 0, LEFT = 1 } }
+EXTSEL = { bits = { lsb = 6, width = 4 }, description = "Trigger of regular conversions" }
+EXTEN = { bits = { lsb = 10, width = 2 }, description = "Edge of trigger", values = { NONE = 0, RISING = 1, FALLING = 2, BOTH = 3 } }
+OVRMOD = { bits = { lsb = 12 }, description = "Data at overrun", values = { PRESERVE = 0, OVERWRITE = 1 } }
+CONT = { bits = { lsb = 13 }, description = "Continuous conversions" }
+AUTDLY = { bits = { lsb = 14 }, description = "Next conversion waits until data are read" }
+DISCEN = { bits = { lsb = 16 }, description = "Discontinuous mode of regular channels" }
+DISCNUM = { bits = { lsb = 17, width = 3 }, description = "Number of channels in discontinuous mode - 1" }
+JDISCEN = { bits = { lsb = 20 }, description = "Discontinuous mode of injected channels" }
+JQM = { bits = { lsb = 21 }, description = "Injected queue can be empty" }
+AWD1SGL = { bits = { lsb = 22 }, description = "Channels guarded by watchdog 1", values = { ALL = 0, SINGLE = 1 } }
+AWD1EN = { bits = { lsb = 23 }, description = "Watchdog 1 guards regular channels" }
+JAWD1EN = { bits = { lsb = 24 }, description = "Watchdog 1 guards injected channels" }
+JAUTO = { bits = { lsb = 25 }, description = "Injected conversions after regular ones" }
+AWD1CH = { bits = { lsb = 26, width = 5 }, description = "Channel guarded by watchdog 1", original = [{ svd = ["STM32L476"], name = "AWDCH1CH" }] }
+JQDIS = { bits = { lsb = 31 }, description = "Disable injected queue" }
+
+[CFGR2]
+description = "Configuration 2, oversampling"
+address_offset = 0x10
+ROVSE = { bits = { lsb = 0 }, description = "Oversampling of regular channels" }
+JOVSE = { bits = { lsb = 1 }, description = "Oversampling of injected channels" }
+OVSR = { bits = { lsb = 2, width = 3 }, description = "Oversampling ratio", values = { X2 = 0, X4 = 1, X8 = 2, X16 = 3, X32 = 4, X64 = 5, X128 = 6, X256 = 7 } }
+OVSS = { bits = { lsb = 5, width = 4 }, description = "Right shift of oversampled data, 0 to 8" }
+TROVS = { bits = { lsb = 9 }, description = "Each sample needs a trigger" }
+ROVSM = { bits = { lsb = 10 }, description = "Regular oversampling after injected conversion", values = { CONTINUED = 0, RESUMED = 1 } }
+
+[SMPR1]
+description = "Sampling time of channels 0 to 9"
+address_offset = 0x14
+
+[SMPR1.SMP]
+description = "Sampling time in clocks"
+bits = { lsb = 0, width = 3, count = 10 }
+values = { CYCLES_2_5 = 0, CYCLES_6_5 = 1, CYCLES_12_5 = 2, CYCLES_24_5 = 3, CYCLES_47_5 = 4, CYCLES_92_5 = 5, CYCLES_247_5 = 6, CYCLES_640_5 = 7 }
+
+[SMPR2]
+description = "Sampling time of channels 10 to 18"
+address_offset = 0x18
+
+[SMPR2.SMP]
+description = "Sampling time in clocks"
+bits = { lsb = 0, width = 3, count = 9, first = 10 }
+values = { CYCLES_2_5 = 0, CYCLES_6_5 = 1, CYCLES_12_5 = 2, CYCLES_24_5 = 3, CYCLES_47_5 = 4, CYCLES_92_5 = 5, CYCLES_247_5 = 6, CYCLES_640_5 = 7 }
+
+[TR1]
+description = "Thresholds of watchdog 1"
+address_offset = 0x20
+reset_value = 0x0FFF0000
+LT1 = { bits = { lsb = 0, width = 12 }, description = "Lower" }
+HT1 = { bits = { lsb = 16, width = 12 }, description = "Higher" }
+
+[TR2]
+description = "Thresholds of watchdog 2, compared with the highest 8 bits of data"
+address_offset = 0x24
+reset_value = 0x00FF0000
+original = [{ svd = ["STM32L476"], reset_value = 0x0FFF0000 }]
+LT2 = { bits = { lsb = 0, width = 8 }, description = "Lower" }
+HT2 = { bits = { lsb = 16, width = 8 }, description = "Higher" }
+
+[TR3]
+description = "Thresholds of watchdog 3, compared with the highest 8 bits of data"
+address_offset = 0x28
+reset_value = 0x00FF0000
+original = [{ svd = ["STM32L476"], reset_value = 0x0FFF0000 }]
+LT3 = { bits = { lsb = 0, width = 8 }, description = "Lower" }
+HT3 = { bits = { lsb = 16, width = 8 }, description = "Higher" }
+
+[SQR1]
+description = "Regular sequence, length and conversions 1 to 4"
+address_offset = 0x30
+L = { bits = { lsb = 0, width = 4 }, description = "Number of conversions - 1" }
+SQ = { bits = { lsb = 6, width = 5, count = 4, step = 6, first = 1 }, description = "Channel" }
+
+[SQR2]
+description = "Regular sequence, conversions 5 to 9"
+address_offset = 0x34
+SQ = { bits = { lsb = 0, width = 5, count = 5, step = 6, first = 5 }, description = "Channel" }
+
+[SQR3]
+description = "Regular sequence, conversions 10 to 14"
+address_offset = 0x38
+SQ = { bits = { lsb = 0, width = 5, count = 5, step = 6, first = 10 }, description = "Channel" }
+
+[SQR4]
+description = "Regular sequence, conversions 15 and 16"
+address_offset = 0x3C
+SQ = { bits = { lsb = 0, width = 5, count = 2, step = 6, first = 15 }, description = "Channel" }
+
+[DR]
+description = "Regular data"
+address_offset = 0x40
+access = "read-only"
+read_action = "modify"
+RDATA = { bits = { lsb = 0, width = 16 } }
+
+[JSQR]
+description = "Injected sequence"
+address_offset = 0x4C
+JL = { bits = { lsb = 0, width = 2 }, description = "Number of conversions - 1" }
+JEXTSEL = { bits = { lsb = 2, width = 4 }, description = "Trigger of injected conversions" }
+JEXTEN = { bits = { lsb = 6, width = 2 }, description = "Edge of trigger", values = { NONE = 0, RISING = 1, FALLING = 2, BOTH = 3 } }
+JSQ = { bits = { lsb = 8, width = 5, count = 4, step = 6, first = 1 }, description = "Channel" }
+
+[OFRx]
+description = "Offset"
+address_offset = 0x60
+count = 4
+first = 1
+
+[OFRx.OFFSET]
+description = "Value subtracted from data"
+bits = { lsb = 0, width = 12 }
+original = [
+    { svd = ["STM32L476"], name = "OFFSET1" },
+    { svd = ["STM32L476"], name = "OFFSET2" },
+    { svd = ["STM32L476"], name = "OFFSET3" },
+    { svd = ["STM32L476"], name = "OFFSET4" }]
+
+[OFRx.OFFSET_CH]
+description = "Channel"
+bits = { lsb = 26, width = 5 }
+original = [
+    { svd = ["STM32L476"], name = "OFFSET1_CH" },
+    { svd = ["STM32L476"], name = "OFFSET2_CH" },
+    { svd = ["STM32L476"], name = "OFFSET3_CH" },
+    { svd = ["STM32L476"], name = "OFFSET4_CH" }]
+
+[OFRx.OFFSET_EN]
+description = "Enable"
+bits = { lsb = 31 }
+original = [
+    { svd = ["STM32L476"], name = "OFFSET1_EN" },
+    { svd = ["STM32L476"], name = "OFFSET2_EN" },
+    { svd = ["STM32L476"], name = "OFFSET3_EN" },
+    { svd = ["STM32L476"], name = "OFFSET4_EN" }]
+
+[JDRx]
+description = "Injected data"
+address_offset = 0x80
+access = "read-only"
+count = 4
+first = 1
+read_action = "modify"
+
+[JDRx.JDATA]
+bits = { lsb = 0, width = 16 }
+original = [
+    { svd = ["STM32L476"], name = "JDATA1" },
+    { svd = ["STM32L476"], name = "JDATA2" },
+    { svd = ["STM32L476"], name = "JDATA3" },
+    { svd = ["STM32L476"], name = "JDATA4" }]
+
+[AWD2CR]
+description = "Channels of watchdog 2"
+address_offset = 0xA0
+AWD2CH = { bits = { lsb = 0, width = 19 }, description = "Bit for each guarded channel" }
+
+[AWD3CR]
+description = "Channels of watchdog 3"
+address_offset = 0xA4
+AWD3CH = { bits = { lsb = 0, width = 19 }, description = "Bit for each guarded channel" }
+
+[DIFSEL]
+description = "Differential channels"
+address_offset = 0xB0
+# SVD has it in three parts
+original = [{ svd = ["STM32L476"], extra = ["DIFSEL.DIFSEL_1_15", "DIFSEL.DIFSEL_16_18"] }]
+DIFSEL = { bits = { lsb = 0, width = 19 }, description = "Bit for each differential channel, some channels are only single-ended", original = [{ svd = ["STM32L476"], name = "DIFSEL_0", width = 1, access = "read-only" }] }
+
+[CALFACT]
+description = "Offset calibration"
+address_offset = 0xB4
+CALFACT_S = { bits = { lsb = 0, width = 7 }, description = "Single-ended channels" }
+CALFACT_D = { bits = { lsb = 16, width = 7 }, description = "Differential channels" }

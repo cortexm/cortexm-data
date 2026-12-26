@@ -1,0 +1,145 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 of STMicroelectronics (Apache-2.0), changed:
+# constants and descriptions are ours.
+#
+# Controller of segment displays, up to 8 x 40 or 4 x 44. The one of L0 and L1 is
+# similar, it is not verified yet.
+#
+# Names, bits and constants are verified in RM0351 Rev 11.
+
+description = "Liquid crystal display controller"
+features = []
+ref = "RM0351 25.6"
+original = [
+    { svd = ["STM32L476"], prefix = "LCD_", access = { CLR = "read-write" } },
+    { header = ["stm32l476xx"], name = { "SR.FCRSF" = "FCRSR" } },
+]
+
+[variants]
+l476 = []
+
+[CR]
+description = "Control, only LCDEN can be changed when enabled"
+address_offset = 0x00
+LCDEN = { bits = { lsb = 0 }, description = "Enable, it is disabled at the end of frame" }
+VSEL = { bits = { lsb = 1 }, description = "Voltage source", values = { INTERNAL = { value = 0, description = "Step-up converter" }, EXTERNAL = { value = 1, description = "Pin VLCD" } } }
+DUTY = { bits = { lsb = 2, width = 3 }, description = "Duty", values = { STATIC = 0, DUTY_1_2 = 1, DUTY_1_3 = 2, DUTY_1_4 = 3, DUTY_1_8 = 4 } }
+BIAS = { bits = { lsb = 5, width = 2 }, description = "Bias", values = { BIAS_1_4 = 0, BIAS_1_2 = 1, BIAS_1_3 = 2 } }
+MUX_SEG = { bits = { lsb = 7 }, description = "Pins of segments 28 to 31 have segments 40 to 43" }
+BUFEN = { bits = { lsb = 8 }, description = "Output buffer for higher current" }
+
+[FCR]
+description = "Control of frame, used from the next frame"
+address_offset = 0x04
+HD = { bits = { lsb = 0 }, description = "Low resistance divider is always on, PON must be 1" }
+SOFIE = { bits = { lsb = 1 }, description = "Interrupt by SOF" }
+UDDIE = { bits = { lsb = 3 }, description = "Interrupt by UDD" }
+PON = { bits = { lsb = 4, width = 3 }, description = "Duration of low resistance divider, in clocks after PS" }
+DEAD = { bits = { lsb = 7, width = 3 }, description = "Dead time between frames, in phases" }
+CC = { bits = { lsb = 10, width = 3 }, description = "Contrast, VLCD0 to VLCD7 of datasheet" }
+BLINKF = { bits = { lsb = 13, width = 3 }, description = "Frequency of blinking, divider of LCD frequency", values = { DIV8 = 0, DIV16 = 1, DIV32 = 2, DIV64 = 3, DIV128 = 4, DIV256 = 5, DIV512 = 6, DIV1024 = 7 } }
+BLINK = { bits = { lsb = 16, width = 2 }, description = "Blinking", values = { DISABLED = 0, SEG0_COM0 = 1, SEG0 = { value = 2, description = "Segment 0 of all COM" }, ALL = 3 } }
+DIV = { bits = { lsb = 18, width = 4 }, description = "Divider after PS, 16 to 31" }
+PS = { bits = { lsb = 22, width = 4 }, description = "Divider of LCDCLK, power of 2" }
+
+[SR]
+description = "Status"
+address_offset = 0x08
+reset_value = 0x00000020
+ENS = { bits = { lsb = 0 }, access = "read-only", description = "Display is on" }
+SOF = { bits = { lsb = 1 }, access = "read-only", description = "Start of frame" }
+UDR = { bits = { lsb = 2 }, write_action = "oneToSet", description = "Request of update, RAM can't be written until it is done" }
+UDD = { bits = { lsb = 3 }, access = "read-only", description = "Update is done" }
+RDY = { bits = { lsb = 4 }, access = "read-only", description = "Step-up converter is ready" }
+FCRSF = { bits = { lsb = 5 }, access = "read-only", description = "FCR is synchronized" }
+
+[CLR]
+description = "Clear flags, by writing 1"
+address_offset = 0x0C
+access = "write-only"
+SOFC = { bits = { lsb = 1 } }
+UDDC = { bits = { lsb = 3 } }
+
+# Each COM has two registers, the first one for segments 0 to 31 and the second
+# one for the others.
+
+[RAM0]
+description = "Segments 0 to 31 of COM0"
+address_offset = 0x14
+SEGMENT_DATA = { bits = { lsb = 0, width = 32 } }
+
+[RAM1]
+description = "Segments 32 to 43 of COM0"
+address_offset = 0x18
+SEGMENT_DATA = { bits = { lsb = 0, width = 12 } }
+
+[RAM2]
+description = "Segments 0 to 31 of COM1"
+address_offset = 0x1C
+SEGMENT_DATA = { bits = { lsb = 0, width = 32 } }
+
+[RAM3]
+description = "Segments 32 to 43 of COM1"
+address_offset = 0x20
+SEGMENT_DATA = { bits = { lsb = 0, width = 12 } }
+
+[RAM4]
+description = "Segments 0 to 31 of COM2"
+address_offset = 0x24
+SEGMENT_DATA = { bits = { lsb = 0, width = 32 } }
+
+[RAM5]
+description = "Segments 32 to 43 of COM2"
+address_offset = 0x28
+SEGMENT_DATA = { bits = { lsb = 0, width = 12 } }
+
+[RAM6]
+description = "Segments 0 to 31 of COM3"
+address_offset = 0x2C
+SEGMENT_DATA = { bits = { lsb = 0, width = 32 } }
+
+[RAM7]
+description = "Segments 32 to 43 of COM3"
+address_offset = 0x30
+SEGMENT_DATA = { bits = { lsb = 0, width = 12 } }
+
+[RAM8]
+description = "Segments 0 to 31 of COM4"
+address_offset = 0x34
+SEGMENT_DATA = { bits = { lsb = 0, width = 32 } }
+
+[RAM9]
+description = "Segments 32 to 39 of COM4"
+address_offset = 0x38
+SEGMENT_DATA = { bits = { lsb = 0, width = 8 } }
+
+[RAM10]
+description = "Segments 0 to 31 of COM5"
+address_offset = 0x3C
+SEGMENT_DATA = { bits = { lsb = 0, width = 32 } }
+
+[RAM11]
+description = "Segments 32 to 39 of COM5"
+address_offset = 0x40
+SEGMENT_DATA = { bits = { lsb = 0, width = 8 } }
+
+[RAM12]
+description = "Segments 0 to 31 of COM6"
+address_offset = 0x44
+SEGMENT_DATA = { bits = { lsb = 0, width = 32 } }
+
+[RAM13]
+description = "Segments 32 to 39 of COM6"
+address_offset = 0x48
+SEGMENT_DATA = { bits = { lsb = 0, width = 8 } }
+
+[RAM14]
+description = "Segments 0 to 31 of COM7"
+address_offset = 0x4C
+SEGMENT_DATA = { bits = { lsb = 0, width = 32 } }
+
+[RAM15]
+description = "Segments 32 to 39 of COM7"
+address_offset = 0x50
+SEGMENT_DATA = { bits = { lsb = 0, width = 8 } }

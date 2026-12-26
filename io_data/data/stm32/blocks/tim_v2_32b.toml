@@ -10,7 +10,8 @@ include = ["tim_v2"]
 description = "Timer, general purpose 32 bit"
 
 [variants]
-h743 = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "af", "tisel"]
+h743 = ["ch1", "ch2", "ch34", "updown", "slave", "ts5", "etr", "trgo", "dma", "dma_ch2", "af", "tisel"]
+l4 = ["ch1", "ch2", "ch34", "updown", "slave", "occs", "etr", "trgo", "dma", "dma_ch2", "or"]
 
 [CNT]
 UIFCPY = false
@@ -49,3 +50,10 @@ original = [{ svd = ["STM32H743"], name = "CCR3_L", width = 16 }]
 [CCR4.CCR4]
 bits = { width = 32 }
 original = [{ svd = ["STM32H743"], name = "CCR4_L", width = 16 }]
+
+# only in TIM2
+[OR1]
+TI1_RMP = false
+ITR1_RMP = { bits = { lsb = 0 }, description = "Source of ITR1", values = { TIM8_TRGO = 0, OTG_FS_SOF = 1 } }
+ETR_RMP = { bits = { lsb = 1 }, description = "Source of ETR", values = { PIN = 0, LSE = 1 } }
+TI4_RMP = { bits = { lsb = 2, width = 2 }, description = "Source of TI4, 0 is the pin" }

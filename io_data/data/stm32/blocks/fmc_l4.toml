@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32L476 of STMicroelectronics
+# (Apache-2.0), changed: see fmc_h7.
+#
+# The same as fmc_h7, but without SDRAM, mapping of banks and FMCEN. WFDIS is
+# only in STM32L49x and L4Ax, in STM32L476 it can't be written (trial write).
+#
+# Names, bits and constants are verified in RM0351 Rev 11.
+
+include = ["fmc_h7"]
+ref = "RM0351 16.6.6, 16.7.7"
+SDCRx = false
+SDTRx = false
+SDCMR = false
+SDRTR = false
+SDSR = false
+
+# BCRx and BTRx are one array in the header (BTCR[0] is BCR1, BTCR[1] BTR1), and
+# in BWTR only each second item exists.
+[[original]]
+header = ["stm32l476xx"]
+extra = ["BWTR[135]"]
+missing = ["BCR[234].CCLKEN"]
+name = { "BCR?" = "BTCR", "BTR?" = "BTCR" }
+
+[[original]]
+svd = ["STM32L476"]
+missing = ["BCR?.CPSIZE", "BCR[234].CCLKEN", "BWTR?.BUSTURN"]
+extra = ["BCR?.WFDIS", "BCR[234].WRAPMOD", "BWTR?.CLKDIV", "BWTR?.DATLAT"]
+reset_value = { "BCR?" = 0x000030D0, "BTR?" = 0xFFFFFFFF }
+name = { "PMEM.*" = "*X", "PATT.*" = "*X", "ECCR.ECC" = "ECCX" }
+
+[variants]
+l476 = []
+
+[BCRx]
+BMAP = false
+FMCEN = false
+WFDIS = false
+
+[PCR]
+PTYP = { bits = { lsb = 3 }, description = "Type of memory, must be kept 1", values = { NAND = 1 } }
+
+[SR]
+original = []

@@ -6,11 +6,12 @@
 # IWDG with window (F0, F3, F7, G0, G4, H7, L0, L4). The first generation (F1,
 # F2, F4, L1) has no WINR, the third one (H5, U5) has EWCR and 4 bits of PR.
 #
-# Names, bits and constants are verified in RM0433 Rev 9.
+# Names, bits and constants are verified in RM0433 Rev 9, names and bits also in
+# RM0351 Rev 11.
 
 description = "Independent watchdog"
 features = []
-ref = "RM0433 45.4"
+ref = "RM0433 45.4, RM0351 36.4"
 
 [variants]
 h7 = []

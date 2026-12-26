@@ -399,7 +399,7 @@ measured = "DEV_ID 0x450, REV_ID 0x1003"
 [TIM1]
 block = "tim_v2_advanced"
 base = 0x40010000
-features = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "break2", "af", "tisel"]
+features = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "ts5", "etr", "trgo", "dma", "dma_ch2", "break", "bkf", "break2", "af", "tisel"]
 irq = { TIM1_BRK = 24, TIM1_UP = 25, TIM1_TRG_COM = 26, TIM1_CC = 27 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 
@@ -410,35 +410,35 @@ irq = { TIM1_BRK = 24, TIM1_UP = 25, TIM1_TRG_COM = 26, TIM_CC = 27 }
 [TIM8]
 block = "tim_v2_advanced"
 base = 0x40010400
-features = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "break2", "af", "tisel"]
+features = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "ts5", "etr", "trgo", "dma", "dma_ch2", "break", "bkf", "break2", "af", "tisel"]
 irq = { TIM8_BRK_TIM12 = 43, TIM8_UP_TIM13 = 44, TIM8_TRG_COM_TIM14 = 45, TIM8_CC = 46 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 
 [TIM2]
 block = "tim_v2_32b"
 base = 0x40000000
-features = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "af", "tisel"]
+features = ["ch1", "ch2", "ch34", "updown", "slave", "ts5", "etr", "trgo", "dma", "dma_ch2", "af", "tisel"]
 irq = { TIM2 = 28 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 
 [TIM5]
 block = "tim_v2_32b"
 base = 0x40000C00
-features = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "af", "tisel"]
+features = ["ch1", "ch2", "ch34", "updown", "slave", "ts5", "etr", "trgo", "dma", "dma_ch2", "af", "tisel"]
 irq = { TIM5 = 50 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 
 [TIM3]
 block = "tim_v2"
 base = 0x40000400
-features = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "af", "tisel"]
+features = ["ch1", "ch2", "ch34", "updown", "slave", "ts5", "etr", "trgo", "dma", "dma_ch2", "af", "tisel"]
 irq = { TIM3 = 29 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 
 [TIM4]
 block = "tim_v2"
 base = 0x40000800
-features = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "af", "tisel"]
+features = ["ch1", "ch2", "ch34", "updown", "slave", "ts5", "etr", "trgo", "dma", "dma_ch2", "af", "tisel"]
 irq = { TIM4 = 30 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 
@@ -459,7 +459,7 @@ measured = "DEV_ID 0x450, REV_ID 0x1003"
 [TIM12]
 block = "tim_v2_2ch"
 base = 0x40001800
-features = ["ch1", "ch2", "slave", "trgo", "tisel"]
+features = ["ch1", "ch2", "slave", "ts5", "trgo", "tisel"]
 irq = { TIM8_BRK_TIM12 = 43 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 # SVD describes TIM12, TIM13 and TIM14 as TIM2, with all its registers
@@ -484,7 +484,7 @@ original = [{ svd = ["STM32H743"], extra = ["*"], irq = {} }]
 [TIM15]
 block = "tim_v2_2ch_break"
 base = 0x40014000
-features = ["ch1", "ch2", "slave", "trgo", "dma", "break", "af", "tisel"]
+features = ["ch1", "ch2", "slave", "ts5", "trgo", "dma", "break", "bkf", "af", "tisel"]
 irq = { TIM15 = 116 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 # neither in the register in RM0433, nor in the table of DMA requests
@@ -493,7 +493,7 @@ original = [{ svd = ["STM32H743"], extra = ["DIER.CC2DE"] }]
 [TIM16]
 block = "tim_v2_1ch_break"
 base = 0x40014400
-features = ["ch1", "dma", "break", "af", "tisel"]
+features = ["ch1", "dma", "break", "bkf", "af", "tisel"]
 irq = { TIM16 = 117 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 original = [{ svd = ["STM32H743"], extra = ["DIER.COMDE"] }]
@@ -501,7 +501,7 @@ original = [{ svd = ["STM32H743"], extra = ["DIER.COMDE"] }]
 [TIM17]
 block = "tim_v2_1ch_break"
 base = 0x40014800
-features = ["ch1", "dma", "break", "af", "tisel"]
+features = ["ch1", "dma", "break", "bkf", "af", "tisel"]
 irq = { TIM17 = 118 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 original = [{ svd = ["STM32H743"], extra = ["DIER.COMDE"] }]
@@ -607,14 +607,14 @@ original = [{ svd = ["STM32H743"], name = "IWDG" }]
 [LPTIM1]
 block = "lptim_v1"
 base = 0x40002400
-features = ["encoder", "cfgr2"]
+features = ["encoder", "cfgr2", "rst"]
 irq = { LPTIM1 = 93 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 
 [LPTIM2]
 block = "lptim_v1"
 base = 0x58002400
-features = ["encoder", "cfgr2"]
+features = ["encoder", "cfgr2", "rst"]
 irq = { LPTIM2 = 138 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 
@@ -622,7 +622,7 @@ measured = "DEV_ID 0x450, REV_ID 0x1003"
 [LPTIM3]
 block = "lptim_v1"
 base = 0x58002800
-features = ["cfgr2"]
+features = ["cfgr2", "rst"]
 irq = { LPTIM3 = 139 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 original = [{ svd = ["STM32H743"], extra = ["*.UP*", "*.DOWN*", "CFGR.ENC"] }]
@@ -630,6 +630,7 @@ original = [{ svd = ["STM32H743"], extra = ["*.UP*", "*.DOWN*", "CFGR.ENC"] }]
 [LPTIM4]
 block = "lptim_v1"
 base = 0x58002C00
+features = ["rst"]
 irq = { LPTIM4 = 140 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 original = [{ svd = ["STM32H743"], extra = ["*.UP*", "*.DOWN*", "CFGR.ENC", "CFGR2"] }]
@@ -637,6 +638,7 @@ original = [{ svd = ["STM32H743"], extra = ["*.UP*", "*.DOWN*", "CFGR.ENC", "CFG
 [LPTIM5]
 block = "lptim_v1"
 base = 0x58003000
+features = ["rst"]
 irq = { LPTIM5 = 141 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 original = [{ svd = ["STM32H743"], extra = ["*.UP*", "*.DOWN*", "CFGR.ENC", "CFGR2"] }]
