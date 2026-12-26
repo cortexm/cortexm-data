@@ -4,8 +4,11 @@ Register, peripheral and MCU data for ARM Cortex-M microcontrollers, in our
 own format. This repository is the **only source of truth**: vendor SVD files
 are just an input for import and a reference for comparison.
 
-Status (2026-12-24): the design is decided, only import tools exist, no data
-yet. First task is the SPI pilot, see [Next step](#next-step).
+Status (2026-12-26): pilot of the format is in progress on STM32F407 and
+STM32L476 (real MCUs are available for measuring). Data of GPIO and SPI are
+done and measured, on STM32H743 all peripherals of its SVD (RAMECC is only by the
+manual) and its Cortex-M7 core, too. Headers for io are missing, see
+[Next step](#next-step).
 
 ## Why
 
@@ -20,7 +23,7 @@ correctly, and MCUs should only refer to it.
 ```
 vendor SVD, CMSIS headers --(import, compare)--> cortexm-data
                                                    |-> pyswd (reads the data directly)
-                                                   |-> io (C++ .hpp, one per block)
+                                                   |-> io (C++ .hpp, one per variant of block)
                                                    `-> SVD (export for other tools, on demand)
 ```
 
@@ -35,21 +38,61 @@ vendor SVD, CMSIS headers --(import, compare)--> cortexm-data
 ## Planned layout
 
 ```
-data/arm/blocks/      core peripherals: NVIC, SCB, SysTick, MPU, FPU, ...
-data/stm32/blocks/    spi_v3, usart_v3, ...
-data/stm32/chips/     STM32H743, ... and shared bases (_h7_common)
-cortexm_data/         Python package: reader, validation, SVD export
-tools/                import and comparison, only in repository
-docs/import/          inputs for import, taken over into blocks one by one
+cortexm_data/                    Python package: reader, validation, SVD export
+cortexm_data/data/               data, inside of the package to get into wheel
+    arm/blocks/                  core peripherals: NVIC, SCB, SysTick, MPU, ...
+    arm/cores/                   cm0plus, cm7, ...: blocks of core, addresses
+    stm32/blocks/                spi_v3, usart_v3, ...
+    stm32/chips/                 STM32H743, ... and shared bases (_h7_common)
+    stm32/sources.toml           pack and version of each imported series
+tools/                           import and comparison, only in repository
+docs/import/                     inputs for import, taken over into blocks one
+                                 by one
 ```
 
-Already here (moved from previous projects):
+`data/` in the rest of this document means `cortexm_data/data/`.
 
+Already here:
+
+- `cortexm_data/reader.py`: reads blocks and chips, all checks of the format
+- `cortexm_data/export.py`: chip to SVD, with `<cpu>` and core peripherals when
+  the core of the chip is described. `export(chip, core=False)` is only the vendor
+  part, for comparison with SVD files of ST, which don't have any core
+  peripherals
+- `cortexm_data/cli.py`: `cortexm-data list`, `chip STM32F407` (expanded
+  table), `svd STM32F407`
+- `tools/compare.py`: comparison with vendor originals:
+  `python3 -m tools.compare ../svd-stm32/svd [CHIP ...]`
+- `tools/measure.py`: reset values measured on a real MCU by pyswd (installed
+  in `../.venv`), MCU is reset. Clocks are enabled by linked bits of RCC, or by
+  `--set` when the chip has no RCC yet:
+  `../.venv/bin/python -m tools.measure STM32H743 'SPI.*' --under-reset`
+  `../.venv/bin/python -m tools.measure STM32L476 'GPIO.*' --set 0x4002104C=0xFF`
 - `cortexm_data/svd.py`: SVD reader and writer (ElementTree, order of elements
   by schema)
 - `tools/cmsis.py`: CMSIS-Core header to SVD converter, for import of cores
 - `tools/variants.py`: unique layouts of one peripheral in all SVD files and
   their differences: `python3 -m tools.variants 'SPI\d' ../svd-stm32/svd`
+- `tools/manual.py`: registers, fields and constants listed from the text of a
+  reference manual, with `--chip` compared with our data:
+  `python3 -m tools.manual ../_doc/stm32/RM0433_H743.txt SYSCFG --chip STM32H743`,
+  or only one section, when names in the manual are shared:
+  `... 'TIM(?:x|1)' --section 38.4 --chip STM32H743 --peripheral TIM1`.
+  It reports also fields with `rc_w1`, `rc_w0`, `rs` or `t` in the manual, or
+  with "writing 0/1" in our description, which don't have `write_action`
+- `tools/draft.py`: draft of a block (TOML) from SVD and text of a manual,
+  differences of both sources are in its comments, constants are missing:
+  `python3 -m tools.draft ../svd-stm32/svd STM32H743 CEC --manual
+  ../_doc/stm32/RM0433_H743.txt`. With `--check` instead of the peripheral it
+  compares drafts with our reviewed data, so it says how reliable they are
+- `tools/header.py`: comparison with CMSIS device headers of ST: addresses, bits,
+  constants, access and interrupts, headers don't have reset values:
+  `python3 -m tools.header ../_sources/cmsis-device-h7/Include/stm32h743xx.h
+  STM32H743`,
+  or only a part of it: `... --peripheral 'SPI.*' --kind bits --kind missing`.
+  Only differences without a note are printed, `--all` prints all of them.
+  Header of ARM is compared with the core of the chip:
+  `python3 -m tools.header ../svd-cortexm/cmsis/core_cm7.h STM32H743`
 - `docs/import/read_action.toml`: registers of ST which reading changes
   (`readAction`), needed by pyswd to not break running firmware
 - `docs/import/cmsis_masks.toml`: fields with wrong masks in CMSIS headers
@@ -60,10 +103,14 @@ Already here (moved from previous projects):
   vendor peripherals only in `data/<vendor>`. DBGMCU belongs to ST, although
   it lies in the 0xE00xxxxx region.
 - Another vendor is another directory in `data/`.
+- Scope: start with the minimum (registers, chips, cores, interrupts), extend
+  only when a consumer needs it. Memories, flash, DEV_ID, DMA requests
+  and pins are out for now.
 
 ## Format (draft, to be verified by the pilot)
 
-TOML. The examples show the idea, their values are not verified.
+TOML. The examples show the idea, their values are not verified. Not
+implemented in the reader yet: `secure_offset`. Unknown attribute is an error.
 
 Block: one peripheral, shared by all MCUs. Differences between variants are
 optional parts (`features`):
@@ -85,7 +132,15 @@ Chip: only what is specific for the MCU, `include` for similar MCUs:
 ```toml
 # data/stm32/chips/STM32H743.toml
 include = ["_h7_common"]
-core = { block = "cm7", features = ["fpu", "mpu"] }
+
+[core]
+block = "cm7"
+features = ["fpu", "mpu"]
+priority_bits = 4
+interrupts = 150
+
+[core.FPU]
+irq = { FPU = 81 }
 
 [SPI1]
 block = "spi_v3"
@@ -103,17 +158,245 @@ block = "cryp_v1"
 base = 0x48021000
 ```
 
-- Later entry overrides an included one, `SPI6 = false` removes an inherited
-  peripheral.
+- Upper case keys are names from the manual (peripherals, registers, fields,
+  constants), lower case keys are attributes of our format. Names are always
+  converted to upper case (`RxCRC` -> `RXCRC`), so they can't collide with
+  attributes.
+- Registers at the same address (`CCMR1` input and output of TIM) must be
+  marked: `alternative = "HSICFGR"` is the name of the other one. Overlap which
+  is not marked is an error. It is checked for each variant, registers of
+  different variants can overlap.
+- The same register at more addresses is described once, with
+  `aliases = { C1_AHB3ENR = 0x134 }`.
+- `reset_mask`: bits with a defined reset value, without the ones programmed in
+  factory (calibration) or depending on the reset source. Default is all.
+- `write_action`: field is changed by writing 1 or 0, the other value does
+  nothing. Consumers write the neutral value to such fields when they change
+  another field of the register (read-modify-write). Names are from
+  `modifiedWriteValues` of CMSIS-SVD, only these four are allowed until another
+  one is needed:
+
+  | manual | `write_action` | neutral value |
+  |---|---|---|
+  | `rc_w1` | `oneToClear` | 0 |
+  | `rc_w0` | `zeroToClear` | 1 |
+  | `rs` | `oneToSet` | 0 |
+  | `t` | `oneToToggle` | 0 |
+
+  At a register it is the default for its writable fields, a field can have its
+  own. `Field.write_action` in the reader is always final. When only some fields
+  have it, it is only at them, there is no value for "none". It doesn't change
+  `access`: flag cleared by writing 1 stays `read-write`.
+- Evidence for `write_action` is the type of access below the bits in the
+  manual, or its text: FDCAN and SDMMC have only `rw` there. When the text says
+  that `rs` is wrong, or it is in doubt, the field doesn't have it, only a note
+  `{ ref = "RM0433 8.7.26", write_action = "oneToSet" }` in `original`. Wrong
+  `oneToSet` would clear the bit by a change of another one.
+- Feature only adds something. When the same field has other bits, it is another
+  block, which includes the first one and has only the differences:
+  `spi_v3_16b` is `include = ["spi_v3"]` with `[CFG1.DSIZE]` and
+  `bits = { width = 4 }`. Tables are merged in the same way as in chips, only
+  `variants` are not taken over. Each block has its own headers in io, so SPI1
+  and SPI4 of H743 have different types.
+- Array of fields: `bits = { lsb = 0, width = 2, count = 16 }` is `MODE0` to
+  `MODE15`, optional `step` (default: width) and `first` (first number).
+  `skip = [45]` are numbers which don't exist, their bits are reserved.
+  Irregular array has a list instead: `bits = { lsb = [0, 6, 16, 22] }`.
+- Array of registers: the same `count`, `step` (default: size), `first` and
+  `skip` directly at the register, next to `address_offset`:
+  `[SxCR]` with `count = 8` and `step = 0x18` is `S0CR` to `S7CR`. It has one
+  reset value for all, or a list with the one of each register. It can't have
+  `aliases`, and its `alternative` is an array at the same addresses.
+- Array can have letters instead of numbers, `first` is then a letter:
+  `[xCR1]` with `count = 2` and `first = "A"` is `ACR1` and `BCR1`. It can't
+  have `skip`.
+- Lower case `x` in a name of an array (registers and fields) is the place of
+  the number, without it the number is at the end: `[CR.CCxE]` is `CC1E`,
+  `CC2E`, ... Constants are shared by the whole array, without the number.
+- Field in two parts is two fields: the lower part has the name, the higher one
+  also numbers of its bits, `OC1M` and `OC1M_3`, `TS` and `TS_4_3`. Constants
+  are only at the lower part.
+- Constants are inline at the field: `[MODER.MODE.values]`,
+  `INPUT = { value = 0, description = "..." }` or only `INPUT = 0`.
+- Reset value: default in block, a chip can override it for one instance (it
+  differs even between SPI of the same MCU). Name of an array there changes all
+  its registers, name of one of them (`ID_MMFR0`) only that one.
+- Secure alias (TrustZone) is the same instance, not another peripheral. Its
+  offset is always 0x10000000 in ST SVD files (4 190 instances), so the chip
+  has only `secure_offset`, a peripheral without the alias `secure = false`.
+- Core table `data/arm/cores/cm7.toml` lists core blocks and their addresses,
+  `core.block` in chip refers to it. Chip adds what the vendor selects:
+  optional parts (`features`), number of NVIC priority bits (`priority_bits`)
+  and of interrupts (`interrupts`).
+- Peripheral in the core table with `feature` exists only when the chip has it
+  (`MPU` with `mpu`). Features without a peripheral (`icache`, `fpu_dp`) are only
+  information for consumers and for `<cpu>` in SVD.
+- Tables in `core` of a chip are merged over the core table: `[core.SCB]` with
+  `reset_value = { CPUID = 0x411FC271 }`, `[core.FPU]` with `irq`,
+  `core.ETM = false`. The core table must have the peripheral, the chip can't add
+  another one.
+- Revision of the core (`r1p1`) is not in data, it is read from the reset value of
+  `SCB.CPUID`.
+- `Chip.peripherals` are only the ones of the vendor, `Chip.core.peripherals` of
+  the core, `Chip.all_peripherals` both. Their names and addresses must differ.
+- `feature` can be required by a register, a field or a constant. A list means
+  that all of them are needed: `feature = ["ch34", "dma"]`.
+- Field which only turns something on or off, and its name says so (`UE`,
+  `TXEIE`), has no constants, consumers use true/false. One bit field which
+  selects one of two things (`CPOL`, `PS`) has them.
+- Included tables are merged by keys: later value overrides the included one,
+  lists (`features`) are replaced as a whole. `SPI6 = false` removes an
+  inherited peripheral, `CR2 = false` in a block an inherited register, field or
+  constant.
 - Include either a common base of the series or another chip, at most 2-3
   levels. There must be a command which prints the expanded chip table.
 - Dual core MCU has a separate chip table for each core (H745 CM7 and CM4), as
   ST has separate SVD files. Private peripherals of both cores have the same
   addresses, so they can't be in one table.
 
-Open questions: representation of enumerated values (shared or inline),
-register and field arrays, reset values which differ between MCUs, granularity
-of chip tables (SVD name or device), format of data in the wheel, versioning.
+Bits which control another peripheral (clock enable, reset, kernel clock) are
+in one RCC block shared by the series, not in chip tables. Each of them is
+linked to its peripheral, and the chip has it only when it has the peripheral:
+
+```toml
+# rcc_h7
+[APB1LENR]
+role = "enable"
+SPI2EN = { bits = { lsb = 14 }, peripheral = "SPI2" }
+
+[AHB1ENR]
+role = "enable"
+ADC12EN = { bits = { lsb = 5 }, peripheral = ["ADC1", "ADC2", "ADC12_COMMON"] }
+```
+
+- More peripherals: the bit exists when the chip has at least one of them. Bits
+  without a peripheral (memories) are not linked and always exist.
+- `role` of a register (`enable` or `reset`) says what its linked bits do.
+  `Chip.linked('SPI2')` finds them, so consumers don't need their own tables.
+- `incomplete = true` in a chip: not all its peripherals are described yet, all
+  linked bits are kept. `cortexm-data chip` prints what is missing.
+- Reason: in the same series the same bit controls the same peripheral. In H7
+  (22 SVD files) 233 bits, only 12 with more names. Exceptions in other series
+  are different peripherals (F3 `APB1ENR` bit 30: `CEC` or `I2C3`), there will be
+  two fields at the same bit, each linked to its own peripheral (overlap is not
+  allowed by the reader yet).
+- Bit of a missing peripheral can still work in silicon: H743 has bits of CRYP,
+  DSI and WWDG2, which only other MCUs with the same DEV_ID have. F407 and L476
+  don't have bits of missing GPIO. So "bit can be set" doesn't prove that the
+  peripheral exists.
+- Generated header is shared by the whole series, so it has all bits.
+
+Constants: data hold only the name of the value (`BIT8`), generator of io adds
+the name of the field: `Cr1::M0_BIT8`. Fields are in the same scope in C++, so
+`<FIELD>_<VALUE>` must not be equal to another field of the register. It is
+rare, but possible: ST has fields `OC1M` and `OC1M_3`, `OFFSET` and
+`OFFSET_EN`. Collision is an error in checks of data, the value is then renamed
+by its meaning, there is no automatic suffix.
+
+Variants: block in data is only one, but it names the used combinations of
+features and io gets one header for each of them (`gpio_v2_f0.hpp`):
+
+```toml
+# gpio_v2
+[variants]
+f0 = ["brr"]
+f4 = []
+```
+
+- Chip lists only `features`, the generator finds the variant by them. A
+  combination used by a chip and not named in the block is an error.
+- When instances in one chip differ (SPI1 with I2S, SPI2 without), the chip
+  uses the variant with the union of their features, so it has one type.
+- When they differ too much, each kind has its own block, which only includes
+  the full one: `tim_v2_basic` is `include = ["tim_v2"]` with its own
+  `variants`. Otherwise TIM6 would have the type of TIM1.
+
+What differs from the original is noted at the register or field, so the
+reason isn't lost and the comparison knows the difference is intended:
+
+```toml
+# spi_v3
+[CFG1.FTHLV]
+bits = { lsb = 5, width = 4 }
+original = [{ svd = ["STM32H743"], name = "FTHVL" }]
+
+# spi_v2
+[TXCRC.TXCRC]
+bits = { lsb = 0, width = 16 }
+original = [{ svd = ["STM32WL3*"], width = 1 }]
+```
+
+Besides `svd` (list of patterns) also `ref` can be there, when the manual uses
+another name than we do. `name` can be also at a peripheral in the chip (`WWDG1`
+is `WWDG` in SVD). Other differences: `missing = true`, `access`,
+`reset_value`, and `extra = ["GPIOJ"]` for what only the original has. It is
+noted at the chip (peripherals), or at the block or peripheral (registers and
+fields: `extra = ["I2SPR", "SR.UDR"]`, patterns are allowed: `"CR2.SADD[1-9]"`).
+Array of fields numbered from another number in the original has also `first`:
+`name = "MR", first = 0`. Field which has the number of its register (`TEIF2` in
+`C2ISR`) has `name = "TEIFx"`. When all registers of a block have a prefix in the
+original, it is only once at the block: `prefix = "FDCAN_"`. Other notes used for
+bigger differences (`otg_h7`):
+
+- `name` at a peripheral is a list when the original divides it to more of them:
+  `name = ["OTG1_HS_GLOBAL", "OTG1_HS_HOST", ...]`.
+- `address_offset = { HCCHAR12 = 0x678 }` at the block: wrong addresses of
+  registers in the original.
+- `name = "DFSDMx_CR1", address_offset = 0xA0, step = 4` at a register: also its
+  name is another one, and an array has another distance (`dfsdm_v1`).
+- `missing = ["DIEPCTL8"]` at the block: only some registers of an array are
+  missing.
+
+When only one revision of the MCU has another reset value than the manual, it is
+noted at the register with `measured` instead of `svd`, and `tools/measure.py`
+knows it is not an error:
+`{ measured = "DEV_ID 0x450, REV_ID 0x1003", reset_value = 0x2100 }`. A field
+which that revision doesn't have (by a trial write) has `missing = true` there,
+or `width` when it has less bits.
+
+Differences from CMSIS headers have `header` (patterns of file names without
+`.h`) instead of `svd`. One set of macros in a header is shared by all instances
+and most differences are systematic, so these notes are only at the block, as
+rules for more registers and fields, never at a register or a field:
+
+```toml
+# exti_h7
+[[original]]
+header = ["stm32h743xx"]
+missing = ["CPUEMR1.MR19"]
+extra = ["CPUEMR3.EM81"]
+bits = { "D3PMR1.MR25" = { lsb = 24 } }
+name = { "CPUIMR?.MR*" = "IM*", "CPUEMR?.MR*" = "EM*" }
+```
+
+- Keys are patterns of our `REGISTER` or `REGISTER.FIELD`, only `extra` and
+  `mask` have the name from the header. `*` in the new name is the text of the
+  next `*` or `?` in the last part of the pattern: `MR5` is `IM5`. The new name
+  can be a list.
+- `mask` are fields with a wrong mask in the header, `[23]` in a pattern is one
+  of these characters.
+- `access` is a list of registers with another access in the header.
+- Notes about a header of ARM are at the core table and at core blocks. A
+  peripheral which only the header has is there with its name: `TPIU.*`.
+- Interrupts are at the chip as `irq.NAME`, also `unused`: macros without any
+  register. All names are in upper case there (`irq.DMA?_STR?`).
+- Blocks which include another one take over its notes, but own `original`
+  replaces them, as any other list.
+
+Open questions:
+
+- Constants shared by more fields. ST SVD files have no usable
+  names (`B_0x0`, `B_0x1`, ...), only descriptions, names come from the manual,
+  stm32-rs or stm32-data.
+- Differences between revisions of one MCU (H743 REV_ID 0x1003 has `RCC.ICSCR`,
+  newer ones `HSICFGR` and `CSICFGR`, `ADC.CR.BOOST` has 1 or 2 bits, only
+  revision V has scatter-gather DMA in `USB1_OTG_HS`), a chip table doesn't know
+  the revision. Only other reset values can be noted (`measured`).
+- Features with a value (number of channels of TIM or DMA). Now it is another
+  block with other `count` (`dmamux_h7_d3`).
+- Granularity of chip tables (SVD name or device) and mapping device -> chip
+  for pyswd (1 769 devices, 213 SVD files, now in `devices.json`).
+- Versioning of the format and of the package.
 
 ## Rules for data
 
@@ -123,6 +406,14 @@ of chip tables (SVD name or device), format of data in the wheel, versioning.
 - Every decision needs evidence: `ref` to the reference manual section (e.g.
   `RM0433 50.11.3`). When it is only a guess from SVD files, mark it
   `unverified`. Never invent a manual reference.
+- Reset values are verified in the manual, or measured on a real MCU (then the
+  evidence is the MCU and its revision, not `ref`): `measured = "DEV_ID 0x415,
+  REV_ID 0x1007"` at the peripheral in chip table.
+- Manuals, datasheets and errata are in `../_doc/stm32/` (PDF and extracted text,
+  e.g. `RM0433_H743.txt`), out of all repositories. Manuals of ARM are in
+  `../_doc/arm/`: `DDI0489F` (Cortex-M7 r1p2) and `DDI0403E` (ARMv7-M). They are
+  copyrighted by ST and ARM, never commit them.
+- Descriptions are not copied from the manuals, they are copyrighted, too.
 - New feature: the variant is the same peripheral with something added or
   missing. New block: registers are organized differently (another
   generation).
@@ -135,32 +426,135 @@ of chip tables (SVD name or device), format of data in the wheel, versioning.
 
 ## Checks (every build)
 
-- Format: overlapping fields and addresses, field outside of register, unknown
-  block or feature, include cycle.
+- Format: overlapping fields, overlapping registers not marked as alternatives,
+  field outside of register, unknown block or feature, include cycle, name of
+  register, field or constant which is not in upper case, constant
+  `<FIELD>_<VALUE>` equal to a field, combination of features without variant,
+  `write_action` at something read-only or at a register where no field uses it.
 - Comparison: SVD exported from our data against the vendor original, with a
-  report of all differences per chip. Each difference must be intended.
+  report of all differences per chip, including access, reset values and
+  constants. Each difference must be intended: covered by a note in
+  `original`, the rest is reported. `write_action` is compared only when the
+  original has it, ST never does.
+- The same with CMSIS headers (`tools/header.py`), when the header of the chip is
+  available.
+
+## Automatic import of other MCUs
+
+Decided (2026-12-25):
+
+- MCUs which are available for measuring are done by hand: verified in the
+  manual and measured.
+- All others are imported automatically, without measuring and without a check
+  of each one in the manual. Errors are accepted, they are fixed one by one when
+  somebody finds them.
+
+How (proposal, only `tools/draft.py` exists):
+
+1. Peripheral with the same layout as a reviewed block, or as the original SVD
+   of a reviewed MCU (the same errors), gets the reviewed block with all its
+   fixes. Now it is 19 % of 15 197 instances in 213 SVD files, and it grows with
+   each MCU done by hand.
+2. The rest is grouped by version of the peripheral. Difference in one SVD file
+   of a group is probably an error, difference of a whole series is a feature.
+3. Sources vote: SVD, CMSIS header (`tools/header.py`), manual
+   (`tools/manual.py`), and maybe stm32-rs and stm32-data. Two of them which
+   agree win, otherwise it is reported.
+4. Imported blocks have the same format, but they are marked as not reviewed.
+   Only they can be generated again, after the first manual change never.
+5. The importer is tested on MCUs done by hand, as if it didn't know them. The
+   number of its errors is the measure of each new rule.
+
+Differences from our reviewed data of H743 (10 357 fields, 2 068 reset values;
+some of them are our decisions about names, not errors):
+
+| | missing | extra | name | width | access | reset value |
+|---|---|---|---|---|---|---|
+| SVD only | 3 689 | 263 | 500 | 102 | 503 | 84 |
+| SVD and manual | 22 | 169 | 233 | 18 | 112 | 58 |
+
+Most of missing fields are color tables of DMA2D and USB OTG, which SVD has
+divided to more peripherals. The rules were tuned on the same data, so other
+MCUs will be worse.
+
+DFSDM and HRTIM are not in the table, drafts of them are useless: SVD has all
+addresses of DFSDM wrong, so its chapter in the manual isn't recognized, and
+HRTIM is divided to 7 peripherals with relative addresses in the manual. Both
+have a solution in other sources:
+
+- Only 4 of 43 SVD files with DFSDM (F769, F778, F779, H743) have the wrong
+  addresses. It is the case for rule 2, the minority of a group is wrong.
+- But MDIOS has wrong addresses of data registers in 26 of 32 SVD files (F7 and
+  most of H7), only H7R/S and N6 have them right. Manuals of H743, H745, H7A3
+  and H723 agree with the MCU. So the majority of SVD files alone must not win,
+  they are copies of one source and have only one vote (rule 3).
+- The same with RAMECC (`M2FECR` at 0x58) and AXI (`TARG7_FN_MOD_ISS_BM` at
+  0x800C): all SVD files of H7 which have them (not H7R/S and H7P) are wrong.
+- `tools/manual.py` doesn't read numbers of arrays from "where x = 1 to 7" and
+  from "0x20 * x", they are in AXI and RAMECC of all manuals of H7.
+- `stm32-data-generated` has the version and block of each instance
+  (`data/chips/*.json`: `"kind": "dfsdm", "version": "v1", "block":
+  "DFSDM_8CH_4FLT_TRG5_ADC"`), 565 blocks for 1 778 devices. It can give the
+  groups for rule 2, and also interrupts and triggers. Its registers of DFSDM
+  are the same as our reviewed ones (names not compared). Its HRTIM doesn't have
+  counters, periods and compare registers, so a missing register isn't a vote.
+
+CMSIS headers against our reviewed data of H743:
+
+- Of 6 457 fields (each once per block) the header has 96.1 % at the same bits,
+  SVD 95.5 %. But their errors are different: only 116 fields (1.8 %) are in none
+  of them. Of 4 027 registers the header has 98.0 % at the same address, SVD
+  68.6 % (DFSDM, color tables, JPEG, ...).
+- The header has right what SVD has wrong: addresses of DFSDM, MDIOS, RAMECC and
+  AXI, numbers of interrupts. All its constants which we have too (250 with the
+  same name) have the same values. It says nothing about access, nearly all
+  registers are `__IO`.
+- It has its own errors: `FLASH.CRCCRx.ALL_BANK` at bit 22, `EXTI.D3PMR1.MR25` at
+  bit 24, `DMAREQ_ID` with 8 bits, `FMC.SDCMR.MRD` with 13 bits, `AXI`
+  `TARG7_FN_MOD_LB` (all of them disproved by trial writes), masks of
+  `DMA2D.OCOLR`, missing parts of OTG.
+- One type is shared by all instances (`TIM_TypeDef`), so the header doesn't say
+  what TIM6 doesn't have. SVD and the manual must say it.
+- It found 3 errors of ours, two of them are errors of RM0433: `FDCAN.XIDFC.LSE`
+  has 7 bits and `OTG.DVBUSPULSE.DVBUSP` 12 bits (trial writes), and interrupt
+  149 (`WKUP`) had no peripheral.
+- F407 and L476 (GPIO, SPI): only other names, and `CHSIDE` and `UDR` in SPI of
+  L476, which doesn't have I2S.
+- All differences have notes: 1 069 of H743 (773 are only names), 1 of F407 and
+  5 of L476. Most names follow a few rules (`MR*` is `IM*`, no number of the
+  bank in FLASH), so notes in 39 blocks and one chip are enough for all of
+  them.
+
+COMP, OPAMP, CEC, CRS and JPEG are not in the table either. `tools/draft.py` and
+`tools/manual.py` don't recognize registers of OPAMP (`OPAMP1_CSR`, the number
+is in the prefix) and tables of JPEG (`JPEG_QMEMx_y`, two numbers).
 
 ## Update from vendor
 
 1. Update the archive (`svd-stm32`) with new vendor files.
 2. Script compares the **old original with the new original**. What the vendor
-   didn't change is not reviewed again, even when our data differ from it.
-3. Script assigns peripherals which match a known block exactly, creates the
-   chip table and proposes `include` by the most similar chip.
+   didn't change is not reviewed again, even when our data differ from it. The
+   old one is given by `data/stm32/sources.toml`: pack, version and commit of
+   the archive from which each series was imported.
+3. Script assigns peripherals which match a known block exactly (also access,
+   reset values and constants, which `tools/variants.py` doesn't compare yet),
+   creates the chip table and proposes `include` by the most similar chip.
 4. Script lists the rest with the nearest block and differences. Claude or a
    human decides, following the rules above.
-5. Checks, then review of `git diff` by the user.
+5. Checks, update of `sources.toml`, then review of `git diff` by the user.
 
 Scripts do everything deterministic, Claude only the ambiguous rest.
 
 ## Related repositories
 
-Checked out next to this one (`../`):
+Checked out next to this one (`../`). Repositories of others, used only as a
+source of data, are in `../_sources/`, new ones belong there too:
 
 | repository | role |
 |---|---|
 | `svd-stm32` | archive of original ST SVD files (213 files in `svd/<SERIES>/`), `tools/update.py` downloads them from the ST pack server |
 | `svd-cortexm` | archive of ARM CMSIS_6 headers `core_cm*.h` (`cmsis/`). ARM has no usable SVD of cores |
+| `_sources/cmsis-device-h7`, `-f4`, `-l4` | CMSIS device headers of ST from GitHub (Apache-2.0), only for comparison |
 | `pyswd` | SWD debugger in Python, consumer. Branch `v2-port` reads SVD packages through entry point group `cortexm.svd`, no such package exists any more, to be switched to this package |
 | `io` | C++ register library, consumer. `gen/stm32_regs.py` generates headers `<kind>_<version>.hpp` from embassy stm32-data, to be switched to this data |
 
@@ -175,9 +569,16 @@ packs (H543/H553, U335/U345).
 Other sources worth importing once: [stm32-rs](https://github.com/stm32-rs/stm32-rs)
 (enumerated values, fixes) and
 [stm32-data](https://github.com/embassy-rs/stm32-data) (same idea as this
-project, useful for comparison of block versions).
+project, useful for comparison of block versions). `stm32-rs` and
+`stm32-data-generated` are checked out in `../_sources/`. The generated one
+doesn't have any license, so it is only for comparison, nothing is copied from it.
 
-Licenses: data is derived from ST and ARM files, keep their notices.
+Licenses: our own work (code, format, fixes, own descriptions) is MIT. Data is
+derived from ST and ARM files, keep their notices: each data file says in its
+header where it comes from and under which license, e.g.
+`SPDX-License-Identifier: Apache-2.0 AND MIT`, and that it was changed. Texts
+of these licenses must be in the package before the first release with data
+(`license` and `license-files` in `pyproject.toml`, now only MIT).
 
 - ST SVD files: Apache-2.0 in the header of each file (211 of 213), STM32H7P
   files without a header are under BSD-3-Clause of their pack.
@@ -188,10 +589,187 @@ Licenses: data is derived from ST and ARM files, keep their notices.
 
 ## Next step
 
-SPI pilot, whole path for one peripheral: blocks -> chip tables (only SPI) ->
-exported SVD -> comparison with originals -> `.hpp` for io. It verifies the
-format before other peripherals are imported. After SPI: USART. The hardest
-will be TIM, ADC and RCC (RCC is different on almost every MCU).
+Pilot on STM32F407 and STM32L476, whole path: blocks -> chip tables -> exported
+SVD -> comparison with originals -> measuring on MCU -> `.hpp` for io. It
+verifies the format before other peripherals are imported.
+
+1. GPIO: `gpio_v2`, both chips are done and measured. SVD of L476 has 9 wrong
+   reset values (copied from F4), F407 has a wrong `GPIOA.OSPEEDR` and not
+   existing GPIOJ and GPIOK. Remaining:
+   - names of fields in manuals
+   - `.hpp` for io
+2. SPI: F407 has generation 1 (`spi_v1`), L476 generation 2 (`spi_v2`), both
+   are done and measured. SVD has wrong `CR2` (L476), wrong `I2SPR` and not
+   existing I2S registers in SPI1 (F407). Remaining:
+   - names of fields in manuals (`TIFRFE` or `FRE`)
+   - `.hpp` for io
+3. STM32H743: GPIO and SPI (`spi_v3`) are done and measured. SVD has 31 wrong
+   reset values of GPIO, wrong access of some SPI fields and not existing I2S
+   in SPI4 to SPI6. The board is connected with `--under-reset`. Remaining is
+   the same as for F407 and L476.
+4. All peripherals of STM32H743, by their usefulness. They cover most of other
+   series.
+   - done and measured: RCC (`rcc_h7`), PWR (`pwr_h7`). SVD has wrong reset
+     values of `CR` and of all `LPENR` registers. Verified in RM0433.
+     Measuring shows an expected difference in `PWR.CR3` (reset only by power
+     on).
+   - done and measured: FLASH (`flash_h7`), SYSCFG (`syscfg_h7`), EXTI
+     (`exti_h7`), USART and UART (`usart_v3`), LPUART (`lpuart_v3`, includes
+     `usart_v3`). Verified in RM0433. SVD has wrong access of FLASH registers,
+     `SYSCFG.UR3.BOOT_ADD1` in the other half, no `SYSCFG.CFGR`,
+     `EXTI.D3PCR3H.PCS88` at other bits (by the manual only, not measured), and
+     synchronous and smartcard bits in UART.
+   - done and measured: DMA (`dma_v1`), BDMA (`bdma_h7`), DMAMUX1 (`dmamux_h7`)
+     and DMAMUX2 (`dmamux_h7_d3`). Verified in RM0433. SVD has interrupts of
+     DMA1 streams 2 to 6 at DMA2, `SxCR.TRBUFF` as `ACK` and not at all in
+     `S0CR`, and wrong access of flags and of registers which clear them. All
+     registers of BDMA and DMAMUX are 0 after reset, the same as when their
+     clock is off, so measuring them says less than for DMA.
+   - done and measured: TIM (`tim_v2` and blocks for each kind of timer, which
+     include it), I2C (`i2c_v2`), ADC (`adc_h7`, `adc_common_h7`). Verified in
+     RM0433. SVD has TIM12 to TIM14 as a copy of TIM2 without interrupts, TIM3
+     and TIM4 as 32 bit, wrong reset values of `ARR`, `AF1` and `AF2`, 8 bits
+     of `RCR.REP` instead of 16. In ADC it has wrong reset values of `CR`,
+     `CFGR`, `LTR1` and all `HTR`, `AWD3CH` shifted by one bit, only a half of
+     `DR.RDATA`, and no `SMP0` and `LDORDY`. `DR`, `JDR`, `CDR` and `RXDR` are
+     not measured, reading changes the state. Triggers of ADC and TIM are
+     without names yet.
+   - done and measured: RTC (`rtc_v2`), WWDG (`wwdg_v2`), IWDG (`iwdg_v2`),
+     LPTIM (`lptim_v1`), CRC (`crc_v3`), RNG (`rng_v1`), HSEM (`hsem_h7`), DAC
+     (`dac_h7`). Verified in RM0433. SVD has 2 bits of `WWDG.CFR.WDGTB` instead
+     of 3, 3 bits of `DAC.CR.TSEL` instead of 4, 8 bits of `HSEM`
+     `MASTERID` instead of 4, `HSEM.ICR` as read-only, DAC without interrupt,
+     encoder bits in LPTIM3 to LPTIM5 and `CFGR2` in LPTIM4 and LPTIM5.
+     Measuring always shows a difference in `WWDG1.CR`, and sometimes in
+     `WWDG1.SR`: the counter runs as soon as it has a clock (RM0433 44.3.4).
+   - Reading of `HSEM.RLRx` locks the semaphore and reading of `LPTIM.CNT` can
+     reset the counter, SVD doesn't say it (`read_action`).
+   - done and measured: FDCAN (`fdcan_h7`) and its clock calibration unit
+     (`fdcan_ccu_h7`), QUADSPI (`quadspi_v1`), SDMMC (`sdmmc_v2`), DLYB
+     (`dlyb_v1`). Verified in RM0433. SVD has nearly all reset values of FDCAN
+     0, many of its registers as read-only (`DBTP`, `IR`, `IE`, ...), TTCAN
+     registers also in FDCAN2, no `F0OM` and `F1OM`, `QUADSPI.CR.DMAEN` which H7
+     doesn't have, no `QUADSPI.CCR.FRCM`, only one `SDMMC.FIFOR`, `VER` and `ID`
+     of SDMMC which are 0, and interrupt of SDMMC2 at SDMMC1.
+   - RM0433 has wrong reset values of `FDCAN1.TURCF`, `FDCAN1.TURNA` and
+     `FDCAN_CCU.CCFG`, its own text agrees with the measured ones.
+   - done and measured: USB OTG (`otg_h7`), one block for `USB1_OTG_HS` and
+     `USB2_OTG_FS`. Verified in RM0433. SVD has it as 4 peripherals, wrong
+     addresses of channels 12 to 15 and of some registers of endpoints 6 and 7,
+     no endpoint 8, no `DOEPDMAx`, `HCINTx.BNA`, `GINTSTS.RSTDET` and others,
+     and interrupt of OTG_FS at OTG_HS.
+   - RM0433 has wrong reset values of FIFO sizes (`DIEPTXFx`, `HNPTXFSIZ`,
+     `DTXFSTSx`), they don't agree with its `GRXFSIZ` and `HPTXFSIZ`. Our data
+     have the measured ones. Registers of host mode are not measured, after
+     reset the core is in device mode and `GUSBCFG.FHMOD` alone doesn't change
+     it (tried).
+   - done and measured: ETH (`eth_h7`). Verified in RM0433. SVD has it as 3
+     peripherals, no `MACHWF0R`, `MACHWF3R` and `MACCSRSWCR`, wrong reset values
+     of `MACCR`, `MAC1USTCR`, `MACTSCR` and `DMASBMR`, wrong access of `DMAMR`,
+     and status bits as read-only, although they can be cleared by writing.
+     Measuring always shows a difference in `DMAMR.SWR`, the reset waits for
+     clocks from PHY.
+   - Revision Y of H743 has an older IP of ETH (`MACVR` 0x41) than the manual
+     (0x42), SVD describes the older one. Trial writes: revision Y doesn't have
+     `RWTU` and `ARBS`, but it has `LPITCSE`, `INTM` with 2 bits and
+     `AV8021ASMEN`, and `MACARPAR` is at 0x210 as in the manual, not at 0xAE0
+     (SVD).
+   - `TXPIE` and `DXPIE` of SPI are `rs` in RM0433, but writing 0 disables them
+     (trial writes), so they don't have `write_action`.
+   - done and measured: MDMA (`mdma_v1`), DMA2D (`dma2d_h7`), FMC (`fmc_h7`),
+     LTDC (`ltdc_v1`). Verified in RM0433. SVD has channel numbers in names of
+     MDMA fields, wrong `LTDC.AWCR.AAW` (`AAV`), width of `SSCR.HSW` and reset
+     values of `LxCACR`, and no color tables of DMA2D.
+   - Access to LTDC without the pixel clock stops the MCU (ES0392 2.13.1), so it
+     (and everything by `'.*'`) is measured only with PLL3:
+     `--set 0x58024440=0x1F010280 --set 0x58024400=0x10000001`
+   - Revision Y has an older DMA2D than the manual, without `LOM`, `SB` and modes
+     with fixed color, and with 14 bits of line offsets (trial writes). SVD
+     describes this one.
+   - done and measured: SAI (`sai_h7`), DCMI (`dcmi_v1`). Verified in RM0433. SVD
+     has `SAIEN` as `SAIXEN` and 4 bits of `MCKDIV` instead of 6. `xFRCR.FSDEF`
+     is read-only in SVD and in the manual, but it can be written (trial
+     write). SAI2 and SAI3 have registers of PDM too (trial writes), although
+     the manual has PDM only in SAI1 and SAI4, so our data don't have them.
+   - done and measured: DFSDM (`dfsdm_v1`), HRTIM (`hrtim_v1`). Verified in
+     RM0433. SVD has wrong addresses of all registers of DFSDM (trial writes
+     agree with the manual) and wrong reset values of `ISR`, `JCHGR`, `EXMAX`
+     and `EXMIN`. HRTIM is 7 peripherals in SVD, with a DLL which H7 doesn't
+     have, `EECR3` as a copy of `EECR2`, only one `BDTxUPR` of 5, no `TIMxCR.TAU`,
+     `O1CPY`, `O2CPY` and `BMTRGR.EEV7`, and wrong reset values of periods.
+   - Some fields are only in the first channel or filter of DFSDM, or not in the
+     own timer of HRTIM (`TIMACR.TAU`). Arrays have the same fields in all their
+     registers, so it is only in descriptions.
+   - done and measured: COMP (`comp_h7`), OPAMP (`opamp_h7`), CEC (`cec_v2`), CRS
+     (`crs_h7`), JPEG (`jpeg_v1`). Verified in RM0433. SVD has no `VP_SEL` in
+     OPAMP2, `TRIMLP*` instead of `TRIMHS*`, `CRS.CR.SWSYNC` as read-only and no
+     tables of JPEG.
+   - Registers `HUFFMINx_y` of JPEG have 25 bits each (trial writes), the manual
+     has 32, 32, 32 and 4 of the same 100 bits. Only `CONFR1` to `CONFR7` need
+     `JCEN`, tables don't.
+   - `JPEG.CR.IDMAEN` and `ODMAEN` and bits 31:11 of `COMP12.OR` are in SVD and
+     they can be written, but the manual has them reserved, so our data don't
+     have them.
+   - Reading of `CEC.RXDR` doesn't clear `RXBR` by the manual, only writing 1
+     does, so it doesn't have `read_action`.
+   - done and measured: MDIOS (`mdios_v1`), SPDIFRX (`spdifrx_h7`), SWPMI
+     (`swpmi_v1`), VREFBUF (`vrefbuf_h7`). Verified in RM0433. SVD has wrong
+     addresses of all data registers of MDIOS (trial writes agree with the
+     manual), and `CR.CKSEN`, `CR.CKSBKPEN`, `VERR`, `IDR` and `SIDR` of SPDIFRX,
+     which H743 doesn't have (trial writes).
+   - Revision Y doesn't load `VREFBUF.CCR.TRIM` after reset (ES0392 2.11.3), it is
+     0 there. `ENVR` was not tried, it would drive the VREF+ pin.
+   - done and measured: AXI (`axi_h7`), DBGMCU (`dbgmcu_h7`). Verified in RM0433.
+     SVD has 4 as the reset value of all AXI registers and a wrong address of
+     `TARG7_FN_MOD_ISS_BM`.
+   - `DBGMCU.CR` has bits of D2 and D3 in SVD, but not in the manual. All bits of
+     DBGMCU can be written, so a trial write says nothing. Tested by losing SRAM1
+     in DStandby: bits of D2 do nothing, bits of D1 keep D2 powered, too.
+   - done, not measured: RAMECC (`ramecc_h7`, `ramecc_h7_d3`), revision Y doesn't
+     have it. Its registers can't be written and no error is detected when RAM
+     with random content is read. SVD has wrong addresses of `MxFECR`.
+   - The chip table is complete, so it isn't `incomplete` any more. RCC doesn't
+     have bits of CRYP and HASH, which only H750 and H753 have.
+   - The board is a Nucleo devkit. Measuring of everything (`'.*'`, with PLL3 for
+     LTDC) shows only 4 expected differences: `PWR.CR3`, `WWDG1.CR`, `WWDG1.SR`
+     and `ETH.DMAMR`.
+   - compared with the CMSIS header, see
+     [Automatic import](#automatic-import-of-other-mcus). Some bits can be
+     written, although the manual has them reserved, so our data don't have them:
+     `MDMA.CxTBR.TSEL` has 8 bits, `LTDC.LxWVPCR` 12 bits, `DCMI.CR` bit 12,
+     `OTG.GINTMSK` bit 17. `SYSCFG` has a register at 0x304 (`UR1` in the
+     header).
+   - done and measured: Cortex-M7 core (`arm/cores/cm7`, 14 blocks): NVIC, SCB
+     with caches and TCM, SYSTICK, MPU, FPU, DCB, ERRBNK, ITM, DWT, FPB, ETM, CTI,
+     PPB_ROM and the rest of SCS (`SCNSCB`). Written by PM0253 and RM0433 60.5.3
+     and 60.6. Debug components were compared with RM0433 by `tools/manual.py`,
+     the rest with a manual only by reading. All differences from `core_cm7.h` of
+     CMSIS 6.4.0 have notes. What ST doesn't describe is by manuals of ARM:
+     DDI0489F (Cortex-M7 r1p2: `ACTLR`, ERRBNK, values of `ID_*`, `MVFR*` and SCS
+     identification) and DDI0403E (ARMv7-M: DCB, `DFSR`, `SHPR3.PRI_12`).
+   - `core_cm7.h` has the same bits in `IEBR` and `DEBR`, but the data cache has
+     another layout, and it has a reserved bit `ACTLR.DISMCYCINT`. PM0253 calls
+     `CACR.ECCDIS` by its old name `ECCEN`.
+   - Values of `ID_*`, `MVFR*` and SCS identification of r1p2 are valid also for
+     r1p1 of H743, only `ID_MMFR0` differs (TCM). CTI is at 0xE0043000 (RM0433
+     table 629), at 0xE0042000 (figure 841 and DDI0489F) is nothing. ETM and CTI can
+     be accessed without clocks enabled in `DBGMCU.CR`.
+   - RM0433 has wrong values of `ETM.IDR0`, `IDR3`, `IDR4`, `IDR5`, `IDR8`, `IDR13`,
+     `CONFIG`, `SSCS0`, `AUTHSTAT` and of `CTI.PIDR2`. Manuals of H745, H7A3 and
+     H723 have the same values of ETM. PM0253 has `NVIC.IABR` as writable.
+   - `SYSTICK.CALIB` of revision Y is 0x4000493E, RM0433 has 0x3E8. Our data have
+     the value of the manual, newer revisions were not measured.
+   - System reset and NRST don't change DWT, ITM, FPB, ETM and CTI, so breakpoints
+     and watchpoints of a debugger stay there. What reset does with `DEMCR` was not
+     measured, pyswd writes it during reset.
+   - `tools/measure.py` doesn't count read-only registers as errors, so ID
+     registers must be compared by reading its output.
+   - Debug components of the system (RM0433 60.5: ROM tables of ST, TSG, system
+     CTI, funnels, ETF, TPIU, SWO) are not described. TPIU at 0xE0040000 is not
+     in the core table, H7 has its own one at another address.
+   - next: another MCU, or `.hpp` for io
+
+The hardest will be TIM, ADC and RCC (RCC is different on almost every series).
 
 Analysis of SPI already done (904 instances, `SPI<n>` including secure
 aliases; register names, field names and bits compared; reset values and enums
