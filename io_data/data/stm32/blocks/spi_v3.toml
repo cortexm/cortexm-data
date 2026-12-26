@@ -3,10 +3,10 @@
 # Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
 # names and access fixed, constants and descriptions are ours.
 #
-# The third generation: with TSIZE and separated TXDR and RXDR. Names of fields
-# and bits are verified in RM0433 Rev 9 (50.11), constants are not yet. Access of
-# fields is fixed by SVD files of newer MCUs (H563, H7R, U575). IOLOCK, TXPIE
-# and DXPIE were also written on STM32H743 (CSTART can't be set without SPE).
+# The third generation: with TSIZE and separated TXDR and RXDR. Names, bits and
+# constants are verified in RM0433 Rev 9. Access of fields is fixed by SVD files
+# of newer MCUs (H563, H7R, U575). IOLOCK, TXPIE and DXPIE were also written on
+# STM32H743 (CSTART can't be set without SPE).
 #
 # Frames up to 32 bits, instances with frames only up to 16 bits are in
 # spi_v3_16b.
@@ -17,7 +17,7 @@
 
 description = "Serial peripheral interface"
 features = ["i2s"]
-unverified = true
+ref = "RM0433 50.11"
 
 [variants]
 h7 = ["i2s"]

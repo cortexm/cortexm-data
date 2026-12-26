@@ -55,14 +55,15 @@ address_offset = 0x10
 access = "read-only"
 ref = "DDI0489F 8.3"
 reset_value = 0x10110221
-SIMDREG = { bits = { lsb = 0, width = 4 }, description = "Registers, 1 is 16 of 64 bits" }
-FPSP = { bits = { lsb = 4, width = 4 }, description = "Single precision, 0 is not supported" }
-FPDP = { bits = { lsb = 8, width = 4 }, description = "Double precision, 0 is not supported" }
-FPEXCEPTRAP = { bits = { lsb = 12, width = 4 }, description = "Trapping of exceptions, 0 is not supported" }
-FPDIVIDE = { bits = { lsb = 16, width = 4 }, description = "Division, 0 is not supported" }
-FPSQRT = { bits = { lsb = 20, width = 4 }, description = "Square root, 0 is not supported" }
-FPSHORTVEC = { bits = { lsb = 24, width = 4 }, description = "Short vectors, 0 is not supported" }
-FPROUND = { bits = { lsb = 28, width = 4 }, description = "Rounding modes, 1 is all of them" }
+# constants are from DDI0403E B4.7.2
+SIMDREG = { bits = { lsb = 0, width = 4 }, description = "Registers", values = { REGS16 = { value = 1, description = "16 registers of 64 bits" } } }
+FPSP = { bits = { lsb = 4, width = 4 }, description = "Single precision", values = { SUPPORTED = 2 } }
+FPDP = { bits = { lsb = 8, width = 4 }, description = "Double precision", values = { NOT_SUPPORTED = 0, SUPPORTED = 2 } }
+FPEXCEPTRAP = { bits = { lsb = 12, width = 4 }, description = "Trapping of exceptions", values = { NOT_SUPPORTED = 0 } }
+FPDIVIDE = { bits = { lsb = 16, width = 4 }, description = "Division", values = { SUPPORTED = 1 } }
+FPSQRT = { bits = { lsb = 20, width = 4 }, description = "Square root", values = { SUPPORTED = 1 } }
+FPSHORTVEC = { bits = { lsb = 24, width = 4 }, description = "Short vectors", values = { NOT_SUPPORTED = 0 } }
+FPROUND = { bits = { lsb = 28, width = 4 }, description = "Rounding modes", values = { ALL = 1 } }
 
 [MVFR1]
 description = "Features, 1"
@@ -70,10 +71,11 @@ address_offset = 0x14
 access = "read-only"
 ref = "DDI0489F 8.3"
 reset_value = 0x12000011
-FPFTZ = { bits = { lsb = 0, width = 4 }, description = "Denormalized numbers, 0 is only flush to zero" }
-FPDNAN = { bits = { lsb = 4, width = 4 }, description = "Propagation of NaN, 0 is only default NaN" }
-FPHP = { bits = { lsb = 24, width = 4 }, description = "Conversions of half precision" }
-FMAC = { bits = { lsb = 28, width = 4 }, description = "Fused multiply and accumulate, 0 is not supported" }
+# constants are from DDI0403E B4.7.3
+FPFTZ = { bits = { lsb = 0, width = 4 }, description = "Denormalized numbers, 0 is only flush to zero", values = { SUPPORTED = 1 } }
+FPDNAN = { bits = { lsb = 4, width = 4 }, description = "Propagation of NaN, 0 is only default NaN", values = { SUPPORTED = 1 } }
+FPHP = { bits = { lsb = 24, width = 4 }, description = "Conversions of half precision", values = { SINGLE = { value = 1, description = "To and from single precision" }, SINGLE_DOUBLE = { value = 2, description = "To and from single and double precision" } } }
+FMAC = { bits = { lsb = 28, width = 4 }, description = "Fused multiply and accumulate", values = { SUPPORTED = 1 } }
 
 [MVFR2]
 description = "Features, 2"
@@ -81,4 +83,4 @@ address_offset = 0x18
 access = "read-only"
 ref = "DDI0489F 8.3"
 reset_value = 0x00000040
-FPMISC = { bits = { lsb = 4, width = 4 }, description = "Selection, conversion with rounding mode, minimum and maximum" }
+FPMISC = { bits = { lsb = 4, width = 4 }, description = "Selection, conversion with rounding mode, minimum and maximum", values = { NOT_SUPPORTED = 0, SUPPORTED = 4 } }

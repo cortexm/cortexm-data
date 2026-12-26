@@ -140,7 +140,7 @@ RDP = { bits = { lsb = 16, width = 8 }, description = "Readout protection, other
 description = "Brownout level and boot address 0"
 address_offset = 0x308
 reset_mask = 0x0000FFF0
-BORH = { bits = { lsb = 0, width = 2 }, access = "read-only", description = "Brownout level", original = [{ svd = ["STM32H743"], access = "read-write" }] }
+BORH = { bits = { lsb = 0, width = 2 }, access = "read-only", description = "Brownout level", values = { OFF = 0, LEVEL1 = 1, LEVEL2 = 2, LEVEL3 = { value = 3, description = "The highest" } }, original = [{ svd = ["STM32H743"], access = "read-write" }] }
 BOOT_ADD0 = { bits = { lsb = 16, width = 16 }, description = "High half of boot address when BOOT0 is low" }
 
 [UR3]

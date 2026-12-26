@@ -39,8 +39,21 @@ S_RESET_ST = { bits = { lsb = 25 }, access = "read-only", read_action = "modify"
 description = "Transfer of a core register, only when halted"
 address_offset = 0x04
 access = "write-only"
-REGSEL = { bits = { lsb = 0, width = 7 }, description = "Core register" }
 REGWNR = { bits = { lsb = 16 }, description = "Direction", values = { READ = 0, WRITE = 1 } }
+
+[DCRSR.REGSEL]
+description = "Core register, 0 to 12 are R0 to R12, 64 to 95 are S0 to S31"
+bits = { lsb = 0, width = 7 }
+
+[DCRSR.REGSEL.values]
+SP = { value = 13, description = "Current stack pointer" }
+LR = 14
+PC = { value = 15, description = "Address of the next instruction (DebugReturnAddress)" }
+XPSR = 16
+MSP = 17
+PSP = 18
+CONTROL = { value = 20, description = "From the highest byte: CONTROL, FAULTMASK, BASEPRI and PRIMASK" }
+FPSCR = 33
 
 [DCRDR]
 description = "Data of a core register"

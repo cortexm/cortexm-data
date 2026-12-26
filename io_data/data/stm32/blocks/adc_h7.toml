@@ -7,10 +7,11 @@
 # calibration and PCSEL). Registers common for two ADC are in adc_common_h7.
 #
 # Revisions of H743 differ: BOOST has 2 bits from revision V, only bit 8 in
-# revision Y, and other values of RES are the recommended ones.
+# revision Y (set it above 20 MHz), and other values of RES are the recommended
+# ones. Constants of BOOST are for revision V.
 #
-# Sources of triggers (EXTSEL, JEXTSEL) and channels belong to the chip, they
-# are not described yet.
+# Sources of triggers (EXTSEL, JEXTSEL) belong to the chip, constants are in its
+# table. What is connected to channels is not described yet.
 #
 # Names, bits and constants are verified in RM0433 Rev 9.
 
@@ -75,7 +76,7 @@ ADSTART = { bits = { lsb = 2 }, write_action = "oneToSet", description = "Start 
 JADSTART = { bits = { lsb = 3 }, write_action = "oneToSet", description = "Start injected conversions" }
 ADSTP = { bits = { lsb = 4 }, write_action = "oneToSet", description = "Stop regular conversions" }
 JADSTP = { bits = { lsb = 5 }, write_action = "oneToSet", description = "Stop injected conversions" }
-BOOST = { bits = { lsb = 8, width = 2 }, description = "Boost mode for higher clock, depends on revision", original = [{ svd = ["STM32H743"], width = 1 }] }
+BOOST = { bits = { lsb = 8, width = 2 }, description = "Boost mode by the highest clock of ADC, depends on revision", values = { MHZ6_25 = 0, MHZ12_5 = 1, MHZ25 = 2, MHZ50 = 3 }, original = [{ svd = ["STM32H743"], width = 1 }] }
 ADCALLIN = { bits = { lsb = 16 }, description = "ADCAL calibrates also linearity" }
 ADVREGEN = { bits = { lsb = 28 }, description = "Voltage regulator" }
 DEEPPWD = { bits = { lsb = 29 }, description = "Deep power down" }

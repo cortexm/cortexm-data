@@ -3,24 +3,25 @@
 # Derived from SVD files STM32L476 and STM32F303 of STMicroelectronics
 # (Apache-2.0), changed: field renamed, constants and descriptions are ours.
 #
-# The second generation: with FIFO, frame has 4 to 16 bits (DS). Names of
-# fields are the ones used in most SVD files, not verified in manuals yet.
-# Features:
+# The second generation: with FIFO, frame has 4 to 16 bits (DS). Features:
 #   i2s: I2S mode, not in L4, F030 and SPI1 of F303
+#
+# Names, bits and constants are verified in RM0091 Rev 10, names and bits also in
+# RM0351 Rev 11, RM0316 Rev 10 and RM0360.
 
 description = "Serial peripheral interface"
 features = ["i2s"]
-unverified = true
+ref = "RM0091 28.9, RM0351 42.6, RM0316 30.9"
 
 # CHSIDE and UDR are flags of I2S, which L476 doesn't have
 [[original]]
 header = ["stm32l476xx"]
 extra = ["SR.CHSIDE", "SR.UDR"]
-name = { "SR.TIFRFE" = "FRE", "CR2.LDMA_?X" = "LDMA*X" }
+name = { "CR2.LDMA_?X" = "LDMA*X" }
 
 [[original]]
 header = ["stm32f303xc"]
-name = { "SR.TIFRFE" = "FRE", "CR2.LDMA_?X" = "LDMA*X" }
+name = { "CR2.LDMA_?X" = "LDMA*X" }
 
 # I2S registers of SPI1 can't be written (trial write, DEV_ID 0x422, REV_ID 0x1003)
 [[original]]
@@ -40,7 +41,7 @@ name = { "CR1.CRCL" = "DFF" }
 [[original]]
 header = ["stm32f0*"]
 bits = { "DR.DR" = { width = 32 }, "CRCPR.CRCPOLY" = { width = 32 }, "?XCRCR.?XCRC" = { width = 32 } }
-name = { "SR.TIFRFE" = "FRE", "CR2.LDMA_?X" = "LDMA*X" }
+name = { "CR2.LDMA_?X" = "LDMA*X" }
 
 # F030 doesn't have I2S, the header has a register for clearing its mode
 [[original]]
@@ -251,10 +252,11 @@ description = "Busy"
 bits = { lsb = 7 }
 access = "read-only"
 
-[SR.TIFRFE]
+[SR.FRE]
 description = "Frame format error in TI mode"
 bits = { lsb = 8 }
 access = "read-only"
+original = [{ svd = ["STM32L476", "STM32F303", "STM32F0x[012]"], name = "TIFRFE" }]
 
 [SR.FRLVL]
 description = "RX FIFO level"

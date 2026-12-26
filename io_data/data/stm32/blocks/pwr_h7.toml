@@ -29,12 +29,12 @@ address_offset = 0x00
 reset_value = 0xF000C000
 LPDS = { bits = { lsb = 0 }, description = "Low power regulator in Stop mode" }
 PVDE = { bits = { lsb = 4 }, description = "Detector of supply voltage (PVD)" }
-PLS = { bits = { lsb = 5, width = 3 }, description = "Level of PVD, 7 is external voltage on PVD_IN" }
+PLS = { bits = { lsb = 5, width = 3 }, description = "Level of PVD", values = { MV1950 = 0, MV2100 = 1, MV2250 = 2, MV2400 = 3, MV2550 = 4, MV2700 = 5, MV2850 = 6, PVD_IN = { value = 7, description = "Pin PVD_IN compared with VREFINT" } } }
 DBP = { bits = { lsb = 8 }, description = "Enable write access to backup domain" }
 FLPS = { bits = { lsb = 9 }, description = "Flash in low power mode in Stop mode" }
 SVOS = { bits = { lsb = 14, width = 2 }, description = "Voltage scale in Stop mode", values = { SCALE5 = 1, SCALE4 = 2, SCALE3 = 3 } }
 AVDEN = { bits = { lsb = 16 }, description = "Detector of analog voltage (AVD)" }
-ALS = { bits = { lsb = 17, width = 2 }, description = "Level of AVD" }
+ALS = { bits = { lsb = 17, width = 2 }, description = "Level of AVD", values = { MV1700 = 0, MV2100 = 1, MV2500 = 2, MV2800 = 3 } }
 
 [CSR1]
 description = "Status register 1"

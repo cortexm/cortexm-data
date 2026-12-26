@@ -23,7 +23,7 @@
 #
 # Names, bits and constants are verified in RM0433 Rev 9. Events of timers
 # (TIMEVNTx, table 310), windows (table 314 and 315) and sources of events are
-# without names yet. Filters have no constants, only numbers.
+# without names yet.
 
 description = "High-resolution timer"
 ref = "RM0433 37.5"
@@ -783,7 +783,7 @@ EExSNS = { bits = { lsb = 3, width = 2, count = 5, step = 6, first = 6 }, descri
 description = "Digital filters of external events 6 to 10"
 address_offset = 0x3B8
 original = [{ svd = ["STM32H743"], extra = ["EECR3.EE*POL", "EECR3.EE*SNS"] }]
-EExF = { bits = { lsb = 0, width = 4, count = 5, step = 6, first = 6 }, description = "Filter, 0 is disabled", original = [{ svd = ["STM32H743"], name = "EExSRC", width = 2 }] }
+EExF = { bits = { lsb = 0, width = 4, count = 5, step = 6, first = 6 }, description = "Filter, sampling clock (EEVS is divided by EEVSD) and number of equal samples", values = { NONE = 0, HRTIM_N2 = 1, HRTIM_N4 = 2, HRTIM_N8 = 3, EEVS_DIV2_N6 = 4, EEVS_DIV2_N8 = 5, EEVS_DIV4_N6 = 6, EEVS_DIV4_N8 = 7, EEVS_DIV8_N6 = 8, EEVS_DIV8_N8 = 9, EEVS_DIV16_N5 = 10, EEVS_DIV16_N6 = 11, EEVS_DIV16_N8 = 12, EEVS_DIV32_N5 = 13, EEVS_DIV32_N6 = 14, EEVS_DIV32_N8 = 15 }, original = [{ svd = ["STM32H743"], name = "EExSRC", width = 2 }] }
 EEVSD = { bits = { lsb = 30, width = 2 }, description = "Divider of sampling clock", original = [{ svd = ["STM32H743"], missing = true }], values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV8 = 3 } }
 
 [ADC1R]
@@ -840,7 +840,7 @@ address_offset = 0x3D0
 FLTxE = { bits = { lsb = 0, count = 4, step = 8, first = 1 }, description = "Enable" }
 FLTxP = { bits = { lsb = 1, count = 4, step = 8, first = 1 }, description = "Polarity", values = { ACTIVE_LOW = 0, ACTIVE_HIGH = 1 } }
 FLTxSRC = { bits = { lsb = 2, count = 4, step = 8, first = 1 }, description = "Source", values = { PIN = 0, INTERNAL = 1 } }
-FLTxF = { bits = { lsb = 3, width = 4, count = 4, step = 8, first = 1 }, description = "Filter, 0 is asynchronous without filter" }
+FLTxF = { bits = { lsb = 3, width = 4, count = 4, step = 8, first = 1 }, description = "Filter, sampling clock (FLTS is divided by FLTSD) and number of equal samples", values = { NONE = { value = 0, description = "Asynchronous" }, HRTIM_N2 = 1, HRTIM_N4 = 2, HRTIM_N8 = 3, FLTS_DIV2_N6 = 4, FLTS_DIV2_N8 = 5, FLTS_DIV4_N6 = 6, FLTS_DIV4_N8 = 7, FLTS_DIV8_N6 = 8, FLTS_DIV8_N8 = 9, FLTS_DIV16_N5 = 10, FLTS_DIV16_N6 = 11, FLTS_DIV16_N8 = 12, FLTS_DIV32_N5 = 13, FLTS_DIV32_N6 = 14, FLTS_DIV32_N8 = 15 } }
 FLTxLCK = { bits = { lsb = 7, count = 4, step = 8, first = 1 }, description = "Lock of the fault, only once after reset" }
 
 [FLTINR2]
@@ -849,7 +849,7 @@ address_offset = 0x3D4
 FLT5E = { bits = { lsb = 0 }, description = "Enable" }
 FLT5P = { bits = { lsb = 1 }, description = "Polarity", values = { ACTIVE_LOW = 0, ACTIVE_HIGH = 1 } }
 FLT5SRC = { bits = { lsb = 2 }, description = "Source", values = { PIN = 0, INTERNAL = 1 } }
-FLT5F = { bits = { lsb = 3, width = 4 }, description = "Filter, 0 is asynchronous without filter" }
+FLT5F = { bits = { lsb = 3, width = 4 }, description = "Filter, sampling clock (FLTS is divided by FLTSD) and number of equal samples", values = { NONE = { value = 0, description = "Asynchronous" }, HRTIM_N2 = 1, HRTIM_N4 = 2, HRTIM_N8 = 3, FLTS_DIV2_N6 = 4, FLTS_DIV2_N8 = 5, FLTS_DIV4_N6 = 6, FLTS_DIV4_N8 = 7, FLTS_DIV8_N6 = 8, FLTS_DIV8_N8 = 9, FLTS_DIV16_N5 = 10, FLTS_DIV16_N6 = 11, FLTS_DIV16_N8 = 12, FLTS_DIV32_N5 = 13, FLTS_DIV32_N6 = 14, FLTS_DIV32_N8 = 15 } }
 FLT5LCK = { bits = { lsb = 7 }, description = "Lock of the fault, only once after reset" }
 FLTSD = { bits = { lsb = 24, width = 2 }, description = "Divider of sampling clock, before any fault is enabled", values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV8 = 3 } }
 

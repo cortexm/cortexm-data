@@ -41,7 +41,7 @@ JQOVF_SLV = { bits = { lsb = 26 }, description = "Overflow of injected queue" }
 [CCR]
 description = "Common control"
 address_offset = 0x08
-DELAY = { bits = { lsb = 8, width = 4 }, description = "Delay between sampling of master and slave in interleaved mode" }
+DELAY = { bits = { lsb = 8, width = 4 }, description = "Delay between sampling of master and slave in interleaved mode, lower resolutions have a lower maximum: 7.5 cycles 14 bits, 6.5 12 bits, 5.5 10 bits, 4.5 8 bits", values = { CYCLES_1_5 = 0, CYCLES_2_5 = 1, CYCLES_3_5 = 2, CYCLES_4_5 = 3, CYCLES_5_5 = 4, CYCLES_6_5 = 5, CYCLES_7_5 = 6, CYCLES_8_5 = 7 } }
 DAMDF = { bits = { lsb = 14, width = 2 }, description = "Format of data in CDR and CDR2", values = { UNUSED = 0, BITS32_TO_10 = 2, BITS8 = 3 } }
 CKMODE = { bits = { lsb = 16, width = 2 }, description = "Clock, asynchronous or from bus", values = { ASYNCHRONOUS = 0, BUS_DIV1 = 1, BUS_DIV2 = 2, BUS_DIV4 = 3 } }
 PRESC = { bits = { lsb = 18, width = 4 }, description = "Divider of asynchronous clock", values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV6 = 3, DIV8 = 4, DIV10 = 5, DIV12 = 6, DIV16 = 7, DIV32 = 8, DIV64 = 9, DIV128 = 10, DIV256 = 11 } }

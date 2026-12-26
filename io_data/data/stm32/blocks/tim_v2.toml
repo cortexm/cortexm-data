@@ -48,8 +48,11 @@
 #     channels only when the timer has them)
 #   TS_4_3 = 1: TS is ITR4 to ITR11
 #
-# What is connected to ITRx, ETRSEL, TIxSEL and TIx_RMP belongs to the chip, it
-# is not described yet. Filters (ICxF, ETF, BKF) have no constants, only numbers.
+# What is connected to ETRSEL, TIxSEL and TIx_RMP belongs to the chip, constants
+# are in its table. What is connected to ITRx is not described yet.
+#
+# Constants of filters (ICxF, ETF, BKF, BK2F): clock which samples the input and
+# number of equal samples, DTS is the clock divided by CR1.CKD.
 #
 # Names, bits and constants are verified in RM0433 Rev 9 and RM0351 Rev 11, names and
 # bits also in RM0316 Rev 10.
@@ -214,7 +217,7 @@ address_offset = 0x08
 feature = "slave"
 OCCS = { bits = { lsb = 3 }, feature = "occs", description = "What clears OCxREF when OCxCE is set", values = { OCREF_CLR = 0, ETRF = 1 } }
 MSM = { bits = { lsb = 7 }, description = "Delay the trigger to synchronize with slaves" }
-ETF = { bits = { lsb = 8, width = 4 }, feature = "etr", description = "Filter of external trigger" }
+ETF = { bits = { lsb = 8, width = 4 }, feature = "etr", description = "Filter of external trigger", values = { NONE = 0, CK_INT_N2 = 1, CK_INT_N4 = 2, CK_INT_N8 = 3, DTS_DIV2_N6 = 4, DTS_DIV2_N8 = 5, DTS_DIV4_N6 = 6, DTS_DIV4_N8 = 7, DTS_DIV8_N6 = 8, DTS_DIV8_N8 = 9, DTS_DIV16_N5 = 10, DTS_DIV16_N6 = 11, DTS_DIV16_N8 = 12, DTS_DIV32_N5 = 13, DTS_DIV32_N6 = 14, DTS_DIV32_N8 = 15 } }
 ETPS = { bits = { lsb = 12, width = 2 }, feature = "etr", description = "Divider of external trigger", values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV8 = 3 } }
 ECE = { bits = { lsb = 14 }, feature = "etr", description = "External clock mode 2, clock is ETRF" }
 ETP = { bits = { lsb = 15 }, feature = "etr", description = "External trigger is inverted" }
@@ -318,9 +321,9 @@ address_offset = 0x18
 feature = "ch1"
 alternative = "CCMR1_OUTPUT"
 CC1S = { bits = { lsb = 0, width = 2 }, description = "Direction of channel 1", values = { OUTPUT = 0, TI1 = 1, TI2 = { value = 2, feature = "ch2" }, TRC = { value = 3, feature = "slave" } } }
-IC1F = { bits = { lsb = 4, width = 4 }, description = "Filter" }
+IC1F = { bits = { lsb = 4, width = 4 }, description = "Filter", values = { NONE = 0, CK_INT_N2 = 1, CK_INT_N4 = 2, CK_INT_N8 = 3, DTS_DIV2_N6 = 4, DTS_DIV2_N8 = 5, DTS_DIV4_N6 = 6, DTS_DIV4_N8 = 7, DTS_DIV8_N6 = 8, DTS_DIV8_N8 = 9, DTS_DIV16_N5 = 10, DTS_DIV16_N6 = 11, DTS_DIV16_N8 = 12, DTS_DIV32_N5 = 13, DTS_DIV32_N6 = 14, DTS_DIV32_N8 = 15 } }
 CC2S = { bits = { lsb = 8, width = 2 }, feature = "ch2", description = "Direction of channel 2", values = { OUTPUT = 0, TI2 = 1, TI1 = 2, TRC = 3 } }
-IC2F = { bits = { lsb = 12, width = 4 }, feature = "ch2", description = "Filter" }
+IC2F = { bits = { lsb = 12, width = 4 }, feature = "ch2", description = "Filter", values = { NONE = 0, CK_INT_N2 = 1, CK_INT_N4 = 2, CK_INT_N8 = 3, DTS_DIV2_N6 = 4, DTS_DIV2_N8 = 5, DTS_DIV4_N6 = 6, DTS_DIV4_N8 = 7, DTS_DIV8_N6 = 8, DTS_DIV8_N8 = 9, DTS_DIV16_N5 = 10, DTS_DIV16_N6 = 11, DTS_DIV16_N8 = 12, DTS_DIV32_N5 = 13, DTS_DIV32_N6 = 14, DTS_DIV32_N8 = 15 } }
 
 [CCMR1_INPUT.IC1PSC]
 description = "Capture every Nth edge"
@@ -359,10 +362,10 @@ feature = "ch34"
 alternative = "CCMR2_OUTPUT"
 CC3S = { bits = { lsb = 0, width = 2 }, description = "Direction of channel 3", values = { OUTPUT = 0, TI3 = 1, TI4 = 2, TRC = 3 } }
 IC3PSC = { bits = { lsb = 2, width = 2 }, description = "Capture every Nth edge", values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV8 = 3 } }
-IC3F = { bits = { lsb = 4, width = 4 }, description = "Filter" }
+IC3F = { bits = { lsb = 4, width = 4 }, description = "Filter", values = { NONE = 0, CK_INT_N2 = 1, CK_INT_N4 = 2, CK_INT_N8 = 3, DTS_DIV2_N6 = 4, DTS_DIV2_N8 = 5, DTS_DIV4_N6 = 6, DTS_DIV4_N8 = 7, DTS_DIV8_N6 = 8, DTS_DIV8_N8 = 9, DTS_DIV16_N5 = 10, DTS_DIV16_N6 = 11, DTS_DIV16_N8 = 12, DTS_DIV32_N5 = 13, DTS_DIV32_N6 = 14, DTS_DIV32_N8 = 15 } }
 CC4S = { bits = { lsb = 8, width = 2 }, description = "Direction of channel 4", values = { OUTPUT = 0, TI4 = 1, TI3 = 2, TRC = 3 } }
 IC4PSC = { bits = { lsb = 10, width = 2 }, description = "Capture every Nth edge", values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV8 = 3 } }
-IC4F = { bits = { lsb = 12, width = 4 }, description = "Filter" }
+IC4F = { bits = { lsb = 12, width = 4 }, description = "Filter", values = { NONE = 0, CK_INT_N2 = 1, CK_INT_N4 = 2, CK_INT_N8 = 3, DTS_DIV2_N6 = 4, DTS_DIV2_N8 = 5, DTS_DIV4_N6 = 6, DTS_DIV4_N8 = 7, DTS_DIV8_N6 = 8, DTS_DIV8_N8 = 9, DTS_DIV16_N5 = 10, DTS_DIV16_N6 = 11, DTS_DIV16_N8 = 12, DTS_DIV32_N5 = 13, DTS_DIV32_N6 = 14, DTS_DIV32_N8 = 15 } }
 
 [CCER]
 description = "Enable and polarity of channels"
@@ -454,8 +457,8 @@ BKE = { bits = { lsb = 12 }, description = "Enable break" }
 BKP = { bits = { lsb = 13 }, description = "Active level of break", values = { LOW = 0, HIGH = 1 } }
 AOE = { bits = { lsb = 14 }, description = "Set MOE automatically at update event" }
 MOE = { bits = { lsb = 15 }, description = "Enable outputs, cleared by break" }
-BKF = { bits = { lsb = 16, width = 4 }, feature = "bkf", description = "Filter of break" }
-BK2F = { bits = { lsb = 20, width = 4 }, feature = "break2", description = "Filter of break 2" }
+BKF = { bits = { lsb = 16, width = 4 }, feature = "bkf", description = "Filter of break", values = { NONE = { value = 0, description = "Asynchronous" }, CK_INT_N2 = 1, CK_INT_N4 = 2, CK_INT_N8 = 3, DTS_DIV2_N6 = 4, DTS_DIV2_N8 = 5, DTS_DIV4_N6 = 6, DTS_DIV4_N8 = 7, DTS_DIV8_N6 = 8, DTS_DIV8_N8 = 9, DTS_DIV16_N5 = 10, DTS_DIV16_N6 = 11, DTS_DIV16_N8 = 12, DTS_DIV32_N5 = 13, DTS_DIV32_N6 = 14, DTS_DIV32_N8 = 15 } }
+BK2F = { bits = { lsb = 20, width = 4 }, feature = "break2", description = "Filter of break 2", values = { NONE = { value = 0, description = "Asynchronous" }, CK_INT_N2 = 1, CK_INT_N4 = 2, CK_INT_N8 = 3, DTS_DIV2_N6 = 4, DTS_DIV2_N8 = 5, DTS_DIV4_N6 = 6, DTS_DIV4_N8 = 7, DTS_DIV8_N6 = 8, DTS_DIV8_N8 = 9, DTS_DIV16_N5 = 10, DTS_DIV16_N6 = 11, DTS_DIV16_N8 = 12, DTS_DIV32_N5 = 13, DTS_DIV32_N6 = 14, DTS_DIV32_N8 = 15 } }
 BK2E = { bits = { lsb = 24 }, feature = "break2", description = "Enable break 2" }
 BK2P = { bits = { lsb = 25 }, feature = "break2", description = "Active level of break 2", values = { LOW = 0, HIGH = 1 } }
 

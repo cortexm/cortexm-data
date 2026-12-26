@@ -3,16 +3,15 @@
 # Derived from SVD file STM32F407 of STMicroelectronics (Apache-2.0), changed:
 # constants and descriptions are ours.
 #
-# The first generation: without FIFO, frame has 8 or 16 bits (DFF). Names of
-# fields are the ones used in most SVD files, not verified in manuals yet.
+# The first generation: without FIFO, frame has 8 or 16 bits (DFF).
+#
+# Names, bits and constants are verified in RM0090 Rev 23, names and bits also in
+# RM0038 Rev 18.
 
 description = "Serial peripheral interface"
 features = ["i2s"]
-unverified = true
-original = [
-    { svd = ["STM32L152"], reset_value = { CR2 = 0x0700 } },
-    { header = ["stm32f407xx", "stm32l152xe"], name = { "SR.TIFRFE" = "FRE" } },
-]
+ref = "RM0090 28.5, RM0038 28.5"
+original = [{ svd = ["STM32L152"], reset_value = { CR2 = 0x0700 } }]
 
 [variants]
 f4_l1 = ["i2s"]
@@ -172,10 +171,11 @@ description = "Busy"
 bits = { lsb = 7 }
 access = "read-only"
 
-[SR.TIFRFE]
+[SR.FRE]
 description = "Frame format error in TI mode"
 bits = { lsb = 8 }
 access = "read-only"
+original = [{ svd = ["STM32F407", "STM32L152"], name = "TIFRFE" }]
 
 [DR]
 description = "Data register"

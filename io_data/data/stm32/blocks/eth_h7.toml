@@ -1135,7 +1135,8 @@ TBU = { bits = { lsb = 2 }, description = "No transmit descriptor" }
 RI = { bits = { lsb = 6 }, description = "Reception complete" }
 RBU = { bits = { lsb = 7 }, description = "No receive descriptor" }
 RPS = { bits = { lsb = 8 }, description = "Reception stopped" }
-# RM0433 has rw here, write action is a guess by the other flags
+# RM0433, RM0399, RM0468 and RM0486 have rw here and rc_w1 at all other flags. The
+# bit itself is verified, only its write action is a guess by the other flags.
 RWT = { bits = { lsb = 9 }, description = "Receive watchdog", unverified = true }
 ETI = { bits = { lsb = 10 }, description = "Packet is in the transmit queue", original = [{ svd = ["STM32H743"], name = "ET" }] }
 ERI = { bits = { lsb = 11 }, description = "First receive buffer is full", original = [{ svd = ["STM32H743"], name = "ER" }] }

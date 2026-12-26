@@ -50,7 +50,7 @@ address_offset = 0x00
 aliases = { ACR_ = 0x100 }
 reset_value = 0x00000037
 LATENCY = { bits = { lsb = 0, width = 4 }, description = "Number of wait states" }
-WRHIGHFREQ = { bits = { lsb = 4, width = 2 }, description = "Delay of signals when programming, by frequency" }
+WRHIGHFREQ = { bits = { lsb = 4, width = 2 }, description = "Delay of signals when programming, number 0 to 2 by frequency and voltage scale (RM0433 table 17)" }
 
 [KEYR1]
 description = "Unlock of CR1, both keys must be written"
@@ -156,7 +156,7 @@ access = "read-only"
 reset_mask = 0
 original = [{ svd = ["STM32H743"], access = "read-write" }]
 OPT_BUSY = { bits = { lsb = 0 }, description = "Programming of option bytes is running" }
-BOR_LEV = { bits = { lsb = 2, width = 2 }, description = "Brownout level, 0 is off" }
+BOR_LEV = { bits = { lsb = 2, width = 2 }, description = "Brownout level", values = { OFF = 0, LEVEL1 = 1, LEVEL2 = 2, LEVEL3 = { value = 3, description = "The highest" } } }
 IWDG1_SW = { bits = { lsb = 4 }, description = "Start of IWDG1", values = { HARDWARE = 0, SOFTWARE = 1 } }
 NRST_STOP_D1 = { bits = { lsb = 6 }, description = "Domain 1 enters Stop without reset" }
 NRST_STDY_D1 = { bits = { lsb = 7 }, description = "Domain 1 enters Standby without reset", original = [{ svd = ["STM32H743"], name = "NRST_STBY_D1" }] }
@@ -174,7 +174,7 @@ description = "Option bytes to be programmed"
 address_offset = 0x20
 aliases = { OPTSR_PRG_ = 0x120 }
 reset_mask = 0
-BOR_LEV = { bits = { lsb = 2, width = 2 }, description = "Brownout level, 0 is off" }
+BOR_LEV = { bits = { lsb = 2, width = 2 }, description = "Brownout level", values = { OFF = 0, LEVEL1 = 1, LEVEL2 = 2, LEVEL3 = { value = 3, description = "The highest" } } }
 IWDG1_SW = { bits = { lsb = 4 }, description = "Start of IWDG1", values = { HARDWARE = 0, SOFTWARE = 1 } }
 NRST_STOP_D1 = { bits = { lsb = 6 }, description = "Domain 1 enters Stop without reset", original = [{ svd = ["STM32H743"], name = "NRST_STOP" }] }
 RDP = { bits = { lsb = 8, width = 8 }, description = "Readout protection, other values are level 1, LEVEL2 is irreversible", values = { LEVEL0 = 0xAA, LEVEL2 = 0xCC } }

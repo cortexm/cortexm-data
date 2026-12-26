@@ -29,3 +29,28 @@ DMACFG = { bits = { lsb = 13 }, description = "Mode of DMA in dual mode", values
 MDMA = { bits = { lsb = 14, width = 2 }, description = "DMA in dual mode, by resolution of data", values = { DISABLED = 0, DFSDM = { value = 1, description = "Interleaved data of both ADC go to DFSDM" }, BITS12_10 = 2, BITS8_6 = 3 } }
 CH17SEL = { bits = { lsb = 23 }, description = "Temperature sensor at channel 17" }
 CH18SEL = { bits = { lsb = 24 }, description = "VBAT at channel 18" }
+
+[CCR.DELAY]
+description = "Delay between sampling of master and slave in interleaved mode, lower resolutions have a lower maximum: 10 cycles 10 bits, 8 8 bits, 6 6 bits"
+
+[CCR.DELAY.values]
+CYCLES_1_5 = false
+CYCLES_2_5 = false
+CYCLES_3_5 = false
+CYCLES_4_5 = false
+CYCLES_5_5 = false
+CYCLES_6_5 = false
+CYCLES_7_5 = false
+CYCLES_8_5 = false
+CYCLES_1 = 0
+CYCLES_2 = 1
+CYCLES_3 = 2
+CYCLES_4 = 3
+CYCLES_5 = 4
+CYCLES_6 = 5
+CYCLES_7 = 6
+CYCLES_8 = 7
+CYCLES_9 = 8
+CYCLES_10 = 9
+CYCLES_11 = 10
+CYCLES_12 = 11

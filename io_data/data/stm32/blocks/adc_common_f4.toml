@@ -29,7 +29,7 @@ OVR = { bits = { lsb = 5, count = 3, step = 8, first = 1 }, description = "Overr
 [CCR]
 description = "Common control"
 address_offset = 0x04
-DELAY = { bits = { lsb = 8, width = 4 }, description = "Delay between sampling in interleaved mode, in clocks - 5" }
+DELAY = { bits = { lsb = 8, width = 4 }, description = "Delay between sampling in interleaved mode", values = { CYCLES_5 = 0, CYCLES_6 = 1, CYCLES_7 = 2, CYCLES_8 = 3, CYCLES_9 = 4, CYCLES_10 = 5, CYCLES_11 = 6, CYCLES_12 = 7, CYCLES_13 = 8, CYCLES_14 = 9, CYCLES_15 = 10, CYCLES_16 = 11, CYCLES_17 = 12, CYCLES_18 = 13, CYCLES_19 = 14, CYCLES_20 = 15 } }
 DDS = { bits = { lsb = 13 }, description = "DMA requests also after the last transfer of DMA, in multi mode" }
 DMA = { bits = { lsb = 14, width = 2 }, description = "DMA in multi mode", values = { DISABLED = 0, MODE1 = { value = 1, description = "Half words one by one" }, MODE2 = { value = 2, description = "Pairs of half words" }, MODE3 = { value = 3, description = "Pairs of bytes" } } }
 ADCPRE = { bits = { lsb = 16, width = 2 }, description = "Divider of APB2 clock", values = { DIV2 = 0, DIV4 = 1, DIV6 = 2, DIV8 = 3 } }
