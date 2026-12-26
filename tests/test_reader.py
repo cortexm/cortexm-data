@@ -474,6 +474,16 @@ P2RST = { bits = { lsb = 2 }, peripheral = "P2" }
         self.assertEqual(chip.linked('P2', 'reset'), {0x4004: 1 << 2})
         self.assertEqual(chip.linked('P9'), {0x4000: 1 << 12})
 
+    def test_imported(self):
+        """Mark of chips which nobody has reviewed"""
+        self.assertFalse(self._chip().imported)
+        for value in ('true', '"changed"'):
+            self._write('chips/CHIP2', f'imported = {value}\n{BASE}')
+            self.assertTrue(self._chip('CHIP2').imported)
+        for value in ('false', '1', '"no"'):
+            with self.subTest(value=value):
+                self._error("'imported'", f'imported = {value}\n{BASE}')
+
     def test_export_alias(self):
         self._write('chips/CHIP2', self._write_clocks())
         clocks = _export.export(self._chip('CHIP2')).peripherals()[-1]

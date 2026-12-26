@@ -7,10 +7,10 @@ import xml.etree.ElementTree as ET
 from tools import matrix
 
 
-def _chip(names, incomplete=True, extra=()):
+def _chip(names, incomplete=True, extra=(), imported=False):
     return types.SimpleNamespace(
         peripherals=dict.fromkeys(names), incomplete=incomplete,
-        original=({'svd': ['X'], 'extra': list(extra)},))
+        imported=imported, original=({'svd': ['X'], 'extra': list(extra)},))
 
 
 class TestNames(unittest.TestCase):
@@ -165,17 +165,30 @@ class TestCells(unittest.TestCase):
         self.assertEqual(marks['SPI'], '★')
         self.assertEqual(marks['ETH'], '–')
 
+    def test_imported(self):
+        """Imported chip has its own mark"""
+        marks = matrix.cells(
+            {'SPI1', 'ETH'}, _chip(['SPI1'], imported=True), ())
+        self.assertEqual(marks['SPI'], '○')
+        self.assertEqual(marks['ETH'], '·')
+        marks = matrix.cells(
+            {'XYZ1'}, _chip(['XYZ1'], incomplete=False, imported=True), ())
+        self.assertEqual(marks['other'], '○')
+
     def test_state(self):
         """Chip only for some sizes of FLASH doesn't finish the line"""
-        def chip(name, svd, incomplete=False):
+        def chip(name, svd, incomplete=False, imported=False):
             return types.SimpleNamespace(
-                name=name, svd=svd, incomplete=incomplete, description=name)
+                name=name, svd=svd, incomplete=incomplete, imported=imported,
+                description=name)
         for chips, svd, expected in (
                 ([], {'A'}, '·'),
                 ([chip('OTHER', 'OTHER')], {'A'}, '·'),
                 ([chip('A', 'A')], {'A'}, '✓'),
                 ([chip('A', 'A', incomplete=True)], {'A'}, '◐'),
                 ([chip('AxC', 'A')], {'A'}, '◐'),
+                ([chip('A', 'A', imported=True)], {'A'}, '○'),
+                ([chip('A', 'A', incomplete=True, imported=True)], {'A'}, '◐'),
                 # SVD file is shared by more lines (STM32F0x2)
                 ([chip('A', 'Fx2')], {'Fx2'}, '✓'),
                 ([chip('B', 'Fx2')], {'Fx2'}, '·'),
@@ -188,14 +201,15 @@ class TestCells(unittest.TestCase):
 
     def test_state_by_flash(self):
         """The line is done when chips have all its sizes of FLASH"""
-        def chip(name, description, incomplete=False):
+        def chip(name, description, incomplete=False, imported=False):
             return types.SimpleNamespace(
                 name=name, svd='Fx0', incomplete=incomplete,
-                description=description)
+                imported=imported, description=description)
         small = chip('Ax6', 'Ax4, Ax6')
         for chips, expected in (
                 ([small], '◐'),
                 ([small, chip('AxC', 'AxC')], '✓'),
+                ([small, chip('AxC', 'AxC', imported=True)], '○'),
                 ([small, chip('AxC', 'AxC', incomplete=True)], '◐'),
                 ([small, chip('BxC', 'BxC')], '◐')):
             with self.subTest(chips=chips):

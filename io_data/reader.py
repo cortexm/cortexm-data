@@ -44,7 +44,8 @@ _FIELD = _COMMON | {
 _BITS = {'lsb', 'width', 'count', 'step', 'first', 'skip'}
 _VALUE = _COMMON | {'description', 'value', 'feature'}
 _CHIP = _COMMON | {
-    'description', 'include', 'incomplete', 'core', 'svd', 'memory', 'factory'}
+    'description', 'include', 'incomplete', 'imported', 'core', 'svd', 'memory',
+    'factory'}
 _PERIPHERAL = _COMMON | {
     'block', 'base', 'features', 'reset_value', 'irq', 'measured', 'values',
     'requests', 'outputs'}
@@ -298,6 +299,8 @@ class Chip:
     Incomplete chip doesn't have all its peripherals described yet, so fields
     linked to unknown peripherals are kept.
 
+    Imported chip was made by tools/importer.py and nobody has reviewed it.
+
     Name of the vendor SVD file (svd) is another one when one file describes
     more chips: STM32F303 is for STM32F303x8, STM32F303xC and STM32F303xE.
 
@@ -315,6 +318,7 @@ class Chip:
     memory_tables: dict = dataclasses.field(default_factory=dict)
     factory: dict = dataclasses.field(default_factory=dict)
     routes: tuple = ()
+    imported: bool = False
 
     @property
     def all_peripherals(self):
@@ -1016,8 +1020,8 @@ class Data:
             'block': name, 'features': table.get('features', []),
             'priority_bits': 8, 'interrupts': 0}, name)
 
-    def chip(self, name):
-        """Chip with all included tables merged"""
+    def _vendor(self, name):
+        """Vendor of a chip"""
         vendors = [
             vendor for vendor, chip_name in self._names('chips')
             if chip_name == name]
@@ -1025,12 +1029,23 @@ class Data:
             raise DataError(f"{name}: unknown chip")
         if len(vendors) > 1:
             raise DataError(f"{name}: chip is in more vendors")
-        vendor = vendors[0]
-        attributes, items = _split(
-            self._table(vendor, 'chips', name), _CHIP, name)
+        return vendors[0]
+
+    def chip_table(self, name):
+        """Content of the chip table with all included ones merged"""
+        return self._table(self._vendor(name), 'chips', name)
+
+    def chip(self, name):
+        """Chip with all included tables merged"""
+        vendor = self._vendor(name)
+        attributes, items = _split(self.chip_table(name), _CHIP, name)
         incomplete = attributes.get('incomplete', False)
         if not isinstance(incomplete, bool):
             raise DataError(f"{name}: 'incomplete' must be true or false")
+        # false isn't allowed, it would say nothing about who reviewed it
+        imported = attributes.get('imported')
+        if imported not in (None, 'changed') and imported is not True:
+            raise DataError(f"{name}: 'imported' must be true or \"changed\"")
         existing = (
             None if incomplete else frozenset(items),
             frozenset(attributes['memory']) if 'memory' in attributes
@@ -1054,7 +1069,8 @@ class Data:
                 route for key, table in items.items()
                 if table.keys() & {'requests', 'outputs'}
                 for route in _dma.parse_routes(
-                    key, table, peripherals, incomplete, f"{name}.{key}")))
+                    key, table, peripherals, incomplete, f"{name}.{key}")),
+            imported is not None)
         if core:
             both = chip.peripherals.keys() & core.peripherals.keys()
             if both:

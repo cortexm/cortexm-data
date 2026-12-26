@@ -150,7 +150,7 @@ def _mask(lsb, width):
     return ((1 << width) - 1) << lsb
 
 
-def _parts(name, lsb, mask):
+def parts(name, lsb, mask):
     """Fields of a mask, higher parts have numbers of their bits in the name
 
     OC1M with mask 0x1007 is OC1M and OC1M_3, as in our data.
@@ -236,6 +236,12 @@ class Header:
                 _ACCESS.get(match[1], 'read-write'), match[2], match[3],
                 self._preprocessor.value(match[4]) if match[4] else None))
         return members
+
+    def value(self, name):
+        """Value of a macro, None when it isn't defined"""
+        if name not in self._defines:
+            return None
+        return self._preprocessor.value(name)
 
     def members(self, type_name):
         """Set of names of registers of a type, empty for unknown one"""
@@ -412,7 +418,7 @@ def _header_fields(header, prefixes, owners):
                 inner |= other_mask
         if is_constant or inner == mask:
             continue
-        for part, part_lsb, width in _parts(name, lsb, mask):
+        for part, part_lsb, width in parts(name, lsb, mask):
             fields[part_lsb, width].add(part)
     return fields, wrong
 

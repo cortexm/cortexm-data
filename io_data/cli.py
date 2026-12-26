@@ -46,6 +46,8 @@ def _print_requests(chip):
 def _print_chip(chip):
     """Expanded chip table"""
     print(f"{chip.name}: {chip.description}")
+    if chip.imported:
+        print("imported automatically, not reviewed")
     variants = chip.variants()
     if chip.core:
         core = chip.core

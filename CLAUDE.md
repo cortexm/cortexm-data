@@ -11,7 +11,8 @@ STM32F072 are done and measured. STM32F030 and STM32F031 are done only by manual
 headers, they will be measured when a board is available. All cores of MCUs in the archive
 `svd-stm32` are done: M0, M3, M4 and M7 are measured, M0+, M33 and M55 are only by manuals
 and headers of ARM. All these chips have also memories, DMA requests and names of triggers, by
-manuals and datasheets (not measured).
+manuals and datasheets (not measured). Other 82 MCUs of F0, F3, F4, L1 and L4 are imported
+automatically by `tools/importer.py`, not reviewed and mostly incomplete.
 Headers for io are missing, see [Next step](#next-step).
 
 ## Why
@@ -97,6 +98,11 @@ Already here:
   `python3 -m tools.draft ../svd-stm32/svd STM32H743 CEC --manual
   ../_doc/stm32/RM0433_H743.txt`. With `--check` instead of the peripheral it
   compares drafts with our reviewed data, so it says how reliable they are
+- `tools/importer.py`: chip tables of MCUs which nobody has described, made of our
+  blocks: `python3 -m tools.importer F4` (a series), `STM32F405` (some of them),
+  with `--dry-run` only prints it. `--check` hides each described chip, imports it
+  and compares the result with our data, to be run after each change of its rules.
+  See [Automatic import](#automatic-import-of-other-mcus)
 - `tools/header.py`: comparison with CMSIS device headers of ST: addresses, bits,
   constants, access and interrupts, headers don't have reset values:
   `python3 -m tools.header ../_sources/cmsis-device-h7/Include/stm32h743xx.h
@@ -309,6 +315,10 @@ ADC12EN = { bits = { lsb = 5 }, peripheral = ["ADC1", "ADC2", "ADC12_COMMON"] }
   `Chip.linked('SPI2')` finds them, so consumers don't need their own tables.
 - `incomplete = true` in a chip: not all its peripherals are described yet, all
   linked bits are kept. `io-data chip` prints what is missing.
+- `imported = true` in a chip: made by `tools/importer.py`, nobody has reviewed it, and
+  the tool can write it again. Who fixes something there by hand changes it to
+  `imported = "changed"`, the tool then never touches it. After a review of the whole
+  chip the attribute is removed. Consumers have `Chip.imported` for both.
 - Reason: in the same series the same bit controls the same peripheral. In H7
   (22 SVD files) 233 bits, only 12 with more names. Exceptions in other series
   are different peripherals (F3 `APB1ENR` bit 30: `CEC` or `I2C3`), there will be
@@ -631,21 +641,45 @@ Decided (2026-12-25):
   of each one in the manual. Errors are accepted, they are fixed one by one when
   somebody finds them.
 
-How (proposal, only `tools/draft.py` exists):
+How `tools/importer.py` does it:
 
-1. Peripheral with the same layout as a reviewed block, or as the original SVD
-   of a reviewed MCU (the same errors), gets the reviewed block with all its
-   fixes. Now it is 19 % of 15 197 instances in 213 SVD files, and it grows with
-   each MCU done by hand.
-2. The rest is grouped by version of the peripheral. Difference in one SVD file
-   of a group is probably an error, difference of a whole series is a feature.
-3. Sources vote: SVD, CMSIS header (`tools/header.py`), manual
-   (`tools/manual.py`), and maybe stm32-rs and stm32-data. Two of them which
-   agree win, otherwise it is reported.
-4. Imported blocks have the same format, but they are marked as not reviewed.
-   Only they can be generated again, after the first manual change never.
-5. The importer is tested on MCUs done by hand, as if it didn't know them. The
-   number of its errors is the measure of each new rule.
+1. One CMSIS header is one MCU. SVD file can be shared by more of them.
+2. Each peripheral is compared with the ones of chips described by hand
+   (references, imported chips are never used). SVD of the MCU is compared with
+   SVD of the reference and header with header, not with our data, so errors which
+   both of them have cancel out. The third source is the version of the peripheral
+   in `STM32_open_pin_data`.
+3. The nearest reference gives the block. Features are changed by votes: SVD and
+   header say whether registers and fields of a feature are new or missing. A
+   header of the same series is trusted more than SVD, which can be for another MCU.
+4. Block which differs too much isn't used (`Proposal.is_usable`). The peripheral
+   is then only in the comment of the chip, and the chip is `incomplete`.
+5. Interrupts, number of priority bits, FPU and MPU are from the header, DEV_ID and
+   ports of GPIO from `STM32_open_pin_data`. Reset values, DMA requests and triggers
+   are the ones of the reference, the last two only in the same series and without
+   peripherals which the MCU doesn't have. Reset values in SVD are not used, most of
+   the ones which differ were errors.
+6. A combination of features without a variant is an error of the reader, such chip
+   isn't written. The variant is added by hand, with a comment that it is only in
+   imported chips.
+7. Memories and vendor values are not imported yet.
+
+The result of `--check` (2026-12-26, 10 chips, each hidden from the others): for 321
+peripherals which block is in another chip, the block is right for 94 % and also its
+features for 77 %. When two sources agree and none is against it (`is_sure`), 95 % of
+171 are right. Wrong ones are mostly what only the manual says (`AFRL` of a port, SMBus
+of I2C2, `TRGO` of TIM6). 28 peripherals have a wrong reset value and 35 wrong
+interrupts.
+
+The first wave (F0, F3, F4, L1 and L4 with SVD, 82 MCUs): 3 749 of 4 040 peripherals have
+a block, 17 chips are complete. L4+ needs SVD first. Mostly missing are blocks of:
+
+- RCC, PWR, DBGMCU, SYSCFG and FLASH of small F4, F42x, F446 and L41x to L46x, ADC of L43x
+  to L46x
+- FMC, crypto (AES, CRYP, HASH), SDADC of F37x, DSI, FMPI2C, SPDIFRX, DFSDM of F412
+- SYSCFG, COMP and OPAMP of other F3, and RI, COMP and RTC of small L1
+
+New blocks are drafted by `tools/draft.py`, then the importer is run again.
 
 Differences from our reviewed data of H743 (10 357 fields, 2 068 reset values;
 some of them are our decisions about names, not errors):
@@ -770,7 +804,9 @@ source of data, are in `../_sources/`, new ones belong there too:
 |---|---|
 | `svd-stm32` | archive of original ST SVD files (213 files in `svd/<SERIES>/`), `tools/update.py` downloads them from the ST pack server |
 | `svd-cortexm` | archive of ARM CMSIS_6 headers `core_cm*.h` (`cmsis/`). ARM has no usable SVD of cores |
-| `_sources/cmsis-device-h7`, `-f0`, `-f3`, `-f4`, `-l1`, `-l4` | CMSIS device headers of ST from GitHub (Apache-2.0), only for comparison |
+| `_sources/cmsis-device-h7`, `-f0`, `-f3`, `-f4`, `-l1`, `-l4` | CMSIS device headers of ST from GitHub (Apache-2.0), for comparison and import |
+| `_sources/STM32_open_pin_data` | XML files of STM32CubeMX from GitHub (BSD-3-Clause): version of each peripheral, pins, DEV_ID, sizes of memories |
+| `_sources/stm32f0xx-hal-driver`, `f3xx`, `f4xx`, `l1xx`, `l4xx` | HAL and LL drivers of ST from GitHub (BSD-3-Clause): numbers of DMA requests and triggers, not used yet |
 | `pyswd` | SWD debugger in Python, consumer. Branch `v2-port` reads SVD packages through entry point group `cortexm.svd`, no such package exists any more, to be switched to this package |
 | `io` | C++ register library, consumer. `gen/stm32_regs.py` generates headers `<kind>_<version>.hpp` from embassy stm32-data, to be switched to this data |
 

@@ -1,0 +1,181 @@
+"""Tests of the import of chips, without files of ST"""
+
+import tomllib
+import types
+import unittest
+
+from io_data import reader as _reader
+from tools import importer
+
+BLOCK = '''
+features = ["extra"]
+
+[variants]
+basic = []
+full = ["extra"]
+
+[CR]
+address_offset = 0
+EN = { bits = { lsb = 0 } }
+SOURCE = { bits = { lsb = 4, width = 2 }, feature = "extra" }
+
+[EXT]
+address_offset = 4
+feature = "extra"
+MODE = { bits = { lsb = 0, width = 3 } }
+'''
+
+BASIC = {(0,), (0, 0, 1)}
+FULL = BASIC | {(0, 4, 2), (4,), (4, 0, 3)}
+
+
+def _sources(svd, header):
+    return types.SimpleNamespace(svd=svd, header=header)
+
+
+class TestToml(unittest.TestCase):
+    """Written values can be read back"""
+
+    def test_values(self):
+        """Values of all used types"""
+        for value in (
+                True, 5, 'a "b"', [1, 'x'], {'A': 1, 'B': [2, 3]},
+                {'6': 'X=Y', '7': True}, {}):
+            with self.subTest(value=value):
+                text = f'key = {importer._toml(value)}'
+                self.assertEqual(tomllib.loads(text)['key'], value)
+
+    def test_hexadecimal(self):
+        """Addresses and reset values are hexadecimal"""
+        self.assertEqual(importer._toml(0x4000ABCD, True), '0x4000ABCD')
+        self.assertEqual(
+            importer._toml({'CR': 0x83}, True), '{ CR = 0x00000083 }')
+
+
+class TestFeatures(unittest.TestCase):
+    """Features of the reference changed by the sources"""
+
+    def setUp(self):
+        # name must differ from blocks of other tests, facts are cached
+        self._block = _reader.parse_block(
+            'importer_test_v1', tomllib.loads(BLOCK))
+
+    def _select(self, features, theirs, known, same=False):
+        return importer._select_features(
+            self._block, features, _sources(*theirs), _sources(*known),
+            same, same)
+
+    def test_facts(self):
+        """Registers and fields of a block"""
+        self.assertEqual(importer._block_facts(self._block, ()), BASIC)
+        self.assertEqual(importer._block_facts(self._block, ['extra']), FULL)
+
+    def test_same_sources(self):
+        """Without a difference nothing changes, even when both are wrong"""
+        for features in ((), ('extra',)):
+            for facts in (BASIC, FULL):
+                with self.subTest(features=features, facts=facts):
+                    self.assertEqual(
+                        self._select(
+                            features, (facts, facts), (facts, facts)),
+                        features)
+
+    def test_changed(self):
+        """Both sources say that the feature is new, or that it disappeared"""
+        self.assertEqual(
+            self._select((), (FULL, FULL), (BASIC, BASIC)), ('extra',))
+        self.assertEqual(
+            self._select(('extra',), (BASIC, BASIC), (FULL, FULL)), ())
+
+    def test_shared_svd(self):
+        """New only in SVD, which can be for more MCUs"""
+        self.assertEqual(
+            self._select((), (FULL, BASIC), (BASIC, BASIC)), ())
+
+    def test_shared_type(self):
+        """New only in the header, which has one type for all instances"""
+        self.assertEqual(
+            self._select((), (BASIC, FULL), (BASIC, BASIC)), ())
+
+    def test_other_width(self):
+        """Field with another width didn't disappear"""
+        other = BASIC | {(0, 4, 1), (4,), (4, 0, 2)}
+        self.assertEqual(
+            self._select(('extra',), (other, other), (FULL, FULL)),
+            ('extra',))
+
+
+class TestProposal(unittest.TestCase):
+    """Which proposals are used"""
+
+    @staticmethod
+    def _proposal(**attributes):
+        instance = importer.Instance('SPI1', 0, 0x400, 'SPI', ['SPI1'])
+        return importer.Proposal(
+            instance, model='SPI1', block=object(), size=100, **attributes)
+
+    def test_usable(self):
+        """One source is enough, but a header of the same series must agree"""
+        for svd, header, same, expected in (
+                (0, 0, False, True),
+                (10, 80, False, True),
+                (11, 80, False, False),
+                (None, 5, False, True),
+                (None, None, False, False),
+                (0, 25, True, True),
+                (0, 26, True, False)):
+            with self.subTest(svd=svd, header=header, same=same):
+                proposal = self._proposal(
+                    svd=svd, header=header, is_same_series=same)
+                self.assertEqual(proposal.is_usable, expected)
+
+    def test_without_block(self):
+        """Peripheral which no reference has"""
+        instance = importer.Instance('AES', 0, 0x400, 'AES', ['AES'])
+        self.assertFalse(importer.Proposal(instance).is_usable)
+
+    def test_sure(self):
+        """At least two sources agree and none is against it"""
+        for svd, header, version, expected in (
+                (0, 0, None, True),
+                (0, None, True, True),
+                (0, None, None, False),
+                (0, 0, False, False),
+                (1, 0, True, False)):
+            with self.subTest(svd=svd, header=header, version=version):
+                proposal = self._proposal(
+                    svd=svd, header=header, version=version)
+                self.assertEqual(proposal.is_sure, expected)
+
+
+class TestNames(unittest.TestCase):
+    """Names of peripherals in other names"""
+
+    def test_owner(self):
+        """The longest name of a peripheral is the right one"""
+        names = ['TIM1', 'TIM15', 'USART1', 'ADC1', 'ADC1_COMMON']
+        for name, expected in (
+                ('TIM1_CH1', 'TIM1'), ('TIM15_UP', 'TIM15'), ('ADC1', 'ADC1'),
+                ('ADC1_COMMON_X', 'ADC1_COMMON'), ('TIM16_UP', None),
+                ('SOFTWARE', None)):
+            with self.subTest(name):
+                self.assertEqual(importer._owner(name, names), expected)
+
+    def test_own_names(self):
+        """Requests of peripherals which the chip doesn't have are left out"""
+        reference = types.SimpleNamespace(
+            chip=types.SimpleNamespace(peripherals=['TIM1', 'TIM8']))
+        self.assertEqual(
+            importer._own_names(
+                {'TIM1_UP': 1, 'TIM8_UP': 2, 'EXTI11': 3}, reference, {'TIM1'}),
+            {'TIM1_UP': 1, 'EXTI11': 3})
+
+    def test_irq_owners(self):
+        """Interrupt shared by more peripherals"""
+        self.assertEqual(
+            importer._irq_owners('USART3_6'),
+            ['USART3', 'USART4', 'USART5', 'USART6'])
+
+
+if __name__ == '__main__':
+    unittest.main()

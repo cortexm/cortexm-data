@@ -64,7 +64,7 @@ def _registers(peripheral):
     return result
 
 
-def _peripherals(document):
+def peripherals(document):
     """Dict {name: (base, irq, registers)}, derivedFrom is resolved"""
     elements = {
         _svd.text(element, 'name'): element
@@ -239,7 +239,7 @@ def compare(ours, vendor, names=None, offsets=None):
     and offsets has wrong addresses of vendor registers, the same as results
     of renamed() and moved().
     """
-    ours, vendor = _peripherals(ours), _peripherals(vendor)
+    ours, vendor = peripherals(ours), peripherals(vendor)
     result = []
     divided = collections.defaultdict(dict)
     for name, vendor_name in (names or {}).items():
@@ -417,11 +417,14 @@ def main():
         prog='python3 -m tools.compare',
         description="Compare our data with SVD files from vendor")
     parser.add_argument('svd_dir', help="directory with SVD files")
-    parser.add_argument('chips', nargs='*', help="default: all chips")
+    parser.add_argument(
+        'chips', nargs='*', help="default: all chips which are not imported")
     args = parser.parse_args()
     data = _reader.Data()
     failed = False
-    for name in args.chips or data.chip_names():
+    for name in args.chips or [
+            name for name in data.chip_names()
+            if not data.chip(name).imported]:
         chip = data.chip(name)
         paths = glob.glob(
             os.path.join(args.svd_dir, '**', f'{chip.svd}.svd'),

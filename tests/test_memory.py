@@ -446,8 +446,10 @@ class TestData(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
+        # imported chips don't have memories yet
         data = _reader.Data()
-        cls.chips = [data.chip(name) for name in data.chip_names()]
+        chips = [data.chip(name) for name in data.chip_names()]
+        cls.chips = [chip for chip in chips if not chip.imported]
 
     def test_ram(self):
         """Sum of RAM agrees with docs/ram.toml, or with the manual
