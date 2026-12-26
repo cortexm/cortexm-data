@@ -693,8 +693,9 @@ of I2C2, `TRGO` of TIM6). 31 peripherals have a wrong reset value and 35 wrong
 interrupts.
 
 MCUs with the same silicon (F318 and F301, F328 and F303x8, L443 and L433, ...) must have
-the same blocks. All 46 compared pairs do, except of what their headers and manuals
-explain: no PVD in 1.8 V versions, backup registers of L100, PCROP.
+the same blocks. In 54 compared pairs of such or closely related MCUs, blocks and features
+of peripherals which both have differ only in 14 cases: no PVD in 1.8 V versions, backup
+registers of L100, PCROP and banks of L1, 7 bits of data in USART1 of F070x6.
 
 The first wave (F0, F3, F4, L1 and L4 with SVD, 82 MCUs): 3 770 of 4 040 peripherals have
 a block, 20 chips are complete. L4+ needs SVD first. Mostly missing are blocks of:
