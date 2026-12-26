@@ -63,6 +63,11 @@ _NOT_ARCHIVED = {
     'STM32L4R7': 'M4', 'STM32L4R9': 'M4', 'STM32L4S5': 'M4',
     'STM32L4S7': 'M4', 'STM32L4S9': 'M4', 'STM32U335': 'M33',
     'STM32U345': 'M33', 'STM32U356': 'M33', 'STM32U366': 'M33'}
+# codes of FLASH size of the ones which are not in packs, by names of devices in
+# STM32_open_pin_data of ST
+_FLASH_NOT_IN_PACKS = {
+    'STM32F768': 'I', 'STM32H543': 'EG', 'STM32H553': 'G', 'STM32U335': 'BC',
+    'STM32U345': 'C', 'STM32U356': 'CE', 'STM32U366': 'E'}
 
 # Packs don't have all memories, or have wrong ones. KB of all RAM without the
 # backup one, for all sizes of FLASH or by their codes:
@@ -88,7 +93,7 @@ _RAM_BY_MANUAL = {
         'STM32F778', 'STM32F779'], 528),
     # DS15168 Rev 2 and DS15167 Rev 2: 128 + 80 + 96
     **dict.fromkeys(['STM32H543', 'STM32H553'], 304),
-    # CMSIS headers of ST: 16 + 64
+    # CMSIS headers and STM32_open_pin_data of ST: 16 + 64
     **dict.fromkeys(['STM32U335', 'STM32U345'], 80),
     # RM0487 Rev 3, chapter RAMCFG: 128 + 64
     **dict.fromkeys(['STM32U356', 'STM32U366'], 192),
@@ -407,7 +412,8 @@ def matrix(lines, peripherals, data, usage, date, ram, top=30):
     rank = ranks(usage)
     for name, line in lines.items():
         if not line.svd:
-            line.flash.update(ram['ram'].get(name, {}))
+            line.flash.update(
+                ram['ram'].get(name, {}), _FLASH_NOT_IN_PACKS.get(name, ''))
     rows = {
         name: _row(line, peripherals, data, usage, rank, ram)
         for name, line in sorted(lines.items())}
