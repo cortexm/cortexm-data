@@ -4,6 +4,7 @@ import types
 import unittest
 import xml.etree.ElementTree as ET
 
+from io_data import reader
 from tools import matrix
 
 
@@ -178,6 +179,48 @@ class TestCells(unittest.TestCase):
         marks = matrix.cells(
             {'XYZ1'}, _chip(['XYZ1'], incomplete=False, imported=True), ())
         self.assertEqual(marks['other'], '○')
+
+    def test_same_mark(self):
+        """All peripherals of the column must be the same as measured ones"""
+        names = ['SPI1', 'SPI2', 'I2C1', 'XYZ1']
+        same = {'SPI1', 'I2C1', 'XYZ1'}
+        marks = matrix.cells(
+            names, _chip(names, incomplete=False, imported=True), (), same)
+        self.assertEqual(marks['SPI'], '○')
+        self.assertEqual(marks['I2C'], '☆')
+        self.assertEqual(marks['other'], '☆')
+        marks = matrix.cells(names, _chip(names, incomplete=False), (), same)
+        self.assertEqual(marks['I2C'], '✓')
+
+    def test_same_as_measured(self):
+        """The same block, features, address and reset values, by DEV_ID"""
+        def peripheral(
+                name='spi_v1', features=('a', 'b'), base=0x100, reset_value=0,
+                register='CR1'):
+            return types.SimpleNamespace(
+                block=types.SimpleNamespace(name=name), features=features,
+                base=base, registers=(
+                    reader.Register(register, 0, 4, 'read-write', reset_value, ''),))
+
+        def chip(dev_id=0x415, **peripherals):
+            return types.SimpleNamespace(peripherals=peripherals | {
+                'DBGMCU': peripheral(reset_value=dev_id, register='IDCODE')})
+        reference = chip(SPI1=peripheral(), SPI2=peripheral())
+        for item, expected in (
+                (chip(SPI1=peripheral()), {'SPI1'}),
+                (chip(SPI1=peripheral(features=('b', 'a'))), {'SPI1'}),
+                (chip(SPI1=peripheral(features=('a',))), set()),
+                (chip(SPI1=peripheral(name='spi_v2')), set()),
+                (chip(SPI1=peripheral(base=0x200)), set()),
+                (chip(SPI1=peripheral(reset_value=1)), set()),
+                (chip(0x461, SPI1=peripheral()), set()),
+                (chip(0, SPI1=peripheral()), set()),
+                # it isn't measured in the reference
+                (chip(SPI2=peripheral()), set())):
+            with self.subTest(item=item):
+                self.assertEqual(
+                    matrix.same_as_measured(item, [(reference, {'SPI1'})]),
+                    expected)
 
     def test_state(self):
         """Chip only for some sizes of FLASH doesn't finish the line"""
